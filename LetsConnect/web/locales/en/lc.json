@@ -1,0 +1,89 @@
+{
+  "nav": {
+    "main": "Main",
+    "work": "Work",
+    "people": "People",
+    "activity": "Activity",
+    "post": "Post",
+    "account": "Your account",
+    "profile": "Profile",
+    "contracts": "Contracts",
+    "currency": "My currency",
+    "failed": "That didn't work. Please try again.",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "loading": "Loading",
+    "offline": "LetsConnect can't be reached right now.",
+    "retry": "Try again",
+    "headline": "Someone is at work right now.",
+    "sub": "Find work, hire people and reach customers, around the corner or across the world.",
+    "atWork": "Working hours",
+    "offWork": "Off work",
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "show": "Show",
+    "hide": "Hide",
+    "country": "Country",
+    "countryPick": "Choose your country",
+    "countryHint": "Sets your currency. You can change it later.",
+    "wait": "One moment",
+    "newHere": "New here?",
+    "haveAccount": "Already have an account?"
+  },
+  "home": {
+    "title": "Find work that fits your day",
+    "placeholder": "A skill, a job or a city",
+    "search": "Search",
+    "where": "Where",
+    "anywhere": "Anywhere",
+    "remote": "Remote",
+    "near": "Near me",
+    "nearPlace": "Near {{place}}",
+    "results": "Posts",
+    "chosen": "The post you chose",
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} posts",
+    "failed": "The posts didn't load",
+    "none": "Nothing matches yet",
+    "noneNear": "There is no work posted near you right now. Remote work is open to you from anywhere.",
+    "noneBody": "Try fewer filters, or post what you need.",
+    "showAll": "Show all work"
+  },
+  "row": {
+    "remote": "Remote",
+    "orRemote": "or remote",
+    "payOpen": "Pay to be agreed"
+  },
+  "preview": {
+    "manage": "Manage this post",
+    "openSource": "Open the original",
+    "propose": "Send a proposal",
+    "contact": "Contact",
+    "save": "Save",
+    "saved": "Saved",
+    "skills": "Skills they need",
+    "youHave": "You have this",
+    "full": "Open the full post"
+  },
+  "hours": {
+    "title": "Shared working hours",
+    "poster": "the poster",
+    "now": "{{time}} for {{name}} now",
+    "line_one": "{{count}} shared working hour",
+    "line_other": "{{count}} shared working hours",
+    "none": "No shared working hours",
+    "same": "Same working day as you",
+    "keyBoth": "Both at work",
+    "keyMine": "You"
+  },
+  "people": {
+    "title": "Find the right person"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "home": {
+    "greeting": "నమస్తే, {{name}}",
+    "postOpportunity": "+ పోస్ట్ చేయండి",
+    "openDirectory": "వ్యాపారాలు & నిపుణులు",
+    "loadingFeed": "మీ ఫీడ్ లోడ్ అవుతోంది…",
+    "addCapabilities": "నా నైపుణ్యాలను జోడించండి",
+    "noOpportunities": "ఇంకా చూపించడానికి పోస్ట్‌లు లేవు — ప్రొఫైల్‌లను బ్రౌజ్ చేయడానికి బదులుగా వ్యాపారాలు & నిపుణులను చూడండి.",
+    "sectionForYou": "మీ కోసం",
+    "sectionExplore": "ఇంకా చూడండి",
+    "sectionNearYou": "మీ దగ్గర",
+    "sectionCommunity": "మీ సంఘం నుండి",
+    "sectionPublic": "బయటి నుండి షేర్ చేసినవి",
+    "seeAll": "అన్నీ {{count}} చూడండి",
+    "emptyBody": "మీకు సరిపోయేది ఇంకా ఏదీ పోస్ట్ కాలేదు. మీకు కావలసినది పోస్ట్ చేయండి, మీ సంఘంలోని వారు దానిని చూస్తారు.",
+    "emptyAction": "ఏదైనా పోస్ట్ చేయండి"
+  },
+  "enrichment": {
+    "sparseProfile": "మెరుగైన మ్యాచ్‌ల కోసం మీ నైపుణ్యాలను జోడించండి — మేము ఇంకా మీ ఫీడ్‌ను ఎక్కువగా వ్యక్తిగతీకరించలేకపోతున్నాము."
+  },
+  "card": {
+    "postedToday": "ఈరోజు పోస్ట్ చేయబడింది",
+    "postedYesterday": "నిన్న పోస్ట్ చేయబడింది",
+    "postedDaysAgo": "{{days}} రోజుల క్రితం పోస్ట్ చేయబడింది"
+  },
+  "businesses": {
+    "title": "వ్యాపారాలు & నిపుణులు",
+    "searchPlaceholder": "ఉదా. \"అమీర్‌పేట్ దగ్గర ప్లంబర్\"",
+    "search": "వెతకండి",
+    "chipCategory": "వర్గం: {{category}}",
+    "chipNear": "దగ్గర: {{locality}}",
+    "verifiedLabel": "బిజినెస్ వెరిఫైడ్",
+    "noExactMatch": "ఖచ్చితమైన సరిపోలిక కనుగొనబడలేదు.",
+    "postWhatYouNeed": "మీకు కావలసినది పోస్ట్ చేయండి",
+    "hint": "పేరు, వర్గం లేదా ప్రాంతం ద్వారా వెతకండి — లేదా వెతకండి నొక్కి బ్రౌజ్ చేయండి.",
+    "broadenRadius": "{{km}} కి.మీ.కు విస్తరించండి",
+    "broadenAdjacentCategories": "సమీప వర్గాలను చేర్చండి",
+    "broadenRemoveFilter": "ఒక ఫిల్టర్‌ను తీసివేయండి",
+    "broadenIncludeUnverified": "వెరిఫై చేయని ప్రొఫైల్‌లను చేర్చండి",
+    "tooManySearches": "చాలా శోధనలు — దయచేసి నెమ్మదించండి.",
+    "searchUnavailable": "శోధన తాత్కాలికంగా అందుబాటులో లేదు — బదులుగా ఇటీవల జోడించిన ప్రొఫైల్‌లను చూపుతున్నాము.",
+    "recentlyAdded": "ఇటీవల జోడించినది",
+    "filters": "ఫిల్టర్లు",
+    "filtersActive": "ఫిల్టర్లు ({{count}})",
+    "radius": "దూరం",
+    "radiusAny": "ఏ దూరమైనా",
+    "radiusKm": "{{km}} కి.మీ. లోపు",
+    "serviceMode": "సేవా మోడ్",
+    "serviceModeAny": "ఏదైనా",
+    "serviceModeOnSite": "నేరుగా, ఆ చోటుకు వచ్చి",
+    "serviceModeRemote": "ఆన్‌లైన్‌లో",
+    "serviceModeBoth": "నేరుగా లేదా ఆన్‌లైన్‌లో",
+    "availability": "అందుబాటు",
+    "availabilityAny": "ఏదైనా",
+    "availabilityNow": "ఇప్పుడు అందుబాటులో",
+    "availabilityThisWeek": "ఈ వారం",
+    "availabilityLater": "తర్వాత",
+    "verifiedOnly": "వెరిఫైడ్ మాత్రమే",
+    "sortBy": "క్రమం",
+    "sortRelevance": "సంబంధితత",
+    "sortDistance": "దూరం",
+    "sortFreshness": "కొత్తవి",
+    "sortVerifiedFirst": "వెరిఫైడ్ మొదట",
+    "skills": "నైపుణ్యాలు",
+    "skillsSearchPlaceholder": "నైపుణ్యాలను వెతకండి",
+    "clearFilters": "ఫిల్టర్లు తీసివేయండి",
+    "applyFilters": "అప్లై చేయండి",
+    "distanceAway": "{{km}} కి.మీ. దూరం",
+    "resultsCount": "{{count}} ఫలితాలు",
+    "resultsCount_one": "1 ఫలితం",
+    "resultsCount_other": "{{count}} ఫలితాలు"
+  },
+  "post": {
+    "title": "మీరు ఏమి పోస్ట్ చేయాలనుకుంటున్నారు?",
+    "listingTitle": "మీ ప్రొఫైల్",
+    "listingDesc": "ప్రజలు మిమ్మల్ని కనుగొనేలా మీ పని ప్రొఫైల్, బిజినెస్ సెటప్ లేదా అప్‌డేట్ చేయండి.",
+    "opportunityTitle": "ఒక పోస్ట్",
+    "opportunityDesc": "ఉద్యోగం, ప్రాజెక్ట్, లోకల్ సర్వీస్ అవసరం, శిక్షణ లేదా ఈవెంట్.",
+    "subtitle": "పోస్ట్ ఇప్పుడే ప్రజలకు చేరుతుంది. మీ ప్రొఫైల్‌తో ప్రజలు మిమ్మల్ని ఎప్పుడైనా కనుగొనగలరు."
+  },
+  "profiles": {
+    "similarTitle": "ఇలాంటి ప్రొఫైల్‌లు",
+    "matchingTitle": "దీనికి సరిపోయే ప్రొఫైల్‌లు",
+    "matchingHelp": "మీరు అడిగిన నైపుణ్యాలు ఇప్పటికే ఉన్న LetsConnect‌లోని వ్యక్తులు మరియు వ్యాపారాలు.",
+    "hasSkills": "{{skills}} వచ్చు",
+    "availableNow": "ఇప్పుడు అందుబాటులో ఉన్నారు",
+    "experience_one": "{{count}} సంవత్సరం అనుభవం",
+    "experience_other": "{{count}} సంవత్సరాల అనుభవం",
+    "kind": {
+      "business": "వ్యాపారం",
+      "professional": "ప్రొఫెషనల్"
+    }
+  },
+  "broaden": {
+    "radius": "{{km}} కి.మీ.కు విస్తరించండి",
+    "adjacent_categories": "సంబంధిత విభాగాలు కూడా చూపండి",
+    "remove_filter": "ఒక ఫిల్టర్ తీసివేయండి",
+    "include_unverified": "వెరిఫై కాని ప్రొఫైల్‌లు కూడా చూపండి"
+  }
+}

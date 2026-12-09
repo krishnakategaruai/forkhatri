@@ -1,0 +1,149 @@
+{
+  "report": {
+    "button": "Report",
+    "title": "What's wrong?",
+    "evidencePlaceholder": "Anything that helps us check (optional)",
+    "submit": "Send report",
+    "received": "Thanks — our team will review this. The other person won't know who reported it.",
+    "grievance": "Need to escalate? Write to grievance@forkhatri.example — we reply within 7 days.",
+    "block": "Also block this member",
+    "blocked": "Blocked. You won't see each other's requests."
+  },
+  "reason": {
+    "asked_for_money": "Asked me for money (fee, deposit or kit)",
+    "scam": "Scam or asked for advance payment",
+    "fake": "Fake or misleading",
+    "impersonation": "Pretending to be someone else",
+    "harassment": "Harassment or abuse",
+    "discrimination": "Discrimination",
+    "spam": "Spam",
+    "stale": "Out of date or wrong",
+    "privacy": "Privacy violation",
+    "other": "Something else"
+  },
+  "primaryReason": {
+    "scam": "Scam or advance payment",
+    "fake": "Fake or misleading",
+    "impersonation": "Impersonation",
+    "harassment": "Harassment",
+    "discrimination": "Discrimination",
+    "spam": "Spam",
+    "stale": "Out of date",
+    "privacy": "Privacy",
+    "other": "Other",
+    "advance_payment": "Mentions advance payment or fees",
+    "prohibited_content": "Prohibited wording",
+    "spam_pattern": "Looks like spam",
+    "retaliation": "Retaliatory review",
+    "asked_for_money": "Asked a job seeker for money"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "source": {
+    "report": "Member report",
+    "auto_flag": "Automated flag",
+    "review_dispute": "Review dispute"
+  },
+  "objectKind": {
+    "listing": "Profile",
+    "opportunity": "Post",
+    "enquiry": "Request",
+    "partnership": "Business partnership request",
+    "review": "Review"
+  },
+  "action": {
+    "limit": "Limit distribution",
+    "remove": "Remove / hide",
+    "restore": "Restore",
+    "request_verification": "Request verification",
+    "suspend": "Suspend account",
+    "dismiss": "Dismiss"
+  },
+  "reasonCode": {
+    "scam_confirmed": "Confirmed scam or advance-payment request",
+    "fake_listing": "Fake or misleading information",
+    "impersonation": "Impersonation",
+    "harassment": "Harassment or abuse",
+    "discrimination": "Discrimination",
+    "spam": "Spam",
+    "stale_info": "Out-of-date information",
+    "privacy_violation": "Privacy violation",
+    "policy_other": "Another policy breach",
+    "no_violation": "No violation found",
+    "appeal_evidence_accepted": "Appeal evidence accepted"
+  },
+  "queue": {
+    "title": "Moderation queue",
+    "empty": "Nothing waiting for review.",
+    "overdue": "Past target time",
+    "due": "Due {{date}}",
+    "reporters": "{{n}} reports",
+    "priorCases": "{{n}} earlier cases",
+    "caseState": {
+      "open": "Case opened",
+      "in_review": "Under review",
+      "escalated": "Escalated",
+      "dismissed": "Dismissed",
+      "actioned": "Action taken"
+    },
+    "openObject": "Open item",
+    "distributionLimited": "Limited pending review",
+    "evidence": "Evidence",
+    "chooseReason": "Choose a reason code",
+    "durationLabel": "Suspension length (days)",
+    "apply": "Apply",
+    "appealsTitle": "Appeals",
+    "appealsEmpty": "No open appeals.",
+    "uphold": "Uphold decision",
+    "overturn": "Overturn and restore",
+    "notOperator": "This queue is only for operators with moderation permission.",
+    "subtitle": "Most urgent first. Every decision needs a reason code; appeals sit beside the cases.",
+    "casesTitle": "Cases",
+    "decisionLabel": "Decision",
+    "reasonLabel": "Reason",
+    "appealAgainst": "Appeal against: {{action}}"
+  },
+  "outcomes": {
+    "title": "Moderation outcomes",
+    "empty": "No decisions on your content",
+    "process": "You can appeal a decision once, within 15 days. A different operator reviews appeals where possible, usually within 7 days.",
+    "decidedOn": "Decided {{date}}",
+    "appealBy": "by {{date}}",
+    "appeal": "Appeal",
+    "appealPlaceholder": "Explain why this decision should change (up to 1000 characters)",
+    "evidenceLabel": "Add evidence (optional, up to 5 MB)",
+    "windowClosed": "The appeal window has closed.",
+    "appealState": {
+      "open": "Appeal under review",
+      "upheld": "Appeal not accepted — decision stands",
+      "overturned": "Appeal accepted — restored",
+      "delayed": "Appeal delayed — escalated"
+    },
+    "purpose": "Every decision on your content, with its reason and how to appeal.",
+    "emptyBody": "Nothing has been limited or removed. If that changes, it will be listed here with the reason.",
+    "grievanceTitle": "Help & grievance"
+  },
+  "paidOnTime": {
+    "title": "Paid on time?",
+    "thanks": "Thank you",
+    "answered": "You've answered this",
+    "thanksBody": "Your answer is private. The person who paid never sees it; others see only the total, once three people have answered.",
+    "paidBy": "Paid by {{name}}",
+    "yes": "Yes, on time",
+    "no": "No",
+    "private": "Only you see your answer. Others see just the total, once three people have answered.",
+    "notAvailable": "This question isn't available."
+  },
+  "restrictions": {
+    "title": "Restrictions",
+    "purpose": "What LetsConnect has limited on your posts or profile, why, and how to appeal.",
+    "none": "Nothing of yours is restricted.",
+    "reason": "Why: {{reason}}",
+    "appealSent": "Your appeal is with our team. We'll tell you the outcome here.",
+    "hubHint": "What's limited, why, and how to appeal"
+  }
+}

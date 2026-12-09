@@ -1,0 +1,36 @@
+{
+  "badge": {
+    "responds_fast": {
+      "label": "Responds fast",
+      "description": "Usually replies within 2 hours, over at least 5 requests"
+    },
+    "reliable": {
+      "label": "Reliable",
+      "description": "9 in 10 people who worked with them recommend them, over at least 5 reviews"
+    },
+    "rising": {
+      "label": "Rising",
+      "description": "New on LetsConnect and already recommended by 3 or more people"
+    },
+    "top_recommended": {
+      "label": "Top recommended",
+      "description": "Recommended by 95% of at least 20 reviewers"
+    },
+    "verified_business": {
+      "label": "Verified business owner",
+      "description": "Runs a business whose documents LetsConnect has checked"
+    },
+    "repeat_hires": {
+      "label": "Repeat hires",
+      "description": "At least 3 people came back to work with them again"
+    }
+  },
+  "paidOnTime": {
+    "label": "Paid on time: {yes} of {total}",
+    "question": "Were you paid on time for {title}?",
+    "error": {
+      "notFound": "This question isn't available.",
+      "alreadyAnswered": "You've already answered this."
+    }
+  }
+}

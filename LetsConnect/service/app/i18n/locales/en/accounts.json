@@ -1,0 +1,10 @@
+{
+  "error": {
+    "emailTaken": "An account with this email already exists. Sign in instead.",
+    "wrongCredentials": "That email and password don't match.",
+    "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
+    "currencyUnknown": "Choose one of these currencies: {currencies}.",
+    "timezoneUnknown": "That time zone isn't recognised.",
+    "wrongOrigin": "This request came from another website, so it was refused."
+  }
+}

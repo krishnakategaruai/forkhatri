@@ -1,0 +1,61 @@
+{
+  "title": "गतिविधि",
+  "empty": "अभी यहाँ कुछ नहीं है — आपके LetsConnect का उपयोग करते ही सहेजे और पोस्ट किए गए आइटम यहाँ दिखेंगे।",
+  "groupSaved": "सहेजा गया",
+  "groupPosted": "पोस्ट किया गया",
+  "groupRecentlyViewed": "हाल ही में देखा गया",
+  "groupShared": "शेयर किया गया",
+  "groupCompleted": "पूर्ण",
+  "groupResponded": "जवाब दिया गया",
+  "groupToReview": "समीक्षा करें",
+  "groupPartnerships": "बिज़नेस पार्टनरशिप",
+  "untitled": "बातचीत",
+  "status": {
+    "listing": {
+      "draft": "ड्राफ्ट",
+      "submitted": "सबमिट किया गया",
+      "active_unverified": "सक्रिय",
+      "active_verified": "सक्रिय, वेरिफ़ाइड",
+      "suspended": "निलंबित",
+      "archived": "संग्रहीत"
+    },
+    "opportunity": {
+      "draft": "ड्राफ्ट",
+      "pending_review": "समीक्षा में",
+      "active": "खुली",
+      "paused": "रुका हुआ",
+      "stale": "हाल में अपडेट नहीं",
+      "expired": "समाप्त",
+      "closed": "बंद",
+      "removed": "हटाया गया"
+    },
+    "enquiry": {
+      "open": "खुला",
+      "awaiting_response": "जवाब की प्रतीक्षा",
+      "in_progress": "प्रगति में",
+      "resolved": "सुलझाया गया",
+      "closed": "बंद",
+      "withdrawn": "वापस लिया गया",
+      "restricted": "प्रतिबंधित"
+    },
+    "partnership": {
+      "draft": "ड्राफ्ट",
+      "pending": "लंबित",
+      "accepted": "स्वीकृत",
+      "declined": "अस्वीकृत",
+      "withdrawn": "वापस लिया गया",
+      "restricted": "प्रतिबंधित",
+      "closed": "बंद",
+      "open": "खुला"
+    }
+  },
+  "emptyBody": "आप जो सहेजते, पोस्ट करते, जवाब देते या पूरा करते हैं, वह यहाँ जमा होगा।",
+  "purpose": "आपने जो सेव किया, पोस्ट किया, जवाब दिया और पूरा किया।",
+  "all": "सब",
+  "kind": {
+    "listing": "प्रोफ़ाइल",
+    "opportunity": "पोस्ट",
+    "enquiry": "रिक्वेस्ट",
+    "partnership": "बिज़नेस पार्टनरशिप"
+  }
+}

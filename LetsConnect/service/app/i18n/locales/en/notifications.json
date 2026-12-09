@@ -1,0 +1,207 @@
+{
+  "strongMatch": {
+    "title": "New match: {title}",
+    "body": "This post matches your skills."
+  },
+  "moderationOutcome": {
+    "title": "A moderation decision about your content",
+    "body": "Outcome: {action}. Reason: {reason}. You can appeal once within 15 days from Profile → My moderation outcomes. Grievances: {contact}"
+  },
+  "appealDecided": {
+    "title": "Your appeal has been decided",
+    "body": "Your appeal was {decision}. Grievances: {contact}"
+  },
+  "appealDelayed": {
+    "title": "Your appeal is taking longer than planned",
+    "body": "It has been escalated and you'll hear back soon. Grievances: {contact}"
+  },
+  "verificationReminder": {
+    "title": "Reconfirm verification: {name}",
+    "body": "Your verification expires in a month. Submit a current document to keep your verified label."
+  },
+  "digest": {
+    "title": "{count} new posts for you",
+    "body": "Open LetsConnect to see today's new posts."
+  },
+  "reviewInvite": {
+    "title": "How did it go? Leave a review",
+    "body": "You can recommend them within 30 days. Reviews on LetsConnect come only from real interactions."
+  },
+  "partnershipReceived": {
+    "title": "New partnership request from {name}",
+    "body": "Open it to see what they need and offer, then accept or decline."
+  },
+  "partnershipUpdated": {
+    "title": "Partnership request {state}",
+    "body": "Open the request to see what happens next."
+  },
+  "reviewDisputeOutcome": {
+    "title": "A disputed review has been decided",
+    "body": "Outcome: {outcome}. Reason: {reason}. Grievances: {contact}"
+  },
+  "reviewAutoHidden": {
+    "title": "Your review was hidden",
+    "body": "The conversation it was about was removed by moderation, so your review is hidden too. Grievances: {contact}"
+  },
+  "promotionActive": {
+    "title": "Your promotion is live",
+    "body": "Sponsored until {date}. Eligibility, verification and organic ranking are unchanged."
+  },
+  "paymentFailed": {
+    "title": "Payment didn't go through",
+    "body": "Your promotion order is saved for 24 hours. Retry from the promotion page."
+  },
+  "promotionPaused": {
+    "title": "Promotion paused and credited",
+    "body": "The promoted item is no longer active, so the promotion stopped. Unused time credited: {amount}."
+  },
+  "promotionRejected": {
+    "title": "Promotion rejected",
+    "body": "Reason: {reason}. A full refund has been requested. Grievances: support@letsconnect.example"
+  },
+  "entitlementActive": {
+    "title": "Business Workspace is active",
+    "body": "Your plan runs to {date}. Team roles and campaigns are unlocked. Verification, reputation and ranking are never part of a plan."
+  },
+  "entitlementRenewalReminder": {
+    "title": "Your plan renews on {date}",
+    "body": "Nothing is charged automatically — we will ask you to complete the payment. Cancel any time before then from your workspace."
+  },
+  "entitlementRenewalDue": {
+    "title": "Renewal payment due",
+    "body": "Complete the renewal payment by {date} to keep team roles and campaigns. Your data stays either way."
+  },
+  "entitlementPaused": {
+    "title": "Business Workspace paused",
+    "body": "Reason: {reason}. Team roles and campaigns are locked; all your data is kept and returns the moment the plan is active again."
+  },
+  "entitlementEnded": {
+    "title": "Business Workspace ended",
+    "body": "Your plan ran to {date} and was not renewed, as you asked. All your data is kept."
+  },
+  "workspaceInvite": {
+    "title": "You have been invited to {business}",
+    "body": "Role: {role}. Open your profile to accept or decline. The invite expires in 30 days."
+  },
+  "workspaceRoleRevoked": {
+    "title": "Your role at {business} was removed",
+    "body": "You no longer act for this business on LetsConnect. Your own LetsConnect account is unaffected."
+  },
+  "workspaceRoleChanged": {
+    "title": "Your role at {business} changed",
+    "body": "You are now {role}."
+  },
+  "campaignActive": {
+    "title": "Your campaign is live",
+    "body": "Every item runs as a labelled Sponsored promotion until {date}. Organic ranking is unchanged."
+  },
+  "campaignCompleted": {
+    "title": "Campaign finished",
+    "body": "{name} has ended. Its report stays available."
+  },
+  "contractProposed": {
+    "title": "Contract sent: {title}",
+    "body": "{name} sent you a contract for {amount}. Review it and accept to start."
+  },
+  "contractAccepted": {
+    "title": "Contract accepted: {title}",
+    "body": "{name} accepted the contract. Pay the first stage in advance to begin."
+  },
+  "contractCancelled": {
+    "title": "Contract cancelled: {title}",
+    "body": "{name} cancelled this contract. Any advance payment is refunded."
+  },
+  "contractCompleted": {
+    "title": "Contract completed: {title}",
+    "body": "Every stage is released. You can now leave a review."
+  },
+  "contractDisputed": {
+    "title": "Dispute opened: {title}",
+    "body": "{name} opened a dispute. Advance payments stay with LetsConnect until a moderator records the outcome."
+  },
+  "disputeResolved": {
+    "title": "Dispute resolved: {title}",
+    "body": "Outcome: {outcome}."
+  },
+  "milestoneFunded": {
+    "title": "Stage paid in advance: {milestone}",
+    "body": "{amount} is paid in advance and kept safe by LetsConnect. You can start the work."
+  },
+  "milestoneSubmitted": {
+    "title": "Work sent: {milestone}",
+    "body": "{name} submitted this stage. Approve it or send it back with a note; it releases on its own after 14 days."
+  },
+  "milestoneReleased": {
+    "title": "Payment released: {milestone}",
+    "body": "{amount} has been released to you."
+  },
+  "milestoneRejected": {
+    "title": "Sent back: {milestone}",
+    "body": "{name} sent this stage back: {note}"
+  },
+  "timesheetSubmitted": {
+    "title": "Timesheet submitted: {week}",
+    "body": "{name} submitted {hours} hours. Approve to pay {amount}."
+  },
+  "timesheetPaid": {
+    "title": "Timesheet paid: {week}",
+    "body": "{amount} for {hours} hours has been released to you."
+  },
+  "timesheetRejected": {
+    "title": "Timesheet sent back: {week}",
+    "body": "{name} sent this timesheet back: {note}"
+  },
+  "savedSearchMatch": {
+    "title": "{count} new for your saved search \"{name}\"",
+    "body": "New posts match a search you saved. Open LetsConnect to see them."
+  },
+  "opportunityPausedSeekerCharge": {
+    "title": "Your post was paused",
+    "body": "Two members reported being asked for money to apply. LetsConnect never allows a fee, deposit or kit charge for applicants. Our team is reviewing it; you can appeal from Profile → My moderation outcomes. Grievances: {contact}"
+  },
+  "applicantHired": {
+    "title": "You're hired: {title}",
+    "body": "The person who posted accepted your application. Open the conversation to see their contact details and next steps."
+  },
+  "applicantDeclined": {
+    "title": "Update on your application: {title}",
+    "body": "The person who posted has chosen other applicants this time. Keep going: there are similar posts on LetsConnect."
+  },
+  "precallContact": {
+    "title_call": "{name} called about your {job} job",
+    "title_whatsapp": "{name} messaged you on WhatsApp about your {job} job",
+    "body": "{name} is on your applicants list. Open the post to see their profile."
+  },
+  "applicantShortlisted": {
+    "title": "Shortlisted: {title}",
+    "body": "{poster} shortlisted your application and may call you. Keep your phone handy."
+  },
+  "opportunityExpired": {
+    "title": "Your post expired: {title}",
+    "body": "Its last date has passed, so it no longer shows in Discover or takes applications. Renew it to bring it back."
+  },
+  "applicantPostClosed": {
+    "title": "Update on {title}",
+    "body": "This post has closed, so your application won't go further this time. It isn't a judgement of you. There are similar posts on LetsConnect."
+  },
+  "applicantPostFilled": {
+    "title": "Update on {title}",
+    "body": "All the openings for this post have been filled, so your application won't go further this time. It isn't a judgement of you. There are similar posts on LetsConnect."
+  },
+  "applicantsWaiting": {
+    "title": "People are waiting for your answer: {title}",
+    "body": "Waiting more than a week without an answer: {count}. Shortlist, hire or decline; declining takes one tap and they're told politely."
+  },
+  "paidOnTimeAsk": {
+    "title": "Were you paid on time? {title}",
+    "body": "One question, Yes or No. The person who paid never sees your answer; others see only the total once three people have answered."
+  },
+  "councilCredentialExpired": {
+    "title": "Your {council} registration needs a fresh check",
+    "body": "It was checked more than a year ago, so your profile no longer says \"Registered\". Ask for a new check from your profile."
+  },
+  "promotionCancelledProfession": {
+    "title": "Your promotion was stopped",
+    "body": "Your profession's council does not allow advertising, so profiles like yours can't be promoted on LetsConnect. Our team will refund any amount paid."
+  }
+}

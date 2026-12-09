@@ -1,0 +1,123 @@
+{
+  "title": "గోప్యత",
+  "controlsTitle": "ఎవరు ఏమి చూస్తారు",
+  "control": {
+    "discoverable": "నన్ను శోధనలో చూపించండి",
+    "discoverableHelp": "ఆఫ్ చేస్తే మీ ప్రొఫైల్‌లు వ్యాపారాలు & నిపుణులులో కనిపించవు; నేరుగా లింక్‌లు పనిచేస్తాయి.",
+    "capabilityVisible": "నా నైపుణ్యాలు చూపించు",
+    "capabilityVisibleHelp": "మీరు అందించే నైపుణ్యాలు లేదా సర్వీసులు ఎవరైనా చూడవచ్చు.",
+    "seekingVisible": "నేను వెతుకుతున్నానని చూపించండి",
+    "seekingVisibleHelp": "డిఫాల్ట్‌గా ఆఫ్. ఆన్ చేస్తే, మీరు పని లేదా వినియోగదారుల కోసం సిద్ధంగా ఉన్నారని ఇతరులు చూడగలరు.",
+    "contactDisclosure": "సంప్రదింపు వివరాలు",
+    "contactDisclosureHelp": "మీ ఫోన్ లేదా ఇతర సంప్రదింపు మార్గాలు ఇతరులకు ఎప్పుడు చూపించాలో ఎంచుకోండి.",
+    "notificationsEnabled": "నోటిఫికేషన్‌లు",
+    "notificationsEnabledHelp": "బలమైన మ్యాచ్‌లు మరియు మీకు సంబంధించిన అప్‌డేట్‌లపై యాప్‌లో అలర్ట్‌లు.",
+    "commercialComms": "ప్రచార సందేశాలు",
+    "commercialCommsHelp": "డిఫాల్ట్‌గా ఆఫ్. ఆన్ చేస్తే ప్రమోషన్‌లు, ప్లాన్‌లు, ఆఫర్ల గురించి చెప్పవచ్చు.",
+    "behavioralAnalytics": "వినియోగ విశ్లేషణ",
+    "behavioralAnalyticsHelp": "మీ పేరు లేకుండా, మీరు యాప్‌ను ఎలా వాడుతున్నారో LetsConnect నమోదు చేసి దాన్ని మెరుగుపరచడానికి అనుమతించండి. ఆఫ్‌లో ఉన్నప్పుడు ఏదీ నమోదు కాదు.",
+    "digestEnabled": "రోజువారీ సారాంశం",
+    "digestEnabledHelp": "మీకు సరిపోయే కొత్త పోస్ట్‌ల గురించి రోజుకు ఒక సందేశం.",
+    "personalised": "మీ కోసం ఎంచుకున్న పోస్ట్‌లు",
+    "personalisedHelp": "మీరు సేవ్ చేసేవి, అప్లై చేసేవి, దాచేవాటి నుండి LetsConnect నేర్చుకుని మంచి పోస్ట్‌లు ముందుగా చూపిస్తుంది. ఆఫ్ చేస్తే ఏమీ నేర్చుకోదు, నేర్చుకున్నది తొలగిపోతుంది."
+  },
+  "contactOption": {
+    "public": "ఎప్పుడూ కనిపిస్తుంది",
+    "after_accept": "నేను రిక్వెస్ట్ ఆమోదించాక",
+    "hidden": "ఎప్పుడూ చూపించవద్దు"
+  },
+  "analyticsTitle": "విశ్లేషణ",
+  "dataRights": {
+    "title": "మీ డేటా",
+    "export": "నా డేటాను డౌన్‌లోడ్ చేయండి",
+    "delete": "నా ఖాతాను తొలగించండి",
+    "confirmDelete": "అవును, నా ఖాతాను తొలగించండి",
+    "deleteWarning": "ఇది LetsConnect‌లో ప్రతిచోటా మీ ప్రొఫైల్‌ను అనామకంగా చేస్తుంది. మీ ప్రొఫైల్‌లు, రిక్వెస్ట్‌లు, సమీక్షలు ఉంచబడతాయి కానీ ఇక మీ పేరు చూపవు.",
+    "exportReady": "మీ డేటా సిద్ధంగా ఉంది — చూడటానికి నొక్కండి",
+    "blocked": "యాక్టివ్ చెల్లింపు ఆర్డర్ పూర్తయ్యే వరకు తొలగింపు నిలిపివేయబడింది.",
+    "done": "మీ ఖాతా అనామకం చేయబడింది.",
+    "exportHint": "LetsConnect వద్ద మీ గురించి ఉన్న ప్రతిదాని కాపీ.",
+    "deleteHint": "Permanently deletes everything LetsConnect holds about you. Your LetsConnect account stays.",
+    "historyTitle": "డేటా రిక్వెస్ట్‌లు"
+  },
+  "requestKind": {
+    "export": "డేటా ఎగుమతి",
+    "delete": "ఖాతా తొలగింపు",
+    "withdraw": "సమ్మతి ఉపసంహరించబడింది",
+    "correct": "సవరణ"
+  },
+  "requestState": {
+    "received": "అందింది",
+    "in_progress": "కొనసాగుతోంది",
+    "ready": "సిద్ధంగా ఉంది",
+    "completed": "పూర్తయింది",
+    "failed": "విఫలమైంది",
+    "blocked": "నిలిపివేయబడింది"
+  },
+  "preferences": {
+    "title": "తెలుసుకున్న ప్రాధాన్యతలు",
+    "confirm": "అవును, దీన్ని ఉపయోగించండి",
+    "decline": "కాదు, ఇది కాదు",
+    "remove": "తొలగించండి",
+    "active": "వర్తింపజేయబడింది",
+    "key": {
+      "max_distance_km": "సమీప పోస్ట్‌లను చూపించండి"
+    },
+    "help": "మీరు ఉపయోగించే విధానం నుంచి LetsConnect ఇవి గమనించింది. సరైనవి నిర్ధారించండి."
+  },
+  "delete": {
+    "blocked": "మీ ఖాతాను ఇంకా తొలగించలేము: ముందు తెరిచి ఉన్న రిక్వెస్ట్‌లు, ఒప్పందాలు పూర్తి చేయండి లేదా మూసివేయండి.",
+    "done": "మీ ఖాతా తొలగింపుకు షెడ్యూల్ అయింది. పూర్తయినప్పుడు మేము నిర్ధారిస్తాం."
+  },
+  "purpose": "ఎవరు ఏమి చూస్తారు, మీ డేటా, మీ ఎంపికలు.",
+  "controlsHelp": "ఇతరులు మీ గురించి ఏమి చూడగలరు.",
+  "analyticsHelp": "LetsConnect మెరుగుపడటానికి ఏమి రికార్డ్ చేస్తుంది.",
+  "learned": {
+    "title": "LetsConnect మీ గురించి ఏమి నేర్చుకుంది",
+    "purpose": "మీకు ముందుగా ఏ పోస్ట్‌లు కనిపించాలో వీటితోనే నిర్ణయిస్తాం. సరికానిది ఏదైనా తీసేయండి.",
+    "hubHint": "మీరు సేవ్ చేసినవి, అప్లై చేసినవాటి నుండి నేర్చుకున్నవి. ఏదైనా తీసేయవచ్చు.",
+    "removeOne": "“{{label}}” తీసేయండి",
+    "removed": "“{{label}}” తీసేశాం.",
+    "reset": "అన్నీ రీసెట్ చేయండి",
+    "resetConfirm": "LetsConnect మీ గురించి నేర్చుకున్నదంతా మర్చిపోవాలా? మీరు సేవ్ చేసిన పోస్ట్‌లు, అప్లికేషన్‌లు అలాగే ఉంటాయి.",
+    "resetYes": "అవును, అన్నీ రీసెట్ చేయండి",
+    "resetDone": "అయిపోయింది. LetsConnect మళ్లీ మొదటి నుండి నేర్చుకుంటుంది.",
+    "note": "LetsConnect‌లో మీరు చేసినవి మాత్రమే వాడుతాం: మీరు సేవ్ చేసిన, అప్లై చేసిన లేదా దాచిన పోస్ట్‌లు. పోస్ట్ ఎవరు చేశారన్నది ఎప్పుడూ వాడం.",
+    "emptyTitle": "ఇంకా ఏమీ నేర్చుకోలేదు",
+    "emptyBody": "మీరు సేవ్ చేసినవి, అప్లై చేసినవాటి నుండి LetsConnect నేర్చుకుంటుంది.",
+    "offTitle": "మీ కోసం ఎంచుకున్న పోస్ట్‌లు ఆఫ్‌లో ఉన్నాయి",
+    "offBody": "గోప్యతలో “మీ కోసం ఎంచుకున్న పోస్ట్‌లు”, “వినియోగ విశ్లేషణ” రెండూ ఆన్‌లో ఉన్నప్పుడే LetsConnect నేర్చుకుంటుంది. ఇప్పుడు ఏదీ నేర్చుకోవడం లేదు, వాడటం లేదు.",
+    "turnOn": "గోప్యతలో ఆన్ చేయండి",
+    "privacyLink": "LetsConnect మీ గురించి ఏమి నేర్చుకుందో చూడండి",
+    "likesTitle": "మీకు నచ్చేవి",
+    "avoidsTitle": "మీరు తక్కువగా చూడాలనుకునేవి",
+    "fromApplied": "మీరు అప్లై చేసిన పోస్ట్‌ల నుండి",
+    "fromSaved": "మీరు సేవ్ చేసిన లేదా “ఇలాంటివి ఇంకా” అన్న పోస్ట్‌ల నుండి",
+    "fromHidden": "ఆసక్తి లేదని చెప్పిన పోస్ట్‌ల నుండి"
+  },
+  "eraseData": {
+    "title": "Delete my data in LetsConnect",
+    "intro": "This permanently removes everything LetsConnect holds about you. It cannot be undone. Your LetsConnect account and your data in other LetsConnect modules stay.",
+    "deletedHeading": "What will be deleted",
+    "deletedList": [
+      "Your profile, business details, photos and uploaded files",
+      "Your listings, job posts and saved searches",
+      "Your requests, quotes, messages and reviews",
+      "Your campaigns, team access, tokens and webhooks",
+      "Your notifications, preferences and what LetsConnect learned about you"
+    ],
+    "retainedHeading": "What is kept, and why",
+    "retainedList": [
+      "Payment and tax records, if you paid anything (the law requires it). Only an anonymous id, amount and date remain.",
+      "A bare record that a report or ban happened, with no name or text, so removed members cannot return and harm others.",
+      "Security logs for the minimum legal period, with your id replaced."
+    ],
+    "otherPeople": "People you dealt with keep their own copies, shown as Deleted member.",
+    "typePrompt": "Type DELETE to confirm",
+    "typePlaceholder": "DELETE",
+    "button": "Delete my data in LetsConnect",
+    "working": "Deleting...",
+    "doneTitle": "Your LetsConnect data is deleted",
+    "doneBody": "Everything LetsConnect held about you has been removed. You can start again later as a new member. Taking you to LetsConnect."
+  }
+}

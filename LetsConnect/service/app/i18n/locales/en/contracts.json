@@ -1,0 +1,50 @@
+{
+  "error": {
+    "contractNotFound": "Contract not found.",
+    "enquiryNotFound": "Request not found.",
+    "enquiryNotAccepted": "A contract can only be created from a request the professional has accepted.",
+    "notClient": "Only the client of this contract can do this.",
+    "notProvider": "Only the professional on this contract can do this.",
+    "notParty": "Only the two parties of this contract can do this.",
+    "duplicateContract": "This request already has a live contract.",
+    "invalidTransition": "This action isn't possible in the contract's current state.",
+    "draftOnly": "Stages can only be changed while the contract is a draft.",
+    "hourlyNoManualMilestones": "An hourly contract is paid from approved timesheets, not from manually added stages.",
+    "hourlyRateRequired": "An hourly contract needs an hourly rate and a weekly hours cap.",
+    "hourlyOnly": "Timesheets belong to hourly contracts.",
+    "milestonesRequired": "Add at least one stage before sending the contract.",
+    "milestonesMustSumToTotal": "Stages must add up to the contract total ({total}).",
+    "milestoneNotFound": "Stage not found.",
+    "milestoneNotFundable": "This stage can't be paid in advance right now.",
+    "milestoneNotFunded": "This stage has to be paid in advance before work is sent.",
+    "milestoneNotSubmitted": "This stage hasn't been submitted for approval.",
+    "paymentUnavailable": "Payment service is unavailable right now. Please try again later.",
+    "heldFundsClientOnly": "Advance payments are still on this contract. Only the client can cancel it; you can open a dispute instead.",
+    "submittedBlocksCancel": "Approve or send back the submitted stages before cancelling.",
+    "notCompletable": "Every advance-paid stage has to be released or refunded before the contract can be completed.",
+    "weekStartNotMonday": "Week start must be a Monday.",
+    "weekInFuture": "You can't submit hours for a week that hasn't started.",
+    "weeklyCapExceeded": "Hours exceed this contract's weekly cap of {cap}.",
+    "timesheetDuplicateWeek": "A timesheet for this week already exists.",
+    "timesheetNotFound": "Timesheet not found.",
+    "timesheetNotSubmitted": "This timesheet isn't awaiting approval.",
+    "budgetExceeded": "This would exceed the contract's budget of {total}.",
+    "disputeNotFound": "Dispute not found.",
+    "disputeAlreadyOpen": "A dispute is already open on this contract.",
+    "moderationPermissionRequired": "Moderation permission required.",
+    "devOnly": "Not available."
+  },
+  "label": {
+    "otherParty": "The other party",
+    "weekOf": "Week of {week}",
+    "outcome": {
+      "resolved_client": "resolved in the client's favour, advance payments refunded",
+      "resolved_provider": "resolved in the professional's favour, advance payments released",
+      "closed": "closed without a change, the contract continues"
+    },
+    "paymentNotice": {
+      "sandbox": "Test mode: payments on this contract go through a sandbox and no real money moves.",
+      "live": "The client pays each stage in advance and LetsConnect keeps it safe. It is released to the professional when the client approves the work, or automatically 14 days after the work is sent."
+    }
+  }
+}

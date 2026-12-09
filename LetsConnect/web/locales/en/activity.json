@@ -1,0 +1,61 @@
+{
+  "title": "Activity",
+  "empty": "Nothing here yet — saved and posted items will show up as you use LetsConnect.",
+  "groupSaved": "Saved",
+  "groupPosted": "Posted",
+  "groupRecentlyViewed": "Recently viewed",
+  "groupShared": "Shared",
+  "groupCompleted": "Completed",
+  "groupResponded": "Responded",
+  "groupToReview": "To review",
+  "groupPartnerships": "Business partnerships",
+  "untitled": "Interaction",
+  "status": {
+    "listing": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "active_unverified": "Active",
+      "active_verified": "Active, verified",
+      "suspended": "Suspended",
+      "archived": "Archived"
+    },
+    "opportunity": {
+      "draft": "Draft",
+      "pending_review": "Under review",
+      "active": "Open",
+      "paused": "Paused",
+      "stale": "No recent update",
+      "expired": "Expired",
+      "closed": "Closed",
+      "removed": "Removed"
+    },
+    "enquiry": {
+      "open": "Open",
+      "awaiting_response": "Awaiting response",
+      "in_progress": "In progress",
+      "resolved": "Resolved",
+      "closed": "Closed",
+      "withdrawn": "Withdrawn",
+      "restricted": "Restricted"
+    },
+    "partnership": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "restricted": "Restricted",
+      "closed": "Closed",
+      "open": "Open"
+    }
+  },
+  "emptyBody": "Things you save, post, respond to or complete will collect here.",
+  "purpose": "What you saved, posted, responded to and finished.",
+  "all": "All",
+  "kind": {
+    "listing": "Profile",
+    "opportunity": "Post",
+    "enquiry": "Request",
+    "partnership": "Business partnership"
+  }
+}

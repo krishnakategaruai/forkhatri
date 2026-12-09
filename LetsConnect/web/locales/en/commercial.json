@@ -1,0 +1,159 @@
+{
+  "action": {
+    "boost": "Promote"
+  },
+  "why": {
+    "sponsored": "Sponsored: the person who posted paid for extra reach among people this already fits. It did not change why it matches you."
+  },
+  "boost": {
+    "title": "Promote {{name}}",
+    "subtitle": "Show this to more of the people it already fits. Pick how long, see the full price, pay once.",
+    "duration": "How long",
+    "durationHint": "Longer packs cost less per day. Nothing renews by itself.",
+    "days": "{{n}} days",
+    "inclTax": "{{amount}} incl. GST",
+    "inclTaxShort": "incl. GST",
+    "audience": "Narrow the audience (optional)",
+    "audienceHelp": "A promotion shows this to more of the people it already fits. It never changes who is eligible or your organic position.",
+    "onlyLocality": "Only in {{locality}}",
+    "onlyCategory": "Only for {{category}}",
+    "chooseDuration": "Choose how long to see the full price.",
+    "custom": "Custom",
+    "customRange": "{{min}} to {{max}} days",
+    "customDays": "How many days",
+    "customHelp": "Priced per day at the rate of the closest pack, so a longer promotion never costs more per day.",
+    "customProduct": "Custom promotion, {{n}} days"
+  },
+  "disclosure": {
+    "title": "Your order",
+    "termsTitle": "What you should know",
+    "termsHint": "The full terms, in plain words, before you pay.",
+    "product": "Product",
+    "price": "Price",
+    "tax": "GST",
+    "credit": "Credit applied",
+    "total": "You pay",
+    "starts": "Starts",
+    "startsOnPayment": "As soon as payment succeeds",
+    "ends": "Ends",
+    "changes": "What changes",
+    "changesText": "More impressions within the eligible audience, and the label “Sponsored” everywhere it appears.",
+    "doesNot": "What doesn't change",
+    "doesNotText": "Eligibility, safety checks, verification, reputation, organic ranking and relevance explanations.",
+    "renewal": "Renewal",
+    "renewalText": "None. One-time purchase, no auto-renew.",
+    "refund": "Cancel and refund",
+    "refundText": "Cancel before paying at no cost. Cancel while it runs for a pro-rata credit. If the promoted item is suspended or stops being active, unused time is credited automatically. A promotion rejected for safety is refunded in full.",
+    "receipt": "Receipt",
+    "receiptText": "Kept with this promotion's history, with the payment reference and GST line.",
+    "confirmPay": "Confirm and pay {{amount}}",
+    "confirmPayPlain": "Confirm and pay",
+    "confirmCredit": "Confirm. Fully covered by credit",
+    "redirecting": "Taking you to secure payment…",
+    "summaryEmpty": "The price appears here once you choose."
+  },
+  "ineligible": {
+    "verifyFirst": "Promotions are available for verified profiles.",
+    "getVerified": "Get verified",
+    "notActive": "Only open items can be promoted.",
+    "notOwner": "Only the owner can promote this.",
+    "notFound": "This item isn't available.",
+    "notPermittedForProfession": "Your profession's council does not allow advertising, so this profile can't be promoted. People still find you in search."
+  },
+  "state": {
+    "draft": "Draft",
+    "awaiting_payment": "Awaiting payment",
+    "scheduled": "Scheduled",
+    "active": "Live",
+    "paused": "Paused",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "rejected": "Rejected",
+    "refunded": "Refunded"
+  },
+  "paymentState": {
+    "pending": "pending",
+    "succeeded": "paid",
+    "failed": "failed",
+    "refunded": "refunded"
+  },
+  "product": {
+    "boost_3d": "Promotion · 3 days",
+    "boost_7d": "Promotion · 7 days",
+    "boost_14d": "Promotion · 14 days"
+  },
+  "promotion": {
+    "title": "Promotion for {{name}}",
+    "target": "Item",
+    "openTarget": "Open the item",
+    "receiptTitle": "Receipt",
+    "version": "Price version {{v}}",
+    "period": "{{from}} – {{to}}",
+    "price": "Price {{amount}}",
+    "tax": "GST {{amount}}",
+    "creditApplied": "Credit applied {{amount}}",
+    "charged": "Paid {{amount}}",
+    "chargedLabel": "Paid",
+    "receiptRef": "Payment reference {{ref}}",
+    "refundRef": "Refund reference {{ref}}",
+    "creditOnThis": "Credit from this promotion: {{amount}}, applied automatically to your next promotion.",
+    "history": "History",
+    "historyHint": "Every step of this order, with its time.",
+    "cancelOrder": "Cancel order",
+    "cancelActive": "Stop promotion. {{amount}} credit",
+    "retryPayment": "Retry payment",
+    "rejected": "Rejected for safety. Reason: {{reason}}. A full refund is requested.",
+    "resultSucceeded": "Payment received. Your promotion is live.",
+    "resultFailed": "Payment didn't go through. Your order is saved for 24 hours.",
+    "resultPending": "Waiting for the payment result… this page updates automatically.",
+    "resultUnavailable": "The payment service is unavailable right now. Your order is saved; retry in a little while.",
+    "notFound": "Promotion not found"
+  },
+  "list": {
+    "title": "My promotions",
+    "subtitle": "Every promotion you bought, with its state and receipt.",
+    "emptyTitle": "No promotions yet",
+    "empty": "Promote a verified profile or an open post from its page.",
+    "endsOn": "Ends {{date}}"
+  },
+  "historyReason": {
+    "created": "Draft created",
+    "confirmed": "Confirmed on the order screen",
+    "credit_applied": "Credit applied",
+    "payment_succeeded": "Payment succeeded",
+    "payment_failed": "Payment failed",
+    "payment_refunded": "Refunded",
+    "paid_with_credit": "Paid with credit",
+    "cancelled_by_owner": "Cancelled by you",
+    "payment_window_expired": "Payment window (24 h) ended",
+    "duration_ended": "Promotion period ended",
+    "target_inactive_credited": "Item stopped being active; paused and credited",
+    "rejected": "Rejected for safety"
+  },
+  "report": {
+    "title": "Performance",
+    "period": "{{from}} – {{to}}",
+    "kind": {
+      "impression": "Impressions",
+      "view": "Detail views",
+      "save": "Saves",
+      "enquiry": "Requests",
+      "outcome": "Outcomes confirmed"
+    },
+    "split": "Promoted {{b}} · Organic {{o}}",
+    "tooLittle": "Too little data to compare.",
+    "note": "Counts for the period. No projections or guarantees."
+  },
+  "checkout": {
+    "title": "Test payment",
+    "heading": "Pay for your order",
+    "note": "This is a development stand-in for the real payment gateway. No real money moves and no card or bank details are collected here.",
+    "amount": "Amount {{amount}}",
+    "amountLabel": "Total to pay",
+    "succeed": "Simulate a successful payment",
+    "fail": "Simulate a failed payment",
+    "done": "This order is already {{state}}.",
+    "back": "Back to the promotion",
+    "safety": "LetsConnect never asks you to pay anyone in advance outside this screen."
+  }
+}

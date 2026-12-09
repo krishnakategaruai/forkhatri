@@ -1,0 +1,123 @@
+{
+  "title": "गोपनीयता",
+  "controlsTitle": "कौन क्या देखता है",
+  "control": {
+    "discoverable": "मुझे खोज में दिखाएँ",
+    "discoverableHelp": "बंद करने पर आपकी प्रोफ़ाइल बिज़नेस और प्रोफ़ेशनल में नहीं दिखती; सीधे लिंक चलते रहते हैं।",
+    "capabilityVisible": "मेरी स्किल दिखाएँ",
+    "capabilityVisibleHelp": "आप जो स्किल या सर्विस देते हैं, वह कोई भी देख सकता है।",
+    "seekingVisible": "दिखाएँ कि मुझे काम की तलाश है",
+    "seekingVisibleHelp": "डिफ़ॉल्ट रूप से बंद। चालू होने पर, अन्य लोग देख सकते हैं कि आप काम या ग्राहकों के लिए खुले हैं।",
+    "contactDisclosure": "संपर्क विवरण",
+    "contactDisclosureHelp": "चुनें कि आपका फ़ोन या अन्य संपर्क माध्यम कब दूसरों को दिखे।",
+    "notificationsEnabled": "सूचनाएँ",
+    "notificationsEnabledHelp": "मज़बूत मिलानों और आपसे जुड़ी चीज़ों पर ऐप के भीतर अलर्ट।",
+    "commercialComms": "प्रचार मैसेज",
+    "commercialCommsHelp": "डिफ़ॉल्ट बंद। चालू होने पर हम आपको प्रमोशन, प्लान और ऑफ़र के बारे में बता सकते हैं।",
+    "behavioralAnalytics": "उपयोग विश्लेषण",
+    "behavioralAnalyticsHelp": "LetsConnect को बिना आपके नाम के यह दर्ज करने दें कि आप ऐप कैसे इस्तेमाल करते हैं, ताकि इसे बेहतर बनाया जा सके। बंद रहने पर कुछ दर्ज नहीं होता।",
+    "digestEnabled": "दैनिक सारांश",
+    "digestEnabledHelp": "आपसे मेल खाने वाली नई पोस्ट के बारे में दिन में एक मैसेज।",
+    "personalised": "आपके लिए चुनी गई पोस्ट",
+    "personalisedHelp": "आप जो सेव करते हैं, जिन पर आवेदन करते हैं और जो छिपाते हैं, उनसे LetsConnect सीखता है और बेहतर पोस्ट पहले दिखाता है। बंद करने पर कुछ नहीं सीखा जाता और जो सीखा था, वह मिट जाता है।"
+  },
+  "contactOption": {
+    "public": "हमेशा दिखाई दे",
+    "after_accept": "रिक्वेस्ट स्वीकार करने के बाद",
+    "hidden": "कभी न दिखाएँ"
+  },
+  "analyticsTitle": "विश्लेषण",
+  "dataRights": {
+    "title": "आपका डेटा",
+    "export": "मेरा डेटा डाउनलोड करें",
+    "delete": "मेरा खाता हटाएँ",
+    "confirmDelete": "हाँ, मेरा खाता हटाएँ",
+    "deleteWarning": "यह LetsConnect पर हर जगह आपकी प्रोफ़ाइल गुमनाम कर देता है। आपकी प्रोफ़ाइल, रिक्वेस्ट और समीक्षाएँ रखी जाती हैं पर अब आपका नाम नहीं दिखाएंगी।",
+    "exportReady": "आपका डेटा तैयार है — देखने के लिए टैप करें",
+    "blocked": "किसी सक्रिय भुगतान वाले ऑर्डर के पूरा होने तक हटाना रुका हुआ है।",
+    "done": "आपका खाता गुमनाम कर दिया गया है।",
+    "exportHint": "LetsConnect के पास आपकी जो भी जानकारी है, उसकी कॉपी।",
+    "deleteHint": "Permanently deletes everything LetsConnect holds about you. Your LetsConnect account stays.",
+    "historyTitle": "डेटा रिक्वेस्ट"
+  },
+  "requestKind": {
+    "export": "डेटा निर्यात",
+    "delete": "खाता हटाना",
+    "withdraw": "सहमति वापस ली गई",
+    "correct": "सुधार"
+  },
+  "requestState": {
+    "received": "प्राप्त हुआ",
+    "in_progress": "प्रगति पर",
+    "ready": "तैयार",
+    "completed": "पूरा हुआ",
+    "failed": "असफल",
+    "blocked": "रुका हुआ"
+  },
+  "preferences": {
+    "title": "सीखी गई प्राथमिकताएँ",
+    "confirm": "हाँ, इसका उपयोग करें",
+    "decline": "नहीं, यह नहीं",
+    "remove": "हटाएँ",
+    "active": "लागू",
+    "key": {
+      "max_distance_km": "नज़दीकी पोस्ट दिखाएँ"
+    },
+    "help": "LetsConnect ने आपके इस्तेमाल से ये समझे हैं। जो सही हों, उन्हें पक्का करें।"
+  },
+  "delete": {
+    "blocked": "आपका खाता अभी हटाया नहीं जा सकता: पहले खुली रिक्वेस्ट और कॉन्ट्रैक्ट पूरे या बंद करें।",
+    "done": "आपका खाता हटाने के लिए तय कर दिया गया है। पूरा होने पर हम पुष्टि करेंगे।"
+  },
+  "purpose": "कौन क्या देखता है, आपका डेटा और आपकी पसंद।",
+  "controlsHelp": "दूसरे आपके बारे में क्या देख सकते हैं।",
+  "analyticsHelp": "LetsConnect खुद को बेहतर करने के लिए क्या रिकॉर्ड करता है।",
+  "learned": {
+    "title": "LetsConnect ने आपके बारे में क्या सीखा",
+    "purpose": "इन्हीं से तय होता है कि आपको पहले कौन-सी पोस्ट दिखें। जो सही न हो, उसे हटा दें।",
+    "hubHint": "आपकी सेव की गई पोस्ट और आवेदनों से सीखा। कुछ भी हटा सकते हैं।",
+    "removeOne": "“{{label}}” हटाएँ",
+    "removed": "“{{label}}” हटा दिया।",
+    "reset": "सब रीसेट करें",
+    "resetConfirm": "LetsConnect ने आपके बारे में जो कुछ सीखा, सब भूल जाए? आपकी सेव की गई पोस्ट और आवेदन वैसे ही रहेंगे।",
+    "resetYes": "हाँ, सब रीसेट करें",
+    "resetDone": "हो गया। LetsConnect फिर से शुरू से सीखेगा।",
+    "note": "इसमें सिर्फ़ वही इस्तेमाल होता है जो आपने LetsConnect पर किया: सेव की, आवेदन की या छिपाई गई पोस्ट। पोस्ट किसने की, यह कभी इस्तेमाल नहीं होता।",
+    "emptyTitle": "अभी कुछ नहीं सीखा",
+    "emptyBody": "LetsConnect आपकी सेव की गई पोस्ट और आवेदनों से सीखता है।",
+    "offTitle": "आपके लिए चुनी गई पोस्ट बंद हैं",
+    "offBody": "LetsConnect तभी सीखता है जब गोपनीयता में “आपके लिए चुनी गई पोस्ट” और “उपयोग विश्लेषण” दोनों चालू हों। अभी कुछ भी सीखा या इस्तेमाल नहीं हो रहा।",
+    "turnOn": "गोपनीयता में चालू करें",
+    "privacyLink": "देखें LetsConnect ने आपके बारे में क्या सीखा",
+    "likesTitle": "आपको क्या पसंद है",
+    "avoidsTitle": "आप क्या कम देखना चाहते हैं",
+    "fromApplied": "जिन पोस्ट पर आपने आवेदन किया, उनसे",
+    "fromSaved": "आपकी सेव की गई या “ऐसी और” चुनी गई पोस्ट से",
+    "fromHidden": "जिन पोस्ट में आपने रुचि नहीं दिखाई, उनसे"
+  },
+  "eraseData": {
+    "title": "Delete my data in LetsConnect",
+    "intro": "This permanently removes everything LetsConnect holds about you. It cannot be undone. Your LetsConnect account and your data in other LetsConnect modules stay.",
+    "deletedHeading": "What will be deleted",
+    "deletedList": [
+      "Your profile, business details, photos and uploaded files",
+      "Your listings, job posts and saved searches",
+      "Your requests, quotes, messages and reviews",
+      "Your campaigns, team access, tokens and webhooks",
+      "Your notifications, preferences and what LetsConnect learned about you"
+    ],
+    "retainedHeading": "What is kept, and why",
+    "retainedList": [
+      "Payment and tax records, if you paid anything (the law requires it). Only an anonymous id, amount and date remain.",
+      "A bare record that a report or ban happened, with no name or text, so removed members cannot return and harm others.",
+      "Security logs for the minimum legal period, with your id replaced."
+    ],
+    "otherPeople": "People you dealt with keep their own copies, shown as Deleted member.",
+    "typePrompt": "Type DELETE to confirm",
+    "typePlaceholder": "DELETE",
+    "button": "Delete my data in LetsConnect",
+    "working": "Deleting...",
+    "doneTitle": "Your LetsConnect data is deleted",
+    "doneBody": "Everything LetsConnect held about you has been removed. You can start again later as a new member. Taking you to LetsConnect."
+  }
+}

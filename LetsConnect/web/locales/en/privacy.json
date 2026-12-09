@@ -1,0 +1,124 @@
+{
+  "title": "Privacy",
+  "controlsTitle": "Who sees what",
+  "control": {
+    "discoverable": "Show me in search",
+    "discoverableHelp": "Off hides your profiles from Businesses & Professionals; direct links still work.",
+    "capabilityVisible": "Show my skills",
+    "capabilityVisibleHelp": "Anyone can see the skills or services you offer.",
+    "seekingVisible": "Show that I'm looking",
+    "seekingVisibleHelp": "Off by default. When on, others can see you're open to work or customers.",
+    "contactDisclosure": "Contact details",
+    "contactDisclosureHelp": "Choose when your phone or other contact channels are shown to others.",
+    "notificationsEnabled": "Notifications",
+    "notificationsEnabledHelp": "In-app alerts for strong matches and updates on things you're part of.",
+    "commercialComms": "Promotional messages",
+    "commercialCommsHelp": "Off by default. When on, we may tell you about promotions, plans and offers.",
+    "behavioralAnalytics": "Usage analytics",
+    "behavioralAnalyticsHelp": "Lets LetsConnect record how you use the app, without your name, to improve it. Nothing is recorded while this is off.",
+    "digestEnabled": "Daily digest",
+    "digestEnabledHelp": "One message a day about new posts that match you.",
+    "personalised": "Posts picked for you",
+    "personalisedHelp": "LetsConnect learns from what you save, apply to and hide to show better posts first. Off: nothing is learned, and what was learned is cleared."
+  },
+  "contactOption": {
+    "public": "Always visible",
+    "after_accept": "After I accept a request",
+    "hidden": "Never shown"
+  },
+  "analyticsTitle": "Analytics",
+  "control2": {},
+  "dataRights": {
+    "title": "Your data",
+    "export": "Download my data",
+    "delete": "Delete my account",
+    "confirmDelete": "Yes, delete my account",
+    "deleteWarning": "This anonymizes your profile everywhere on LetsConnect. Your own profiles, requests and reviews are kept but no longer show your name.",
+    "exportReady": "Your data is ready — tap to view",
+    "blocked": "Deletion is on hold until an active paid order finishes.",
+    "done": "Your account has been anonymized.",
+    "exportHint": "A copy of everything LetsConnect holds about you.",
+    "deleteHint": "Permanently deletes everything LetsConnect holds about you. Your LetsConnect account stays.",
+    "historyTitle": "Data requests"
+  },
+  "requestKind": {
+    "export": "Data export",
+    "delete": "Account deletion",
+    "withdraw": "Consent withdrawn",
+    "correct": "Correction"
+  },
+  "requestState": {
+    "received": "Received",
+    "in_progress": "In progress",
+    "ready": "Ready",
+    "completed": "Completed",
+    "failed": "Failed",
+    "blocked": "On hold"
+  },
+  "preferences": {
+    "title": "Learned preferences",
+    "confirm": "Yes, use this",
+    "decline": "No, not this",
+    "remove": "Remove",
+    "active": "Applied",
+    "key": {
+      "max_distance_km": "Show closer posts"
+    },
+    "help": "LetsConnect noticed these from how you use it. Confirm the ones that are right."
+  },
+  "delete": {
+    "blocked": "Your account can't be deleted yet: finish or close your open requests and contracts first.",
+    "done": "Your account is scheduled for deletion. We'll confirm when it is done."
+  },
+  "purpose": "Who sees what, your data and your choices.",
+  "controlsHelp": "What others can see about you.",
+  "analyticsHelp": "What LetsConnect records to improve itself.",
+  "learned": {
+    "title": "What LetsConnect learned about you",
+    "purpose": "These decide which posts you see first. Remove anything that isn't right.",
+    "hubHint": "Learned from what you save and apply to. Remove any of it.",
+    "removeOne": "Remove “{{label}}”",
+    "removed": "Removed “{{label}}”.",
+    "reset": "Reset everything",
+    "resetConfirm": "Forget everything LetsConnect learned about you? Your saved posts and applications stay as they are.",
+    "resetYes": "Yes, reset everything",
+    "resetDone": "Done. LetsConnect will start learning afresh.",
+    "note": "This only uses what you did on LetsConnect: posts you saved, applied to or hid. It never uses who posted them.",
+    "emptyTitle": "Nothing learned yet",
+    "emptyBody": "LetsConnect learns from what you save and apply to.",
+    "offTitle": "Posts picked for you are off",
+    "offBody": "LetsConnect learns only while both “Posts picked for you” and “Usage analytics” are on in Privacy. Right now nothing is being learned or used.",
+    "turnOn": "Turn it on in Privacy",
+    "privacyLink": "See what LetsConnect learned about you",
+    "likesTitle": "What you like",
+    "avoidsTitle": "What you'd rather skip",
+    "fromApplied": "From posts you applied to",
+    "fromSaved": "From posts you saved or wanted more of",
+    "fromHidden": "From posts you marked not interested"
+  },
+  "eraseData": {
+    "title": "Delete my data in LetsConnect",
+    "intro": "This permanently removes everything LetsConnect holds about you. It cannot be undone. Your LetsConnect account and your data in other LetsConnect modules stay.",
+    "deletedHeading": "What will be deleted",
+    "deletedList": [
+      "Your profile, business details, photos and uploaded files",
+      "Your listings, job posts and saved searches",
+      "Your requests, quotes, messages and reviews",
+      "Your campaigns, team access, tokens and webhooks",
+      "Your notifications, preferences and what LetsConnect learned about you"
+    ],
+    "retainedHeading": "What is kept, and why",
+    "retainedList": [
+      "Payment and tax records, if you paid anything (the law requires it). Only an anonymous id, amount and date remain.",
+      "A bare record that a report or ban happened, with no name or text, so removed members cannot return and harm others.",
+      "Security logs for the minimum legal period, with your id replaced."
+    ],
+    "otherPeople": "People you dealt with keep their own copies, shown as Deleted member.",
+    "typePrompt": "Type DELETE to confirm",
+    "typePlaceholder": "DELETE",
+    "button": "Delete my data in LetsConnect",
+    "working": "Deleting...",
+    "doneTitle": "Your LetsConnect data is deleted",
+    "doneBody": "Everything LetsConnect held about you has been removed. You can start again later as a new member. Taking you to LetsConnect."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "error": {
+    "noTarget": "Choose a profile or a post to ask about.",
+    "targetNotActive": "This is no longer available.",
+    "enquiriesDisabled": "This business isn't accepting requests right now.",
+    "cannotEnquireOwn": "You can't ask about your own profile or post.",
+    "dailyCapReached": "You've reached today's limit of {cap} requests — try again tomorrow.",
+    "alreadyOpen": "You already have an open request for this.",
+    "notFound": "Request not found",
+    "restricted": "This thread has been restricted — no further messages.",
+    "invalidTransition": "Can't do that from the current state.",
+    "providerOnly": "Only the person who received this request can do that.",
+    "senderOnly": "Only the sender can do that.",
+    "messageTooShort": "Please write at least {min} characters.",
+    "proposalFieldsNotAllowed": "A bid, timeline and stages only go with a proposal on a project.",
+    "screeningAnswersNotAllowed": "Screening answers only go with an application to a post.",
+    "bidRequired": "A proposal needs your price and how many days the work will take.",
+    "milestonesHourly": "Stages only apply to a fixed-price proposal.",
+    "milestonesTotal": "The stage amounts must add up to your bid.",
+    "unknownScreeningQuestion": "One of the answers is for a question this post doesn't ask.",
+    "screeningAnswersRequired": "Please answer every screening question.",
+    "alreadyDeclined": "The person who posted has already decided on your application for this.",
+    "compareCount": "Choose 2 to {max} applicants to compare.",
+    "applicantNotFound": "That applicant isn't on this post.",
+    "stageFinal": "This applicant has already been hired or declined.",
+    "applicantNotAvailable": "This applicant's conversation has ended, so they can't be hired from here.",
+    "opportunityExpired": "This post has expired. Its last date has passed, so it no longer takes applications."
+  },
+  "oneTap": {
+    "intro": "Hello, I'd like to apply.",
+    "experience": "I have {years} years of experience.",
+    "locality": "I'm based in {locality}."
+  },
+  "applicant": {
+    "skills": {
+      "all": "Has all {count} required skills",
+      "allOne": "Has the required skill: {skills}",
+      "some": "Has {matched} of {total} skills: {skills}",
+      "none": "None of the required skills",
+      "missing": "Missing: {skills}"
+    },
+    "reason": {
+      "location_fit": "Lives near the work",
+      "experience_fit": "Has the experience you asked for",
+      "timing_fit": "Can start soon",
+      "value_fit": "Bid is within your budget"
+    },
+    "risk": {
+      "bidAboveBudget": "Bid is above your budget"
+    }
+  }
+}
