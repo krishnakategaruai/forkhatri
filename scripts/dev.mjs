@@ -143,26 +143,6 @@ const PROCESSES = [
     kind: "web",
     describe: "MOD04 Counsel",
   },
-  {
-    // LetsConnect: the worldwide app. It has its own accounts and database and
-    // needs nothing from the ForKhatri platform.
-    group: "letsconnect",
-    name: "letsconnect-api",
-    color: 36,
-    dir: "LetsConnect/service",
-    port: 8020,
-    kind: "api",
-    describe: "LetsConnect API",
-  },
-  {
-    group: "letsconnect",
-    name: "letsconnect-web",
-    color: 96,
-    dir: "LetsConnect/web",
-    port: 3020,
-    kind: "web",
-    describe: "LetsConnect",
-  },
 ];
 
 // ---------------------------------------------------------------------------
