@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from 'next';
-import { Anek_Devanagari, Anek_Kannada, Anek_Latin, Anek_Telugu, Fraunces } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
+import './milavn.css';
 import AppChrome from '@/components/AppChrome';
 import { IdentityProvider } from '@/lib/identity';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { THEME_BOOT_SCRIPT } from '@/lib/theme';
 
-// 04-ui.md Design System Foundation: Anek is one multiscript system for
-// Latin, Devanagari (Hindi and Marathi), Telugu and Kannada — not a Latin face with bolted-on fallbacks.
-const anek = Anek_Latin({ subsets: ['latin'], variable: '--font-anek', display: 'swap' });
-const anekDev = Anek_Devanagari({ subsets: ['devanagari'], variable: '--font-anek-dev', display: 'swap' });
-const anekTe = Anek_Telugu({ subsets: ['telugu'], variable: '--font-anek-te', display: 'swap' });
-const anekKn = Anek_Kannada({ subsets: ['kannada'], variable: '--font-anek-kn', display: 'swap' });
-// Editorial display face for headlines and poster titles (Latin); Anek carries body and the Indian scripts.
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', axes: ['opsz', 'SOFT'] });
+// ForKhatri theme type (same faces as the hub, platform/forkhatri-web/app/layout.tsx): Geist for UI,
+// Sora for display, Noto Sans for Hindi/Marathi (Devanagari), Telugu and Kannada. milavn.css maps them.
+// The files live in app/fonts (SIL Open Font License): with next/font/google, a server that could not reach Google
+// when it started silently showed Arial instead. Indian scripts load only when their letters are on the page.
+const geist = localFont({ src: './fonts/geist.woff2', weight: '100 900', variable: '--font-geist', display: 'swap' });
+const sora = localFont({ src: './fonts/sora.woff2', weight: '100 800', variable: '--font-sora', display: 'swap' });
+const deva = localFont({ src: './fonts/noto-devanagari.woff2', weight: '100 900', variable: '--font-deva', display: 'swap', preload: false, adjustFontFallback: false, declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF' }] });
+const telugu = localFont({ src: './fonts/noto-telugu.woff2', weight: '100 900', variable: '--font-telugu', display: 'swap', preload: false, adjustFontFallback: false, declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC' }] });
+const kannada = localFont({ src: './fonts/noto-kannada.woff2', weight: '100 900', variable: '--font-kannada', display: 'swap', preload: false, adjustFontFallback: false, declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C80-0CFF, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+25CC, U+A830-A835' }] });
 
 export const metadata: Metadata = {
   title: 'Milavn',
@@ -25,14 +27,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FBF8F3' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1220' },
+    { media: '(prefers-color-scheme: light)', color: '#FAFAF8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0C0C0D' },
   ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${anek.variable} ${anekDev.variable} ${anekTe.variable} ${anekKn.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${sora.variable} ${deva.variable} ${telugu.variable} ${kannada.variable}`} suppressHydrationWarning>
       <head>
         {/* Appearance (UX17) is resolved before first paint; set after hydration, the launch screen flashed light, then dark. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />

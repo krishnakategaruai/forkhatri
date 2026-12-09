@@ -85,5 +85,38 @@
     "openApplication": "Open it",
     "capReachedApplied": "Daily call limit reached. You can still message them in your application.",
     "callerLimitApplied": "You've called 3 times today. You can still message them in your application."
+  },
+  "direct": {
+    "cannot": {
+      "no_profile": "Create your profile first.",
+      "phone_not_verified": "Verify the phone number on your profile first.",
+      "profile_not_live": "Your profile must be live and visible in search first.",
+      "profession": "This is not available for your profession, because its council restricts promotion."
+    },
+    "title": "Need someone now?",
+    "purpose": "Pick the work and call someone near you. No post, no waiting.",
+    "who": "Who do you need?",
+    "other": "Other work",
+    "where": "Where do you need them?",
+    "near": "Near {{place}}",
+    "nearYou": "Near you",
+    "change": "Change",
+    "found_one": "1 person within {{km}} km",
+    "found_other": "{{count}} people within {{km}} km",
+    "widened_one": "Nobody closer can take a call now. 1 person within {{km}} km.",
+    "widened_other": "Nobody closer can take a call now. {{count}} people within {{km}} km.",
+    "none": "Nobody within {{km}} km takes direct calls for this yet: {{trade}}. You can still send a request or post the work.",
+    "seeProfiles": "All profiles: {{trade}}",
+    "postInstead": "Post the work instead",
+    "allowance": "{{used}} of {{limit}} people contacted today.",
+    "planHint": "Hiring often? A business plan raises this limit.",
+    "emergency": "Fire, electric shock, gas leak or injury? Call 112 first.",
+    "worker": "Do you do this kind of work?",
+    "workerLink": "Let people nearby call you",
+    "years_one": "1 year of experience",
+    "years_other": "{{count}} years of experience",
+    "verified": "Verified",
+    "switch": "Let people nearby call me directly",
+    "switchHint": "For urgent work. Signed-in members near you get your number when they tap Call or WhatsApp, without sending a request first. Your call days, hours and daily limit still apply."
   }
 }

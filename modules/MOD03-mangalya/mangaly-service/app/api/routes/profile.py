@@ -518,7 +518,9 @@ async def _connected_name_for_parent(
     # The circle and connection reads are RLS-scoped to the viewer.
     await authz_engine.resolve_self(session, account_id=viewer_account_id, action=Action.READ)
     for ctx in await home_circle.list_member_contexts(session, account_id=viewer_account_id):
-        if ctx.relationship_type.value not in ("parent", "guardian"):
+        from app.components.home_circle.models import may_send_for
+
+        if not may_send_for(ctx.relationship_type, ctx.acting_status):
             continue
         between = await connection.connection_between(
             session, account_id=ctx.candidate_account_id, other_account_id=target_account_id
@@ -978,6 +980,27 @@ async def search_places(q: str, account_id: AuthenticatedAccount, limit: int = 8
         for p in places.search(q[:80], limit=min(max(limit, 1), 12))
     ]
 
+
+
+class NearPlaceResponse(BaseModel):
+    label: str
+    timezone: str
+    km: int
+
+
+@router.get("/places/near", response_model=NearPlaceResponse)
+async def place_near(lat: float, lon: float, account_id: AuthenticatedAccount) -> NearPlaceResponse:
+    """[Owner, 2026-12-09] "If people keep longitude and latitude we should get the
+    location": the nearest listed place for a pair of coordinates, so the screen
+    can say where it is and the chart gets a time zone. 404 when no listed place
+    is within 300 km."""
+    from app.components.places import interface as places
+
+    found = places.nearest(lat, lon)
+    if found is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no_place_near")
+    place, km = found
+    return NearPlaceResponse(label=place.label, timezone=place.timezone, km=int(round(km)))
 
 
 # ---------------------------------------------------------------------------

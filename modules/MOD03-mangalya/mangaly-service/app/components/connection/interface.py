@@ -240,14 +240,19 @@ async def send_request(
         except AuthorizationDenied as exc:
             raise OnBehalfNotAllowed from exc
         # [Owner, 2026-09-25] Sending is a decision: the candidate, a parent
-        # or a guardian. Siblings and relatives suggest (FR014) instead.
+        # or a guardian - or a sibling or relative the family has allowed (069).
+        # Everyone else suggests (FR014) instead.
         from app.components.home_circle import interface as home_circle
 
         contexts = await home_circle.list_member_contexts(session, account_id=acting_account_id)
         mine = next(
             (c for c in contexts if c.candidate_account_id == on_behalf_of_account_id), None
         )
-        if mine is None or mine.relationship_type.value not in ("parent", "guardian"):
+        # [Migration 069, owner 2026-12-09] A sibling or relative who has been given
+        # the right (or who made the profile) may send too.
+        from app.components.home_circle.models import may_send_for
+
+        if mine is None or not may_send_for(mine.relationship_type, mine.acting_status):
             raise OnBehalfRoleNotAllowed
         subject_account_id = on_behalf_of_account_id
         # Stored as the candidate's real `profile.id`: that is the id space the row's

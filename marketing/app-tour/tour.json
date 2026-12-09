@@ -1,0 +1,456 @@
+{
+ "vyapar": {
+  "color": [
+   "#eef1fd",
+   "#b9c4f2"
+  ],
+  "scenes": [
+   {
+    "kind": "title",
+    "head": "Vyapar",
+    "sub": "Work and customers, close to home.",
+    "say": "Vyapar. Work and customers, close to home."
+   },
+   {
+    "kind": "title",
+    "head": "Meet Lakshmi",
+    "sub": "She runs a home kitchen and needs an electrician.",
+    "say": "This is Lakshmi. She runs a home kitchen, and she needs an electrician."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-first-run",
+    "head": "Meet Lakshmi",
+    "say": "First, just say what you want: find work, hire someone, or get customers."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-home",
+    "head": "Meet Lakshmi",
+    "say": "Your home screen shows work and people near you."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-post",
+    "head": "Meet Lakshmi",
+    "say": "You can post what you need, or set up your profile."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-opp-new",
+    "head": "Meet Lakshmi",
+    "say": "Type it, or simply say it. Vyapar fills in the form for you."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-listings-mine",
+    "head": "Meet Lakshmi",
+    "say": "Here's Lakshmi's business page, with her packages."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-businesses",
+    "head": "Meet Lakshmi",
+    "say": "You can browse businesses and professionals nearby."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-opp",
+    "head": "Meet Lakshmi",
+    "say": "And her post is live, with the budget and timing."
+   },
+   {
+    "kind": "title",
+    "head": "Meet Suresh",
+    "sub": "An electrician looking for work nearby.",
+    "say": "Now meet Suresh, an electrician looking for work nearby."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-w-home",
+    "head": "Meet Suresh",
+    "say": "He sees Lakshmi's job, right near him."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-w-opp",
+    "head": "Meet Suresh",
+    "say": "He applies. It's free, and nobody should ever ask him to pay."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-listing",
+    "head": "Meet Suresh",
+    "say": "His profile shows his skills, and his verified phone number."
+   },
+   {
+    "kind": "title",
+    "head": "Choose and talk",
+    "sub": "Lakshmi picks the right person.",
+    "say": "Now, Lakshmi picks the right person."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-applicants",
+    "head": "Choose and talk",
+    "say": "All the replies are in one place. Shortlist, hire, or politely decline."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-enquiries",
+    "head": "Choose and talk",
+    "say": "Every request is here, the ones you got, and the ones you sent."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-enquiry",
+    "head": "Choose and talk",
+    "say": "They fix a time in a private chat."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-enquiry-new",
+    "head": "Choose and talk",
+    "say": "You can also ask any business a question, or ask for a price."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-contact",
+    "head": "Choose and talk",
+    "say": "And you decide who can call you, and when."
+   },
+   {
+    "kind": "title",
+    "head": "Get it done",
+    "sub": "Work and money, stage by stage.",
+    "say": "Time to get the work done, stage by stage."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-contract",
+    "head": "Get it done",
+    "say": "The job is split into stages, each with a clear amount."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-checkout",
+    "head": "Get it done",
+    "say": "Payments are in test mode for now, so no real money moves yet."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-w-contract",
+    "head": "Get it done",
+    "say": "Suresh can see what's been paid, and what comes next."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-contracts",
+    "head": "Get it done",
+    "say": "All your contracts stay together."
+   },
+   {
+    "kind": "title",
+    "head": "The next job",
+    "sub": "Work that fits you finds you.",
+    "say": "Now, the next job. Work that fits you, finds you."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-m-people",
+    "head": "The next job",
+    "say": "Vyapar also shows Lakshmi who has the right skill, close by."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-m-home",
+    "head": "The next job",
+    "say": "For Suresh, work that fits his profile comes first, under For you."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-m-shortlist",
+    "head": "The next job",
+    "say": "He applies, and Lakshmi shortlists him. She can see why he fits."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-m-told",
+    "head": "The next job",
+    "say": "Suresh is alerted twice: a new match, and you're shortlisted."
+   },
+   {
+    "kind": "title",
+    "head": "Grow",
+    "sub": "From one job to regular business.",
+    "say": "One job can become regular business."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-partnership-new",
+    "head": "Grow",
+    "say": "Lakshmi proposes a business partnership."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-partnership",
+    "head": "Grow",
+    "say": "Suresh accepts. Now there's work every season."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-boost",
+    "head": "Grow",
+    "say": "A verified business can pay to be promoted."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-businesses",
+    "head": "Grow",
+    "say": "Who sees it? People searching nearby for that work. It's marked Sponsored, and others keep their place."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-promotions",
+    "head": "Grow",
+    "say": "Your promotions and receipts are here."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-workspace",
+    "head": "Grow",
+    "say": "A business plan adds team roles and campaigns."
+   },
+   {
+    "kind": "title",
+    "head": "You stay in control",
+    "sub": "Your data, your choices.",
+    "say": "Your information, your choices."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-activity",
+    "head": "You stay in control",
+    "say": "See what you saved, posted and finished."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-profile",
+    "head": "You stay in control",
+    "say": "This is your work profile, and your business."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-learned",
+    "head": "You stay in control",
+    "say": "See what Vyapar has learned about you, and remove it if you like."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-privacy",
+    "head": "You stay in control",
+    "say": "You choose who sees what."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-restrictions",
+    "head": "You stay in control",
+    "say": "If anything is limited, you're told why."
+   },
+   {
+    "kind": "screen",
+    "shot": "v-outcomes",
+    "head": "You stay in control",
+    "say": "And you can appeal."
+   },
+   {
+    "kind": "title",
+    "head": "Vyapar",
+    "sub": "Work and customers, close to home.",
+    "say": "Vyapar, part of For Khatri."
+   }
+  ]
+ },
+ "counsel": {
+  "color": [
+   "#f6efe6",
+   "#d8c3a5"
+  ],
+  "scenes": [
+   {
+    "kind": "title",
+    "head": "Counsel",
+    "sub": "One hour with someone who has done it.",
+    "say": "Counsel. One hour with someone who has done it."
+   },
+   {
+    "kind": "title",
+    "head": "Lakshmi's question",
+    "sub": "Should her pickle business start catering?",
+    "say": "Lakshmi's question. Should her pickle business start catering?"
+   },
+   {
+    "kind": "screen",
+    "shot": "c-home",
+    "head": "Lakshmi's question",
+    "say": "Describe what you need in your own words."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-discover",
+    "head": "Lakshmi's question",
+    "say": "Find people by subject, city, language and rating."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-provider",
+    "head": "Lakshmi's question",
+    "say": "Meera has built two companies. See what was checked."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-saved",
+    "head": "Lakshmi's question",
+    "say": "Save people you may want later."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-book",
+    "head": "Lakshmi's question",
+    "say": "Pick a time and say what you need help with."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-booking",
+    "head": "Lakshmi's question",
+    "say": "Booked. The details and messages stay together."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-bookings",
+    "head": "Lakshmi's question",
+    "say": "All your consultations in one place."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-room",
+    "head": "Lakshmi's question",
+    "say": "A working room: video, chat, notes, actions and files."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-notifications",
+    "head": "Lakshmi's question",
+    "say": "Reminders, so nothing is missed."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-me",
+    "head": "Lakshmi's question",
+    "say": "Choose your language and look."
+   },
+   {
+    "kind": "title",
+    "head": "Meera's side",
+    "sub": "Share what you know and earn.",
+    "say": "Meera's side. Share what you know and earn."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-provide",
+    "head": "Meera's side",
+    "say": "Steps to go live, and your verification."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-p-profile",
+    "head": "Meera's side",
+    "say": "Tell people who you are."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-p-services",
+    "head": "Meera's side",
+    "say": "Set your consultations and your price."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-p-availability",
+    "head": "Meera's side",
+    "say": "Choose your weekly hours."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-p-bookings",
+    "head": "Meera's side",
+    "say": "See who booked you and why."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-p-earnings",
+    "head": "Meera's side",
+    "say": "Track earnings and ask for a payout."
+   },
+   {
+    "kind": "title",
+    "head": "How trust is kept",
+    "sub": "What the Counsel team does behind the scenes.",
+    "say": "How trust is kept. What the Counsel team does behind the scenes."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-home",
+    "head": "How trust is kept",
+    "say": "Everything waiting for a decision."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-providers",
+    "head": "How trust is kept",
+    "say": "New consultants are reviewed before going live."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-provider",
+    "head": "How trust is kept",
+    "say": "Their evidence is checked, one item at a time."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-expertise",
+    "head": "How trust is kept",
+    "say": "New subject areas are approved."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-reports",
+    "head": "How trust is kept",
+    "say": "Reports are looked into."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-disputes",
+    "head": "How trust is kept",
+    "say": "Disputes are decided."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-transactions",
+    "head": "How trust is kept",
+    "say": "Every payment can be traced."
+   },
+   {
+    "kind": "screen",
+    "shot": "c-a-settings",
+    "head": "How trust is kept",
+    "say": "Fees and cancellation rules are set clearly."
+   },
+   {
+    "kind": "title",
+    "head": "Counsel",
+    "sub": "One hour with someone who has done it.",
+    "say": "Counsel, part of For Khatri."
+   }
+  ]
+ }
+}

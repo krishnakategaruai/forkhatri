@@ -42,6 +42,11 @@ KINDS: Final[frozenset[str]] = frozenset(
         "invitation_received",
         # The inviter hears back when their Home Circle invitation is accepted.
         "invitation_accepted",
+        # [Migration 069] A sibling or relative asks to send requests; the family answers.
+        "acting_requested",
+        "acting_granted",
+        "acting_declined",
+        "acting_removed",
         "suggestion_received",
         "family_conversation_opened",
         "note_forwarded",

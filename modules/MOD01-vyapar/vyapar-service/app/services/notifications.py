@@ -245,6 +245,11 @@ async def run_strong_match_pass(pool: asyncpg.Pool) -> int:
                 for opp in opps:
                     if opp["poster_id"] == member["id"] or str(opp["id"]) in notified or str(opp["id"]) in hidden:
                         continue
+                    # [V-5, 2026-12-09] "New match: ... this post matches your skills" is
+                    # said only when a skill really is shared. Nearness and freshness
+                    # alone never make a strong match (a post that names no skill never does).
+                    if not (set(member["capabilities"] or []) & set(opp["required_capabilities"] or [])):
+                        continue
                     distance = await _distance_km(conn, member, opp)
                     if _unwanted(member, opp, distance):
                         continue

@@ -124,6 +124,8 @@
     "current": "आप {{plan}} पर हैं",
     "usage": "आज {{limit}} में से {{used}} अनुरोध इस्तेमाल हुए",
     "from": "{{price}} प्रति माह से",
+    "fromTotal": "{{term}} के लिए {{price}} से",
+    "monthlySmall": "लगभग {{amount}} प्रति माह",
     "free": "मुफ़्त",
     "yours": "मौजूदा",
     "compare": "प्लान की तुलना करें"

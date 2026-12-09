@@ -171,7 +171,15 @@
     "invalid": "One of the birth details can’t be used. Check the date and time, and choose the place from the list.",
     "notSaved": "Details entered here are not saved.",
     "link": "Match any two kundlis",
-    "homeBody": "Guna Milan and Porutham for any two people"
+    "homeBody": "Guna Milan and Porutham for any two people",
+    "name": "Name (optional)",
+    "dateTimeOfBirth": "Date and time of birth",
+    "haveCoords": "I have latitude and longitude",
+    "coords": "Latitude, longitude",
+    "coordsHint": "For example 16.3067, 80.4365. You can copy them from a map.",
+    "coordsNear": "Location found: near {{place}}",
+    "coordsBad": "Check the latitude and longitude.",
+    "coordsNone": "No time zone could be found for these coordinates."
   },
   "details": "How each one is worked out",
   "provisional": {

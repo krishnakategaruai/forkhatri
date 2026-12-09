@@ -115,6 +115,18 @@ export default function HowYouFit({ candidateId, forCandidate, data, bare }: Pro
         </div>
       )}
 
+      {/* [M-3, owner 2026-12-09] The points that differ, in one line, so a parent
+          sees them without scanning every row. Neutral words, no score. */}
+      {fit.yours.some((w) => w.status === "differs") && (
+        <p className="fit__differs">
+          <span className="fit__differs-label">{t("discover:fit.differsOn")}</span>{" "}
+          {fit.yours
+            .filter((w) => w.status === "differs")
+            .map((w) => field(w.field))
+            .join(" · ")}
+        </p>
+      )}
+
       <div className="fit__cols">
         <div className="fit__col">
           <h3 className="fit__h">

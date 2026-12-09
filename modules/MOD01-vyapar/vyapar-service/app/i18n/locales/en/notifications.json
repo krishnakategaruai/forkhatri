@@ -203,5 +203,17 @@
   "promotionCancelledProfession": {
     "title": "Your promotion was stopped",
     "body": "Your profession's council does not allow advertising, so profiles like yours can't be promoted on Vyapar. Our team will refund any amount paid."
+  },
+  "directContact": {
+    "title": "{name} needs your help now",
+    "body": "They chose to call or message you from Vyapar. Open the request to reply."
+  },
+  "postCreditsActive": {
+    "title": "Your post credits are ready",
+    "body": "The payment succeeded. You can publish your post now."
+  },
+  "boostOffer": {
+    "title": "Few replies on “{title}”",
+    "body": "Open it to see what you can improve, or promote it to more people whose work fits."
   }
 }

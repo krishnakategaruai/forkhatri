@@ -65,8 +65,8 @@ export default function SandboxCheckoutPage({ params, searchParams }: { params: 
   }
 
   const money = (p: number) => formatPaise(p, i18n.language);
-  const backHref = returnTo ?? (order ? `/promotions/${order.ref_id}` : "/promotions");
-  const backLabel = order?.kind === "contract_milestone" ? t("contracts:checkout.back") : t("commercial:checkout.back");
+  const backHref = returnTo ?? (order?.kind === "post_credits" ? "/credits" : order?.kind === "promotion" ? `/promotions/${order.ref_id}` : "/profile");
+  const backLabel = order?.kind === "contract_milestone" ? t("contracts:checkout.back") : order?.kind === "promotion" ? t("commercial:checkout.back") : t("common:action.back");
 
   return (
     <Screen width="wide">

@@ -37,7 +37,7 @@
   "reason.social_many": "ನಿಮ್ಮ ಸರ್ಕಲ್‌ಗಳಿಂದ {n} ಜನ ಹೋಗುತ್ತಿದ್ದಾರೆ",
   "reason.circle": "ನಿಮ್ಮ ಒಂದು ಸರ್ಕಲ್‌ನಿಂದ",
   "reason.interest": "ನಿಮಗೆ {interest} ಇಷ್ಟವಾದ್ದರಿಂದ",
-  "reason.interest_category": "{interest} ನಲ್ಲಿ ನಿಮ್ಮ ಆಸಕ್ತಿಗೆ ಹೊಂದುತ್ತದೆ",
+  "reason.interest_category": "ನಿಮ್ಮ ಆಸಕ್ತಿಗಳ ಪ್ರಕಾರ: {category}",
   "reason.locality": "ನಿಮ್ಮ ಪ್ರದೇಶ {place} ನಲ್ಲಿ",
   "reason.zone": "ಹತ್ತಿರದಲ್ಲೇ, {place} ನಲ್ಲಿ",
   "reason.km": "ನಿಮ್ಮಿಂದ ~{km} ಕಿ.ಮೀ.",

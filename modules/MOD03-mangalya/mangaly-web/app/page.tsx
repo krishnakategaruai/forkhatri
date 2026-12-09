@@ -1078,8 +1078,9 @@ export default function HomePage() {
             </div>
             <ul className="hplans__list">
               {catalogue.plans.map((p) => {
+                // Show what is actually paid upfront (smallest term, with GST); the monthly figure is the small print.
                 const cheapest = p.terms.length
-                  ? p.terms.reduce((a, b) => (b.total_paise / b.months < a.total_paise / a.months ? b : a))
+                  ? p.terms.reduce((a, b) => (b.total_paise < a.total_paise ? b : a))
                   : null;
                 const current = p.code === plan.plan_code;
                 return (
@@ -1087,9 +1088,15 @@ export default function HomePage() {
                     <span className="hplan__name">{p.name}</span>
                     {cheapest && (
                       <span className="hplan__price">
-                        {t("home:plans.from", {
-                          price: formatRupees(Math.round(cheapest.total_paise / cheapest.months / 100) * 100),
+                        {t("home:plans.fromTotal", {
+                          price: formatRupees(Math.round(cheapest.total_paise / 100) * 100),
+                          term: cheapest.label,
                         })}
+                        <small style={{ display: "block", fontSize: "0.75em", opacity: 0.7 }}>
+                          {t("home:plans.monthlySmall", {
+                            amount: formatRupees(Math.round(cheapest.total_paise / cheapest.months / 100) * 100),
+                          })}
+                        </small>
                       </span>
                     )}
                     <ul className="hplan__features">

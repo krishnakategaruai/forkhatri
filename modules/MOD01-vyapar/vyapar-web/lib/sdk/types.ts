@@ -309,6 +309,8 @@ export interface FeedFilterValues {
   experience?: "fresher" | "1" | "3" | null;
   verified_only?: boolean;
   segment?: "community" | "public" | null;
+  /** mine = only what fits the member; a search or a trade overrides it. */
+  scope?: "mine" | "all";
 }
 
 export interface FacetCount {
@@ -329,6 +331,8 @@ export interface FeedFacets {
 
 /** [FE2] listOpportunityResults — one flat ranked list with its total and facet counts. */
 export interface ResultsResponse {
+  /** At most one labelled paid card. */
+  sponsored?: OpportunityCard[];
   items: OpportunityCard[];
   total: number;
   facets: FeedFacets;
@@ -351,6 +355,8 @@ export interface FeedRow {
 }
 
 export interface RowsResponse {
+  /** At most one labelled paid card. */
+  sponsored?: OpportunityCard[];
   rows: FeedRow[];
   /** [imp-backend-a N2] true when a row is built from the viewer's own skills (For you, their categories). */
   has_personal_rows?: boolean;
@@ -361,6 +367,7 @@ export interface RowsResponse {
 }
 
 export interface FeedParams {
+  scope?: "mine" | "all";
   skills?: readonly string[];
   q?: string | null;
   type?: string | null;
@@ -472,6 +479,9 @@ export interface SearchListing {
   primary_phone?: string | null;
   availability?: string | null;
   service_mode?: string | null;
+  /** [V-2] Whether the person said they are looking for work; only when they chose to show it. */
+  intent_state?: string | null;
+  intent_visible?: boolean;
   // [Trust pack] every listing read carries these
   profession?: ProfessionVerdict | null;
   council_badges?: CouncilBadge[];
@@ -499,6 +509,8 @@ export interface SearchResponse {
   broadening_options: BroadeningOption[];
   fallback?: { post_link: string; notify_link: string } | null;
   sponsored?: SearchResult[];
+  /** The distance in effect, when one applies. */
+  radius_km?: number | null;
 }
 
 export interface ListingSearchParams {

@@ -23,6 +23,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config.interests import InvalidInterests, interest_label, normalise_topic
 from app.events import bus
 
 CIRCLE_TYPES = ("public", "community", "private", "organization", "interest", "local", "recurring_activity", "temple", "travel")
@@ -119,6 +120,7 @@ class Circle:
     starts_on: str | None = None  # [FR125] ISO date — a temple visit's day, or a trip's first day
     ends_on: str | None = None  # [FR125] a trip's last day; None for a single day
     group_id: UUID | None = None  # [FR123] the umbrella this circle sits under, if any
+    topic: str | None = None  # [057] shared interest tag, or 'other:<words>'
     posting_policy: str = "members"  # who posts in the feed: 'members' or 'organizers' (announcement-style)
     cover_ref: str | None = None  # organizer-uploaded cover photo (migration 042), local-disk media ref
     kind_label: str | None = None  # [050] the creator's own label for what kind of group this is
@@ -127,7 +129,7 @@ class Circle:
 
 _COLS = (
     "c.id, c.name, c.circle_type::text, c.description, c.created_by_member_id, c.created_at, "
-    "c.locality_city, c.locality_locality, c.join_policy, c.join_questions, c.starts_on, c.ends_on, c.group_id, c.posting_policy, c.cover_ref, c.kind_label, c.women_only"
+    "c.locality_city, c.locality_locality, c.join_policy, c.join_questions, c.starts_on, c.ends_on, c.group_id, c.posting_policy, c.cover_ref, c.kind_label, c.women_only, c.topic"
 )
 
 
@@ -142,6 +144,7 @@ def _row(r, member_count: int, viewer_role: str | None) -> Circle:  # noqa: ANN0
     circle.cover_ref = r[14]
     circle.kind_label = r[15]
     circle.women_only = bool(r[16])
+    circle.topic = r[17] if len(r) > 17 else None
     return circle
 
 
@@ -181,6 +184,7 @@ async def create(
     ends_on: str | None = None,
     kind_label: str | None = None,
     women_only: bool = False,
+    topic: str | None = None,
 ) -> Circle:
     fields = invalid_join_setup(join_policy, join_questions)
     label = " ".join((kind_label or "").split())
@@ -198,6 +202,10 @@ async def create(
         fields.append("starts_on")
     if starts_on and ends_on and ends_on < starts_on:
         fields.append("ends_on")
+    try:
+        topic = normalise_topic(topic)
+    except InvalidInterests:
+        fields.append("topic")
     if fields:
         raise InvalidCircle(fields)
     if women_only:
@@ -205,13 +213,16 @@ async def create(
         mine = await gender_of(session, creator_member_id)
         if mine != "woman":
             raise WomenOnly(unknown=mine is None)
+        # [ML-3, 2026-12-09] A women-only group relies on each person's own answer, so the
+        # organiser also approves each person who joins: nobody walks in on an answer alone.
+        join_policy = "approval"
     circle_id = uuid4()
     await session.execute(
         text(
             "INSERT INTO milavn_circle.circle (id, name, circle_type, description, created_by_member_id, locality_city, locality_locality, "
-            "join_policy, join_questions, starts_on, ends_on, kind_label, women_only) "
+            "join_policy, join_questions, starts_on, ends_on, kind_label, women_only, topic) "
             "VALUES (:id, :name, CAST(:t AS milavn_circle.circle_type), NULLIF(:d, ''), :creator, NULLIF(:city, ''), NULLIF(:loc, ''), "
-            ":policy, CAST(:questions AS text[]), CAST(NULLIF(:starts, '') AS date), CAST(NULLIF(:ends, '') AS date), NULLIF(:label, ''), :wo)"
+            ":policy, CAST(:questions AS text[]), CAST(NULLIF(:starts, '') AS date), CAST(NULLIF(:ends, '') AS date), NULLIF(:label, ''), :wo, :topic)"
         ),
         {
             "id": str(circle_id),
@@ -227,6 +238,7 @@ async def create(
             "ends": ends_on or "",
             "label": label,
             "wo": bool(women_only),
+            "topic": topic,
         },
     )
     await session.execute(
@@ -603,6 +615,8 @@ async def update_circle(
     if join_policy is not None:
         if join_policy not in EDITABLE_JOIN_POLICIES:
             bad.append("join_policy")
+        elif join_policy == "open" and (await session.execute(text("SELECT women_only FROM milavn_circle.circle WHERE id = :id"), {"id": str(circle_id)})).scalar_one_or_none():
+            sets.append("join_policy = :join_policy"); params["join_policy"] = "approval"  # [ML-3] women-only groups always approve
         else:
             sets.append("join_policy = :join_policy"); params["join_policy"] = join_policy
     if join_questions is not None:
@@ -703,6 +717,7 @@ async def discover(
     viewer_city: str | None = None,
     viewer_locality: str | None = None,
     near_only: bool = False,
+    interests: list[str] | None = None,
 ) -> list[Circle]:
     """[FR025] Open circles are visible per their type; RLS hides the rest. The viewer's own
     locality comes first, then the rest of their city, then everywhere (local relevance, thesis §84)."""
@@ -718,8 +733,15 @@ async def discover(
         params["q"] = query.strip()
     if near_only and viewer_city:
         where += " AND c.locality_city = :city AND (c.locality_locality IS NULL OR c.locality_locality = :loc)"
+    # [057] Own city first, then what matches the viewer's interests (by topic, or the words in the name,
+    # kind or description), then their own locality within that.
+    params["tags"] = [t.lower() for t in interests or []]
+    params["words"] = [f"%{w}%" for w in (interest_label(t).strip().lower() for t in interests or []) if len(w) > 2]
     order = (
-        "ORDER BY (c.locality_city = :city AND c.locality_locality = :loc) DESC NULLS LAST, (c.locality_city = :city) DESC NULLS LAST, "
+        "ORDER BY (c.locality_city = :city) DESC NULLS LAST, "
+        "(coalesce(lower(c.topic) = ANY(CAST(:tags AS text[])), false) OR "
+        "lower(concat_ws(' ', c.name, c.kind_label, c.description)) LIKE ANY(CAST(:words AS text[]))) DESC, "
+        "(c.locality_city = :city AND c.locality_locality = :loc) DESC NULLS LAST, "
         "c.starts_on ASC NULLS LAST, c.created_at DESC"
     )
     rows = (await session.execute(text(f"SELECT {_COLS} FROM milavn_circle.circle c {where} {order} LIMIT 100"), params)).all()

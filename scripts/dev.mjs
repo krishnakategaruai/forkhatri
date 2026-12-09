@@ -63,7 +63,7 @@ const PROCESSES = [
     group: "mangalya",
     name: "mangalya-api",
     color: 35,
-    dir: "modules/MOD03-mangalya/mangalya-service",
+    dir: "modules/MOD03-mangalya/mangaly-service",
     port: 8000,
     kind: "api",
     describe: "MOD03 Mangalya API",
@@ -72,7 +72,7 @@ const PROCESSES = [
     group: "mangalya",
     name: "mangalya-web",
     color: 95,
-    dir: "modules/MOD03-mangalya/mangalya-web",
+    dir: "modules/MOD03-mangalya/mangaly-web",
     port: 3000,
     kind: "web",
     describe: "MOD03 Mangalya",
@@ -142,6 +142,26 @@ const PROCESSES = [
     port: 3014,
     kind: "web",
     describe: "MOD04 Counsel",
+  },
+  {
+    // LetsConnect: the worldwide app. It has its own accounts and database and
+    // needs nothing from the ForKhatri platform.
+    group: "letsconnect",
+    name: "letsconnect-api",
+    color: 36,
+    dir: "LetsConnect/service",
+    port: 8020,
+    kind: "api",
+    describe: "LetsConnect API",
+  },
+  {
+    group: "letsconnect",
+    name: "letsconnect-web",
+    color: 96,
+    dir: "LetsConnect/web",
+    port: 3020,
+    kind: "web",
+    describe: "LetsConnect",
   },
 ];
 

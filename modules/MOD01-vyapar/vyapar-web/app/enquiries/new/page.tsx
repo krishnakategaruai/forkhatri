@@ -62,7 +62,10 @@ function ComposeInner() {
 
   const [target, setTarget] = useState<Target | null>(null);
   const [myListing, setMyListing] = useState<MyProfessionalListing | null>(null);
-  const [subChoice, setSubChoice] = useState<"ask_question" | "request_quote" | null>(null);
+  // [V-2] Coming from "Invite to apply": a person offering their work is not asked
+  // for a quote; the form starts on "Ask a question" and hides the quote choice.
+  const hiring = params.get("intent") === "hire";
+  const [subChoice, setSubChoice] = useState<"ask_question" | "request_quote" | null>(hiring ? "ask_question" : null);
   const [message, setMessage] = useState("");
   const [rate, setRate] = useState("");
   const [timeline, setTimeline] = useState("");
@@ -290,7 +293,7 @@ function ComposeInner() {
                       <HelpCircle size={20} strokeWidth={1.75} aria-hidden="true" />
                       {t("enquiries:compose.askQuestion")}
                     </button>
-                    <button
+                    {!hiring && <button
                       type="button"
                       role="radio"
                       aria-checked={subChoice === "request_quote"}
@@ -302,7 +305,7 @@ function ComposeInner() {
                     >
                       <IndianRupee size={20} strokeWidth={1.75} aria-hidden="true" />
                       {t("enquiries:compose.requestQuote")}
-                    </button>
+                    </button>}
                   </div>
                   <label className="vy-field">
                     <span className="vy-label">{t("enquiries:compose.messageLabel")}</span>

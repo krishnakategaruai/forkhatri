@@ -65,7 +65,7 @@ export type Expertise = { id: string; name: string; regulated: boolean; provider
 export type ExpertiseTag = { id: string; name: string; years: number; primary: boolean; regulated: boolean };
 export type Card = {
   id: string; name: string; headline: string; photo_url: string | null; city: string | null; country: string; languages: string[];
-  status: string; expertise: ExpertiseTag[]; verified: string[]; rating: number | null; review_count: number; completed: number;
+  status: string; expertise: ExpertiseTag[]; verified: string[]; rating: number | null; review_count: number; completed: number; notices?: string[]; ratings_hidden?: boolean;
   from_minor: number | null; service_count: number; currency: string; next_slot: string | null; saved: boolean; why?: string[];
   badges?: { id: string; level: number; threshold: number | null; since: string }[]; standing?: string; available_now?: boolean;
   city_id?: string | null; distance_km?: number | null; reply_hours?: number | null; approved_at?: string | null;

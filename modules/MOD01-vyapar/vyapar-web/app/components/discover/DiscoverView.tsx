@@ -30,6 +30,8 @@ import DiscoverFilterBar from "./DiscoverFilterBar";
 import FeedRows from "./FeedRows";
 import DiscoverCard from "./DiscoverCard";
 import ResultsHeader from "./ResultsHeader";
+import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
+import HelpNowLink from "@/app/components/direct/HelpNowLink";
 
 export interface DiscoverViewProps {
   displayName: string | null;
@@ -42,6 +44,8 @@ export interface DiscoverViewProps {
   items: OpportunityCard[] | null;
   total: number | null;
   facets: FeedFacets | null;
+  /** [FR30] the paid card for the current view, labelled Sponsored. */
+  sponsored?: OpportunityCard[];
   place: string | null;
   defaultRadiusKm: number | null;
   skillLabel: (slug: string) => string;
@@ -177,8 +181,29 @@ export default function DiscoverView(p: DiscoverViewProps) {
 
       <DiscoverFilterBar filters={f} onChange={p.onFiltersChange} place={p.place} defaultRadiusKm={p.defaultRadiusKm} />
 
+      <div className="vy-scope-row">
+        {/* A search or a chosen trade is already an explicit choice. */}
+        {!f.q && !f.skills?.length && (
+          <ScopeSwitch
+            label={t("explore:scope.label")}
+            value={f.scope === "all" ? "all" : "mine"}
+            options={[{ value: "mine", label: t("explore:scope.mine") }, { value: "all", label: t("explore:scope.all") }]}
+            onChange={(scope) => p.onFiltersChange({ ...f, scope })}
+          />
+        )}
+        <HelpNowLink />
+      </div>
+
       {p.aside && <div className="vy-stack vy-discover-aside" style={{ gap: 10 }}>{p.aside}</div>}
 
+
+      {!!p.sponsored?.length && (
+        <div className="vy-dgrid2">
+          {p.sponsored.map((item) => (
+            <DiscoverCard key={`sponsored-${item.id}`} item={item} />
+          ))}
+        </div>
+      )}
 
       {p.curated ? (
         failed && p.rows === null ? (
@@ -186,7 +211,19 @@ export default function DiscoverView(p: DiscoverViewProps) {
         ) : p.rows === null ? (
           <RowsSkeleton />
         ) : p.rows.length === 0 ? (
-          <SparseNudge skills onSkills={p.onAddCapabilities} onPost={p.onPost} />
+          <>
+            <StateBlock
+              icon={<SearchX size={26} strokeWidth={1.8} />}
+              title={t("explore:scope.noneForYou")}
+              body={t("explore:scope.noneForYouBody")}
+              action={
+                <button type="button" className="vy-btn vy-btn-secondary" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
+                  {t("explore:scope.seeAll")}
+                </button>
+              }
+            />
+            <SparseNudge skills={!!p.enrichmentPrompt} onSkills={p.onAddCapabilities} onPost={p.onPost} />
+          </>
         ) : (
           <>
             <FeedRows rows={p.rows} onSeeAll={p.onSeeAllRow} />
@@ -214,6 +251,11 @@ export default function DiscoverView(p: DiscoverViewProps) {
                       {t("explore:fbar.widen", { km: Math.min(50, Math.max(25, f.radius_km * 2)) })}
                     </button>
                   ) : null}
+                  {f.scope !== "all" && !f.q && !f.skills?.length && (
+                    <button className="vy-btn vy-btn-secondary" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
+                      {t("explore:scope.seeAll")}
+                    </button>
+                  )}
                   {(f.skills?.length ?? 0) > 0 && (
                     <button className="vy-btn vy-btn-secondary" onClick={() => p.onFiltersChange({ ...f, skills: [] })}>
                       {t("explore:fbar.seeAllTrades")}

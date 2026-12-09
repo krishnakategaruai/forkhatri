@@ -43,7 +43,10 @@
     "identityProtected": "Name and contact are shared only after {{name}} connects",
     "note": "Private note",
     "sendRequest": "Send request for {{name}}",
-    "requestSent": "Request sent for {{name}}"
+    "requestSent": "Request sent for {{name}}",
+    "cannotSend": "Only parents, guardians, or family members they have allowed can send requests. You can suggest this profile.",
+    "askToSend": "Ask to send requests",
+    "askedToSend": "Asked. The family will answer in the Home Circle."
   },
   "card": {
     "age": "{{age}} yrs"
@@ -89,7 +92,7 @@
     "none": "No verification yet",
     "layer": {
       "community_verification": "Community confirmed",
-      "profile_facts": "Photos confirmed as their own",
+      "profile_facts": "Live photo check passed",
       "home_circle_relationship": "Family link",
       "account_authenticity": "Phone number"
     },
@@ -452,7 +455,8 @@
     "commonFor": "What {{name}} and this match have in common",
     "commonNone": "Nothing in common to show yet.",
     "commonCta": "Tell us what you are looking for, to see how they fit you",
-    "alsoCommon": "Also in common"
+    "alsoCommon": "Also in common",
+    "differsOn": "Differs on:"
   },
   "compat": {
     "tabFit": "You & them",
@@ -466,5 +470,10 @@
   },
   "lookAround": {
     "makeProfile": "Make a profile"
+  },
+  "hidden": {
+    "line_one": "{{count}} profile is hidden by your must-haves.",
+    "line_other": "{{count}} profiles are hidden by your must-haves.",
+    "change": "Change"
   }
 }

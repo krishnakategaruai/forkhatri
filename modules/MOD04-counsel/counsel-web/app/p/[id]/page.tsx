@@ -63,6 +63,12 @@ export default function ProviderPage() {
           </div>
         </header>
 
+        {/* [C-1/C-3] What Counsel is, and the notice for regulated advice: before booking, not only at payment. */}
+        <section className="stack" style={{ gap: 6 }}>
+          <p className="small muted">{t("provider.what")}</p>
+          {(p.notices ?? []).map((k) => <p key={k} className="small" style={{ color: "var(--warn)" }}>{t(k)}</p>)}
+        </section>
+
         <section className="stack">
           <h2>{t("provider.about")}</h2>
           <p style={{ whiteSpace: "pre-wrap", maxWidth: "68ch", color: "var(--ink-2)" }}>{p.intro}</p>
@@ -137,7 +143,7 @@ export default function ProviderPage() {
           </div>
         </section>
 
-        <section className="stack">
+        {!p.ratings_hidden && <section className="stack">
           <h2>{t("provider.reviews")}</h2>
           {p.reviews.length ? (
             <div className="list">
@@ -151,7 +157,7 @@ export default function ProviderPage() {
               ))}
             </div>
           ) : <p className="muted small">{t("provider.no_reviews")}</p>}
-        </section>
+        </section>}
       </div>
 
       <aside className="stack">

@@ -76,6 +76,7 @@ function feedQuery(params: FeedParams) {
     experience: params.experience,
     verified_only: params.verified_only || undefined,
     segment: params.segment,
+    scope: params.scope,
   };
 }
 

@@ -121,10 +121,64 @@ export interface PrecallAttemptResult extends PrecallActions {
   application_error_code: string | null;
 }
 
+/** [FR74/FR75] Workers nearby who take direct calls. No phone number until a recorded tap. */
+export interface DirectAllowance {
+  used: number;
+  limit: number;
+  plan_active: boolean;
+}
+
+export interface NearbyWorker {
+  listing_id: string;
+  name: string;
+  business_name: string | null;
+  skills: string[];
+  locality: string;
+  distance_km: number;
+  distance_label: string | null;
+  experience_years: number | null;
+  rates: string | null;
+  verified: boolean;
+  reputation: { new_on_vyapar?: boolean; interactions: number; recommends: number } | null;
+  channels: ContactChannel[];
+  opens_label: string | null;
+}
+
+export interface NearbyWorkers {
+  skill: string;
+  skill_label: string;
+  place: string | null;
+  radius_km: number;
+  widened: boolean;
+  workers: NearbyWorker[];
+  allowance: DirectAllowance;
+}
+
+export interface DirectContact {
+  href: string;
+  phone: string;
+  enquiry_id: string | null;
+  allowance: DirectAllowance;
+}
+
+export interface DirectCalls {
+  on: boolean;
+  can_turn_on: boolean;
+  reason: "no_profile" | "phone_not_verified" | "profile_not_live" | "profession" | null;
+}
+
 export function contactApi(c: VyaparClient) {
   const enquiry = (id: string) => `/v1/enquiries/${seg(id)}`;
   const opportunity = (id: string) => `/v1/opportunities/${seg(id)}`;
   return {
+    /** listNearbyWorkers */
+    nearbyWorkers: (params: { skill: string; locality?: string; lat?: number; lng?: number }) => c.get<NearbyWorkers>("/v1/workers/nearby", params),
+    /** contactWorkerNow — records the tap, then returns the number */
+    contactWorker: (listingId: string, channel: ContactChannel, skill: string) =>
+      c.post<DirectContact>(`/v1/workers/${seg(listingId)}/contact`, { channel, skill }),
+    /** getDirectCalls / setDirectCalls — the worker's own switch */
+    directCalls: () => c.get<DirectCalls>("/v1/listings/direct-calls"),
+    setDirectCalls: (on: boolean) => c.put<DirectCalls>("/v1/listings/direct-calls", { on }),
     /** getOpportunityContactActions — pre-accept calling, when the poster allows it */
     precallActions: (opportunityId: string) => c.get<PrecallActions>(`${opportunity(opportunityId)}/contact-actions`),
     /** recordOpportunityContactAttempt — call BEFORE opening the link; returns the updated actions */

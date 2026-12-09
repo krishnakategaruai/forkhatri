@@ -5,7 +5,7 @@
  * public pages — a nav bar implies places you can go before you can go anywhere. */
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import OfflineBanner from '@/components/OfflineBanner';
@@ -101,7 +101,8 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
       {!railless && <SideNav />}
       <div className="shell__content">
         <OfflineBanner />
-        {children}
+        {/* Screen changes cross-fade and rise (milavn.css §6); the nav and rail stay put. */}
+        <ViewTransition default="mv-page">{children}</ViewTransition>
       </div>
       {!chromeless && <TabBar />}
     </div>

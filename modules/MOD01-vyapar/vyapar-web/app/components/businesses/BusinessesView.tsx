@@ -22,9 +22,11 @@ import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import FilterDropdown, { ChoiceList } from "@/app/components/filters/FilterDropdown";
 import TradePicker, { tradeValue, useTaxonomy } from "@/app/components/filters/TradePicker";
 import ProfileCard from "./ProfileCard";
+import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
+import HelpNowLink from "@/app/components/direct/HelpNowLink";
 import { useRoutes } from "@/app/host/HostProvider";
 
-export type BizFilters = Filters & { category?: string | null; locality?: string | null };
+export type BizFilters = Filters & { category?: string | null; locality?: string | null; scope?: "near" | "all" };
 
 export interface BusinessesViewProps {
   query: string;
@@ -237,9 +239,25 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
         </div>
       </div>
 
+      <div className="vy-scope-row">
+        {/* A search, a trade, a place or a distance is already an explicit choice. */}
+        {!query.trim() && !f.skills?.length && !f.category && !f.locality && !f.radius_km && (
+          <ScopeSwitch
+            label={t("explore:scope.label")}
+            value={f.scope ?? "near"}
+            options={[
+              { value: "near", label: f.scope !== "all" && response?.radius_km ? t("explore:scope.nearKm", { km: response.radius_km }) : t("explore:scope.near") },
+              { value: "all", label: t("explore:scope.everywhere") },
+            ]}
+            onChange={(scope) => onFiltersChange({ ...f, scope })}
+          />
+        )}
+        <HelpNowLink />
+      </div>
+
       <div className="vy-biz-meta">
         <p className="vy-biz-count" role="status" aria-live="polite">
-          {response ? t("explore:biz.count", { count: results.length }) : " "}
+          {response ? t("explore:biz.count", { count: Math.max(results.length, response.total_considered) }) : " "}
         </p>
         <Link className="vy-link-btn vy-biz-mine" href={routes.myListings}>
           <UserRound size={16} strokeWidth={2} aria-hidden="true" />

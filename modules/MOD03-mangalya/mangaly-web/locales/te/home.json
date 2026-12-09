@@ -124,6 +124,8 @@
     "current": "మీరు {{plan}}లో ఉన్నారు",
     "usage": "ఈ రోజు {{limit}}లో {{used}} అభ్యర్థనలు వాడారు",
     "from": "నెలకు {{price}} నుండి",
+    "fromTotal": "{{term}}కు {{price}} నుండి",
+    "monthlySmall": "నెలకు సుమారు {{amount}}",
     "free": "ఉచితం",
     "yours": "ప్రస్తుతం",
     "compare": "ప్లాన్లను పోల్చండి"

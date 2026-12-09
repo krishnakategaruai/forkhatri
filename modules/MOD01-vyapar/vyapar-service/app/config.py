@@ -135,6 +135,18 @@ class Settings(BaseSettings):
     seeker_charge_report_threshold: int = 2
     # [IMP-B/L1] Pre-accept calling: taps one caller may make per post per day.
     precall_caller_taps_per_day: int = 3
+    # [FR74/FR75] Direct calls to workers nearby: different workers one member may
+    # contact per day, free and with an active Workspace plan (the hire plan).
+    direct_help_free_per_day: int = 5
+    direct_help_plan_per_day: int = 50
+    # [FR78] Post credits: free posts a member has each calendar month (India time).
+    # Turn the limit off when launching before real payments are live.
+    post_credits_enabled: bool = True
+    post_credits_free_per_month: int = 2
+    # [FR79] Offer promotion on a live post with few replies (app/services/boost_offer.py).
+    boost_offer_after_days: int = 2
+    boost_offer_max_replies: int = 2
+    boost_offer_min_people: int = 3
 
     # [Trust pack] Council / DigiLocker lookups (app/integrations/credentials/).
     # "dev_stub" never checks anything; a verified badge then needs an operator.

@@ -56,9 +56,7 @@ export default function ResultsHeader({
     <div className="vy-rhead">
       <div className="vy-rhead-top">
         <h2 className="vy-rhead-title" role="status" aria-live="polite">{heading}</h2>
-        <div className="vy-desktop-only">
-          <SortSelect value={String(filters.sort ?? "relevance")} onChange={(s) => onChange({ ...filters, sort: s })} />
-        </div>
+        <SortSelect value={String(filters.sort ?? "relevance")} onChange={(s) => onChange({ ...filters, sort: s })} />
       </div>
       {/* [2026-09-30] Applied values live in the filter buttons, not in a
           second chip row; saving a search only makes sense with results. */}

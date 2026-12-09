@@ -166,3 +166,15 @@ Acceptance (as proven, see 05): wrong word refused; counts before and after; sec
 
 ## 3b. Not built (account deletion)
 Browser verification of the Me control; automated tests specific to erase (the existing 60 pass, none added); export before deletion; confirmation email or SMS; expiry job for retained records; payout rule for a refund-pending paid ticket (owner decision open); the failure path for a never-seen member in Milavn not exercised (Vyapar returned 500 once for that case: unverified here).
+
+## 2026-12-09 Plain purpose, safer messaging, safer women-only groups (FUNCTION-CHALLENGES ML-1 to ML-5)
+Claude chose the recommended option for each (owner: "you recommend your own").
+
+| FR | Feature | Rules | Status |
+|---|---|---|---|
+| FR167 | Milavn says what it is for | The welcome and tagline now say: "Meet our people, near you. Groups, trips, sports and Samaj events in your city. Grow your network, with the trust of your community built in." (five languages). (ML-1) | built (text) |
+| FR168 | "Interested" does not open messaging | Two people may message when they share a circle, or both hold a confirmed spot (going, checked in, attended) in the same activity, or one hosts an activity the other holds a confirmed spot in. Tapping "Interested" alone no longer opens anyone's inbox. Existing conversations stay. Migration 058. (ML-2) | built; `scripts/check_message_rule.py` |
+| FR169 | Women-only groups approve each person | A women-only group still rests on each person's own answer (private, FR-050), and now the organiser also approves every joiner: creating one forces "approval", an organiser cannot set it back to "open", and migration 059 brought the two existing groups in line. The hint says so in five languages. (ML-3) | built |
+| FR170 | The create form is already short | Four questions (what, when, where, how many) and a "More options" section; no change needed (the October review measured the older form). (ML-4) | no change |
+| FR171 | Test groups visible to members | Five groups named "QA ..." from 2026-10-06 are still in the development database. Removing them was not done: it needs the owner's word (see the decision log in docs/FUNCTION-CHALLENGES.md). (ML-5) | open, needs owner |
+

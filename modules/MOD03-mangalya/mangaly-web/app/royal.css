@@ -979,3 +979,26 @@ html :is(a, button, input, select, textarea, [tabindex], [role='tab']):focus-vis
 :root .convo__faces > * + * {
   margin-left: -8px;
 }
+
+/* Home has no top bar, so scrolled text ran under the menu button. A soft strip
+   in the page colour fades in behind the button once the page is scrolled. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 1023px) {
+    .app:not(.app--detail):not(.app--drawer) .app__content:has(> .home-head)::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: calc(env(safe-area-inset-top, 0px) + 76px);
+      z-index: 44;
+      pointer-events: none;
+      background: linear-gradient(var(--paper) 72%, transparent);
+      opacity: 0;
+      animation: home-top-strip linear both;
+      animation-timeline: scroll(root);
+      animation-range: 40px 120px;
+    }
+  }
+}
+@keyframes home-top-strip {
+  to { opacity: 1; }
+}

@@ -7,13 +7,15 @@
  * Discord's "things are squircles", Luma's minimal covers. Saffron is kept for
  * the selected state only; Join on a card is a quiet secondary. Organic
  * suggestions (FR022) are real groups only and need a second person's yes. */
-
+
+import TopicPicker from '@/components/TopicPicker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Lock, MapPin, Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { Lock, MapPin, Search } from '@/components/EmojiIcons';
 
 import CircleCover, { coverKind } from '@/components/CircleCover';
 import GenderAsk from '@/components/GenderAsk';
@@ -105,6 +107,7 @@ export default function CirclesPage() {
   const [name, setName] = useState('');
   const [type, setType] = useState('public');
   const [desc, setDesc] = useState('');
+  const [topic, setTopic] = useState('');
   // [050] Any group can carry its own kind label; women-only is enforced by the server from each member's own answer.
   const [ownKind, setOwnKind] = useState(false);
   const [kindLabel, setKindLabel] = useState('');
@@ -161,7 +164,7 @@ export default function CirclesPage() {
     const own = ownKind ? { kind_label: kindLabel.trim() } : {};
     const dated = DATED_TYPES.includes(type) ? { starts_on: startsOn, ends_on: endsOn || null } : {};
     const joinSetup = { join_policy: askFirst ? 'approval' : 'open', join_questions: askFirst ? questions.map((q) => q.trim()).filter(Boolean) : [] };
-    try { const c = await api<Circle>('/circles', { body: { name, circle_type: type, description: desc, ...place, ...joinSetup, ...own, ...dated, women_only: womenOnly } }); setCreate(false); setName(''); setDesc(''); setAskFirst(false); setQuestions(['', '']); setOwnKind(false); setKindLabel(''); setWomenOnly(false); setStartsOn(''); setEndsOn(''); setType('public'); say(`${c.name} ✓`); load(); }
+    try { const c = await api<Circle>('/circles', { body: { name, circle_type: type, description: desc, ...place, ...joinSetup, ...own, ...dated, women_only: womenOnly, topic: topic || null } }); setCreate(false); setTopic(''); setName(''); setDesc(''); setAskFirst(false); setQuestions(['', '']); setOwnKind(false); setKindLabel(''); setWomenOnly(false); setStartsOn(''); setEndsOn(''); setType('public'); say(`${c.name} ✓`); load(); }
     catch (e) { say(e instanceof ApiError ? e.message : t('state.error')); }
   };
 
@@ -290,6 +293,7 @@ export default function CirclesPage() {
             <span className="cx-label">{t('circles.name')}</span>
             <input className="cx-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
           </label>
+          <TopicPicker value={topic} onChange={setTopic} />
           <div className="stack" style={{ gap: 8 }}>
             <span className="cx-label">{t('circles.type')}</span>
             <div className="cx-chips cx-chips--wrap">

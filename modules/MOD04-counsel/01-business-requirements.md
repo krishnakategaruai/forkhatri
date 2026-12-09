@@ -35,8 +35,8 @@ Boundary (owner rules): Counsel is advice, not tuition (30 Sep 2026); group form
 ## 3. Business model and revenue
 | Item | Built today | Planned / unknown |
 |---|---|---|
-| Platform fee | `platform_fee_percent` setting, default 2. In code the fee is **taken out of the consultant's price**: gross = listed price, fee = 2% of it, payable = price - fee. Screens say "Includes ForKhatri platform fee (2%)" to the seeker and "ForKhatri keeps 2% of each paid consultation. The rest is yours." to the consultant. | **Owner definition (stated to the documentation lead 2026-11, exact day not recorded): the Counsel fee is an *additional* platform fee for using Counsel**, i.e. charged on top of the consultant's price, not carved out of it. **This differs from what is built** (see Gap G-01). Owner must confirm rate and whether it is shown as a separate line. |
-| Fee on follow-ups and questions | Same 2% applies | BACKLOG D5 open |
+| Platform fee | `platform_fee_percent` setting, **10 since 2026-12-09** (owner took the recommendation; the old 2% was below the gateway cost). The fee is **taken out of the consultant's price**: the member pays only the listed price, the consultant receives price minus fee. The member screen says "The price shown is all you pay. It includes ForKhatri's platform fee." and the consultant screens say "ForKhatri keeps N% of each paid consultation. The rest is yours." with N read from the setting. | Decided 2026-12-09 (supersedes the earlier "additional fee" note and Gap G-01). |
+| Fee on follow-ups and questions | Same fee (10%) applies | BACKLOG D5 open |
 | Gateway fee | Column `processing_fee_minor` exists, always 0 | Needs a real gateway adapter |
 | Tax (GST on fee, TDS on payouts) | `tax_minor` column, always 0 | Needs CA (BACKLOG T3, critique C13) |
 | Payments | **Sandbox only**: `PAYMENT_PROVIDER=mock` (default, localhost only) or `sandbox` via shared library; no money moves | Real gateway (Razorpay/Cashfree/Stripe) or MOD06; RBI payment-aggregator position unresolved |

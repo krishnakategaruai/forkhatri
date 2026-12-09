@@ -108,3 +108,23 @@ Proven by `counsel-service/scripts/check_account_deletion.py` (16 checks pass). 
 **FR-135 Warnings, not blockers.** `GET /me/deletion-check` and the internal deletion-check no longer refuse; `blockers` are shown as "This will also happen right now". Supersedes the blocking in FR-101.
 **FR-136 Export extended.** `GET /me/export` covers the full inventory (profile, services, packages, availability, file metadata, notifications, blocks, disputes, reports and more).
 Hub-side requirements for kind A are in `docs/ParentApp/ACCOUNT-DELETION.md`.
+
+## 2026-12-09 Plain about what Counsel is and what was checked (FUNCTION-CHALLENGES C-1 to C-6)
+Claude chose the recommended option for each (owner: "you recommend your own").
+
+**FR-137 What Counsel is, on every profile.** A short line under the header: "Counsel is private, paid, one-to-one time. You see the price before you book." (five languages). It answers "why pay here when a professional is listed free elsewhere": this is private, paid, checked time, not a free listing. (C-1)
+
+**FR-138 The credential badge says what was checked.** "Verified professional" is now "Identity and credential checked", with the explanation "ForKhatri checked this person's identity and at least one qualification, registration or certificate. The profile lists exactly which." The rule is unchanged (identity plus one professional check). (C-2)
+
+**FR-139 The notice for regulated advice is shown before booking.** A consultant whose active services are in a regulated area (legal, finance, investment, health, mental health) shows that area's notice (`disclaimer.*`) on the profile page under the header, and `notices` on every search card payload. It still also appears at the booking step. (C-3)
+
+**FR-140 Legal advice carries no stars and no reviews.** For a consultant with an active legal service (area `legal` or a child of it): no rating, no review count, no review text or named reviewer, no rating-based badges (`highly_rated`, `on_time`); the card says "New" and the reviews section is not shown. Reviews already given are kept, hidden. Reason: the Madras High Court (July 2024) held that advocates may not be rated or promoted through connection platforms. This is the cautious option and can be reversed after a lawyer's opinion (BACKLOG). Finance, investment and health keep ratings for now. (C-4)
+
+**C-5 (video only), no change.** The room already supports voice ("Voice call", "Join by voice", "Switch to voice"). What is still missing is a TURN relay for strict networks (BACKLOG B4).
+**C-6 (near-black look), no change.** Counsel opens in the light cream theme; the dark theme appears only when the member's device asks for it.
+
+
+**Revenue decision 2026-12-09.**
+
+| FR-141 | The consultant pays the platform fee | The fee is a percent held as a setting (10 from 2026-12-09), taken out of the consultant's price; the member pays only the listed price and is told the price includes the platform fee, without a percentage. |
+| FR-142 | The fee shown is the fee in force | Consultant screens (Counsel home, add or edit a service) read the percent from the service, so changing the setting changes every screen and no figure is typed into text. |

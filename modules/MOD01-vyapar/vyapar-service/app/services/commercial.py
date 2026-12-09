@@ -114,6 +114,8 @@ class PromotionOptionsOut(BaseModel):
     # [Custom boost duration, 2026-09-21] any length from min to max days,
     # priced from the packs above; see custom_boost_quote().
     custom_duration: CustomDurationOut | None = None
+    # [FR79] 3-day promotions left this month on the member's plan
+    included_left: int = 0
 
 
 class PromotionCreatedOut(BaseModel):
@@ -352,6 +354,12 @@ async def _available_credit(conn: asyncpg.Connection, member_id: str, exclude_id
     )
 
 
+async def included_boosts_left(conn: asyncpg.Connection) -> tuple[int, datetime | None]:
+    """[FR79] (left, next reset) across the plans the member owns or works under."""
+    rows = await conn.fetch("SELECT * FROM vyapar_commercial.included_boosts()")
+    return sum(max(0, r["granted"] - r["used"]) for r in rows), min((r["resets_at"] for r in rows), default=None)
+
+
 async def _history(
     conn: asyncpg.Connection, order_id, from_state: str | None, to_state: str, reason: str, order_kind: str = "promotion"
 ) -> None:
@@ -398,6 +406,7 @@ async def list_promotion_options(
         custom_duration=CustomDurationOut(
             min_days=CUSTOM_BOOST_MIN_DAYS, max_days=CUSTOM_BOOST_MAX_DAYS, bands=_custom_bands(await _boost_pack_rows(conn))
         ) if reason is None else None,
+        included_left=(await included_boosts_left(conn))[0] if reason is None else 0,
     )
 
 
@@ -456,6 +465,7 @@ async def create_promotion(
 
 class ConfirmIn(BaseModel):
     confirmed: Literal[True]  # [TR054] the disclosure screen's explicit confirmation — no default
+    use_included: bool = Field(default=False, description="Use a 3-day promotion included in the member's plan; nothing is charged")
 
 
 async def _own_promotion(conn: asyncpg.Connection, promotion_id: str, member_id: str, lang: str) -> asyncpg.Record:
@@ -481,6 +491,10 @@ async def confirm_promotion_purchase(
     _, reason = await _eligible_target(conn, promo["target_kind"], str(promo["target_id"]), ctx.member_id)
     if reason:  # eligibility is re-checked at purchase time, not only at draft
         _raise_ineligible(reason, lang)
+    if body.use_included:
+        if not await conn.fetchval("SELECT vyapar_commercial.use_included_boost($1)", promo["id"]):
+            raise ApiError(409, "commercial.error.noIncludedLeft", lang)
+        return PurchaseResultOut(state="active", checkout_url=None, notice=None)
 
     total = promo["price_paise"] + promo["tax_paise"]
     if promo["state"] == "draft":

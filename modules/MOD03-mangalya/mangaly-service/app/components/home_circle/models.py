@@ -68,6 +68,14 @@ class RelationshipType(StrEnum):
     GUARDIAN = "guardian"
 
 
+def may_send_for(role: RelationshipType, acting_status: str | None) -> bool:
+    """[Migration 069, owner 2026-12-09] May this member send a connection request
+    in the candidate's name? A parent or guardian always; a sibling or relative
+    once the family has said so (acting_status "granted"), or because they made
+    the profile."""
+    return role in (RelationshipType.PARENT, RelationshipType.GUARDIAN) or acting_status == "granted"
+
+
 # [Migration 040] The EXACT relation of a member to the candidate, and the
 # role it belongs to. The role groups the circle (Home / Relatives) and is what
 # every check reads; the relation is what the family actually calls each other.

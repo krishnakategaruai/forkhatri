@@ -418,7 +418,7 @@ CREATE TABLE IF NOT EXISTS platform_setting (
 
 -- Defaults. Commercial figures live here as data, never in code.
 INSERT INTO platform_setting (key, value) VALUES
-  ('platform_fee_percent', '2'),
+  ('platform_fee_percent', '10'),
   ('cancellation_policy', '{"seeker":[{"min_hours_before":24,"refund_percent":100},{"min_hours_before":6,"refund_percent":50},{"min_hours_before":0,"refund_percent":0}],"provider_cancel_refund_percent":100,"seeker_no_show_refund_percent":0,"provider_no_show_refund_percent":100}'),
   ('payout_hold_hours', '24'),
   ('review_window_days', '14')

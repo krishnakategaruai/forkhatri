@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Milavn",
-    "tagline": "What’s happening around you"
+    "tagline": "Our people, near you"
   },
   "nav": {
     "home": "Home",
@@ -15,8 +15,8 @@
     "title": "Continue as",
     "subtitle": "Sign-in is handled by ForKhatri. While Milavn runs standalone, pick who you are.",
     "moderator": "Moderator",
-    "headline": "What’s happening around you.",
-    "lede": "Real activities, real people, near you — with the trust of your community built in.",
+    "headline": "Meet our people, near you.",
+    "lede": "Groups, trips, sports and Samaj events in your city. Grow your network, with the trust of your community built in.",
     "point1": "Around you: today, tomorrow, this weekend",
     "point2": "Verified organizers, private attendance, no scores",
     "point3": "Ask in your own words: “yoga tomorrow morning near me”"
@@ -1006,7 +1006,7 @@
     "kindOwn": "Something else",
     "kindOwnPlaceholder": "Name the kind, e.g. Bhajan evening",
     "womenOnly": "Women only",
-    "womenOnlyHint": "Only women can join, based on each person's own answer. If you ask first, you still approve each person.",
+    "womenOnlyHint": "Only women can join, based on each person's own answer, and the organiser approves each person.",
     "womenOnlyNote": "This group is for women only.",
     "askTitle": "Women-only group",
     "askBody": "This group is for women. Please tell us once. Your answer stays private and is used only for groups like this.",
@@ -1353,7 +1353,8 @@
       "learning": "Learning",
       "work": "Work & career",
       "family": "Family & kids",
-      "volunteering": "Seva & volunteering"
+      "volunteering": "Seva & volunteering",
+      "health": "Health"
     },
     "tag": {
       "satsang": "Satsang",
@@ -1389,7 +1390,51 @@
       "kids-activities": "Kids activities",
       "parenting": "Parenting circles",
       "volunteering": "Volunteering",
-      "cleanup-drives": "Clean-up drives"
+      "cleanup-drives": "Clean-up drives",
+      "puja": "Puja at home",
+      "havan": "Havan",
+      "parayanam": "Parayanam & path",
+      "meditation": "Meditation",
+      "volleyball": "Volleyball",
+      "table-tennis": "Table tennis",
+      "tennis": "Tennis",
+      "kabaddi": "Kabaddi",
+      "chess": "Chess",
+      "carrom": "Carrom",
+      "gym": "Gym & workouts",
+      "walking": "Morning walks",
+      "health-camp": "Health camp",
+      "blood-donation": "Blood donation",
+      "mental-wellbeing": "Mental wellbeing",
+      "nutrition": "Nutrition",
+      "day-trips": "Day trips",
+      "travel": "Travel",
+      "bike-rides": "Bike rides",
+      "gardening": "Gardening",
+      "singing": "Singing",
+      "classical-music": "Classical music",
+      "movies": "Movies",
+      "painting": "Painting & drawing",
+      "rangoli": "Rangoli & mehendi",
+      "crafts": "Crafts",
+      "cooking": "Cooking",
+      "community-meal": "Community meal",
+      "kitty-party": "Kitty party",
+      "public-speaking": "Public speaking",
+      "exam-prep": "Exam preparation",
+      "digital-skills": "Phone & computer skills",
+      "personal-finance": "Money & savings",
+      "business-owners": "Business owners",
+      "women-in-business": "Women in business",
+      "job-help": "Job help",
+      "elders": "Senior citizens",
+      "women-meetups": "Women's get-togethers",
+      "family-gatherings": "Family gatherings",
+      "community-meeting": "Samaj meeting",
+      "food-donation": "Food donation",
+      "teaching-children": "Teaching children",
+      "tree-planting": "Tree planting",
+      "animal-care": "Animal care"
     },
     "pickedCount_one": "{{count}} picked",
     "pickedCount_other": "{{count}} picked",
@@ -1405,6 +1450,7 @@
     "photoChosen": "Chosen: {{name}}"
   },
   "homeMore": {
+    "filterEmpty": "Nothing here yet.",
     "hereFailed": "We couldn't get your location, so we are showing {{locality}}.",
     "enjoyTitle": "What do you enjoy?",
     "enjoyBody": "Optional. It only helps us put the right things first. You can change it any time on Profile.",
@@ -1517,5 +1563,13 @@
     "showQr": "Show QR code",
     "qrLabel": "QR code for this event",
     "signInJoin": "Join · {{price}}"
+  },
+  "topic": {
+    "label": "What is it about?",
+    "search": "Search, or type your own",
+    "addOwn": "Add “{{words}}”",
+    "remove": "Remove",
+    "category": "Closest category",
+    "yours": "Your interests"
   }
 }

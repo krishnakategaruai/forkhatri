@@ -37,6 +37,8 @@ function buildParams(q: string, f: BizFilters, attempt: number, extra: Record<st
   if (f.verified_only) params.verified_only = "true";
   if (f.skills && f.skills.length > 0) params.skills = f.skills;
   params.sort_by = f.sort_by;
+  params.scope = f.scope ?? "near";
+  params.limit = 50;
   params.broaden_attempt = attempt;
   Object.entries(extra).forEach(([k, v]) => (params[k] = v));
   return params;
@@ -90,11 +92,15 @@ export default function BusinessesPage({ searchParams }: { searchParams: Promise
     const next = attempt + 1;
     setAttempt(next);
     if (optionId === "remove_filter") {
-      void search(buildParams(q, { ...(DEFAULT_FILTERS as Filters) }, next));
+      setFilters({ ...(DEFAULT_FILTERS as Filters), scope: "all" });
+      return;
+    }
+    if (optionId.startsWith("radius_")) {
+      // Set the filter itself, so the Distance button shows what is applied.
+      setFilters({ ...filters, radius_km: Number(optionId.replace("radius_", "")) });
       return;
     }
     const extra: Record<string, string> = {};
-    if (optionId.startsWith("radius_")) extra.radius_km = optionId.replace("radius_", "");
     if (optionId === "include_unverified") extra.verified_only = "false";
     void search(buildParams(q, filters, next, extra));
   }

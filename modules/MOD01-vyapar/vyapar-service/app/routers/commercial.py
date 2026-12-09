@@ -27,6 +27,7 @@ from app.services.commercial import (  # noqa: F401  schemas used below; backgro
     TargetKind,
     run_commercial_lifecycle_pass,
 )
+from app.services.boost_offer import BoostOfferOut, get_boost_offer
 from app.services.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 
 router = APIRouter(tags=["commercial"], responses=ERROR_RESPONSES)
@@ -42,6 +43,15 @@ async def boost_options(
     conn: asyncpg.Connection = Depends(get_conn, scope="function"),
 ) -> PromotionOptionsOut:
     return await svc.list_promotion_options(conn, ctx, lang, target_kind=target_kind, target_id=target_id)
+
+
+@router.get("/v1/promotions/offer", response_model=BoostOfferOut, operation_id="getPromotionOffer", summary="Whether promoting this live post is worth offering now")
+async def promotion_offer(
+    opportunity_id: str,
+    ctx: AuthzContext = Depends(resolve_authz_context),
+    conn: asyncpg.Connection = Depends(get_conn, scope="function"),
+) -> BoostOfferOut:
+    return await get_boost_offer(conn, ctx, opportunity_id)
 
 
 @router.get("/v1/promotions/quote", response_model=svc.PromotionQuoteOut, operation_id="quoteCustomPromotion", summary="Price a custom-length boost")

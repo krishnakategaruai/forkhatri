@@ -115,6 +115,10 @@ class SearchPage:
     total: int
     page: int
     page_size: int
+    # [Owner, 2026-12-09, FUNCTION-CHALLENGES M-3] How many profiles are left out
+    # because they clearly miss one of THIS seeker's must-haves. A count only:
+    # never who, and never the other side's own must-haves (those stay private).
+    hidden_by_must: int = 0
 
     @property
     def has_more(self) -> bool:
@@ -791,13 +795,16 @@ async def search(
     # importance-10 wish of the seeker is left out, and so is anyone whose own
     # must-have the seeker clearly misses (they would only decline). A blank
     # fact never removes anyone.
+    hidden_by_must = 0
     if seeker:
-        rows = [
-            r
-            for r in rows
-            if not compatibility.fails_must(seeker, r["ranking_input_snapshot"] or {})
-            and not compatibility.fails_must(r["ranking_input_snapshot"] or {}, seeker)
-        ]
+        kept = []
+        for r in rows:
+            snapshot = r["ranking_input_snapshot"] or {}
+            if compatibility.fails_must(seeker, snapshot):
+                hidden_by_must += 1
+            elif not compatibility.fails_must(snapshot, seeker):
+                kept.append(r)
+        rows = kept
 
     scored = [(r, _score(seeker, r["ranking_input_snapshot"] or {})) for r in rows]
     if sort == "newest":
@@ -833,6 +840,7 @@ async def search(
         total=total,
         page=page,
         page_size=page_size,
+        hidden_by_must=hidden_by_must,
     )
 
 

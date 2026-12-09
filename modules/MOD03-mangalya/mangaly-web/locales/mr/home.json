@@ -124,6 +124,8 @@
     "current": "तुम्ही {{plan}} प्लॅनवर आहात",
     "usage": "आज {{limit}} पैकी {{used}} विनंत्या वापरल्या",
     "from": "दरमहा {{price}} पासून",
+    "fromTotal": "{{term}} साठी {{price}} पासून",
+    "monthlySmall": "सुमारे {{amount}} दरमहा",
     "free": "मोफत",
     "yours": "सध्याचा",
     "compare": "प्लॅनची तुलना करा"

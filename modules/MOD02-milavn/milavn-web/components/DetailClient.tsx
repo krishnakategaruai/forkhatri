@@ -6,8 +6,8 @@
  * One page, three moments, decided by who is looking and when:
  *   deciding   a visitor from a link or a member who has not joined: title, host, When / Where / Price /
  *              Who's going above the fold, Good to know, About, approximate map, the host's latest update;
- *              the bar carries one action with the price in it ("Join · Free", "Join · ₹250", "Join waitlist")
- *              plus a small Save (the server's 'interested' status) and Share.
+ *              the bar is the price and one Join button; Save (the server's 'interested' status) and Share sit
+ *              on the photo. Family and festive events open as a full-photo invitation (2026-12).
  *   going      a confirmed attendee: status strip with a countdown, the host's latest update first, the exact
  *              place with directions (or the meeting link in its window), the one group chat, who's going.
  *   hosting    the organizer: what is still missing, who is coming, her updates (sent from here), one chat;
@@ -21,7 +21,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { TrustPill } from '@/components/ActivityCard';
@@ -116,6 +116,8 @@ const CATEGORY_HUE: Record<string, string> = {
   learn: 'linear-gradient(135deg, #2f3e6b, #1a2340)', work: 'linear-gradient(135deg, #2d4a3e, #172a22)', explore: 'linear-gradient(135deg, #3a5a2e, #1f3119)',
   celebrate: 'linear-gradient(135deg, #6b2d4a, #3a1828)', help: 'linear-gradient(135deg, #2e5a56, #17302e)', professional: 'linear-gradient(135deg, #3b3f6b, #1f2140)',
 };
+
+const FESTIVE_FORMATS = ['festival', 'cultural_night', 'satsang'];
 
 const istDay = (iso: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 const dayShort = (iso: string, lang: string) => new Intl.DateTimeFormat(intlLocale(lang), { timeZone: IST, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
@@ -513,6 +515,9 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const mode = detail?.attendance_mode ?? 'in_person';
   const view: 'recap' | 'host' | 'going' | 'deciding' = ended ? 'recap' : isOrganizer ? 'host' : confirmed ? 'going' : 'deciding';
   const coverUrl = resolveMediaUrl(card.cover_image_url);
+  // Family and festive events open as a full-photo invitation while someone is deciding; everything else leads with the facts.
+  const invite = view === 'deciding' && !cancelled && !!coverUrl
+    && (card.intent_category === 'celebrate' || (card.audience_tags ?? []).includes('family_friendly') || FESTIVE_FORMATS.includes(card.event_format ?? ''));
   const spots = card.capacity !== null && spotsLeft !== null ? (spotsLeft > 0 ? t('evp.spotsOf', { left: spotsLeft, total: card.capacity }) : t('card.full')) : null;
 
   // "Sat 11 Oct, 6:30–8:30 pm" — one line, the end time included (D9). Multi-day events say until when.
@@ -546,12 +551,13 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const listNames = (names: string[]) => { try { return new Intl.ListFormat(intlLocale(lang), { style: 'long', type: 'conjunction' }).format(names); } catch { return names.join(', '); } };
 
   /* ---------- the one primary action, with the price in it (D2) ---------- */
-  const joinLabel = spotsLeft === 0 ? t('evp.joinWaitlist') : t('pay.join', { amount: choice.amount != null ? formatInr(choice.amount, lang) : priceLabel });
+  const barPrice = choice.amount != null ? formatInr(choice.amount, lang) : tix?.tiered ? t('tix.fromPrice', { amount: priceLabel }) : priceLabel;
+  const joinLabel = spotsLeft === 0 ? t('evp.joinWaitlist') : t('circles.join');
   const primary = (() => {
     if (cancelled) return null;
     if (!identity) {
       // [D12] Sign in at the ForKhatri entrance and come back to this page with the join done.
-      return ready ? <a className="btn btn--primary btn--glow grow" href={entranceSignInUrl(appUrl(`/a/${card.slug}?join=1`))}>{t('evp.signInJoin', { price: priceLabel })}</a> : null;
+      return ready ? <a className="btn btn--primary btn--glow grow" href={entranceSignInUrl(appUrl(`/a/${card.slug}?join=1`))}>{t('circles.join')}</a> : null;
     }
     if (isOrganizer) return null;
     if (status === 'checked_in' || status === 'attended') return <span className="btn btn--secondary grow" aria-live="polite">✓ {t(`card.youAre.${status}`)}</span>;
@@ -584,17 +590,17 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   const saveButton = identity && !isOrganizer && !confirmed && !ended && !cancelled && status !== 'waitlisted' && !tk?.hold_active ? (
     <button type="button" className="evp-save" aria-pressed={status === 'interested'} aria-label={status === 'interested' ? t('evp.saved') : t('evp.save')} title={status === 'interested' ? t('evp.saved') : t('evp.save')} onClick={() => setRsvp(status === 'interested' ? 'cancelled' : 'interested')} disabled={busy}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill={status === 'interested' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+      <span className="emo" aria-hidden="true">⭐</span>
     </button>
   ) : null;
   const shareButton = (
     <button className="evp-save" aria-label={t('detail.share')} title={t('detail.share')} onClick={() => setShare(true)}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+      <span className="emo" aria-hidden="true">📤</span>
     </button>
   );
   const chatButton = activityChat?.conversation_id ? (
     <Link className="evp-save" href={`/chats/${activityChat.conversation_id}`} aria-label={t('evp.groupChat')} title={t('evp.groupChat')} style={{ position: 'relative' }}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z" /></svg>
+      <span className="emo" aria-hidden="true">💬</span>
       {activityChat.unread > 0 && <span className="evp-dot" style={{ position: 'absolute', top: -4, right: -4 }}>{activityChat.unread > 9 ? '9+' : activityChat.unread}</span>}
     </Link>
   ) : null;
@@ -622,13 +628,9 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       {chatButton}
       {moreButton}
     </>
-  ) : (
-    <>
-      {primary}
-      {saveButton}
-      {shareButton}
-    </>
-  );
+  ) : primary;
+  // Deciding, with nothing held or pending yet: the bar is the price and one Join button. Save and Share sit on the photo.
+  const showBarPrice = view === 'deciding' && !!primary && !tk?.hold_active && tk?.status !== 'paid' && status !== 'waitlisted';
 
   /* ---------- blocks shared between the moments ---------- */
   const hostLine = organizer && (
@@ -786,7 +788,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
     return (
       <div className="evp-going">
         <span className="evp-fact__i" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6" /></svg>
+          👥
         </span>
         <div className="grow">{count}{(detail?.guest_total ?? 0) > 0 && <span className="muted"> · {t('guest.total', { count: detail?.guest_total ?? 0 })}</span>}{spots && <div className="caption">{spots}</div>}</div>
       </div>
@@ -797,12 +799,12 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const facts = (
     <div className="evp-facts">
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></span>
+        <span className="evp-fact__i" aria-hidden="true">📅</span>
         <div className="evp-fact__t"><b>{whenLine}</b>{untilLabel && <span className="caption">{untilLabel}</span>}</div>
         {icsHref && !ended && <a className="evp-fact__a" href={icsHref} download={`${card.slug}.ics`}>{t('detail.addToCalendar')}</a>}
       </div>
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
+        <span className="evp-fact__i" aria-hidden="true">{mode === 'online' ? '💻' : '📍'}</span>
         <div className="evp-fact__t">
           <b>{mode === 'online' ? (providerLabel ? t('evp.onlineOn', { provider: providerLabel }) : t('evp.online')) : card.location_label}</b>
           {mode !== 'online' && whereSub && <span className="caption">{whereSub}</span>}
@@ -810,7 +812,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         </div>
       </div>
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true">₹</span>
+        <span className="evp-fact__i" aria-hidden="true">🎟️</span>
         <div className="evp-fact__t">
           <b>{tix?.tiered ? t('tix.fromPrice', { amount: priceLabel }) : priceLabel}</b>
           {paidActivity && pay && <span className="caption">{pay.refund_cutoff_hours === 0 ? t('pay.refundUntilStart') : t('pay.refundUntil', { time: formatDateLong(pay.refund_deadline, lang) })}</span>}
@@ -1070,25 +1072,36 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   return (
     <>
       {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
-      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
-        {coverUrl ? <img src={coverUrl} alt="" /> : <CategoryIcon category={card.intent_category} size={64} strokeWidth={1.25} />}
+      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
-          {identity && view !== 'going' && (
-            <button className="icon-btn" aria-label={t('common.more')} onClick={() => setMenu(true)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-            </button>
-          )}
+          <span className="row" style={{ gap: 8 }}>
+            {view === 'deciding' && saveButton}
+            {(view === 'deciding' || cancelled) && shareButton}
+            {identity && view !== 'going' && (
+              <button className="icon-btn" aria-label={t('common.more')} onClick={() => setMenu(true)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+              </button>
+            )}
+          </span>
         </div>
+        {invite && (
+          <div className="evp-invite">
+            <h1 className="evp-title">{card.title}</h1>
+            <span>{whenLine}</span>
+            <span>{mode === 'online' ? t('evp.online') : card.location_label}</span>
+          </div>
+        )}
       </div>
 
       <div className="detail__grid">
       <main className="screen has-footer">
         {strip}
         {kicker}
-        <h1 className="evp-title">{card.title}</h1>
+        {!invite && <h1 className="evp-title">{card.title}</h1>}
 
         {view === 'deciding' && (
           <>
@@ -1165,7 +1178,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       <aside className="detail__aside">
         <div className="detail__card card glass">
           <div className="evp-aside__price">
-            <b>{tix?.tiered ? t('tix.fromPrice', { amount: priceLabel }) : priceLabel}</b>
+            <b>{barPrice}</b>
             {spots && !ended && <span className="caption">{spots}</span>}
           </div>
           {untilLabel && !ended && <span className="caption">{whenLine} · {untilLabel}</span>}
@@ -1175,7 +1188,12 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       </aside>
       </div>
 
-      {bar && <div className="footer-sticky">{bar}</div>}
+      {bar && (
+        <div className="footer-sticky">
+          {showBarPrice && <div className="evp-barprice"><b>{barPrice}</b>{spots && <span className="caption">{spots}</span>}</div>}
+          {bar}
+        </div>
+      )}
 
       <Sheet open={share} onClose={() => { setShare(false); setQrOpen(false); }} label={t('detail.share')}>
         <div className="stack">

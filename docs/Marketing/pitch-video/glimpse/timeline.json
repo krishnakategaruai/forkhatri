@@ -1,0 +1,263 @@
+{
+ "lines": [
+  {
+   "id": "who",
+   "audio_at": 1.155375,
+   "start": 1.25,
+   "cuts": [
+    {
+     "t": 1.25,
+     "show": "Every family had one person",
+     "pic": null,
+     "say": "Every family had one person"
+    },
+    {
+     "t": 3.0357499999999997,
+     "show": "who knew everyone.",
+     "pic": null,
+     "say": "who knew everyone."
+    }
+   ]
+  },
+  {
+   "id": "found",
+   "audio_at": 4.1178740000000005,
+   "start": 4.212499,
+   "cuts": [
+    {
+     "t": 4.212499,
+     "show": "He found the job.",
+     "pic": null,
+     "say": "He found the job."
+    },
+    {
+     "t": 5.332874,
+     "show": "The match.",
+     "pic": null,
+     "say": "The match."
+    },
+    {
+     "t": 5.985207000000001,
+     "show": "The right lawyer.",
+     "pic": null,
+     "say": "The right lawyer."
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "audio_at": 6.760665,
+   "start": 6.85529,
+   "cuts": [
+    {
+     "t": 6.85529,
+     "show": "Now we live in different cities.",
+     "pic": null,
+     "say": "Now we live in different cities."
+    },
+    {
+     "t": 8.875039999999998,
+     "show": "So who do you call?",
+     "pic": null,
+     "say": "So who do you call?"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "audio_at": 9.940205999999998,
+   "start": 10.034830999999999,
+   "cuts": [
+    {
+     "t": 10.034830999999999,
+     "show": "ForKhatri",
+     "pic": null,
+     "say": "For Khatri."
+    },
+    {
+     "t": 10.936205999999999,
+     "show": "One app for our whole community.",
+     "pic": "docs/Marketing/pitch-video/build/assets/hub-en.png",
+     "say": "One app for our whole community."
+    }
+   ]
+  },
+  {
+   "id": "mangalya",
+   "audio_at": 12.865412999999998,
+   "start": 12.960037999999999,
+   "cuts": [
+    {
+     "t": 12.960037999999999,
+     "show": "for marriage",
+     "pic": "marketing/mangalya-video/screens/mangaly-family__home.png",
+     "say": "Mangalya, for marriage."
+    },
+    {
+     "t": 14.455245999999999,
+     "show": "See who fits.",
+     "pic": "marketing/mangalya-video/screens/kv_fit.png",
+     "say": "See who fits."
+    },
+    {
+     "t": 15.483538,
+     "show": "Let both families talk.",
+     "pic": "marketing/mangalya-video/screens/g_msgs.png",
+     "say": "Let both families talk."
+    },
+    {
+     "t": 17.109163,
+     "show": "Plan the wedding.",
+     "pic": "marketing/mangalya-video/screens/g_wed.png",
+     "say": "Plan the wedding."
+    }
+   ]
+  },
+  {
+   "id": "vyapar",
+   "audio_at": 17.966953999999998,
+   "start": 18.061579,
+   "cuts": [
+    {
+     "t": 18.061579,
+     "show": "for work",
+     "pic": "marketing/app-tour/shots/v-businesses.png",
+     "say": "Vyapar, for work."
+    },
+    {
+     "t": 19.513287,
+     "show": "Find a job nearby.",
+     "pic": "marketing/app-tour/shots/v-m-home.png",
+     "say": "Find a job nearby."
+    },
+    {
+     "t": 20.981495,
+     "show": "Say what you need.",
+     "pic": "marketing/app-tour/shots/v-opp-new.png",
+     "say": "Or say what you need,"
+    },
+    {
+     "t": 22.42937,
+     "show": "Hire the right person.",
+     "pic": "marketing/app-tour/shots/v-m-shortlist.png",
+     "say": "and hire the right person."
+    }
+   ]
+  },
+  {
+   "id": "milavn",
+   "audio_at": 23.878662,
+   "start": 23.973287,
+   "cuts": [
+    {
+     "t": 23.973287,
+     "show": "to meet our people",
+     "pic": "marketing/milavn-video/home.png",
+     "say": "Milavn, to meet our people."
+    },
+    {
+     "t": 25.760994999999998,
+     "show": "A temple trip.",
+     "pic": "marketing/milavn-video/yatra.png",
+     "say": "A temple trip."
+    },
+    {
+     "t": 26.626953,
+     "show": "A cricket match.",
+     "pic": "marketing/milavn-video/cricket.png",
+     "say": "A cricket match."
+    },
+    {
+     "t": 27.610619999999997,
+     "show": "A Samaj meeting.",
+     "pic": "marketing/milavn-video/sabha.png",
+     "say": "A Samaj meeting."
+    }
+   ]
+  },
+  {
+   "id": "counsel",
+   "audio_at": 28.613494999999997,
+   "start": 28.708119999999997,
+   "cuts": [
+    {
+     "t": 28.708119999999997,
+     "show": "for advice",
+     "pic": "marketing/app-tour/shots/c-home.png",
+     "say": "Counsel, for advice."
+    },
+    {
+     "t": 30.350744999999996,
+     "show": "Find an expert.",
+     "pic": "marketing/app-tour/shots/c-provider.png",
+     "say": "Find an expert."
+    },
+    {
+     "t": 31.540369999999996,
+     "show": "Pick a time, and talk.",
+     "pic": "marketing/app-tour/shots/c-book.png",
+     "say": "Pick a time, and talk."
+    }
+   ]
+  },
+  {
+   "id": "next",
+   "audio_at": 32.906911,
+   "start": 33.001536,
+   "cuts": [
+    {
+     "t": 33.001536,
+     "show": "Loans and finance come next.",
+     "pic": null,
+     "say": "Loans and finance come next."
+    },
+    {
+     "t": 34.996661,
+     "show": "What we earn will go back to our people.",
+     "pic": null,
+     "say": "What we earn will go back to our people."
+    }
+   ]
+  },
+  {
+   "id": "us",
+   "audio_at": 37.367619000000005,
+   "start": 37.462244000000005,
+   "cuts": [
+    {
+     "t": 37.462244000000005,
+     "show": "Built by one of us,",
+     "pic": null,
+     "say": "Built by one of us,"
+    },
+    {
+     "t": 38.74691000000001,
+     "show": "for all of us.",
+     "pic": null,
+     "say": "for all of us."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "audio_at": 39.778619000000006,
+   "start": 39.87324400000001,
+   "cuts": [
+    {
+     "t": 39.87324400000001,
+     "show": "ForKhatri",
+     "pic": null,
+     "say": "For Khatri."
+    },
+    {
+     "t": 40.77461900000001,
+     "show": "Our people, together, in every city.",
+     "pic": null,
+     "say": "Our people, together, in every city."
+    }
+   ]
+  }
+ ],
+ "voice_end": 43.060660000000006,
+ "duration": 44.56
+}

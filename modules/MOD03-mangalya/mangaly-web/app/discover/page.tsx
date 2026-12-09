@@ -64,6 +64,8 @@ type Tab = "forYou" | "all" | "saved";
 type Feed = {
   results: SearchResult[];
   total: number | null;
+  /** [M-3] Profiles left out by this family's own must-haves; a count only. */
+  hiddenByMust?: number;
   page: number;
   hasMore: boolean;
   lookingForMissing: boolean;
@@ -206,6 +208,7 @@ export default function DiscoverPage() {
       return {
         results: found.results,
         total: found.total,
+        hiddenByMust: found.hiddenByMust ?? 0,
         page,
         hasMore: found.hasMore,
         lookingForMissing: found.lookingForMissing,
@@ -684,6 +687,18 @@ export default function DiscoverPage() {
           feed.total !== null && (
             <p className="discover__count" aria-live="polite">
               {t(`discover:count.${tab}`, { count: feed.total })}
+            </p>
+          )}
+        {/* [M-3, owner 2026-12-09] One quiet line: how many are left out by this
+            family's own must-haves, and the way to change them. A count only. */}
+        {feed &&
+          !feed.lookingForMissing &&
+          (feed.hiddenByMust ?? 0) > 0 && (
+            <p className="discover__hidden caption">
+              {t("discover:hidden.line", { count: feed.hiddenByMust })}{" "}
+              <Link href="/me/matchmaker" prefetch={false}>
+                {t("discover:hidden.change")}
+              </Link>
             </p>
           )}
 

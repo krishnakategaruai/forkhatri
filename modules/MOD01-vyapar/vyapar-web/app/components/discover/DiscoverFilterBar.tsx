@@ -20,6 +20,8 @@ const POSTED = ["today", "week", "month"] as const;
 const MODES = ["on_site", "remote", "both"] as const;
 const SHIFTS = ["day", "night", "flexible"] as const;
 const EXPERIENCE = ["fresher", "1", "3"] as const;
+const KINDS = ["employment", "freelance", "local_service", "partnership", "training", "community"] as const;
+const STARTS = ["now", "this_week", "later"] as const;
 
 export default function DiscoverFilterBar({
   filters: f,
@@ -41,10 +43,10 @@ export default function DiscoverFilterBar({
   const [km, setKm] = useState<number | null>(null);
   const [payMin, setPayMin] = useState<number | null>(null);
   const [posted, setPosted] = useState<FeedFilterValues["posted_within"]>(null);
-  const [more, setMore] = useState<Pick<FeedFilterValues, "work_mode" | "shift" | "experience" | "verified_only">>({});
+  const [more, setMore] = useState<Pick<FeedFilterValues, "work_mode" | "shift" | "experience" | "verified_only" | "types" | "availability">>({});
 
   const payRupees = f.pay_kind === "monthly" && f.pay_min_paise != null ? f.pay_min_paise / 100 : null;
-  const moreCount = [f.work_mode, f.shift, f.experience].filter(Boolean).length + (f.verified_only ? 1 : 0);
+  const moreCount = [f.work_mode, f.shift, f.experience, f.availability].filter(Boolean).length + (f.types?.length ? 1 : 0) + (f.verified_only ? 1 : 0);
   const radius = f.radius_km ?? null;
 
   return (
@@ -130,11 +132,26 @@ export default function DiscoverFilterBar({
           value={moreCount ? t("fbar.moreCount", { count: moreCount }) : null}
           active={moreCount > 0}
           width={340}
-          onOpen={() => setMore({ work_mode: f.work_mode ?? null, shift: f.shift ?? null, experience: f.experience ?? null, verified_only: !!f.verified_only })}
+          onOpen={() => setMore({ work_mode: f.work_mode ?? null, shift: f.shift ?? null, experience: f.experience ?? null, verified_only: !!f.verified_only, types: [...(f.types ?? [])], availability: f.availability ?? null })}
           onApply={() => onChange({ ...f, ...more })}
-          onClear={() => onChange({ ...f, work_mode: null, shift: null, experience: null, verified_only: false })}
+          onClear={() => onChange({ ...f, work_mode: null, shift: null, experience: null, verified_only: false, types: [], availability: null })}
         >
           <div className="vy-fdd-sections">
+            <label className="vy-fdd-seg">
+              <span className="vy-label">{t("fbar.kind")}</span>
+              <select className="vy-select" value={more.types?.length === 1 ? more.types[0] : more.types?.length ? "several" : ""} onChange={(e) => setMore((m) => ({ ...m, types: e.target.value ? [e.target.value] : [] }))}>
+                <option value="">{t("scope.anyKind")}</option>
+                {(more.types?.length ?? 0) > 1 && <option value="several" disabled>{more.types!.map((k) => t(`type.${k}` as "type.employment")).join(", ")}</option>}
+                {KINDS.map((k) => <option key={k} value={k}>{t(`type.${k}`)}</option>)}
+              </select>
+            </label>
+            <label className="vy-fdd-seg">
+              <span className="vy-label">{t("scope.starts")}</span>
+              <select className="vy-select" value={more.availability ?? ""} onChange={(e) => setMore((m) => ({ ...m, availability: e.target.value || null }))}>
+                <option value="">{t("posted.any")}</option>
+                {STARTS.map((a) => <option key={a} value={a}>{t(`availability.${a}`)}</option>)}
+              </select>
+            </label>
             <label className="vy-fdd-switch">
               <span>{t("fbar.verifiedOnly")}</span>
               <input

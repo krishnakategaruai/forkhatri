@@ -32,7 +32,7 @@ import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 const TRUST_ORDER = ["verified_business", "verified_professional", "verified", "id_verified", "top_rated", "rising"];
 
 export default function ProfileCard({ result, sponsored = false }: { result: SearchResult; sponsored?: boolean }) {
-  const { t } = useTranslation(["discover", "explore", "reviews"]);
+  const { t } = useTranslation(["discover", "explore", "reviews", "listings"]);
   const routes = useRoutes();
   const l = result.listing;
   const fromSkills = cardVisual(l.capabilities, "");
@@ -60,6 +60,10 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
         ? null
         : (badge?.label ?? null);
   const canAsk = !own && l.enquiry_pref === "enabled";
+  // [V-2, 2026-12-09] Someone who said they are looking for work is invited to
+  // apply; they are not asked for a price. (intent_state only arrives when the
+  // person chose to show it.)
+  const seeking = !own && !profession && l.intent_visible && (l.intent_state === "looking" || l.intent_state === "open");
   const canCall = !own && !!l.primary_phone;
   const rep = profession ? null : l.reputation;
   const reputation = !rep
@@ -77,6 +81,11 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
         <span className="vy-ocard-tags">
           {sponsored && !profession && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
           {own && <span className="vy-badge vy-badge-own">{t("explore:biz.yourProfile")}</span>}
+          {seeking && (
+            <span className="vy-badge vy-badge-verified">
+              {l.intent_state === "looking" ? t("listings:detail.intentLooking") : t("listings:detail.intentOpen")}
+            </span>
+          )}
           <span className="vy-ocard-action" aria-hidden="true">
             <span>{t("explore:biz.viewProfile")}</span>
             <ChevronRight size={15} strokeWidth={2.25} />
@@ -125,9 +134,9 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
       {(canAsk || canCall) && (
         <div className="vy-pcard-actions">
           {canAsk && (
-            <Link href={routes.enquireListing(l.id)} className="vy-btn vy-btn-secondary">
+            <Link href={seeking ? `${routes.enquireListing(l.id)}&intent=hire` : routes.enquireListing(l.id)} className="vy-btn vy-btn-secondary">
               <MessageSquareText size={18} strokeWidth={2} aria-hidden="true" />
-              {profession?.contact_label ?? t("explore:biz.askPrice")}
+              {profession?.contact_label ?? (seeking ? t("explore:biz.inviteToApply") : t("explore:biz.askPrice"))}
             </Link>
           )}
           {canCall && (

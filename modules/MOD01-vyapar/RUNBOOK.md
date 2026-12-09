@@ -37,3 +37,11 @@
 - Apply the migration on an older database: `psql -v ON_ERROR_STOP=1 -U vyapar_owner -d vyapar -f 07a-db-implementation/migrations/033-erase-member.sql` (init.sh now covers 001 to 033).
 - Stuck or failed deletion: the hub keeps retrying for 7 days; an admin sees it on the hub Modules page "stuck deletions" and presses Retry (POST /v1/admin/deletions/{job_id}/retry). If Vyapar answers 409 operator_role_must_be_removed, remove the member's operator role first. If it answers 500 for a member Vyapar never saw, that is a known defect; retry after checking the API log vyapar-service/api-err.log.
 - The old uploads folder is not reliably tracked in git; do not rely on git to restore deleted uploads.
+
+## Turn on real payments (Razorpay)
+1. In `vyapar-service/.env` (never in chat or git), set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` (any long random text) and `PAYMENT_GATEWAY=razorpay`. Start with Razorpay's test keys (`rzp_test_...`).
+2. In the Razorpay dashboard, add a webhook to `<public Vyapar API address>/v1/payments/webhook` with the same secret and the events `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled` and `refund.processed`. The address must not change, so use a real domain, not a quick tunnel.
+3. Restart the Vyapar API and run `.venv/Scripts/python -X utf8 scripts/check_razorpay.py`. It makes one read-only call and charges nothing.
+4. Buy one post credit in test mode, then switch to the live keys and repeat with a real payment.
+
+Vyapar is not in `deploy/` yet. When it is added there, these four values must be passed to it.

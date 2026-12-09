@@ -106,6 +106,12 @@ def _identifier_variants(*values: str | None) -> list[str]:
     return out
 
 __all__ = [
+    "ask_to_act",
+    "set_acting",
+    "list_pending_acting",
+    "may_answer_for",
+    "may_decide_acting",
+    "PendingActing",
     "AlreadyMember",
     "InvitationNotFound",
     "InviteSelf",
@@ -634,8 +640,9 @@ async def add_founding_member(
             """
             INSERT INTO mangaly_home_circle.membership
                 (id, candidate_profile_id, member_account_id, invitation_id,
-                 relationship_type, status, relation)
-            VALUES (:id, :candidate, :member, NULL, :relationship, 'active', :relation)
+                 relationship_type, status, relation, acting_status, acting_source)
+            VALUES (:id, :candidate, :member, NULL, :relationship, 'active', :relation,
+                    :acting_status, :acting_source)
             """
         ),
         {
@@ -644,6 +651,10 @@ async def add_founding_member(
             "member": member_account_id,
             "relationship": role.value,
             "relation": relation,
+            # [Migration 069, owner 2026-12-09] A sibling or relative who makes
+            # the profile runs it, with direct access from the start.
+            "acting_status": "granted" if role in (RelationshipType.SIBLING, RelationshipType.RELATIVE) else "none",
+            "acting_source": "maker" if role in (RelationshipType.SIBLING, RelationshipType.RELATIVE) else None,
         },
     )
     await authz.grant(
@@ -1272,6 +1283,9 @@ class MemberContext:
     looking_for: str | None = None
     primary_photo_ref: str | None = None
     relation: str | None = None
+    # [Migration 069] none | requested | granted | declined: whether this member
+    # may send requests for the candidate (parents and guardians always may).
+    acting_status: str = "none"
 
 
 async def list_member_contexts(session: AsyncSession, *, account_id: UUID) -> list[MemberContext]:
@@ -1296,6 +1310,7 @@ async def list_member_contexts(session: AsyncSession, *, account_id: UUID) -> li
             looking_for=r["looking_for"],
             primary_photo_ref=r["primary_photo_ref"],
             relation=r["relation"],
+            acting_status=r["acting_status"],
         )
         for r in rows.mappings()
     ]
@@ -1342,6 +1357,7 @@ class CircleMember:
     relationship_type: RelationshipType
     joined_at: datetime
     relation: str | None = None
+    acting_status: str = "none"
 
 
 async def list_circle_members(
@@ -1362,6 +1378,7 @@ async def list_circle_members(
             relationship_type=RelationshipType(r["relationship_type"]),
             joined_at=r["joined_at"],
             relation=r["relation"],
+            acting_status=r["acting_status"],
         )
         for r in rows.mappings()
     ]
@@ -1390,3 +1407,143 @@ async def list_circle_for(
         action=Action.READ,
     )
     return await list_circle_members(session, candidate_account_id=candidate_account_id)
+
+
+# --- [Migration 069, owner 2026-12-09] Acting for the candidate ----------------
+
+
+@dataclass(frozen=True, slots=True)
+class PendingActing:
+    """A sibling's or relative's ask to look after a candidate's search."""
+
+    membership_id: UUID
+    candidate_account_id: UUID
+    candidate_name: str | None
+    member_account_id: UUID
+    member_name: str | None
+    relationship_type: RelationshipType
+    relation: str | None
+    requested_at: datetime
+
+
+async def ask_to_act(session: AsyncSession, *, membership_id: UUID, caller_account_id: UUID) -> bool:
+    """A sibling or relative asks to send requests for the candidate. The ask goes
+    to the candidate, and to each parent and guardian in the circle (or, for a
+    profile still run by its maker, to the maker). Returns False when the caller
+    may not ask (not theirs, not a sibling or relative, already granted or asked)."""
+    rows = (
+        await session.execute(
+            text("SELECT candidate_account_id FROM mangaly_home_circle.ask_to_act(:me, :membership)"),
+            {"me": caller_account_id, "membership": membership_id},
+        )
+    ).all()
+    if not rows:
+        return False
+    candidate = rows[0][0]
+    deciders = await _acting_deciders(session, candidate, exclude=caller_account_id)
+    if deciders:
+        from app.components.notification_bridge import interface as notifications
+
+        await notifications.notify(
+            session,
+            recipients=deciders,
+            subject_account_id=candidate,
+            kind="acting_requested",
+            payload={"membership_id": str(membership_id), "member_account_id": str(caller_account_id)},
+            link="/circle",
+        )
+    return True
+
+
+async def _acting_deciders(session: AsyncSession, candidate: UUID, *, exclude: UUID) -> list[UUID]:
+    """Who hears about an ask: the candidate, every parent and guardian, and the
+    maker while the profile is still theirs."""
+    rows = await session.execute(
+        text(
+            "SELECT a.id FROM mangaly_identity.account a WHERE a.id = :c AND a.status = 'active' "
+            "UNION SELECT m.member_account_id FROM mangaly_home_circle.membership m "
+            " WHERE m.candidate_profile_id = :c AND m.status = 'active' "
+            "   AND m.relationship_type::text IN ('parent', 'guardian') "
+            "UNION SELECT p.created_by_account_id FROM mangaly_profile.profile p "
+            " WHERE p.account_id = :c AND p.claimed_at IS NULL AND p.created_by_account_id IS NOT NULL"
+        ),
+        {"c": candidate},
+    )
+    return [r[0] for r in rows if r[0] != exclude]
+
+
+async def set_acting(
+    session: AsyncSession, *, membership_id: UUID, caller_account_id: UUID, status: str
+) -> bool:
+    """Give ("granted"), refuse ("declined") or take away ("none") a sibling's or
+    relative's right to send requests. Only the candidate, a parent or guardian,
+    or the maker of a profile the candidate has not taken over may do this.
+    The member is told. Returns False when the caller may not or nothing changed."""
+    rows = (
+        await session.execute(
+            text("SELECT * FROM mangaly_home_circle.set_acting(:me, :membership, :status)"),
+            {"me": caller_account_id, "membership": membership_id, "status": status},
+        )
+    ).mappings().all()
+    if not rows:
+        return False
+    row = rows[0]
+    from app.components.notification_bridge import interface as notifications
+
+    await notifications.notify(
+        session,
+        recipients=[row["member_account_id"]],
+        subject_account_id=row["candidate_account_id"],
+        kind={"granted": "acting_granted", "declined": "acting_declined", "none": "acting_removed"}[status],
+        payload={"membership_id": str(membership_id)},
+        link="/circle",
+    )
+    return True
+
+
+async def list_pending_acting(session: AsyncSession, *, account_id: UUID) -> list[PendingActing]:
+    """Asks that `account_id` may answer."""
+    rows = await session.execute(
+        text("SELECT * FROM mangaly_home_circle.list_pending_acting(:me)"), {"me": account_id}
+    )
+    return [
+        PendingActing(
+            membership_id=r["membership_id"],
+            candidate_account_id=r["candidate_account_id"],
+            candidate_name=r["candidate_name"],
+            member_account_id=r["member_account_id"],
+            member_name=r["member_name"],
+            relationship_type=RelationshipType(r["relationship_type"]),
+            relation=r["relation"],
+            requested_at=r["requested_at"],
+        )
+        for r in rows.mappings()
+    ]
+
+
+async def may_answer_for(session: AsyncSession, *, member_account_id: UUID, candidate_account_id: UUID) -> bool:
+    """May this member accept or decline a request that comes in for the candidate?
+    A parent or guardian; or the maker of a profile still run by them with no
+    parent or guardian in the circle."""
+    return bool(
+        (
+            await session.execute(
+                text("SELECT mangaly_home_circle.may_answer_for(:m, :c)"),
+                {"m": member_account_id, "c": candidate_account_id},
+            )
+        ).scalar_one()
+    )
+
+
+async def may_decide_acting(session: AsyncSession, *, decider_account_id: UUID, candidate_account_id: UUID) -> bool:
+    """May this person give, refuse or take away a sibling's or relative's right to
+    send requests for the candidate? The candidate, a parent or guardian, or the
+    maker of a profile the candidate has not yet taken over."""
+    return bool(
+        (
+            await session.execute(
+                text("SELECT mangaly_home_circle.may_decide_acting(:d, :c)"),
+                {"d": decider_account_id, "c": candidate_account_id},
+            )
+        ).scalar_one()
+    )

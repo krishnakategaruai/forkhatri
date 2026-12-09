@@ -53,7 +53,11 @@ async def _decider_context(
 
         contexts = await home_circle.list_member_contexts(session, account_id=account_id)
         mine = next((c for c in contexts if c.candidate_account_id == for_candidate), None)
-        if mine is None or mine.relationship_type.value not in ("parent", "guardian"):
+        # [Migration 069] Parents and guardians; or, for a profile still run by its
+        # maker with no parent or guardian in the circle, that maker.
+        if mine is None or not await home_circle.may_answer_for(
+            session, member_account_id=account_id, candidate_account_id=for_candidate
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=translate("connection.error.onlyParentsDecide", lang),

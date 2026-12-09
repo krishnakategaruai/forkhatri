@@ -1841,6 +1841,8 @@ Necessary ✓ · Appropriate ✓ · Unambiguous ✓ · Complete ✓ · Singular 
 ---
 
 ## FR042 — Send Connection Request
+
+> **Amended 2026-12-09 (FR138):** a sibling or relative may also send, once the candidate or family has allowed it, or when they made the profile. Parents and guardians always may.
 **Traces from:** BR09
 **Traced to:** UX19 (Step 3 UX); TS099–TS100 (Step 5 Test Scenarios)
 **Priority:** Must
@@ -4540,3 +4542,68 @@ Not built: guided voice path for the wizard (D18); human face review screen; ema
 | FR137 | Effects on other parties | Messages the member wrote are deleted; one-to-one threads are removed for both sides; group threads keep the words of others; connection requests and shares that only exist with the member go too; an agent client list is detached (client accounts untouched); the member is removed from other agents exports; retained moderation records keep a tombstone only. No notification is sent to other parties (unverified; none found). | as above | as above | none | built; deviation: 1:1 chats do not show "Deleted member" |
 
 Acceptance: after erase, the member id appears in no table except tombstoned moderation rows, the managed profile a child took over, and `platform.deletion_receipt`; files under `.local-media` are gone; a second call answers `nothing_to_delete`.
+
+
+---
+
+# 2026-12-09 Acting for the candidate: FR138-FR140 (BR03, BR09; owner decision on FUNCTION-CHALLENGES M-1)
+
+Owner (2026-12-09): an elder sibling may be looking after a brother or sister when the parents are not there, and then needs to send requests; do not block it. A sibling who creates the profile has direct access automatically. Approval goes to the bride or groom, or, if nobody in the family can answer, to the person who made the profile; there is no admin queue. This changes the 2026-09-25 rule that only a candidate, parent or guardian sends a request, and extends FR042.
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR138 | A sibling or relative may send requests for the candidate | Each membership has an acting status: none, requested, granted or declined. Parents and guardians always may send. A sibling or relative **starts as suggest-only**. (1) A sibling or relative who **makes** the profile starts granted ("maker"); existing rows were filled the same way. (2) One who joins asks ("Ask to send requests"); the candidate, a parent or guardian, or the maker of a profile the candidate has not taken over, answers: yes, not now. (3) The same people may give the right unasked, or take it away, at any time. A refused ask may be made again. Nobody approves themselves. **Answering** incoming requests (accept, decline) stays with the candidate, parents and guardians; the one exception is a profile still run by its maker with no parent or guardian in the circle, where the maker answers. Every request a granted member sends is still shown as "sent by [name]" and the candidate and parents can see and withdraw it (FR042, FR043). A granted member also sees the full name of a match once both accept, as parents do (FR021). | `POST /home-circle/members/{id}/acting/ask`, `POST /home-circle/members/{id}/acting` (status granted, declined or none), `GET /home-circle/acting/pending`; `GET /home-circle/contexts` and `GET /home-circle/members` now carry `acting_status`, `can_send` (and, on contexts, `can_answer`, `can_decide`) | `mangaly_home_circle.membership` (acting_status, acting_source, acting_requested_at, acting_decided_by, acting_decided_at) | `/circle`, `/profile/[accountId]` | built; `scripts/check_acting_for.py` 33 checks pass |
+| FR139 | The screens say who can do what | On each person in the circle one line: "Can send and answer requests" (parent, guardian), "Can send requests" (allowed sibling or relative), "Has asked to send requests", "Can suggest profiles". Next to it the one action that fits: a sibling or relative sees "Ask to send requests"; the family sees "Say yes" and "Not now" on an ask (a card above the members), "Let them send requests", or "Stop them sending". On a profile, a family member who cannot send sees one line saying why ("Only parents, guardians, or family members they have allowed can send requests. You can suggest this profile.") and, for a sibling or relative, the button "Ask to send requests"; after asking, "Asked. The family will answer in the Home Circle." The server's refusal message says the same in five languages. | as FR138 | none new | `/circle`, `/profile/[accountId]` | built; checked on screen on a phone, English |
+| FR140 | The people involved are told | `acting_requested` to the candidate, every parent and guardian, and the maker while the profile is still theirs; `acting_granted`, `acting_declined` and `acting_removed` to the member. Wording in English, Hindi, Telugu, Marathi and Kannada. | in-app inbox | `mangaly_notification.inbox_entry` | notifications | built; Telugu, Hindi, Marathi and Kannada wording needs a native speaker's check |
+
+Not built: an expiry on an unanswered ask (it waits until answered); an admin route (owner chose none); a visible history of who gave or took away the right (the decider and time are stored on the membership row).
+
+
+---
+
+# 2026-12-09 Saying what was left out: FR141-FR142 (BR06, BR07; owner decision on FUNCTION-CHALLENGES M-3)
+
+Owner (2026-12-09): do not overload; parents should know the proper points; bride and groom see the extra personal information kept open for them (already so on the profile: photos and prompts they chose to open); the words "Strong match / Good match" stay.
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR141 | One quiet line on what the family's own must-haves hide | When a search leaves out profiles because they clearly miss one of this family's own must-have wishes (importance 10), Discover (the matches lists, not the "For you" shelves) says "N profiles are hidden by your must-haves. Change", linking to "Who you're looking for". A count only: never who. Never counts people hidden only by the other side's own must-haves (those stay private, FR020). A blank fact never hides anyone, so never counts. Shown only when N is above 0. Five languages. | `GET /discovery/search` now returns `hidden_by_must` | none | `/discover` | built; counting logic tested; line checked on screen with a preview value |
+| FR142 | "Differs on" in one line on How you fit each other | Above the family's wishes, one line lists the wishes that differ, in neutral words ("Differs on: Diet · Height"), so a parent sees the proper points without scanning each row. The rows keep their status (Yes, Close, Different, Not shared). No score, no count. Parents read it from the candidate's seat; the bride or groom reads the same panel and, on the profile, also the photos and prompts the other person chose to open. Five languages. | `GET /discovery/fit` unchanged | none | `/profile/[accountId]` | built; checked on screen |
+
+The label "Strong match / Good match" is unchanged (owner).
+
+
+---
+
+# 2026-12-09 Horoscope in the header and Kundli matching up front: FR143-FR144 (BR23; owner decisions on FUNCTION-CHALLENGES M-4)
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR143 | The horoscope stays out of the "Strong match" header | The header of How you fit each other shows the word ("Strong match / Good match") and "N things in common" only. Gunas, poruthams and Mangal dosha appear only in the Horoscope tab, so a horoscope number never sits beside the word and seems to contradict it. The horoscope filter and the Manglik filter stay optional and off by default, with the existing line that people without birth details are not shown while a filter is on. | none | none | `/profile/[accountId]` | built |
+| FR144 | Kundli matching of any two people is one tap away, with names | "Kundli matching" is a main-menu item right after Discover (it was reachable only from a card low on Home). The page asks each person for an optional **name**, **one field for date and time of birth** (date only when the time is unknown), how sure the time is, and the place. The result is headed with the two names ("Ravi Kumar & Ananya Reddy"; "Groom" and "Bride" when no name is given). A signed-in candidate's own saved details fill their side. Names are never sent to the server; nothing entered is saved. Five languages. | `POST /horoscope/check` unchanged | none | `/horoscope/check`, main menu | built; run end to end on screen |
+
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR145 | Kundli matching accepts latitude and longitude | Owner (2026-12-09): "if people keep longitude and latitude we should get the location". Under the place box, "I have latitude and longitude" opens one field that takes the pair as a map shows it ("16.3067, 80.4365"; comma, semicolon or space between). Once valid, the screen says where it is ("Location found: near Guntur, Andhra Pradesh, India"), and the match uses the coordinates; no place needs to be chosen. The time zone comes from the nearest listed place, within 300 km; farther than that, or an impossible value, is refused with a plain line. A village, which is not in the place list, no longer has to be replaced by the nearest town. Names and coordinates entered are not saved. Five languages. | `GET /profile/places/near?lat=&lon=`; `POST /horoscope/check` now accepts `latitude` and `longitude` instead of `place_id` | none | `/horoscope/check` | built; run on screen and through the API (same score as the place it is next to) |
+
+Not done: the same box on the birth-place field of a profile's horoscope section (the owner's words may mean that too; to confirm).
+
+
+---
+
+# 2026-12-09 A faint viewer mark: FR146 (BR05, BR11; owner decision on FUNCTION-CHALLENGES M-5)
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR146 | The viewer's own name and the date, faint, over every screen | Owner (2026-12-09): add a faint viewer watermark; keep the existing guard. Every signed-in screen carries the person's own name and today's date, tiled diagonally at very low strength, over photos and text alike. A leaked screenshot therefore shows whose screen it came from. It ignores taps and clicks, is not printed, and sits under the existing cover (Print Screen key, hidden tab). The name is the one the session already carries; nothing is sent anywhere. A web page still cannot stop an operating-system screenshot or a second phone; a native app is the long-term answer for that (not planned yet). | none | none | every screen | built; checked on screen |
+
+
+---
+
+# 2026-12-09 The photo badge says what was done: FR147 (BR08, BR27; owner decision on FUNCTION-CHALLENGES M-6)
+
+| FR | Feature | Flow and rules | Endpoints | Tables | Screens | Status |
+|---|---|---|---|---|---|---|
+| FR147 | The badge names the check, not a promise | Owner (2026-12-09): "say what was done". The mark that was "Photos confirmed as their own" (profile) and "Photos confirmed as you" (member's own screens) now reads **"Live photo check passed"** with the month, in five languages. The confirmation screen adds: "It is a live camera check, not an identity document check." The check itself (browser-side face comparison, FR127) is unchanged; its known limit stays recorded: a technically skilled person could send a passing result, so the mark is a signal and not proof. A human check (a Samaj office bearer or a video call) is the planned replacement and is not built. | none | none | `/me/verify`, profile cards, `/profile/[accountId]` | built (wording); Telugu, Hindi, Marathi and Kannada need a native check |
+| FR148 | The home plan card shows what is paid | Owner revenue decision (2026-12-09): each plan on the Mangalya home shows the smallest upfront price with GST for its shortest term ("From ₹2,949 for 3 months") with "about ₹983 a month" as small print, never a monthly figure alone. The plans page already did this. |

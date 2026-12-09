@@ -149,8 +149,10 @@ async def _apply_event(conn: asyncpg.Connection, event: GatewayEvent) -> dict:
                 "promotion": f"/promotions/{order['ref_id']}",
                 "entitlement": "/profile",
                 "campaign": f"/campaigns/{order['ref_id']}",
+                "post_credits": "/credits",
             }.get(kind, "/profile")
-            active_template = {"promotion": "promotionActive", "entitlement": "entitlementActive", "campaign": "campaignActive"}[kind]
+            active_template = {"promotion": "promotionActive", "entitlement": "entitlementActive", "campaign": "campaignActive",
+                               "post_credits": "postCreditsActive"}[kind]
             if res["to_state"] == "active":
                 await notify_member(
                     conn, member_id=res["owner_id"], template=active_template, link=link,
@@ -245,4 +247,11 @@ async def simulate_payment_order(
         gateway_order_ref=row["gateway_order_ref"], amount_paise=row["amount_paise"] + row["tax_paise"],
     )
     status, result = await process_webhook(raw, signature, event_id)
-    return SimulatedPaymentOut(status=status, result=result, redirect=f"/promotions/{row['ref_id']}?result={body.outcome}")
+    page = f"/promotions/{row['ref_id']}"
+    if row["kind"] == "post_credits":
+        page = "/credits"
+    elif row["kind"] == "campaign":
+        page = f"/campaigns/{row['ref_id']}"
+    elif row["kind"] == "entitlement":  # a plan has no promotion page; its home is the workspace
+        page = f"/workspace/{await conn.fetchval('SELECT listing_id FROM vyapar_commercial.entitlements WHERE id = $1', row['ref_id'])}"
+    return SimulatedPaymentOut(status=status, result=result, redirect=f"{page}?result={body.outcome}")

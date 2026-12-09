@@ -94,3 +94,13 @@ ai, `audit` (append-only `audit.record`), availability, badges, bookings, insigh
 | TR-18 | Retry on failure is the hub's job (backoff, 7 days, admin stuck list) | built (hub) |
 | TR-19 | Erase must not return 500 for a never-seen member | NOT verified for Counsel (Vyapar did once) |
 Config names: `STORAGE_ROOT` and the existing service-key settings; no new names. Notification kinds used: `booking.cancelled_deleted` (new in `bookings.py`) and `purchase.closed_deleted` (`privacy.py`).
+
+## 2026-12-09 Regulated advice on cards and profiles (TR-20 to TR-22)
+| TR | Requirement | Status |
+|---|---|---|
+| TR-20 | `components/providers.regulated_notices(conn, provider_id)` returns the notice keys of the active services' areas (from `compliance_rule`, jurisdiction `*` preferred) and whether a service is in `legal` or a child of it. `card()` adds `notices` and `ratings_hidden`; `profile()` empties `reviews` and the rating fields when hidden and drops badges in `RATING_BADGES` (`highly_rated`, `on_time`). | built, checked through the API |
+| TR-21 | Web: `app/p/[id]/page.tsx` shows `provider.what` and each notice before About, and omits the reviews section when `ratings_hidden`; `lib/api.ts` types `notices` and `ratings_hidden`. | built, checked on a phone screen |
+| TR-22 | Text: `provider.what`, `badge.verified_professional`, `badge_why.verified_professional` in `counsel-web/locales/{en,hi,te,mr,kn}/common.json` (native check needed). No migration. | built |
+
+| TR-23 | Migration `012-platform-fee-ten-percent.sql` sets `platform_fee_percent` to 10 where it was still the old default 2; `001` default is 10 for new installs. Existing bookings keep the fee snapshotted on them. | built |
+| TR-24 | `GET /provide/fee` (public) returns `{percent}`; `counsel-web` home and services form interpolate `{{pct}}` in `home.provide_body` and `services.fee_note`; `book.fee_note` has no percent. Locales en, hi, te, mr, kn (native check needed). | built |

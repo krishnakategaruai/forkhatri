@@ -1811,3 +1811,63 @@ Full endpoint list (202 operations, API-001 to API-202): `API-REFERENCE.md`. Env
 - **Files:** removed after the commit; a failed removal does not undo the erase.
 - **Web dev server:** `mangaly-web` now runs `next dev --webpack` because a Turbopack next/font bug caused 500s.
 - **Retained table:** `mangaly_platform.deletion_receipt` (tombstone, date, counts, RLS enabled).
+
+
+---
+
+# 2026-12-09 Acting for the candidate: technical design (TR106-TR108)
+
+Traces from FR138, FR139, FR140.
+
+- **TR106 data (migration 069).** `mangaly_home_circle.membership` gains `acting_status` (`none`, `requested`, `granted`, `declined`; check constraint, default `none`), `acting_source` (`maker`, `candidate`, `family`), `acting_requested_at`, `acting_decided_by`, `acting_decided_at`. The role (`relationship_type`) is unchanged and still groups the circle; the status is what grants sending to a sibling or relative. Backfill: a sibling or relative who is the profile's `created_by_account_id` becomes granted, source `maker`. `add_founding_member()` writes granted and `maker` for a sibling or relative who makes a profile. Applied to the development database; re-runnable.
+- **TR107 rules in the database and in Python.**
+  - `mangaly_home_circle.is_parent_or_guardian(member, candidate)`.
+  - `may_decide_acting(decider, candidate)`: the candidate; a parent or guardian; or the maker (`mangaly_profile.can_manage`, so only while the profile is unclaimed) who is granted.
+  - `may_answer_for(member, candidate)`: a parent or guardian; or the maker, granted, unclaimed, and with no active parent or guardian in the circle.
+  - `ask_to_act(member, membership)` (none or declined to requested); `set_acting(decider, membership, status)` (granted from requested, none or declined; declined only from requested; none only from granted; never the decider's own row); `list_pending_acting(decider)`.
+  - All SECURITY DEFINER with `search_path` fixed, executable by `mangaly_app` only, each checking `mangaly_authz.is_self`.
+  - `list_member_contexts()` and `list_circle_members()` return `acting_status` (dropped and recreated, as migration 040 did).
+  - Python: `home_circle.models.may_send_for(role, acting_status)` replaces the four "parent or guardian" checks that gated sending (`connection/interface.py` send-on-behalf, `api/routes/profile.py` full name after acceptance). The decider check in `api/routes/connection.py` now calls `home_circle.may_answer_for()`. `agents/interface.py` is left as it was (agent contact limits concern parents).
+- **TR108 interface.** `home_circle.ask_to_act`, `set_acting`, `list_pending_acting`, `may_answer_for`, `may_decide_acting`; routes `POST /home-circle/members/{membership_id}/acting/ask`, `POST /home-circle/members/{membership_id}/acting`, `GET /home-circle/acting/pending`. Contexts response adds `acting_status`, `can_send`, `can_answer`, `can_decide`; members response adds `acting_status`, `can_send`. Notification kinds `acting_requested`, `acting_granted`, `acting_declined`, `acting_removed` are registered in `notification_bridge` and worded in `app/i18n/locales/*/notifications.json`. The web client reads the server's flags instead of guessing from the role (`lib/homeCircle.ts`, `app/circle/page.tsx`, `app/profile/[accountId]/page.tsx`).
+- **Check.** `python -m scripts.check_acting_for` (33 checks: the whole flow through the API with development people, and the maker rules inside a rolled-back transaction). It leaves no rows behind.
+- **Known limits.** `API-REFERENCE.md` is not regenerated (three operations are new). The route-level answering check (`_decider_context`) runs before the request is looked up, so an unknown request id answers 403 to someone who may not decide and 404 to someone who may.
+
+
+---
+
+# 2026-12-09 Saying what was left out: technical design (TR109)
+
+Traces from FR141, FR142.
+
+- **TR109.** `discovery.search()` (`app/components/discovery/interface.py`) counts, in the same pass that applies must-haves, the profiles that fail the SEEKER's own must-have (`compatibility.fails_must(seeker, other)`) and returns the number as `SearchPage.hidden_by_must` (route field `hidden_by_must`, client `hiddenByMust`). Profiles hidden only because they fail THEIR must-have against the seeker are dropped as before and not counted, so the number cannot be read back into anyone's private list. The engine is unchanged. The Discover feed state carries `hiddenByMust`; `app/discover/page.tsx` shows the line under the match count when it is above 0 and the search has results. `components/HowYouFit.tsx` shows `fit.differsOn` plus the labels of the wishes whose status is `differs`; `breakdown()` is unchanged. Locale keys `discover:hidden.line_one/_other`, `discover:hidden.change`, `discover:fit.differsOn` in en, hi, te, mr, kn (Telugu, Hindi, Marathi, Kannada need a native check).
+- **Known limits.** The count is per search page request (it covers the whole result set, not only the page shown). The "For you" shelves do not show the line.
+
+
+---
+
+# 2026-12-09 Horoscope header and Kundli matching: technical design (TR110)
+
+Traces from FR143, FR144.
+
+- **TR110.** `components/CompatibilityPanel.tsx` no longer renders the porutham or guna pill in the summary line (the horoscope tab and its data are unchanged). `components/AppShell.tsx` adds a `KUNDLI` destination (`/horoscope/check`, icon `kundli` = Phosphor `MoonStars`, label `common:nav.kundli`) after Discover for every member, agents included. `app/horoscope/check/page.tsx`: `Person` gains `name`; the date and the time are one `datetime-local` input (`YYYY-MM-DDTHH:MM`, split back into `date` and `time` for the unchanged request body), a plain `date` input when the accuracy is "unknown"; the result is preceded by `<name> & <name>`. Locale keys `common:nav.kundli` (the existing check title), `horoscope:check.name`, `horoscope:check.dateTimeOfBirth` in en, hi, te, mr, kn (native check needed for the four).
+- **Known limit.** A browser that has no `datetime-local` control falls back to a text box; the page then needs the format `YYYY-MM-DDTHH:MM`. All current phone and desktop browsers support it.
+
+
+# 2026-12-09 Coordinates for the birthplace: technical design (TR111)
+
+Traces from FR145.
+
+- **TR111.** `components/places/interface.py` gains `nearest(latitude, longitude, max_km=300)`: a haversine scan of the in-memory GeoNames list (a few ten-thousand rows), returns the closest `Place` and the distance, or None (out-of-range values, or nothing within 300 km). `GET /profile/places/near` (signed-in members) returns `{label, timezone, km}` or 404. `POST /horoscope/check`: `CheckPerson.place_id` is now optional and `latitude` and `longitude` are added; when both coordinates are given they go to the horoscope service as the chart's latitude and longitude, with the nearest place's time zone and a location label "16.3067, 80.4365 (near Guntur, Andhra Pradesh, India)"; with neither, the request is refused with 422 (`key: <side>.place`). The browser still never supplies a time zone. Web: `CoordsField` and `parseCoords` in `app/horoscope/check/page.tsx`; locale keys `horoscope:check.haveCoords`, `coords`, `coordsHint`, `coordsNear`, `coordsBad`, `coordsNone` in en, hi, te, mr, kn (native check needed for the four).
+- **Known limits.** The time zone is the one the nearest listed place keeps today; for a birth date before a zone change the horoscope service applies its own rules. Along a time-zone border the nearest place can be on the other side.
+
+
+# 2026-12-09 The viewer mark: technical design (TR112)
+
+Traces from FR146. `components/ViewerWatermark.tsx`, mounted in `app/layout.tsx` beside `ScreenGuard`: reads `getSession()`, builds an inline SVG tile (name and date, rotated -24 degrees, fill `#3b2418` at 7.5 percent opacity, name XML-escaped) and shows it as the background of a fixed full-screen `div.viewer-watermark` (`pointer-events: none`, z-index just under the guard's cover, hidden in print). No request is added beyond the session read the shell already makes.
+
+
+# 2026-12-09 Photo badge wording: technical design (TR113)
+
+Traces from FR147. Text only: `locales/*/verify.json` (`passed.title`, `passed.body`, `verified.fact`, `card.confirmed`, `card.optionalHint`, `intro.body`) and `locales/*/discover.json` (`verified.layer.profile_facts`) in en, hi, te, mr, kn. No code or schema change; the verification layer key `profile_facts` and the stored `face_match` record are unchanged.
+
+Traces from FR148. Web only: `app/page.tsx` (plan card picks the term with the smallest `total_paise`), `locales/{en,hi,te,mr,kn}/home.json` keys `plans.fromTotal`, `plans.monthlySmall` (native check needed). No service change.

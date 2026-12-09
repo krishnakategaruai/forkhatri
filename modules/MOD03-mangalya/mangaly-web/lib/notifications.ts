@@ -9,6 +9,10 @@ export type NotificationKind =
   | 'request_accepted'
   | 'invitation_received'
   | 'invitation_accepted'
+  | 'acting_requested'
+  | 'acting_granted'
+  | 'acting_declined'
+  | 'acting_removed'
   | 'suggestion_received'
   | 'family_conversation_opened'
   | 'note_forwarded';

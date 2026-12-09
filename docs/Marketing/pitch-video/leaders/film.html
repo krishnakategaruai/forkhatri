@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Sora:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Sora,'Noto Sans Telugu';background:#fbeecb;position:relative;letter-spacing:-.03em;color:#2a1710}
+.s{position:absolute;inset:0;display:none;overflow:hidden}
+.scene{position:absolute;left:0;right:0;top:470px;height:1480px;transform-origin:50% 75%}
+.cap{position:absolute;left:72px;right:72px;top:140px;height:300px;display:flex;flex-direction:column;justify-content:center}
+.k{font-weight:800;font-size:112px;line-height:1.05}
+.phone{position:absolute;left:150px;top:560px;width:780px;height:1688px;border-radius:78px;background:#111;padding:14px;box-shadow:0 36px 80px rgba(0,0,0,.25);transform-origin:50% 0}
+.scr{width:100%;height:100%;border-radius:66px;overflow:hidden;position:relative;background:#fff}
+.scr>div{position:absolute;inset:0;transform-origin:50% 0}
+.scr img{width:752px;display:block}
+.tap{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(255,255,255,.55);border:5px solid rgba(255,255,255,.9)}
+.ring{position:absolute;border:7px solid #e0a020;border-radius:50%}
+</style><body></body><script src="art.js"></script>
+<script>
+const out=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),io=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},cl=x=>Math.min(1,Math.max(0,x));
+const MARK='<span style="font-weight:400">For</span>Khatri';let SC=[];
+const el=(p,c,h)=>{const e=document.createElement('div');if(c)e.className=c;if(h!=null)e.innerHTML=h;p.append(e);return e};
+function seg(a,b,setup){const s=el(document.body,'s');const draw=setup(s,b-a);SC.push({a,b,n:s,draw})}
+// a drawn scene with a short caption above it
+function drawn(a,b,key,cap,o={}){seg(a,b,(s,d)=>{s.style.background=o.bg||'#fbeecb';s.style.color=o.fg||'#2a1710';
+  const c=el(s,'cap',`<div class=k>${cap}</div>`);if(o.size)c.firstChild.style.fontSize=o.size+'px';const sc=el(s,'scene',art(key));const pp=[...sc.querySelectorAll('.pp')];
+  return t=>{const e=out(t/.3);c.style.opacity=e;c.style.transform=`translateY(${(1-e)*24}px)`;sc.style.transform=`scale(${1.03+.02*t/d})`;
+   pp.forEach((p,i)=>p.setAttribute('transform',`translate(0 ${Math.sin(t*2.6+i*1.7)*2})`))}})}
+// a phone showing real screens one after another. steps: {at, img, x, y, z, off, tap:[x,y,at], ring:[x,y,r,at], type:{rect,lines,from,to,bg}}
+function phone(s,steps){const p=el(s,'phone'),v=el(p,'scr');const L=steps.map(st=>{const w=el(v,'');const im=new Image();im.src=SRC[st.img];w.append(im);
+  let mask=null;if(st.type){mask=st.type.lines.map(([x,y,wd,h])=>{const m=el(w,'');m.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${wd}px;height:${h}px;background:${st.type.bg}`;return m})}
+  let typed=null;if(st.typed){const[x,y,wd,h,txt]=st.typed.box;typed=el(w,'');typed.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${wd}px;height:${h}px;background:#fff;font:500 25px/1.3 Geist;letter-spacing:0;color:#1d1d1f;display:flex;align-items:center;padding-left:6px;white-space:nowrap;overflow:hidden`;typed.dataset.txt=txt}
+  const tap=st.tap?el(w,'tap'):null;if(tap){tap.style.left=st.tap[0]+'px';tap.style.top=st.tap[1]+'px'}
+  const ring=st.ring?el(w,'ring'):null;if(ring){const[x,y,r]=st.ring;ring.style.cssText+=`;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`}
+  return{st,w,mask,tap,ring,typed,im}});
+ return t=>{L.forEach((x,i)=>{const st=x.st,nx=L[i+1],q=i?io((t-st.at)/.4):1,on=t>=st.at-.01&&(!nx||t<nx.st.at+.45);x.w.style.display=on?'block':'none';
+   const dt=Math.max(0,t-st.at);let z=st.z||1,tx=0,ty=-(st.off||0)*z-dt*6;
+   if(st.focus){const zz=1+(z-1)*out(dt/.6);z=zz;const Hh=x.im.naturalHeight*752/x.im.naturalWidth;tx=Math.min(0,Math.max(752-752*z,376-st.focus[0]*z));ty=Math.min(0,Math.max(-(Hh*z-1340),560-st.focus[1]*z))-dt*4}
+   x.w.style.transformOrigin='0 0';x.w.style.transform=`translateX(${(1-q)*752+tx}px) translateY(${ty}px) scale(${z})`;
+   if(x.typed){const n=Math.floor(cl((t-st.typed.from)/(st.typed.to-st.typed.from))*x.typed.dataset.txt.length);x.typed.textContent=x.typed.dataset.txt.slice(0,n)+(t<st.typed.to+.3&&Math.floor(t*3)%2?'|':'')}
+   if(x.mask){const T=st.type,n=T.lines.length,f=cl((t-T.from)/(T.to-T.from))*n;x.mask.forEach((m,j)=>{const g=cl(f-j);m.style.clipPath=`inset(0 0 0 ${g*100}%)`})}
+   if(x.tap){const k=(t-st.tap[2])/.45;x.tap.style.opacity=k>0&&k<1?1-k:0;x.tap.style.transform=`scale(${.5+k*.8})`}
+   if(x.ring){const k=t-st.ring[3];x.ring.style.opacity=k>0?(.55+.45*Math.sin(k*7)):0;x.ring.style.transform=`scale(${k>0?.85+.15*out(k/.4):0})`}
+  });p.style.transform=`translateY(${(1-out(t/.5))*800}px)`}}
+window.build=async(tl,src)=>{window.SRC=src;const W=tl.words,T=tl.at,C=tl.cues,X=tl.text,TE=tl.lang=='te';if(TE)document.body.style.letterSpacing='0';const cue=(id,k)=>C[id][k]+.2;const w=(id,i)=>T[id]+W[id].words[i][1];
+ const o='open',ow=k=>T.open+C.open[k];
+ seg(0,T.samaj-.15,(s,d)=>{s.style.background='#fbeecb';
+  const keys=['house','match','earn','advice','friends','busy'];
+  const at=[0,ow(0)-.45,ow(1)-.4,ow(2)-.4,ow(3)-.4,T.busy-.45];
+  const strip=el(s,'');strip.style.cssText=`position:absolute;top:300px;left:0;height:1480px;width:${keys.length*1080}px;display:flex`;
+  keys.forEach(k=>{const c=el(strip,'');c.style.cssText='width:1080px;flex:none';c.innerHTML=art(k)});
+  const pp=[...strip.querySelectorAll('.pp')];
+  const title=el(s,'',X.title);title.style.cssText=`position:absolute;left:72px;right:72px;top:96px;font-weight:800;font-size:${TE?70:84}px;line-height:1.2`;
+  const subs=[...X.subs_open.map((x,i)=>[at[i+1],x]),[at[5],X.busy]];
+  const sb=el(s,'');sb.style.cssText='position:absolute;left:50%;bottom:120px;transform:translateX(-50%);max-width:960px;padding:18px 34px;border-radius:22px;background:rgba(42,23,16,.82);color:#fff6e0;font-weight:700;font-size:'+(TE?46:52)+'px;line-height:1.3;text-align:center;width:max-content;white-space:normal';
+  return t=>{let i=0;while(i+1<at.length&&t>=at[i+1])i++;const k=out((t-at[i])/.75);const x=i==0?0:(i-1+k)*1080;
+   strip.style.transform=`translateX(${-x - (t-at[i])*8}px)`;title.style.opacity=t<at[1]-.2?out(t/.4):1-out((t-at[1]+.2)/.3);
+   const c=subs.filter(z=>t>=z[0]).at(-1);sb.style.display=c?'block':'none';if(c){if(sb.textContent!=c[1])sb.textContent=c[1];sb.style.opacity=out((t-c[0])/.25)}
+   pp.forEach((p,j)=>p.setAttribute('transform',`translate(0 ${Math.sin(t*2.6+j*1.7)*2})`))}});
+ // ForKhatri helps you: every need, in one place (the real home screen with all the services)
+ seg(T.samaj-.15,T.mangalya-.2,(s,d)=>{s.style.background='#f5a524';
+  const h=el(s,'',`<div style="font-weight:800;font-size:130px;line-height:1">${MARK}</div><div style="font-weight:700;font-size:${TE?60:72}px;margin-top:10px">${X.help}</div>`);h.style.cssText='position:absolute;left:72px;right:60px;top:110px';
+  const ch=el(s,'');ch.style.cssText=`position:absolute;left:72px;right:60px;top:420px;font-weight:800;font-size:${TE?54:60}px;line-height:1.3`;
+  const ph=phone(s,[{at:0,img:'hub',z:1,off:120}]);
+  const ct=C.samaj;
+  return t=>{h.style.opacity=out(t/.3);let n=0;for(let i=0;i<4;i++)if(t>=ct[i]-.05)n=i+1;const all=t>=ct[4]-.05;
+   ch.innerHTML=all?`<span>${X.allone}</span>`:X.needs.map((x,i)=>`<span style="opacity:${i<n?1:.25}">${x}</span>`).join(' · ');ph(t)}});
+ // One module: its name, a line under it that changes with the voice, and real screens that show it working
+ function module(id,bg,ac,name,subs,steps,end,o={}){const st0=T[id]-.2;seg(st0,end,(s,d)=>{s.style.background=bg;s.style.color=o.fg||'#fff';
+   const h=el(s,'cap',`<div style="font-weight:800;font-size:${o.nsize||150}px;line-height:1;color:${ac}">${name}</div><div style="font-weight:700;font-size:${TE?54:62}px;line-height:1.3;margin-top:22px"></div>`);h.style.top='100px';h.style.height='400px';
+   const sub=h.lastChild;const ph=phone(s,steps);
+   return t=>{h.style.opacity=out(t/.3);const c=subs.filter(x=>t>=x[0]).at(-1);if(sub.innerHTML!=c[1])sub.innerHTML=c[1];sub.style.opacity=out((t-c[0])/.25);ph(t)}})}
+ const r=(id,i)=>W[id].words[i][1]+.2; // time of word i, measured from the start of that module's part
+ const A=.6;
+ const m0=cue('mangalya',0),m1=cue('mangalya',1),m2=cue('mangalya',2),m3=cue('mangalya',3);
+ module('mangalya','#8e1b1b','#f6cf6a','Mangalya',[0,m0,m1,m2,m3].map((t,i)=>[i?t-.1:0,X.mangalya[i]]),
+  [{at:0,img:'mangaly-family__discover',z:1,off:0},
+   {at:m0-.3,img:'kv_fit',z:1,off:130,ring:[371,271,62,m0+.2]},
+   {at:m1-.3,img:'profile1',z:1,off:300,tap:[376,1436,m1+.45]},
+   {at:m2-.3,img:'fit',z:1,off:300},
+   {at:m2+.55,img:'g_msgs',z:1,off:0},
+   {at:m3-.3,img:'wd_first_meeting',z:1,off:0},
+   {at:m3+.35,img:'wd_families_agreed',z:1,off:0},
+   {at:m3+1.0,img:'g_wed',z:1,off:0,ring:[589,264,42,m3+1.3]}],T.vyapar-.2,{nsize:150});
+ const chips=(words,on)=>words.map((x,i)=>`<span style="opacity:${i<on?1:.28}">${x}</span>`).join(' · ');
+ const step=(n,txt)=>`<span style="display:inline-block;min-width:66px;height:66px;line-height:66px;border-radius:50%;background:rgba(255,255,255,.18);text-align:center;margin-right:18px">${n}</span>${txt}`;
+ module('vyapar','#2445c4','#ffd27a','Vyapar',[[0,X.vy_intro],...[1.3,2.7,4.1,5.4].map((t,i)=>[t,step(i+1,X.vy_steps[i])]),[6.7,X.vy_final]],
+  [{at:0,img:'v-businesses',z:1.1,focus:[376,1000]},{at:1.3,img:'v-opp',z:1.15,focus:[300,330]},{at:2.7,img:'v-m-people',z:1.1,focus:[300,520]},{at:4.1,img:'v-m-alert',z:1.18,focus:[380,420]},{at:5.4,img:'v-m-shortlist',z:1.15,focus:[330,1110],tap:[90,1128,6.0]},{at:6.6,img:'v-businesses',z:1.12,focus:[300,1060]}],T.counsel-.2);
+ module('counsel','#0d5f4f','#f3cf7c','Counsel',[[0,X.co_intro],...[.9,2.2,3.5,4.9,6.0].map((t,i)=>[t,step(i+1,X.co_steps[i])])],
+  [{at:0,img:'c-home',z:1.12,focus:[376,700],typed:{box:[96,702,560,62,'I sell home pickles. Can I start catering?'],from:.9,to:2.0}},{at:2.2,img:'c-discover',z:1.08,focus:[376,1080]},{at:3.5,img:'c-provider',z:1.3,focus:[300,1390]},{at:4.9,img:'c-book',z:1.12,focus:[376,640]},{at:6.0,img:'c-booking',z:1.12,focus:[376,300]}],T.milavn-.2);
+ module('milavn','#1b1b1e','#f5a524','Milavn',[[0,X.milavn[0]],[cue('milavn',0)-.1,X.milavn[1]],[cue('milavn',1)-.1,X.milavn[2]]],
+  [{at:0,img:'notice',z:1,off:60},{at:cue('milavn',0)-.3,img:'mi-circles',z:1,off:0},{at:cue('milavn',0)+1.5,img:'chat',z:1,off:0},{at:cue('milavn',1)-.3,img:'circle',z:1,off:120},{at:cue('milavn',1)+1.6,img:'sabha',z:1,off:20}],T.leaders-.2);
+ // The leaders' own screen: offices, who holds them and until when
+ module('leaders','#fbeecb','#a5301f',X.le_name,[[0,X.leaders[0]],[cue('leaders',0)-.1,X.leaders[1]]],
+  [{at:0,img:'a-team',z:1,off:0,ring:[98,1150,44,1.6]}],T.end-.25,{fg:'#2a1710',nsize:112});
+ // Ending
+ seg(T.end-.25,tl.duration,(s,d)=>{s.style.background='#fbeecb';const w=el(s,'',`<div style="font-weight:800;font-size:${TE?80:96}px;line-height:1.2">${X.end1}</div><div style="font-weight:700;font-size:${TE?54:66}px;line-height:1.3;margin-top:26px;color:#a5301f">${X.end2}</div><div style="font-weight:800;font-size:120px;margin-top:40px">${MARK}</div>`);w.style.cssText='position:absolute;left:72px;right:60px;top:110px';
+  const sc=el(s,'scene',art('home'));sc.style.top='860px';const cr=el(s,'',X.credit);cr.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:30px;white-space:nowrap;padding:10px 26px;border-radius:30px;background:rgba(42,23,16,.78);font:500 24px Geist;letter-spacing:0;color:#fbeecb';
+  const at=C.end[0]+.15;
+  return t=>{const e=out(t/.35);w.children[0].style.opacity=e;const f=out((t-at)/.35);w.children[1].style.opacity=f;w.children[2].style.opacity=out((t-at-.5)/.4);sc.style.transform=`scale(${1+.01*t})`}});
+ for(const f of ['400','700','800'])await document.fonts.load(f+' 100px Sora','A');if(TE)for(const f of ['500','700','800'])await document.fonts.load(f+" 60px 'Noto Sans Telugu'",'అ');await Promise.all([...document.images].map(i=>i.decode()));return document.fonts.check('800 100px Sora')};
+window.seek=t=>{for(const s of SC){const on=t>=s.a&&t<s.b;s.n.style.display=on?'block':'none';if(on)s.draw(t-s.a)}};
+</script>

@@ -4,7 +4,7 @@
  * The pill slides and reshapes with the spring token on every tab switch —
  * the single most-repeated animated moment in the app. */
 
-import { CalendarDays, Home, MessageCircle, UserRound, Users } from 'lucide-react';
+import { CalendarDays, Home, MessageCircle, UserRound, Users } from '@/components/EmojiIcons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';

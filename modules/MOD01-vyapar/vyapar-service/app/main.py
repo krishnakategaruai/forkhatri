@@ -29,6 +29,7 @@ from app.routers.notifications import notification_loop
 from app.routers.verification import run_verification_expiry_pass, run_verification_image_cleanup
 from app.services.contracts import run_contract_auto_release_pass
 from app.services.profession_rules import refresh_profession_rules  # [Trust pack]
+from app.services.boost_offer import run_boost_offer_pass  # [FR79]
 from app.services.trust_jobs import run_trust_pass  # [Trust pack]
 from app.services.taste import run_taste_refresh_pass  # [Recommendations that learn]
 # [IMP37 — Refactor B] integration edges: token/webhook API, middleware, webhook dispatch loop
@@ -70,6 +71,7 @@ async def verification_cleanup_loop() -> None:
             await run_contract_auto_release_pass(get_pool())  # 14-day auto-release of submitted milestones
             await run_opportunity_expiry_pass(get_pool())  # [Backend A] active -> expired when the last date passes
             await refresh_taxonomy_cache(get_pool())  # keep the label cache current
+            await run_boost_offer_pass(get_pool())  # [FR79] live posts with few replies, told once
             await run_trust_pass(get_pool())  # [Trust pack] paid on time, applicants waiting, council rules, credential expiry
             await run_taste_refresh_pass(get_pool())  # [Recommendations that learn] decay + actions since the last read
         except Exception:
@@ -134,6 +136,10 @@ app.include_router(member_settings.router)
 app.include_router(discovery.router)
 # [IMP-B] "/v1/listings/contact-preferences" is static — same rule as search above.
 app.include_router(contact_router.router)
+from app.routers import direct_help as direct_help_router  # noqa: E402  [FR74/FR75] find a worker nearby, call now
+app.include_router(direct_help_router.router)
+from app.routers import post_credits as post_credits_router  # noqa: E402  [FR78] one credit is one post
+app.include_router(post_credits_router.router)
 app.include_router(listings.router)
 app.include_router(packages_router.router)
 # feed.router's static "/v1/opportunities/feed" MUST be registered before

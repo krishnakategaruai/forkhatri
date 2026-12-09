@@ -21,7 +21,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Final
 
-__all__ = ["Place", "get", "search"]
+__all__ = ["Place", "get", "nearest", "search"]
 
 _DATA: Final = Path(__file__).parent / "data" / "places.tsv"
 
@@ -116,3 +116,24 @@ def search(query: str, *, limit: int = 8) -> list[Place]:
         found.append(((exact, india, -p.population), p))
     found.sort(key=lambda x: x[0])
     return [p for _, p in found[: max(1, min(limit, 20))]]
+
+
+def nearest(latitude: float, longitude: float, *, max_km: float = 300.0) -> tuple[Place, float] | None:
+    """[Owner, 2026-12-09] The listed place closest to a pair of coordinates, with
+    the distance in km, or None when nothing is within `max_km`. A family that
+    keeps the birthplace's latitude and longitude (a village is not in the list)
+    gives them directly; the nearest listed place supplies the time zone and the
+    name shown back to them. The coordinates themselves are used for the chart."""
+    from math import asin, cos, radians, sin, sqrt
+
+    if not (-90.0 <= latitude <= 90.0 and -180.0 <= longitude <= 180.0):
+        return None
+    lat1, lon1 = radians(latitude), radians(longitude)
+    best: tuple[Place, float] | None = None
+    for p in _load()[0]:
+        lat2, lon2 = radians(p.latitude), radians(p.longitude)
+        a = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+        km = 2 * 6371.0 * asin(sqrt(a))
+        if best is None or km < best[1]:
+            best = (p, km)
+    return best if best is not None and best[1] <= max_km else None

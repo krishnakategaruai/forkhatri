@@ -584,3 +584,15 @@ async def check_reauth(
         )
         return
     raise DomainError("reauth_required", "Enter your password or a one-time code to confirm.", 422)
+
+
+async def set_password(db: AsyncSession, member_id: UUID, new_password: str) -> None:
+    """Create or replace the member's password (caller has already re-authenticated).
+    Other sessions stay signed in; only the credential changes."""
+    await db.execute(
+        text(
+            "INSERT INTO identity.password_credential (member_id, password_hash) VALUES (:m, :h) "
+            "ON CONFLICT (member_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, updated_at = now()"
+        ),
+        {"m": member_id, "h": hash_password(new_password)},
+    )

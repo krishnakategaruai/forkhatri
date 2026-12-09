@@ -152,13 +152,19 @@ class FeedFilters(BaseModel):
     experience: Literal["fresher", "1", "3"] | None = Field(default=None, description="The member's own experience: fresher = posts open to freshers; 1 / 3 = posts asking at most that many years")
     verified_only: bool = Field(default=False, description="Only posters who own a verified business listing")
     segment: Literal["community", "public"] | None = Field(default=None, description="community = posted by members; public = shared from official sources")
+    # [Owner, 2026-12-09: "first a user can see what are for them, not all, until they explicitly select"]
+    scope: Literal["mine", "all"] = Field(default="all", description="mine = work that fits the member, inside their own distance; a search or a chosen trade overrides it")
+
+    @property
+    def mine(self) -> bool:
+        return self.scope == "mine" and not self.q and not self.skills
 
     @classmethod
     def from_query(cls, *, skills: str = "", q: str | None = None, type: str | None = None, work_mode: str | None = None,
                    radius_km: int | None = None, availability: str | None = None, sort: str | None = None, sort_by: str | None = None,
                    types: str = "", pay_kind: str | None = None, pay_min_paise: int | None = None, pay_max_paise: int | None = None,
                    posted_within: str | None = None, shift: str | None = None, experience: str | None = None,
-                   verified_only: bool = False, segment: str | None = None) -> "FeedFilters":
+                   verified_only: bool = False, segment: str | None = None, scope: str | None = None) -> "FeedFilters":
         return cls(
             skills=[s.strip() for s in (skills or "").split(",") if s.strip()], q=(q or "").strip() or None,
             type=type or None, work_mode=work_mode or None, radius_km=radius_km, availability=availability or None,
@@ -166,6 +172,7 @@ class FeedFilters(BaseModel):
             types=[t.strip() for t in (types or "").split(",") if t.strip()], pay_kind=pay_kind or None,
             pay_min_paise=pay_min_paise, pay_max_paise=pay_max_paise, posted_within=posted_within or None,
             shift=shift or None, experience=experience or None, verified_only=bool(verified_only), segment=segment or None,
+            scope=scope or "all",
         )
 
 
@@ -361,9 +368,11 @@ def _filter_clauses(filters: FeedFilters, params: list) -> list[str]:
     if filters.segment:
         params.append(filters.segment)
         clauses.append(f"o.source_segment = ${len(params)}")
-    if filters.work_mode and filters.work_mode != "both":
+    if filters.work_mode == "both":  # posts that offer either way, not "no filter"
+        clauses.append("o.work_mode = 'both'")
+    elif filters.work_mode:
         params.append(filters.work_mode)
-        clauses.append(f"(o.work_mode = ${len(params)} OR o.work_mode = 'both')")
+        clauses.append(f"(coalesce(o.work_mode, 'on_site') = ${len(params)} OR o.work_mode = 'both')")
     if filters.availability == "now":
         clauses.append(f"({_AVAILABILITY_BUCKET_SQL}) = 'now'")
     elif filters.availability == "this_week":
@@ -440,6 +449,38 @@ def _base_params(member_id: str, member: asyncpg.Record) -> list:
     return [member_id, lat, lng]
 
 
+def _mode(row) -> str:
+    """A post that states no mode is in-person work at its place."""
+    return row["work_mode"] or "on_site"
+
+
+def _title_skills(title: str | None) -> set[str]:
+    """Skills a title names ("Electrician needed"), for posts that list none."""
+    return {slug for c in taxonomy_categories() for slug in children_of(c.slug) if trade_matcher([slug]).matches([], title)}
+
+
+def fit_tier(row, caps: set[str], related: set[str]) -> int:
+    """0 the member's skill, 1 a related skill, 2 open local work asking for no
+    particular skill, 3 anything else. The one definition of "for you"."""
+    req = set(row["required_capabilities"] or []) or _title_skills(row["title"])
+    if req & caps or (caps and trade_matcher(sorted(caps)).matches(row["required_capabilities"], row["title"])):
+        return 0
+    if req & related and row["type"] in CATEGORY_ROW_TYPES:
+        # [Backend A, 2026-09-29] "related work" is paid work in the same
+        # trade; a startup grant tagged "startup" is not related work for
+        # a React developer and must not open their Near you.
+        return 1
+    return 2 if not req and row["type"] in LOCAL_WORK_TYPES else 3
+
+
+def fits_member(row, member) -> bool:
+    """Work the member can take. With no skills yet (a fresher): jobs and local work."""
+    caps = set(member["capabilities"] or [])
+    if not caps:
+        return row["type"] in LOCAL_WORK_TYPES
+    return fit_tier(row, caps, _related_skills(caps, member["categories"])) <= 2
+
+
 def _passes_radius(row: asyncpg.Record, member: asyncpg.Record, filters: FeedFilters) -> bool:
     """[Fix #2 + #7] Hard constraints, never soft penalties: an on-site post
     beyond the member's radius is out; with an explicit radius, anything
@@ -448,7 +489,7 @@ def _passes_radius(row: asyncpg.Record, member: asyncpg.Record, filters: FeedFil
     distance = row["distance_km"]
     radius = filters.radius_km or member["radius_km"]
     if distance is not None and radius is not None:
-        if row["work_mode"] == "on_site" and distance > radius:
+        if _mode(row) == "on_site" and distance > radius:
             return False
         if filters.radius_km is not None and row["work_mode"] != "remote" and distance > radius:
             return False
@@ -472,6 +513,12 @@ async def _verified_posters(conn: asyncpg.Connection, poster_ids: set[str]) -> s
     return {r["owner_id"] for r in rows}
 
 
+def _stated_pay(row) -> float:
+    """Highest pay the post states, in rupees: the structured fields first, then the older single amount."""
+    lo, hi = _pay_range(row, None)
+    return (hi or lo or 0) / 100 or float(row["value_amount"] or 0)
+
+
 async def _order(conn: asyncpg.Connection, scored: list[tuple[float, str, asyncpg.Record]], filters: FeedFilters,
                  member=None) -> list[asyncpg.Record]:
     """[Fix #9] Applies the requested order to an already-eligible, scored
@@ -487,7 +534,7 @@ async def _order(conn: asyncpg.Connection, scored: list[tuple[float, str, asyncp
         scored.sort(key=lambda t: (t[2]["published_at"] or t[2]["created_at"], t[0]), reverse=True)
         return [r for _, _, r in scored]
     if filters.sort == "salary_high":
-        scored.sort(key=lambda t: (t[2]["value_amount"] is None, -float(t[2]["value_amount"] or 0), -t[0]))
+        scored.sort(key=lambda t: (-_stated_pay(t[2]), -t[0]))
         return [r for _, _, r in scored]
     if filters.sort == "verified_first":
         verified = await _verified_posters(conn, {r["poster_id"] for _, _, r in scored})
@@ -604,6 +651,31 @@ def _cards(rows: list[asyncpg.Record], caller_id: str, names: dict, badges: dict
     return cards
 
 
+async def _sponsored(conn: asyncpg.Connection, member_id: str, member, filters: FeedFilters, lang: str, fits) -> list[FeedCard]:
+    """[TR030/FR30] The one labelled Sponsored card, shared by every Discover
+    surface: a boosted post that matches this request (`fits`), inside the
+    member's radius and the boost's own area. Logs its paid impression."""
+    boosts = await conn.fetch("SELECT * FROM vyapar_commercial.active_boosts('opportunity', NULL) ORDER BY starts_at")
+    if not boosts:
+        return []
+    audience = {str(b["target_id"]): (b["audience"] if isinstance(b["audience"], dict) else json.loads(b["audience"] or "{}")) for b in boosts}
+    params = _base_params(member_id, member)
+    params.append(list(audience))
+    rows = await _candidates(conn, member_id, member, filters, None, params, limit=CANDIDATE_LIMIT, extra_where="o.id = ANY($4::uuid[])")
+    verified = await _verified_posters(conn, {r["poster_id"] for r in rows})
+    scored = sorted(((*_scored(r, member, r["distance_km"]), r) for r in rows if fits(r, verified)), key=lambda t: t[0], reverse=True)
+    for _, reason_key, r in scored:
+        wanted = audience[str(r["id"])].get("locality")
+        if wanted and not (member["locality"] and wanted.lower() in member["locality"].lower()):
+            continue
+        names, badges = await _names_and_badges(conn, {r["poster_id"]}, lang)
+        card = _cards([r], member_id, names, badges, {str(r["id"]): reason_key}, lang)[0]
+        card.sponsored = True
+        await log_events(conn, "opportunity", [card.id], "impression", "feed", {card.id})
+        return [card]
+    return []
+
+
 async def list_opportunity_feed(
     # [Original-Vyapar upgrade, product-owner direction: "based on skills we
     # need list to be flown"] an explicit, member-controlled skill filter —
@@ -672,28 +744,15 @@ async def list_opportunity_feed(
 
     enrichment = "sparseProfile" if sparse else None
 
-    sponsored_cards: list[FeedCard] = []
-    boosts = await conn.fetch("SELECT * FROM vyapar_commercial.active_boosts('opportunity', NULL) ORDER BY starts_at")
-    if boosts:
-        boost_ids = [str(b["target_id"]) for b in boosts]
-        audience_by_id = {str(b["target_id"]): (b["audience"] if isinstance(b["audience"], dict) else json.loads(b["audience"] or "{}")) for b in boosts}
-        scored = await scored_candidates(None, extra_where="o.id = ANY($4::uuid[])", extra_params=[boost_ids])
-        scored.sort(key=lambda t: t[0], reverse=True)
-        for _, reason_key, r in scored:
-            wanted = audience_by_id.get(str(r["id"]), {}).get("locality")
-            if wanted and not (member["locality"] and wanted.lower() in member["locality"].lower()):
-                continue
-            names, badges = await _names_and_badges(conn, {r["poster_id"]}, lang)
-            card = _cards([r], ctx.member_id, names, badges, {str(r["id"]): reason_key}, lang)[0]
-            card.sponsored = True
-            sponsored_cards.append(card)
-            break
+    sponsored_cards = await _sponsored(
+        conn, ctx.member_id, member, filters, lang,
+        lambda r, verified: _passes_radius(r, member, filters) and _passes_extra(r, filters, verified),
+    )
 
     # [FR32] impressions: organic slots are organic even for a boosted item;
     # only the Sponsored slot counts as a boosted impression.
     organic_ids = [c.id for s in sections for c in s.items]
     await log_events(conn, "opportunity", organic_ids, "impression", "feed", set())
-    await log_events(conn, "opportunity", [c.id for c in sponsored_cards], "impression", "feed", {c.id for c in sponsored_cards})
 
     return FeedResponse(
         sections=sections, enrichment_prompt=enrichment, sponsored=sponsored_cards, filters=filters,
@@ -811,6 +870,9 @@ async def saved_search_matches(
         extra_where=f"o.published_at > ${len(params)} AND o.poster_id <> $1 AND o.type IN ('employment','freelance','local_service')",
     )
     kept = [r for r in rows if _passes_radius(r, member, effective)]
+    if effective.mine:
+        viewer = await _member_profile(conn, member["id"])
+        kept = [r for r in kept if viewer is not None and fits_member(r, viewer)]
     kept.sort(key=lambda r: r["published_at"] or r["created_at"], reverse=True)
     return kept[:limit]
 
@@ -891,7 +953,7 @@ def _dim_ok(row: asyncpg.Record, f: FeedFilters, dim: str, verified: set[str]) -
         wanted = set(f.types) | ({f.type} if f.type else set())
         return not wanted or row["type"] in wanted
     if dim == "work_mode":
-        return not f.work_mode or f.work_mode == "both" or row["work_mode"] in (f.work_mode, "both")
+        return not f.work_mode or row["work_mode"] == "both" or _mode(row) == f.work_mode
     if dim == "skills":
         if not f.skills:
             return True
@@ -960,6 +1022,7 @@ class ResultsResponse(BaseModel):
     distance_available: bool = False
     near_label: str | None = Field(default=None, description="The member's locality, for 'near ...' headings")
     radius_km: int | None = Field(default=None, description="The radius in effect (the filter, else the member's own)")
+    sponsored: list[FeedCard] = Field(default_factory=list, description="At most one labelled paid card, only on a searched or filtered list")
 
 
 async def list_opportunity_results(
@@ -974,8 +1037,10 @@ async def list_opportunity_results(
     # explicit search or trade filter covers the whole city, ordered by
     # distance within relevance; only a radius the person picked cuts it. The
     # member's home radius stays a hard constraint on the home feed and rows.
-    if filters.radius_km is not None:
+    if filters.radius_km is not None or filters.mine:
         rows = [r for r in rows if _passes_radius(r, member, filters)]
+    if filters.mine:
+        rows = [r for r in rows if fits_member(r, member)]
     verified = await _verified_posters(conn, {r["poster_id"] for r in rows})
 
     def passes_all_but(r: asyncpg.Record, skip: str | None) -> bool:
@@ -992,7 +1057,7 @@ async def list_opportunity_results(
     facets = FeedFacets(
         type=counts("type", ["employment", "freelance", "local_service", "partnership", "training", "community"], lambda r, v: r["type"] == v),
         work_mode=counts("work_mode", ["on_site", "remote", "both"],
-                         lambda r, v: r["work_mode"] == v or (v != "both" and r["work_mode"] == "both")),
+                         lambda r, v: _mode(r) == v or r["work_mode"] == "both"),
         posted_within=counts("posted", ["today", "week", "month"], posted_probe),
         shift=counts("shift", ["day", "night", "flexible"], _shift_matches),
         experience=counts("experience", ["fresher", "1", "3"],
@@ -1024,8 +1089,17 @@ async def list_opportunity_results(
     names, badges = await _names_and_badges(conn, {r["poster_id"] for r in page}, lang)
     items = _cards(page, ctx.member_id, names, badges, reason_by_id, lang)
     await log_events(conn, "opportunity", [c.id for c in items], "impression", "feed", set())
+    # Only a searched or filtered list shows it (the home shows the rows'), and
+    # not the filter sheet's one-item preview count: each view is billed once.
+    sponsored: list[FeedCard] = []
+    if limit > 1 and filters.model_dump(exclude={"sort", "scope"}) != FeedFilters().model_dump(exclude={"sort", "scope"}):
+        sponsored = await _sponsored(
+            conn, ctx.member_id, member, sql_filters, lang,
+            lambda r, ok: _passes_radius(r, member, filters) and (not filters.mine or fits_member(r, member))
+            and all(_dim_ok(r, filters, d, ok) for d in _RESULT_DIMS),
+        )
     return ResultsResponse(
-        items=items, total=len(ordered), facets=facets, filters=filters,
+        sponsored=sponsored, items=items, total=len(ordered), facets=facets, filters=filters,
         distance_available=member["lat"] is not None and member["lng"] is not None,
         near_label=member["locality"], radius_km=filters.radius_km or member["radius_km"],
     )
@@ -1050,6 +1124,7 @@ class RowsResponse(BaseModel):
     has_personal_rows: bool = False
     # The member's own trade categories, most relevant first, for the trade rail.
     viewer_categories: list[str] = []
+    sponsored: list[FeedCard] = Field(default_factory=list, description="At most one labelled paid card, above the rows")
 
 
 async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lang: str = "en", position: ViewerPosition = None) -> RowsResponse:
@@ -1079,7 +1154,8 @@ async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lan
     member = _at_position(await _member_profile(conn, ctx.member_id), position)
     params = _base_params(ctx.member_id, member)
     rows = await _candidates(conn, ctx.member_id, member, FeedFilters(), None, params, limit=RESULTS_CANDIDATE_LIMIT)
-    rows = [r for r in rows if _passes_radius(r, member, FeedFilters())]
+    # The home holds only what fits the member; everything else is one explicit tap away (scope=all).
+    rows = [r for r in rows if _passes_radius(r, member, FeedFilters()) and fits_member(r, member)]
     caps = set(member["capabilities"] or [])
     taste = _taste(member)
     score_by_id: dict[str, float] = {}
@@ -1101,27 +1177,12 @@ async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lan
         return taste.active and taste.demoted(r, r["distance_km"])
 
     def skill_match(r) -> bool:
-        return bool(set(r["required_capabilities"] or []) & caps)
+        return bool(caps) and tier(r) == 0
+
+    tiers = {r["id"]: fit_tier(r, caps, related) for r in rows}
 
     def tier(r) -> int:
-        """0 their skill, 1 a related skill, 2 open local work asking for no
-        particular skill, 3 anything else."""
-        req = set(r["required_capabilities"] or [])
-        if req & caps:
-            return 0
-        if req & related and r["type"] in CATEGORY_ROW_TYPES:
-            # [Backend A, 2026-09-29] "related work" is paid work in the same
-            # trade; a startup grant tagged "startup" is not related work for
-            # a React developer and must not open their Near you.
-            return 1
-        if not req and r["type"] in LOCAL_WORK_TYPES:
-            return 2
-        return 3
-
-    def does_this_kind(r) -> bool:
-        """Work the member can take. A member with no skills yet (a fresher)
-        is shown jobs and local work."""
-        return tier(r) <= 2 if caps else r["type"] in LOCAL_WORK_TYPES
+        return tiers[r["id"]]
 
     def relevance_key(r):
         return (demoted(r), tier(r) if caps else 0, -score_by_id[str(r["id"])])
@@ -1171,7 +1232,7 @@ async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lan
                                and bool(set(r["required_capabilities"] or []) & kids))))
     if has_coords:
         specs.append(("near_you", "nearYou", {"km": radius, "place": member["locality"] or ""}, {"radius_km": radius},
-                      pick(lambda r: r["distance_km"] is not None and r["distance_km"] <= radius and does_this_kind(r))))
+                      pick(lambda r: r["distance_km"] is not None and r["distance_km"] <= radius)))
     # The pay band that fits the member (L14): monthly pay for people whose
     # skills fit jobs (and freshers), project budgets for professionals.
     employment_fit = not caps or any(r["type"] == "employment" and skill_match(r) for r in rows)
@@ -1179,7 +1240,7 @@ async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lan
     if employment_fit:
         specs.append(("pay_20k", "pay20k", {"amount": format_inr(PAY_ROW_MIN_PAISE)},
                       {"types": "employment", "pay_kind": "monthly", "pay_min_paise": PAY_ROW_MIN_PAISE, "sort": "salary_high"},
-                      pick(lambda r: r["type"] == "employment" and _monthly_top(r) >= PAY_ROW_MIN_PAISE and does_this_kind(r),
+                      pick(lambda r: r["type"] == "employment" and _monthly_top(r) >= PAY_ROW_MIN_PAISE,
                            lambda r: -_monthly_top(r))))
     if project_fit:
         specs.append(("pay_projects", "projectsBudget", {"amount": format_inr(PROJECT_ROW_MIN_PAISE)},
@@ -1220,5 +1281,7 @@ async def list_opportunity_rows(conn: asyncpg.Connection, ctx: AuthzContext, lan
             items=_cards(page, ctx.member_id, names, badges, reason_by_id, lang), total=len(chosen),
         ))
     await log_events(conn, "opportunity", list(claimed), "impression", "feed", set())
-    return RowsResponse(rows=out, enrichment_prompt=None if caps else "sparseProfile", distance_available=has_coords,
+    sponsored = await _sponsored(conn, ctx.member_id, member, FeedFilters(), lang,
+                                 lambda r, _: _passes_radius(r, member, FeedFilters()) and fits_member(r, member))
+    return RowsResponse(sponsored=sponsored, rows=out, enrichment_prompt=None if caps else "sparseProfile", distance_available=has_coords,
                         has_personal_rows=any(_is_personal_row(r.key) for r in out), viewer_categories=viewer_categories)

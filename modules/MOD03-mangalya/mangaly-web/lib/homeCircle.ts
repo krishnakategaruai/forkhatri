@@ -96,7 +96,13 @@ export type Member = {
   joined_at: string;
   member_name?: string | null;
   member_photo_url?: string | null;
+  /** [Migration 069] none | requested | granted | declined. */
+  acting_status?: ActingStatus;
+  /** May this member send requests for the candidate? (Parents and guardians always.) */
+  can_send?: boolean;
 };
+
+export type ActingStatus = 'none' | 'requested' | 'granted' | 'declined';
 
 export type Suggestion = {
   id: string;
@@ -174,6 +180,11 @@ export type CircleContext = {
   relation?: Relation | null;
   joined_at: string;
   looking_for: LookingFor | null;
+  /** [Migration 069] What this member may do in this search, as the server decides it. */
+  acting_status?: ActingStatus;
+  can_send?: boolean;
+  can_answer?: boolean;
+  can_decide?: boolean;
 };
 
 export type Contexts = {
@@ -344,4 +355,34 @@ export async function suggestProfile(
     suggested_profile_id: profileId,
     note: note ?? null,
   });
+}
+
+
+/** [Migration 069] A sibling or relative asks to send requests for the candidate. */
+export async function askToAct(membershipId: string): Promise<Outcome<{ acting_status: ActingStatus }>> {
+  return postJson(`/home-circle/members/${membershipId}/acting/ask`);
+}
+
+/** granted: approve or give; declined: refuse an ask; none: take the right away. */
+export async function setActing(
+  membershipId: string,
+  status: 'granted' | 'declined' | 'none',
+): Promise<Outcome<{ acting_status: ActingStatus }>> {
+  return postJson(`/home-circle/members/${membershipId}/acting`, { status });
+}
+
+export type PendingActing = {
+  membership_id: string;
+  candidate_account_id: string;
+  candidate_name?: string | null;
+  member_account_id: string;
+  member_name?: string | null;
+  relationship_type: RelationshipType;
+  relation?: Relation | null;
+  requested_at: string;
+};
+
+/** Asks waiting for the caller's answer. */
+export async function listPendingActing(): Promise<PendingActing[]> {
+  return (await getJson<PendingActing[]>('/home-circle/acting/pending')) ?? [];
 }

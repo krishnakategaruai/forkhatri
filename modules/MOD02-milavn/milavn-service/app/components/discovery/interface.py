@@ -177,10 +177,11 @@ def _interest_factor(occ: Occurrence, viewer: ViewerProfile) -> tuple[float, Rea
     reason: Reason = None
     for tag in viewer.interests:
         words = interest_label(tag).lower()  # a taxonomy label, or the member's own words for "other:" interests
-        if tag.replace("-", " ") in haystack or words in haystack or tag in haystack:
+        if (occ.topic and tag.lower() == occ.topic.lower()) or tag.replace("-", " ") in haystack or words in haystack or tag in haystack:
             return 1.0, ("reason.interest", {"interest": words})
         if TAG_TO_CATEGORY.get(tag) == occ.intent_category and best < 0.5:
-            best, reason = 0.5, ("reason.interest_category", {"interest": words})
+            # Only the category matches (yoga is not cricket), so name the category, never the interest.
+            best, reason = 0.5, ("reason.interest_category", {"category": f"@category.{occ.intent_category}"})
     return best, reason
 
 

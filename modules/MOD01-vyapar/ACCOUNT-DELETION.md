@@ -40,3 +40,6 @@ Entry points (all call the same function, one transaction, idempotent):
 - Other people's notifications and retained safety rows may still mention ids of deleted listings or posts (ids only, no member data).
 - Sandbox only: no real money exists, so no refund call is made; with a real gateway the retained payment orders must be refunded first.
 - Kind B leaves the ForKhatri session valid by design; only kind A ends sessions (identity does that).
+
+## Added 2026-12-09: post credits
+`vyapar_commercial.post_credit_uses` and `post_credit_orders` are deleted with the member record by the trigger `members_erase_post_credits` (migration 035). The payment order is kept with a one-way id, like every other payment.

@@ -6,7 +6,7 @@ import type { FeedFilterValues, FeedParams } from "@/lib/sdk";
 export type FeedQuery = Partial<
   Record<
     | "skills" | "q" | "type" | "types" | "work_mode" | "radius_km" | "availability" | "sort"
-    | "pay_kind" | "pay_min_paise" | "pay_max_paise" | "posted_within" | "shift" | "experience" | "verified_only" | "segment",
+    | "pay_kind" | "pay_min_paise" | "pay_max_paise" | "posted_within" | "shift" | "experience" | "verified_only" | "segment" | "scope",
     string
   >
 >;
@@ -16,7 +16,7 @@ const num = (v: string | undefined) => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const EMPTY_FILTERS: FeedFilterValues = { skills: [], types: [], sort: "relevance" };
+export const EMPTY_FILTERS: FeedFilterValues = { skills: [], types: [], sort: "relevance", scope: "mine" };
 
 export function filtersFromQuery(q: FeedQuery): FeedFilterValues {
   const types = [...new Set([...(q.types ? q.types.split(",") : []), ...(q.type ? [q.type] : [])].filter(Boolean))];
@@ -37,6 +37,8 @@ export function filtersFromQuery(q: FeedQuery): FeedFilterValues {
     experience: q.experience === "fresher" || q.experience === "1" || q.experience === "3" ? q.experience : null,
     verified_only: q.verified_only === "true",
     segment: q.segment === "community" || q.segment === "public" ? q.segment : null,
+    // What fits the member, until they choose "All posts".
+    scope: q.scope === "all" ? "all" : "mine",
   };
 }
 
@@ -57,6 +59,7 @@ export function filtersToQuery(f: FeedFilterValues): string {
   if (f.experience) p.set("experience", f.experience);
   if (f.verified_only) p.set("verified_only", "true");
   if (f.segment) p.set("segment", f.segment);
+  if (f.scope === "all") p.set("scope", "all");
   if (f.sort && f.sort !== "relevance") p.set("sort", String(f.sort));
   return p.toString();
 }
@@ -85,6 +88,7 @@ export function toFeedParams(f: FeedFilterValues): FeedParams {
     experience: f.experience ?? null,
     verified_only: !!f.verified_only,
     segment: f.segment ?? null,
+    scope: f.scope ?? "mine",
   };
 }
 
@@ -103,7 +107,7 @@ export function activeCount(f: FeedFilterValues): number {
 
 /** Rows (curated home) only when nothing narrows or re-orders the list. */
 export function isCurated(f: FeedFilterValues): boolean {
-  return activeCount(f) === 0 && (!f.sort || f.sort === "relevance");
+  return activeCount(f) === 0 && f.scope !== "all" && (!f.sort || f.sort === "relevance");
 }
 
 /** Posts a filtered feed would show (legacy sectioned feed). */

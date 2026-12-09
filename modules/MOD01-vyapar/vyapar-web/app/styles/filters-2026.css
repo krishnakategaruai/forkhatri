@@ -786,3 +786,12 @@ a.vy-topbar-host:focus-visible {
     animation: none;
   }
 }
+
+/* For you / All, and the way to call someone now. */
+.vy-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

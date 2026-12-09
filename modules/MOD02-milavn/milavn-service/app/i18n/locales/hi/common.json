@@ -25,7 +25,7 @@
   "reason.social_many": "आपके सर्कल से {n} लोग जा रहे हैं",
   "reason.circle": "आपके एक सर्कल से",
   "reason.interest": "क्योंकि आपको {interest} पसंद है",
-  "reason.interest_category": "आपकी {interest} में रुचि से मेल खाता है",
+  "reason.interest_category": "आपकी रुचियों से: {category}",
   "reason.locality": "आपके इलाके {place} में",
   "reason.zone": "पास में, {place} में",
   "reason.km": "आपसे ~{km} किमी दूर",

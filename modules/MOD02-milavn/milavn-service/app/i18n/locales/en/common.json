@@ -37,7 +37,7 @@
   "reason.social_many": "{n} people from your circles are going",
   "reason.circle": "From one of your circles",
   "reason.interest": "Because you're into {interest}",
-  "reason.interest_category": "Matches your interest in {interest}",
+  "reason.interest_category": "From your interests: {category}",
   "reason.locality": "In your locality, {place}",
   "reason.zone": "Close by in {place}",
   "reason.km": "~{km} km from you",

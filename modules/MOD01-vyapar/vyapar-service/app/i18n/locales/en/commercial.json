@@ -15,6 +15,8 @@
     "notRefundable": "This order can't be refunded.",
     "refundExceedsOrder": "A refund can't exceed the remaining order value ({remaining}).",
     "invalidDuration": "A promotion can run from 1 to 30 days.",
-    "notPermittedForProfession": "Your profession's council does not allow advertising, so this profile can't be promoted. People still find you in search."
+    "notPermittedForProfession": "Your profession's council does not allow advertising, so this profile can't be promoted. People still find you in search.",
+    "postCreditsNeeded": "You have no post credits left. New ones come on {when}, or you can buy more now.",
+    "noIncludedLeft": "Your plan's free promotion for this month is already used."
   }
 }

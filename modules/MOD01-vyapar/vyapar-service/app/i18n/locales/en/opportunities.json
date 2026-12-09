@@ -35,7 +35,8 @@
     "precallNotForType": "Calling before you accept is available only for jobs and local services.",
     "deadlineInPast": "Choose a last date in the future.",
     "devOnly": "Available in development only.",
-    "payBasisRequired": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit)."
+    "payBasisRequired": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit).",
+    "kindOfWorkLocked": "A live post keeps its kind of work. To hire for a different kind of work, post it as a new job."
   },
   "compensation": {
     "monthly": "{amount} a month",

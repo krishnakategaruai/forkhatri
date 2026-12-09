@@ -60,6 +60,8 @@ export type SearchResult = {
 export type SearchOutcome = {
   results: SearchResult[];
   total: number | null;
+  /** [M-3] Profiles left out by this family's own must-haves; a count, never who. */
+  hiddenByMust?: number;
   lookingForMissing: boolean;
   hasMore: boolean;
   /** The horoscope filter is on but the person searched for has no kundli yet. */
@@ -196,13 +198,14 @@ export async function search(
         hasMore: false,
       };
     const body = (await res.json()) as
-      SearchResult[] | { results: SearchResult[]; total?: number };
+      SearchResult[] | { results: SearchResult[]; total?: number; hidden_by_must?: number };
     const list = Array.isArray(body) ? body : (body.results ?? []);
     const total = Array.isArray(body) ? null : (body.total ?? null);
     const results = list.map(normalizeResult);
     return {
       results,
       total,
+      hiddenByMust: Array.isArray(body) ? 0 : (body.hidden_by_must ?? 0),
       lookingForMissing: false,
       hasMore: results.length >= PAGE_SIZE,
     };

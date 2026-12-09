@@ -166,6 +166,7 @@ async def search_listings(
     skills: str = "",
     broaden_attempt: int = 0,
     limit: int = 20,
+    scope: Literal["near", "all"] = "all",
 ) -> SearchResponse:
     # [SP015 Decision — read-path rate limit] bulk-scraping defense.
     allowed = await conn.fetchval(
@@ -174,29 +175,34 @@ async def search_listings(
     if not allowed:
         return SearchResponse(results=[], total_considered=0, degraded=True, notice="rateLimited")
 
-    caller = await conn.fetchrow("SELECT lat, lng, locality FROM vyapar_identity.members WHERE id = $1", ctx.member_id)
+    caller = await conn.fetchrow("SELECT lat, lng, locality, radius_km FROM vyapar_identity.members WHERE id = $1", ctx.member_id)
     place = resolve_place(locality) or resolve_place(q)
     q_words = [w for w in words(q) if w not in (place_words(q) if place is not None and not resolve_place(locality) else set())]
     text_locality = locality if (locality and resolve_place(locality) is None) else None
     origin = (place.lat, place.lng) if place else ((caller["lat"], caller["lng"]) if caller and caller["lat"] is not None else (None, None))
     skill_list = [s for s in skills.split(",") if s]
-    matcher = trade_matcher(skill_list) if skill_list else None
+    # A category means every skill under it, however the profile lists them.
+    matchers = [m for m in (trade_matcher(skill_list), trade_matcher([category] if category else [])) if m is not None]
+    # [Owner, 2026-12-09] Near the member first; a search, a trade, a place or
+    # a chosen distance is an explicit choice and replaces it.
+    if scope == "near" and radius_km is None and not (q or "").strip() and not matchers and not locality and origin[0] is not None:
+        radius_km = caller["radius_km"] or 10
 
     try:
         rows = await conn.fetch(
-            """SELECT *, vyapar_platform.distance_km($5::double precision, $6::double precision, lat, lng) AS distance_km
+            """SELECT *, vyapar_platform.distance_km($4::double precision, $5::double precision, lat, lng) AS distance_km
                  FROM vyapar_listings.listings
                 WHERE state IN ('active_unverified','active_verified')
                   AND discoverable = true
                   AND NOT distribution_limited  -- [TR040] auto-limited pending review
-                  AND ($1::text IS NULL OR $1 = ANY(categories) OR $1 = ANY(capabilities))
-                  AND ($2::text IS NULL OR service_mode = $2 OR service_mode = 'both')
-                  AND (NOT $3::boolean OR verification_state = 'verified')
-                  AND ($4::text IS NULL OR availability = $4)
-                  AND ($7::text IS NULL OR locality ILIKE '%' || $7 || '%')
+                  AND ($1::text IS NULL OR service_mode = $1 OR service_mode = 'both')
+                  AND (NOT $2::boolean OR verification_state IN ('verified','expiring'))
+                  -- someone free now is also free this week
+                  AND ($3::text IS NULL OR availability = $3 OR ($3 = 'this_week' AND availability = 'now'))
+                  AND ($6::text IS NULL OR locality ILIKE '%' || $6 || '%')
                 ORDER BY published_at DESC NULLS LAST
                 LIMIT 2000""",
-            category, service_mode, verified_only, availability, origin[0], origin[1], text_locality,
+            service_mode, verified_only, availability, origin[0], origin[1], text_locality,
         )
     except asyncpg.PostgresError:
         rows = await conn.fetch(
@@ -208,8 +214,9 @@ async def search_listings(
             results=[SearchResult(listing=_row_to_out(r, [], ctx.member_id, lang=lang), relevance_reason="recentlyAdded") for r in rows[:limit]],
             total_considered=len(rows), degraded=True, notice="degraded",
         )
-    if matcher is not None:
-        rows = [r for r in rows if matcher.matches(list(r["capabilities"]) + list(r["unmapped_labels"]), r["headline"] or r["name"])]
+    for m in matchers:
+        rows = [r for r in rows if m.matches(list(r["capabilities"]) + list(r["unmapped_labels"]), r["headline"] or r["name"])
+                or m.slugs & set(r["categories"])]
 
     owner_names = {}
     if rows:
@@ -253,7 +260,7 @@ async def search_listings(
                         continue
                 elif d > radius:
                     continue
-            elif not use_place and place is None and radius_km is not None and d is not None and d > radius_km:
+            elif place is None and radius_km is not None and origin[0] is not None and (d is None or d > radius_km):
                 continue  # the caller's own radius, around their own position
             rel = relevance(r, q_words, require_all)
             if rel is None:

@@ -359,7 +359,8 @@
     "browseAll": "Browse everyone",
     "viewProfile": "View profile",
     "yourProfile": "Your profile",
-    "placeholderShort": "Search plumber, CA, tailor…"
+    "placeholderShort": "Search plumber, CA, tailor…",
+    "inviteToApply": "Invite to apply"
   },
   "reco": {
     "menuLabel": "More options for {{title}}",
@@ -378,5 +379,20 @@
       "notMyKind": "Not my kind of work",
       "alreadyFilled": "Already filled"
     }
+  },
+  "scope": {
+    "label": "What to show",
+    "mine": "For you",
+    "all": "All posts",
+    "near": "Near you",
+    "nearKm": "Near you · {{km}} km",
+    "everywhere": "Everywhere",
+    "seeAll": "See all posts",
+    "noneForYou": "Nothing for you nearby right now",
+    "noneForYouBody": "We show work that fits your skills and distance. You can look at everything else too.",
+    "anyKind": "Any kind",
+    "starts": "Starts",
+    "helpNow": "Call someone now",
+    "helpNowDesc": "Urgent work: call a person near you"
   }
 }

@@ -38,6 +38,14 @@ class ProfileIn(BaseModel):
     expertise: list[dict] = []   # [{id, years, primary}]
 
 
+@router.get("/fee")
+async def platform_fee():
+    """The platform fee consultants pay, as a percent. Public: shown on the home page and the services form."""
+    from app.components import money
+    async with db.pool().acquire() as conn:
+        return {"percent": float(await money.setting(conn, "platform_fee_percent", 10))}
+
+
 @router.get("/profile")
 async def get_profile(request: Request, actor: Actor = Depends(current_actor)):
     p = await db.fetchrow("SELECT * FROM provider WHERE member_id=$1", actor.member_id)

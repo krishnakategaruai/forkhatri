@@ -21,6 +21,8 @@ export default function ServicesPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [f, setF] = useState(blank);
   const [err, setErr] = useState<string | null>(null);
+  const [feePct, setFeePct] = useState<number | string>("");
+  useEffect(() => { api<{ percent: number }>("/provide/fee").then((r) => setFeePct(r.percent)).catch(() => {}); }, []);
 
   const load = async () => {
     const [s, a, p] = await Promise.all([api<Service[]>("/provide/services"), api<Expertise[]>("/expertise"), api<{ expertise: { id: string }[] } | null>("/provide/profile")]);
@@ -137,7 +139,7 @@ export default function ServicesPage() {
           </div>
           <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={f.recording_allowed} onChange={(e) => setF({ ...f, recording_allowed: e.target.checked })} /><span className="small">{t("services.recording_allowed")}</span></label>
         </details>
-        <p className="tiny muted">{t("services.fee_note")}</p>
+        <p className="tiny muted">{t("services.fee_note", { pct: feePct })}</p>
         {err && <p className="error">{err}</p>}
         <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn btn-ghost" onClick={() => setOpen(false)}>{t("common.cancel")}</button><button className="btn btn-primary" disabled={!f.title || !f.area_id || !Number(f.price)} onClick={() => void save()}>{t("common.save")}</button></div>
       </Dialog>

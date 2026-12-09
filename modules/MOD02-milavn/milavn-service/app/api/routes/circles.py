@@ -32,6 +32,7 @@ class CreateCircleRequest(BaseModel):
     ends_on: str | None = None  # [FR125] a trip's last day; omit for a single day
     kind_label: str | None = Field(default=None, max_length=40)  # [050] the creator's own label for the kind of group
     women_only: bool = False  # [050] only members who say they are women may be in it
+    topic: str | None = Field(default=None, max_length=46)  # [057]
 
 
 class JoinRequest(BaseModel):
@@ -69,6 +70,7 @@ def _out(c: circle.Circle) -> dict:
         "circle_type": c.circle_type,
         "type_label": c.kind_label or circle.type_label(c.circle_type),
         "kind_label": c.kind_label,
+        "topic": c.topic,
         "women_only": c.women_only,
         "description": c.description,
         "created_by_member_id": str(c.created_by_member_id),
@@ -117,6 +119,7 @@ async def discover(session: DbSession, member: CurrentMember, q: str | None = No
             viewer_city=v.city if v else None,
             viewer_locality=v.locality if v else None,
             near_only=near,
+            interests=v.interests if v else None,
         )
     ]
 
@@ -214,6 +217,7 @@ async def create(body: CreateCircleRequest, session: DbSession, member: CurrentM
             ends_on=body.ends_on,
             kind_label=body.kind_label,
             women_only=body.women_only,
+            topic=body.topic,
         )
     except circle.InvalidCircle as exc:
         raise HTTPException(status_code=422, detail={"fields": exc.fields}) from exc

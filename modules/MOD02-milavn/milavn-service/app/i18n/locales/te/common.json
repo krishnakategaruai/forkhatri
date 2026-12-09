@@ -25,7 +25,7 @@
   "reason.social_many": "మీ సర్కిల్స్ నుండి {n} మంది వెళ్తున్నారు",
   "reason.circle": "మీ సర్కిల్ నుండి",
   "reason.interest": "మీకు {interest} ఇష్టం కాబట్టి",
-  "reason.interest_category": "మీ {interest} ఆసక్తికి సరిపోతుంది",
+  "reason.interest_category": "మీ ఆసక్తుల ప్రకారం: {category}",
   "reason.locality": "మీ ప్రాంతం {place} లో",
   "reason.zone": "దగ్గరలో, {place} లో",
   "reason.km": "మీ నుండి ~{km} కి.మీ",

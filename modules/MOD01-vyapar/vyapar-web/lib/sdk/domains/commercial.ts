@@ -4,8 +4,28 @@ import { seg, type Query, type VyaparClient } from "../client";
 
 type Body = Record<string, unknown>;
 
+/** [FR78] One credit is one post. */
+export interface PostCredits {
+  enabled: boolean;
+  left: number;
+  sources: { source: "free" | "plan" | "bought"; granted: number; left: number; resets_at: string | null }[];
+  packs: { id: string; credits: number; price_paise: number; tax_paise: number; total_paise: number }[];
+  plan_credits: number | null;
+  /** [V-1] The plan the person holds, and the free promotion it includes. */
+  plan?: { name: string; listing_id: string; renews_at: string | null; cancel_at_period_end: boolean } | null;
+  included_boost?: { granted: number; left: number; resets_at: string | null } | null;
+}
+
 export function commercialApi(c: VyaparClient) {
   return {
+    /** getPromotionOffer — only true when promoting this post could help */
+    promotionOffer: (opportunityId: string) =>
+      c.get<{ offer: boolean; replies: number; days_live: number; included: boolean }>("/v1/promotions/offer", { opportunity_id: opportunityId }),
+    /** getPostCredits */
+    postCredits: () => c.get<PostCredits>("/v1/post-credits"),
+    /** buyPostCredits — the price and terms were shown and confirmed */
+    buyPostCredits: (productId: string) =>
+      c.post<{ id: string; checkout_url: string | null; notice: string | null }>("/v1/post-credits/orders", { product_id: productId, confirmed: true }),
     promotionOptions: <T = unknown>(targetKind: string, targetId: string) =>
       c.get<T>("/v1/promotions/options", { target_kind: targetKind, target_id: targetId }),
     createPromotion: <T = unknown>(body: Body) => c.post<T>("/v1/promotions", body),

@@ -52,6 +52,7 @@ class AdminProductOut(BaseModel):
     tax_rate_bp: int
     tax_paise: int
     capabilities: list[str]
+    credits: int | None = None
     active: bool
     orders: int
 
@@ -125,11 +126,12 @@ async def list_commercial_products(
             "id": r["id"], "version": r["version"], "kind": r["kind"], "name": r["name"], "description": r["description"],
             "duration_days": r["duration_days"], "billing": r["billing"], "price_paise": r["price_paise"],
             "tax_rate_bp": r["tax_rate_bp"], "tax_paise": _tax(r["price_paise"], r["tax_rate_bp"]),
-            "capabilities": list(r["capabilities"]), "active": r["active"],
+            "capabilities": list(r["capabilities"]), "credits": r["credits"], "active": r["active"],
             "orders": await conn.fetchval(
                 """SELECT (SELECT count(*) FROM vyapar_commercial.promotions p WHERE p.product_id = $1 AND p.product_version = $2)
                         + (SELECT count(*) FROM vyapar_commercial.entitlements e WHERE e.product_id = $1 AND e.product_version = $2)
-                        + (SELECT count(*) FROM vyapar_commercial.campaigns c WHERE c.product_id = $1 AND c.product_version = $2)""",
+                        + (SELECT count(*) FROM vyapar_commercial.campaigns c WHERE c.product_id = $1 AND c.product_version = $2)
+                        + (SELECT count(*) FROM vyapar_commercial.post_credit_orders k WHERE k.product_id = $1 AND k.product_version = $2)""",
                 r["id"], r["version"],
             ),
         })
@@ -139,7 +141,7 @@ async def list_commercial_products(
 
 class ProductVersionIn(BaseModel):
     id: str = Field(min_length=2, max_length=60)
-    kind: Literal["boost", "workspace", "campaign"]
+    kind: Literal["boost", "workspace", "campaign", "post_credits"]
     name: str = Field(min_length=2, max_length=120)
     description: str | None = Field(default=None, max_length=500)
     duration_days: int | None = Field(default=None, ge=1, le=730)
@@ -147,6 +149,7 @@ class ProductVersionIn(BaseModel):
     price_paise: int = Field(ge=0, le=100_000_000)
     tax_rate_bp: int = Field(default=1800, ge=0, le=5000)
     capabilities: list[str] = Field(default_factory=list)
+    credits: int | None = Field(default=None, ge=1, le=1000, description="Posts in a pack, or a month on a plan; omitted keeps the previous version's")
     active: bool = True
 
 
@@ -164,12 +167,17 @@ async def create_commercial_product_version(
     if existing_kind and existing_kind != body.kind:
         raise ApiError(422, "commercial.error.productKindMismatch", lang)
     version = (current or 0) + 1
+    # A price change must not silently drop the posts a pack or plan includes.
+    previous = await conn.fetchrow(
+        "SELECT credits, included_boosts FROM vyapar_commercial.products WHERE id = $1 ORDER BY version DESC LIMIT 1", body.id)
+    credits = body.credits or (previous["credits"] if previous else None)
     await conn.execute(
         """INSERT INTO vyapar_commercial.products
-             (id, version, kind, name, description, duration_days, billing, price_paise, tax_rate_bp, capabilities, active)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)""",
+             (id, version, kind, name, description, duration_days, billing, price_paise, tax_rate_bp, capabilities, active, credits, included_boosts)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)""",
         body.id, version, body.kind, body.name, body.description, body.duration_days, body.billing,
-        body.price_paise, body.tax_rate_bp, body.capabilities, body.active,
+        body.price_paise, body.tax_rate_bp, body.capabilities, body.active, credits,
+        previous["included_boosts"] if previous else None,
     )
     await audit(conn, actor_id=ctx.member_id, action="product_version_created", object_kind="product",
                 object_id=f"{body.id}:{version}", details={"price_paise": body.price_paise, "kind": body.kind})
@@ -180,12 +188,12 @@ async def list_commercial_orders(
     conn: asyncpg.Connection,
     ctx: AuthzContext,
     lang: str,
-    kind: Literal["promotion", "entitlement", "campaign"] = "promotion",
+    kind: Literal["promotion", "entitlement", "campaign", "post_credits"] = "promotion",
     state: str | None = None,
     limit: int = 50,
 ) -> list[CommercialOrderOut]:
     await _require_commercial(conn, ctx, lang)
-    table = {"promotion": "promotions", "entitlement": "entitlements", "campaign": "campaigns"}[kind]
+    table = {"promotion": "promotions", "entitlement": "entitlements", "campaign": "campaigns", "post_credits": "post_credit_orders"}[kind]
     rows = await conn.fetch(
         f"""SELECT o.id, o.owner_id, o.state, o.product_id, o.product_version, o.created_at, o.payment_order_id,
                    po.state AS payment_state, po.amount_paise, po.tax_paise, po.refund_paise

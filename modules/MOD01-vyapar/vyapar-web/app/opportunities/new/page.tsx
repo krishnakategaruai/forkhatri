@@ -42,6 +42,7 @@ import OpportunityPreview from "@/app/components/composer/OpportunityPreview";
 import ReviewStep from "@/app/components/composer/ReviewStep";
 import StartPanel from "@/app/components/composer/StartPanel";
 import LegacyComposer from "@/app/components/composer/LegacyComposer";
+import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import AcceptancePrompt, { acceptanceKind, type LegalKind } from "@/app/components/respond/AcceptancePrompt";
 import { fieldAnchor } from "@/app/components/composer/fields";
 // [Voice interview 2026-09-30] "Talk instead — answer a few questions"
@@ -682,6 +683,7 @@ function Composer() {
                 />
               )}
               {formError && <p className="vy-error" role="alert">{formError}</p>}
+              <PostCreditsNote />
               <div className="vy-desktop-only">
                 <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
                   <button type="button" className="vy-btn vy-btn-primary vy-submit" disabled={publishing || applying !== null || mustCheck.length > 0} onClick={publish}>

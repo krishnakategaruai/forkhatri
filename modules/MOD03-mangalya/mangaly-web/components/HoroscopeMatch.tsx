@@ -6,6 +6,9 @@ import { useTranslation } from "react-i18next";
 
 import { getJson, query } from "@/lib/api";
 
+// The koota rings are styled here; without it they draw as solid black discs.
+import "./compatibility-panel.css";
+
 /* Horoscope match on a profile: the traditional Guna Milan out of 36, each of
  * the eight kootas with what it is based on and what each side has, and Mangal
  * Dosha for both with exactly where Mars sits. Shown as it is — no verdict,

@@ -66,5 +66,26 @@
     },
     "zone": "IST",
     "pattern": "{date}, {time} {zone}"
+  },
+  "direct": {
+    "cannot": {
+      "no_profile": "Create your profile first.",
+      "phone_not_verified": "Verify the phone number on your profile first.",
+      "profile_not_live": "Your profile must be live and visible in search first.",
+      "profession": "This is not available for your profession, because its council restricts promotion."
+    },
+    "requestNote": "I need help now: {trade}. I contacted you by {channel} from Vyapar.",
+    "whatsapp": "Hi {name}, I found you on Vyapar. I need help now: {trade}. Can you come? {me}",
+    "error": {
+      "unknownSkill": "Choose a type of work from the list.",
+      "tooFast": "Too many searches. Wait a minute and try again.",
+      "placeNeeded": "We don't know that place. Use your current location or type a nearby area.",
+      "notTaking": "This person is not taking direct calls now.",
+      "ownProfile": "This is your own profile.",
+      "closedNow": "{reason}",
+      "sameWorker": "You have contacted this person {limit} times today. Try someone else.",
+      "freeLimit": "You have contacted {limit} people today, the free daily limit. A business plan allows {plan} a day.",
+      "planLimit": "You have contacted {limit} people today, the daily limit of your plan."
+    }
   }
 }

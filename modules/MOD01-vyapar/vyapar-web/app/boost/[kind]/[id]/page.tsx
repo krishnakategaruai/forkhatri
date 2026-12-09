@@ -45,6 +45,8 @@ interface Options {
   credit_available_paise: number;
   // Any length between min and max days, priced from the packs by the server.
   custom_duration: { min_days: number; max_days: number } | null;
+  // 3-day promotions left this month on the member's plan.
+  included_left: number;
 }
 
 interface Quote {
@@ -56,6 +58,8 @@ interface Quote {
 }
 
 const CUSTOM = "custom";
+const INCLUDED = "included";
+const INCLUDED_PACK = "boost_3d";
 
 export default function BoostPage({ params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = useParamsPromise(params);
@@ -132,7 +136,9 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
   }
 
   const product: Product | null =
-    productId === CUSTOM
+    productId === INCLUDED
+      ? { id: INCLUDED, version: 0, duration_days: 3, price_paise: 0, tax_paise: 0, total_paise: 0 }
+      : productId === CUSTOM
       ? quote && quote.days === customDays
         ? { id: CUSTOM, version: 0, duration_days: quote.days, price_paise: quote.price_paise, tax_paise: quote.tax_paise, total_paise: quote.total_paise }
         : null
@@ -151,12 +157,12 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
       const draft = await api.post<{ id: string }>("/v1/promotions", {
         target_kind: kind,
         target_id: id,
-        product_id: product.id === CUSTOM ? undefined : product.id,
+        product_id: product.id === CUSTOM ? undefined : product.id === INCLUDED ? INCLUDED_PACK : product.id,
         custom_days: product.id === CUSTOM ? product.duration_days : undefined,
         audience_locality: onlyLocality && audienceLocality ? audienceLocality : undefined,
         audience_category: onlyCategory ?? undefined,
       });
-      const res = await api.post<{ state: string; checkout_url: string | null; notice: string | null }>(`/v1/promotions/${draft.id}/confirm-purchase`, { confirmed: true });
+      const res = await api.post<{ state: string; checkout_url: string | null; notice: string | null }>(`/v1/promotions/${draft.id}/confirm-purchase`, { confirmed: true, use_included: product.id === INCLUDED });
       if (res.checkout_url) {
         setNotice(t("commercial:disclosure.redirecting"));
         window.location.assign(res.checkout_url);
@@ -170,7 +176,9 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
   }
 
   const productName = product
-    ? product.id === CUSTOM
+    ? product.id === INCLUDED
+      ? t("commercial:offer.included")
+      : product.id === CUSTOM
       ? t("commercial:boost.customProduct", { n: product.duration_days })
       : t(`commercial:product.${product.id}` as "product.boost_7d", { defaultValue: product.id })
     : null;
@@ -192,6 +200,14 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
                 <span className="vy-dl-sec-hint">{t("commercial:boost.durationHint")}</span>
               </div>
               <div className="vy-dl-price-grid" role="radiogroup" aria-labelledby="boost-duration">
+                {opts.included_left > 0 && (
+                  <button type="button" role="radio" aria-checked={productId === INCLUDED} className="vy-dl-price" onClick={() => setProductId(INCLUDED)}>
+                    <span className="vy-dl-price-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                    <span className="vy-dl-price-name">{t("commercial:boost.days", { n: 3 })}</span>
+                    <span className="vy-dl-price-amt">{money(0)}</span>
+                    <span className="vy-dl-price-sub">{t("commercial:offer.included")}</span>
+                  </button>
+                )}
                 {opts.products.map((p) => (
                   <button key={p.id} type="button" role="radio" aria-checked={productId === p.id} className="vy-dl-price" onClick={() => setProductId(p.id)}>
                     <span className="vy-dl-price-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
@@ -274,7 +290,7 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
                 <div><dt>{t("commercial:disclosure.changes")}</dt><dd>{t("commercial:disclosure.changesText")}</dd></div>
                 <div><dt>{t("commercial:disclosure.doesNot")}</dt><dd>{t("commercial:disclosure.doesNotText")}</dd></div>
                 <div><dt>{t("commercial:disclosure.renewal")}</dt><dd>{t("commercial:disclosure.renewalText")}</dd></div>
-                <div><dt>{t("commercial:disclosure.refund")}</dt><dd>{t("commercial:disclosure.refundText")}</dd></div>
+                <div><dt>{t("commercial:disclosure.refund")}</dt><dd>{productId === INCLUDED ? t("commercial:offer.includedTerms") : t("commercial:disclosure.refundText")}</dd></div>
                 <div><dt>{t("commercial:disclosure.receipt")}</dt><dd>{t("commercial:disclosure.receiptText")}</dd></div>
               </dl>
             </section>
@@ -302,7 +318,7 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
                   <dt className="vy-dl-receipt-total">{t("commercial:disclosure.total")}</dt>
                   <dd className="vy-dl-receipt-total"><strong>{money(due)}</strong></dd>
                   <dt>{t("commercial:disclosure.starts")}</dt>
-                  <dd>{t("commercial:disclosure.startsOnPayment")}</dd>
+                  <dd>{product.id === INCLUDED ? t("commercial:offer.startsNow") : t("commercial:disclosure.startsOnPayment")}</dd>
                   <dt>{t("commercial:disclosure.ends")}</dt>
                   <dd>{endsOn}</dd>
                 </dl>
@@ -311,7 +327,7 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
                 <p className={busy ? "vy-dl-hint" : "vy-error"} role={busy ? "status" : "alert"}>{notice}</p>
               )}
               <button className="vy-btn vy-btn-primary" aria-describedby={!product ? "boost-why" : undefined} disabled={!product || busy} onClick={confirm}>
-                {product ? (due > 0 ? t("commercial:disclosure.confirmPay", { amount: money(due) }) : t("commercial:disclosure.confirmCredit")) : t("commercial:disclosure.confirmPayPlain")}
+                {product ? (due > 0 ? t("commercial:disclosure.confirmPay", { amount: money(due) }) : product.id === INCLUDED ? t("commercial:offer.confirmIncluded") : t("commercial:disclosure.confirmCredit")) : t("commercial:disclosure.confirmPayPlain")}
               </button>
               <DisabledReason id="boost-why" show={!product && !busy}>{t("commercial:boost.chooseDuration")}</DisabledReason>
               <button className="vy-btn vy-btn-ghost" onClick={() => router.back()}>{t("common:action.cancel")}</button>

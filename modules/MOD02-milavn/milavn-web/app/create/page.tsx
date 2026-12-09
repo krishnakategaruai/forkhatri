@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import QrCode from '@/components/QrCode';
+import TopicPicker from '@/components/TopicPicker';
 import WhenPicker from '@/components/WhenPicker';
 import { Modal } from '@/components/Sheet';
 import { Toast } from '@/components/States';
@@ -44,6 +45,7 @@ function CreateInner() {
   const { profile, setProfile } = useIdentity();
 
   const [category, setCategory] = useState<string | null>(null);
+  const [topic, setTopic] = useState('');
   const [title, setTitle] = useState('');
   const [when, setWhen] = useState('');
   const [city, setCity] = useState(profile?.locality_city ?? '');
@@ -121,7 +123,7 @@ function CreateInner() {
           setShowEnd(true); setDays(daySpan(o.time_start, o.time_end));
           setEndTime(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(o.time_end)));
         }
-        setTitle(o.title); setCategory(o.intent_category); setWhen(toLocalInputValue(o.time_start)); setCount(o.capacity);
+        setTitle(o.title); setTopic((o as { topic?: string | null }).topic ?? ''); setCategory(o.intent_category); setWhen(toLocalInputValue(o.time_start)); setCount(o.capacity);
         setPaid(o.price_paise != null); setPriceRupees(o.price_paise != null ? String(o.price_paise / 100) : ''); setCutoff(o.refund_cutoff_hours ?? 24);
         setAudience(o.audience_tags ?? []); setFood(o.food_tags ?? []); setFoodTouched(true);
         setGuests(o.max_guests_per_member ?? 0);
@@ -208,7 +210,7 @@ function CreateInner() {
     if (!canSubmit) { setShakeKey((k) => k + 1); return; }
     setBusy(true); setErr(null);
     const body = {
-      title: title.trim(), intent_category: category, time_start: new Date(when).toISOString(), time_end: endIso,
+      title: title.trim(), topic: topic || null, intent_category: category, time_start: new Date(when).toISOString(), time_end: endIso,
       event_format: format || null, team_size_max: format === 'tournament' && teamSize ? Number(teamSize) : null, locality_city: city, locality_zone: place?.locality_zone ?? null, locality_locality: locality || null, locality_state: place?.locality_state ?? null,
       locality_lat: place?.lat ?? null, locality_lng: place?.lon ?? null, attendance_mode: mode,
       venue_address: mode === 'online' ? '' : venueAddress.trim(), venue_notes: mode === 'online' ? '' : venueNotes.trim(), join_link: mode === 'in_person' ? '' : joinLink.trim(),
@@ -300,7 +302,8 @@ function CreateInner() {
           </section>
         )}
         <section className="stack" style={{ gap: 8 }}>
-          <span className="label">{t('create.what')}</span>
+          <TopicPicker value={topic} onChange={(next, c) => { setTopic(next); if (c) pickCategory(c); }} />
+          <span className="label">{topic.startsWith('other:') ? t('topic.category') : t('create.what')}</span>
           <div className="grid-4" role="radiogroup" aria-label={t('create.what')}>
             {CATEGORIES.map(([c, icon]) => (
               <button key={c} type="button" role="radio" aria-checked={category === c} aria-pressed={category === c} className={`cat${category === c ? ' pop' : ''}`} data-cat={c} onClick={() => pickCategory(c)}>

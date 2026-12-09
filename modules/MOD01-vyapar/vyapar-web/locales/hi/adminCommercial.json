@@ -25,7 +25,8 @@
     "kind": {
       "promotion": "प्रमोशन",
       "entitlement": "प्लान",
-      "campaign": "कैम्पेन"
+      "campaign": "कैम्पेन",
+      "post_credits": "पोस्ट क्रेडिट"
     },
     "empty": "इस प्रकार का कोई ऑर्डर नहीं।",
     "refunded": "{{amount}} वापस किए गए",

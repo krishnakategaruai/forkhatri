@@ -37,6 +37,7 @@ function withoutLastFilter(f: FeedFilterValues): FeedFilterValues | null {
   if (f.verified_only) return { ...f, verified_only: false };
   if (f.experience) return { ...f, experience: null };
   if (f.shift) return { ...f, shift: null };
+  if (f.availability) return { ...f, availability: null };
   if (f.posted_within) return { ...f, posted_within: null };
   if (f.pay_min_paise != null || f.pay_max_paise != null) return { ...f, pay_min_paise: null, pay_max_paise: null, pay_kind: null };
   if (f.work_mode) return { ...f, work_mode: null };
@@ -115,6 +116,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
         items={resultsFresh?.items ?? null}
         total={resultsFresh?.total ?? null}
         facets={resultsFresh?.facets ?? null}
+        sponsored={(curated ? rows.data?.sponsored : resultsFresh?.sponsored) ?? []}
         place={resultsFresh?.near_label ?? null}
         defaultRadiusKm={resultsFresh?.radius_km ?? null}
         skillLabel={skillLabel}

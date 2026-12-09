@@ -97,6 +97,32 @@ async def reply_hours(conn, provider_id: UUID) -> float | None:
     return round(float(r["median"]), 1)
 
 
+# [C-3 / C-4, 2026-12-09] Regulated advice. A consultant whose services include legal
+# advice shows no stars, no review text and no rating badges (the Madras High Court,
+# Jul 2024, held that advocates may not be rated or promoted on connection platforms;
+# the owner asked Claude to recommend, and the cautious option is the one that can be
+# undone). Every consultant in a regulated area carries the area's notice on the card
+# and the profile, not only at payment.
+RATING_BADGES = frozenset({"highly_rated", "on_time"})
+
+
+async def regulated_notices(conn, provider_id: UUID) -> tuple[list[str], bool]:
+    """(the notice keys to show, whether ratings and reviews are hidden)."""
+    rows = await conn.fetch(
+        """SELECT DISTINCT a.id AS area_id, a.parent_id, (SELECT r.disclaimer_key FROM compliance_rule r WHERE r.area_id = a.id
+                                                          ORDER BY (r.jurisdiction = '*') LIMIT 1) AS key
+             FROM service s JOIN expertise_area a ON a.id = s.area_id
+            WHERE s.provider_id = $1 AND s.status = 'active'""", provider_id)
+    keys: list[str] = []
+    legal = False
+    for r in rows:
+        if r["key"] and r["key"] not in keys:
+            keys.append(r["key"])
+        if r["area_id"] == "legal" or r["parent_id"] == "legal":
+            legal = True
+    return keys, legal
+
+
 async def card(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = None) -> dict | None:
     p = await conn.fetchrow("SELECT p.*, m.display_name FROM provider p JOIN member m ON m.member_id=p.member_id WHERE p.member_id=$1", provider_id)
     if not p:
@@ -107,12 +133,16 @@ async def card(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = None
     saved = bool(await conn.fetchval("SELECT 1 FROM saved_provider WHERE member_id=$1 AND provider_id=$2", viewer_id, provider_id)) if viewer_id else False
     from app.components import badges as badge_rules
     earned = await badge_rules.for_display(conn, provider_id)
+    notices, ratings_hidden = await regulated_notices(conn, provider_id)
+    if ratings_hidden:
+        earned = [b for b in earned if b["id"] not in RATING_BADGES]
     top = sorted(earned, key=lambda b: badge_rules.CARD_PRIORITY.index(b["id"]) if b["id"] in badge_rules.CARD_PRIORITY else 99)[:2]
     return {
+        "notices": notices, "ratings_hidden": ratings_hidden,
         "id": str(provider_id), "name": p["display_name"], "headline": p["headline"], "photo_url": p["photo_url"],
         "city": places.label(p["city"], lang), "city_id": places.resolve(p["city"]), "country": p["country"], "languages": p["languages"], "status": p["status"],
         "expertise": ex, "verified": await verifications(conn, provider_id),
-        "rating": rep["rating"], "review_count": rep["review_count"], "completed": rep["completed"],
+        "rating": None if ratings_hidden else rep["rating"], "review_count": 0 if ratings_hidden else rep["review_count"], "completed": rep["completed"],
         "from_minor": svc["from_minor"], "service_count": svc["n"], "currency": p["currency"],
         "next_slot": await next_slot(conn, provider_id), "saved": saved,
         "badges": top, "standing": p["standing"], "reply_hours": await reply_hours(conn, provider_id),
@@ -144,9 +174,12 @@ async def profile(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = N
     for r in reviews:
         r["id"] = str(r["id"]); r["created_at"] = r["created_at"].isoformat()
     rep = await reputation(conn, provider_id)
+    if c["ratings_hidden"]:
+        reviews = []
+        rep = {**rep, "rating": None, "review_count": 0, "dimensions": {k: None for k in rep["dimensions"]}}
     rules = db.rows(await conn.fetch("SELECT weekday, start_time::text, end_time::text, kind FROM availability_rule WHERE provider_id=$1 ORDER BY weekday, start_time", provider_id))
     from app.components import badges as badge_rules
-    c["badges"] = await badge_rules.for_display(conn, provider_id)
+    c["badges"] = [b for b in await badge_rules.for_display(conn, provider_id) if not (c["ratings_hidden"] and b["id"] in RATING_BADGES)]
     return {**c, "intro": p["intro"], "timezone": p["timezone"], "links": p["links"], "services": services,
             "evidence": evidence, "reviews": reviews, "reputation": rep, "weekly": rules}
 

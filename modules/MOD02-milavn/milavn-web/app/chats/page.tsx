@@ -6,7 +6,7 @@
  * unread counts. New chats start from people you already share an activity
  * or a circle with. */
 
-import { MessageSquarePlus } from 'lucide-react';
+import { MessageSquarePlus } from '@/components/EmojiIcons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';

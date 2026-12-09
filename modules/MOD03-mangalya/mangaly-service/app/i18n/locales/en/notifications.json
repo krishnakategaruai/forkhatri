@@ -74,5 +74,21 @@
   "agent_suspended": {
     "title": "Your agent membership is suspended",
     "body": "Mangalya has suspended your agent account. Contact support to know more."
+  },
+  "acting_requested": {
+    "title": "Someone asks to help with the search",
+    "body": "A family member asked to send requests in this search. Open the Home Circle to answer."
+  },
+  "acting_granted": {
+    "title": "You can now send requests",
+    "body": "The family said yes. You can now send requests in this search."
+  },
+  "acting_declined": {
+    "title": "Not for now",
+    "body": "The family has not allowed you to send requests for now. You can still suggest profiles."
+  },
+  "acting_removed": {
+    "title": "Sending requests turned off",
+    "body": "You can no longer send requests in this search. You can still suggest profiles."
   }
 }

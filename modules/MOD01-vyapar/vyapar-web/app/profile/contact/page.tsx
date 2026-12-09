@@ -16,6 +16,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import DisabledReason from "@/app/components/DisabledReason";
 import PageHeader from "@/app/components/account/PageHeader";
 import ContactPreferencesForm, { ContactPreview, toValue, type ContactPrefsValue } from "@/app/components/contact/ContactPreferencesForm";
+import DirectCallsSwitch from "@/app/components/direct/DirectCallsSwitch";
 import { errorText, useContactPreferences } from "@/app/hooks/trade";
 import "@/app/styles/account-2026.css";
 
@@ -48,6 +49,7 @@ export default function ContactPreferencesPage() {
   return (
     <Screen width="wide">
       <PageHeader title={t("contact:prefs.title")} purpose={t("contact:prefs.subtitle")} backHref="/profile" backLabel={t("contact:prefs.back")} />
+      <DirectCallsSwitch />
       {!value ? (
         <SkeletonGrid count={2} grid={false} />
       ) : (

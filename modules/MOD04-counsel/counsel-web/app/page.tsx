@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { api, type Card, type Expertise } from "@/lib/api";
@@ -17,6 +17,8 @@ export default function HomePage() {
   const router = useRouter();
   const { me } = useIdentity();
   const [q, setQ] = useState("");
+  const [feePct, setFeePct] = useState<number | string>("");
+  useEffect(() => { api<{ percent: number }>("/provide/fee").then((r) => setFeePct(r.percent)).catch(() => {}); }, []);
   const { data, loading } = useAsync(() => api<Home>("/home"), []);
 
   const go = (e: React.FormEvent) => {
@@ -89,7 +91,7 @@ export default function HomePage() {
       <section className="card card-pad between">
         <div className="stack" style={{ gap: 4 }}>
           <h3>{t("home.provide_title")}</h3>
-          <p className="muted small">{t("home.provide_body")}</p>
+          <p className="muted small">{t("home.provide_body", { pct: feePct })}</p>
         </div>
         <Link href="/provide" className="btn btn-secondary">{t("home.provide_cta")}</Link>
       </section>

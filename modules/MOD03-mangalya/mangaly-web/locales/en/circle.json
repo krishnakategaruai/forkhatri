@@ -115,6 +115,19 @@
       "sibling": "Brother or sister?",
       "relative": "Which relative?",
       "guardian": "Guardian"
+    },
+    "can": {
+      "parent": "Can send and answer requests",
+      "send": "Can send requests",
+      "requested": "Has asked to send requests",
+      "suggest": "Can suggest profiles"
+    },
+    "act": {
+      "ask": "Ask to send requests",
+      "yes": "Say yes",
+      "no": "Not now",
+      "give": "Let them send requests",
+      "take": "Stop them sending"
     }
   },
   "notes": {
@@ -164,5 +177,10 @@
     "brother_in_law": "Brother-in-law",
     "sister_in_law": "Sister-in-law",
     "family_friend": "Family friend"
+  },
+  "actingPending": {
+    "title": "Asking to help with the search",
+    "forYou": "{{name}} ({{relationship}}) asks to send requests for you.",
+    "forOther": "{{name}} ({{relationship}}) asks to send requests for {{candidate}}."
   }
 }

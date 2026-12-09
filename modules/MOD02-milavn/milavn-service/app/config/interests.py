@@ -27,6 +27,10 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("yatra", "Yatra", "explore"),
             ("temple-visit", "Temple visit", "explore"),
             ("seva", "Seva", "help"),
+            ("puja", "Puja at home", "celebrate"),
+            ("havan", "Havan", "celebrate"),
+            ("parayanam", "Parayanam & path", "celebrate"),
+            ("meditation", "Meditation", "learn"),
         ],
     ),
     "sports": (
@@ -39,6 +43,23 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("cycling", "Cycling", "play"),
             ("yoga", "Yoga", "play"),
             ("swimming", "Swimming", "play"),
+            ("volleyball", "Volleyball", "play"),
+            ("table-tennis", "Table tennis", "play"),
+            ("tennis", "Tennis", "play"),
+            ("kabaddi", "Kabaddi", "play"),
+            ("chess", "Chess", "play"),
+            ("carrom", "Carrom", "play"),
+            ("gym", "Gym & workouts", "play"),
+            ("walking", "Morning walks", "play"),
+        ],
+    ),
+    "health": (
+        "Health",
+        [
+            ("health-camp", "Health camp", "help"),
+            ("blood-donation", "Blood donation", "help"),
+            ("mental-wellbeing", "Mental wellbeing", "meet"),
+            ("nutrition", "Nutrition", "learn"),
         ],
     ),
     "outdoors": (
@@ -46,6 +67,10 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
         [
             ("trekking", "Trekking", "explore"),
             ("photography-walks", "Photo walks", "explore"),
+            ("day-trips", "Day trips", "explore"),
+            ("travel", "Travel", "explore"),
+            ("bike-rides", "Bike rides", "explore"),
+            ("gardening", "Gardening", "learn"),
         ],
     ),
     "culture": (
@@ -56,6 +81,12 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("theatre", "Theatre", "celebrate"),
             ("festivals", "Festivals", "celebrate"),
             ("poetry", "Poetry & literature", "learn"),
+            ("singing", "Singing", "celebrate"),
+            ("classical-music", "Classical music", "celebrate"),
+            ("movies", "Movies", "meet"),
+            ("painting", "Painting & drawing", "learn"),
+            ("rangoli", "Rangoli & mehendi", "celebrate"),
+            ("crafts", "Crafts", "learn"),
         ],
     ),
     "food": (
@@ -65,6 +96,9 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("potluck", "Potluck & food", "eat"),
             ("street-food", "Street food walks", "eat"),
             ("board-games", "Board games", "play"),
+            ("cooking", "Cooking", "eat"),
+            ("community-meal", "Community meal", "eat"),
+            ("kitty-party", "Kitty party", "meet"),
         ],
     ),
     "learning": (
@@ -74,6 +108,10 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("language-exchange", "Language exchange", "learn"),
             ("book-club", "Book club", "learn"),
             ("workshops", "Workshops", "learn"),
+            ("public-speaking", "Public speaking", "learn"),
+            ("exam-prep", "Exam preparation", "learn"),
+            ("digital-skills", "Phone & computer skills", "learn"),
+            ("personal-finance", "Money & savings", "learn"),
         ],
     ),
     "work": (
@@ -82,6 +120,9 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
             ("networking", "Networking", "work"),
             ("startups", "Startups", "work"),
             ("career", "Career growth", "work"),
+            ("business-owners", "Business owners", "work"),
+            ("women-in-business", "Women in business", "work"),
+            ("job-help", "Job help", "work"),
         ],
     ),
     "family": (
@@ -89,6 +130,10 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
         [
             ("kids-activities", "Kids activities", "play"),
             ("parenting", "Parenting circles", "meet"),
+            ("elders", "Senior citizens", "meet"),
+            ("women-meetups", "Women's get-togethers", "meet"),
+            ("family-gatherings", "Family gatherings", "celebrate"),
+            ("community-meeting", "Samaj meeting", "meet"),
         ],
     ),
     "volunteering": (
@@ -96,6 +141,10 @@ INTEREST_GROUPS: Final[dict[str, tuple[str, list[tuple[str, str, str]]]]] = {
         [
             ("volunteering", "Volunteering", "help"),
             ("cleanup-drives", "Clean-up drives", "help"),
+            ("food-donation", "Food donation", "help"),
+            ("teaching-children", "Teaching children", "help"),
+            ("tree-planting", "Tree planting", "help"),
+            ("animal-care", "Animal care", "help"),
         ],
     ),
 }
@@ -173,6 +222,23 @@ def normalise_interests(values: list[str], *, already_saved: set[str] | frozense
     if bad:
         raise InvalidInterests(bad)
     return out
+
+
+def normalise_topic(value: str | None) -> str | None:
+    """[057] What an event or circle is about: a tag from the shared list, or the creator's own words as
+    `other:<words>` (1-40 characters). Empty means no topic. Words that are already on the list become that tag."""
+    v = " ".join((value or "").split())
+    if not v:
+        return None
+    if v.lower().startswith(OTHER_PREFIX):
+        words = v[len(OTHER_PREFIX) :].strip()
+        if not words or len(words) > OTHER_MAX_CHARS:
+            raise InvalidInterests([v])
+        known = next((t for t, label in TAG_LABELS.items() if label.lower() == words.lower()), None)
+        return known or f"{OTHER_PREFIX}{words}"
+    if v.lower() not in TAG_LABELS:
+        raise InvalidInterests([v])
+    return v.lower()
 
 
 def taxonomy_payload() -> list[dict]:

@@ -7,15 +7,14 @@
  * a LIVE pulse while the activity is on, and "in 40 min" when it is close.
  * The why-reason is grounded in a real ranking factor (FR008). */
 
-import { Radio } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { CATEGORY_EMOJI } from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatInr, formatWhen } from '@/lib/format';
 
-const CATEGORY_ICON: Record<string, string> = { play: '🏸', meet: '☕', eat: '🍛', learn: '📚', work: '💼', explore: '🥾', celebrate: '🎉', help: '🤝', professional: '🎤' };
 const DEFAULT_DURATION_MS = 2 * 60 * 60 * 1000;
 
 export function TrustPill({ level, label, positive, onMedia }: { level: string; label: string; positive: boolean; onMedia?: boolean }) {
@@ -52,7 +51,7 @@ export default function ActivityCard({ card, compact = false, hero = false }: { 
   return (
     <Link href={`/a/${card.slug}`} className={`poster${compact ? ' poster--compact' : ''}${hero ? ' poster--hero' : ''}`} data-cat={card.intent_category} aria-label={label}>
       <div className="poster__media">
-        {card.cover_image_url && <img src={resolveMediaUrl(card.cover_image_url) ?? ''} alt="" loading="lazy" />}
+        {card.cover_image_url && <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={resolveMediaUrl(card.cover_image_url) ?? ''} alt="" loading="lazy" /></ViewTransition>}
       </div>
       <div className="poster__top">
         <span className="glasspill">
@@ -60,7 +59,7 @@ export default function ActivityCard({ card, compact = false, hero = false }: { 
           <span className="truncate">{card.host_name}</span>
         </span>
         <span className="row" style={{ gap: 6 }}>
-          {live.state === 'live' && !cancelled && <span className="pill pill--live"><Radio size={12} aria-hidden="true" /> {t('card.live')}</span>}
+          {live.state === 'live' && !cancelled && <span className="pill pill--live"><span className="live-dot" aria-hidden="true" /> {t('card.live')}</span>}
           {live.state === 'soon' && !cancelled && <span className="pill pill--onmedia-neutral">{t('card.startsIn', { minutes: live.minutes })}</span>}
           {status && <span className="pill pill--onmedia">{t(`card.youAre.${status}`)}</span>}
           {cancelled && <span className="pill pill--danger">{t('card.cancelled')}</span>}
@@ -68,7 +67,7 @@ export default function ActivityCard({ card, compact = false, hero = false }: { 
         </span>
       </div>
       <div className="poster__body">
-        <span className="poster__eyebrow">{CATEGORY_ICON[card.intent_category]} {card.category_label}{card.event_format ? ` · ${t(`evt.format.${card.event_format}`)}` : ''}{card.is_recurring ? ` · ${t('card.recurring')}` : ''}</span>
+        <span className="poster__eyebrow">{CATEGORY_EMOJI[card.intent_category]} {card.category_label}{card.event_format ? ` · ${t(`evt.format.${card.event_format}`)}` : ''}{card.is_recurring ? ` · ${t('card.recurring')}` : ''}</span>
         <h3 className="poster__title">{card.title}</h3>
         <div className="poster__meta">
           <span className="datepill">{live.state === 'live' ? t('card.now') : when}</span>

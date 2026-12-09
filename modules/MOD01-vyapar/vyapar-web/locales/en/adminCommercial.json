@@ -25,7 +25,8 @@
     "kind": {
       "promotion": "Promotions",
       "entitlement": "Plans",
-      "campaign": "Campaigns"
+      "campaign": "Campaigns",
+      "post_credits": "Post credits"
     },
     "empty": "No orders of this kind.",
     "refunded": "refunded {{amount}}",

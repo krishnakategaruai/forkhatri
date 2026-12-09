@@ -13,7 +13,7 @@ export const OTHER_MAX_COUNT = 5;
 
 /** One emoji per broad group, so the picker reads at a glance (mockup C). */
 export const GROUP_ICONS: Record<string, string> = {
-  spiritual: '🙏', sports: '🏸', outdoors: '🥾', culture: '🎶', food: '🍛', learning: '📚', work: '💼', family: '👨‍👩‍👧', volunteering: '🤝',
+  spiritual: '🙏', health: '🩺', sports: '🏸', outdoors: '🥾', culture: '🎶', food: '🍛', learning: '📚', work: '💼', family: '👨‍👩‍👧', volunteering: '🤝',
 };
 
 export function isOwnInterest(tag: string): boolean {

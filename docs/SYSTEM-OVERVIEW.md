@@ -127,12 +127,12 @@ Sign-in happens once on the entrance. A module sees the cookie, asks the identit
 None of this earns money yet, because no payment vendor is connected. What the design says:
 
 - **Core is free** for members. No ads (critique records this as right).
-- **Mangalya:** paid plans (Gold, Assisted). The critique found the displayed price misleading and the Assisted plan unclear. **Owner to confirm** final pricing and refund rules.
-- **Counsel:** a platform fee of 2 percent per consultation, held as a setting. The critique notes this is below the gateway's own cost (about 2.36 percent), so it may lose money. Consultants are paid per completed session or answer.
+- **Mangalya:** paid plans (Gold, Assisted; Agent and Agent Connect for marriage agents). Decided 2026-12-09: the home screen shows the real upfront price with GST, with the monthly figure as small print. Refund rules still need the owner. Full picture: `docs/REVENUE-MODEL.md`.
+- **Counsel:** decided 2026-12-09: the consultant pays a 10 percent platform fee (setting `platform_fee_percent`, was 2, which was below the gateway cost). The member pays only the listed price. Consultants are paid per completed session or answer.
 - **Vyapar:** worker fee 0 (setting). Planned revenue: business membership, promoted listings (clearly marked), possibly lead fees. **Owner to confirm**.
 - **Milavn:** planned event fees, sponsorship, premium networking. Milavn never holds money; a licensed route for ticket money is undecided.
 - **MOD06:** commissions from partners and merchants (planned).
-- **MOD07:** referral fees from regulated lenders, subject to the neutral-offer rules (planned). A share of net surplus to the Welfare Trust (owner direction); the critique recommends promising "a share of net surplus, published yearly", never a rupee figure.
+- **MOD07:** referral fees from regulated lenders, subject to the neutral-offer rules (planned). A share of net surplus, published every year, to the Welfare Trust (owner direction); the critique recommends promising "a share of net surplus, published yearly", never a rupee figure.
 - **AI** attaches to premium tiers, described in everyday words (owner direction 2026-10-02). The critique questions whether basic understanding should stay free.
 
 No revenue figures exist; any figure is **unverified**. The money path needs a legal entity and a lawyer or chartered accountant first (see section 10).

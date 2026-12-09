@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import HoroscopeMatch, { isProvisional, type HoroscopeMatchResponse } from '@/components/HoroscopeMatch';
+import HoroscopeMatch, { type HoroscopeMatchResponse } from '@/components/HoroscopeMatch';
 import HowYouFit, { type Fit } from '@/components/HowYouFit';
 import { getJson, query, resolveMediaUrl } from '@/lib/api';
 import { formatClockTime } from '@/lib/profileFormat';
@@ -18,9 +18,10 @@ import './compatibility-panel.css';
  * and "You match 5/8") and an "Astro" pop-up (21/36 and eight rings). Mangalya
  * keeps the good part — both faces, one glance, then detail — and goes
  * further on what it can honestly show:
- *   · the summary line carries every signal at once: the engine's word
- *     ("Strong match", never its number), the gunas or poruthams, and how
- *     much the two share;
+ *   · the summary line carries the engine's word ("Strong match", never its
+ *     number) and how much the two share. [Owner, 2026-12-09, M-4] The gunas
+ *     or poruthams are NOT here: the horoscope has its own tab, so a horoscope
+ *     number never sits beside the word and seems to contradict it;
  *   · "You & them" is the reader's own list with ticks, the topics of THEIR
  *     wishes the reader meets (never their values or a fraction — their
  *     preferences stay private, FR020), and what the two simply share;
@@ -74,13 +75,6 @@ export default function CompatibilityPanel({ candidateId, forCandidate, birth }:
 
   // Two people of the same gender have no horoscope match; nothing to offer.
   const horoShown = !!horo && (horo.available || (!!horo.missing && horo.missing !== 'SAME_GENDER'));
-  const match = horo?.available ? horo.match : null;
-  const porutham = match?.porutham;
-  const usePorutham = horo?.preferred_system === 'porutham' && porutham?.status === 'CALCULATED';
-  const gunas = match?.ashtakoota.status === 'CALCULATED' ? match.ashtakoota.totalScore : null;
-  // [D16] Either birth time unknown: the number is provisional, and the pill says so.
-  const provisional = isProvisional(match);
-  const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   const commons = fit?.common?.length ?? 0;
 
   const face = (url: string | null | undefined, cls: string) => {
@@ -108,21 +102,6 @@ export default function CompatibilityPanel({ candidateId, forCandidate, birth }:
             {fit?.label && (
               <li className="compat__pill compat__pill--word">{t(`discover:match.${fit.label}`)}</li>
             )}
-            {usePorutham && porutham?.agreed != null ? (
-              <li>
-                <button type="button" className="compat__pill" onClick={() => setTab('horoscope')}>
-                  {t('discover:compat.poruthams', { n: porutham.agreed, max: porutham.outOf })}
-                  {provisional && ` · ${t('horoscope:provisional.short')}`}
-                </button>
-              </li>
-            ) : gunas != null ? (
-              <li>
-                <button type="button" className="compat__pill" onClick={() => setTab('horoscope')}>
-                  {t('discover:compat.gunas', { n: fmt(gunas), max: match!.ashtakoota.maxScore })}
-                  {provisional && ` · ${t('horoscope:provisional.short')}`}
-                </button>
-              </li>
-            ) : null}
             {commons > 0 && (
               <li>
                 <button type="button" className="compat__pill" onClick={() => setTab('fit')}>

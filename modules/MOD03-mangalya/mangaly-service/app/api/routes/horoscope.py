@@ -100,7 +100,11 @@ class CheckPerson(BaseModel):
     birth_time: str | None = None
     # exact | about_15 | about_30 | about_60 | about_120 | unknown
     accuracy: str = "exact"
-    place_id: str
+    # A place from the list, or - [owner, 2026-12-09] - the birthplace's own
+    # coordinates (a village is not in the list). One of the two is required.
+    place_id: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 class CheckRequest(BaseModel):
@@ -129,15 +133,25 @@ async def check(body: CheckRequest, account_id: AuthenticatedAccount) -> MatchRe
             raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.accuracy"})
         if person.accuracy != "unknown" and not (person.birth_time and re.match(r"^([01]\d|2[0-3]):[0-5]\d$", person.birth_time)):
             raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.birth_time"})
-        place = places.get(person.place_id)
-        if place is None:
-            raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.place"})
+        if person.latitude is not None and person.longitude is not None:
+            # Coordinates given directly; the nearest listed place supplies the time zone.
+            near = places.nearest(person.latitude, person.longitude)
+            if near is None:
+                raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.place", "reason": "no_time_zone"})
+            nearest_place, _km = near
+            location = f"{person.latitude:.4f}, {person.longitude:.4f} (near {nearest_place.label})"
+            latitude, longitude, timezone = person.latitude, person.longitude, nearest_place.timezone
+        else:
+            place = places.get(person.place_id or "")
+            if place is None:
+                raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.place"})
+            location, latitude, longitude, timezone = place.label, place.latitude, place.longitude, place.timezone
         details: dict[str, Any] = {
             "birthDate": person.birth_date,
-            "birthLocation": place.label,
-            "latitude": place.latitude,
-            "longitude": place.longitude,
-            "timezone": place.timezone,
+            "birthLocation": location,
+            "latitude": latitude,
+            "longitude": longitude,
+            "timezone": timezone,
         }
         minutes = {"exact": 0, "about_15": 15, "about_30": 30, "about_60": 60, "about_120": 120}.get(person.accuracy)
         if person.accuracy == "unknown":

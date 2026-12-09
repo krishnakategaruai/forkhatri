@@ -17,7 +17,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 
 import ActivityCard from '@/components/ActivityCard';
-import { ArrowLeft, BarChart3, Bell, BellOff, BellRing, ChevronLeft, ChevronRight, Ellipsis, FileText, Image as ImageIcon, Megaphone, MessageCircle, Paperclip, Pin, Settings2, SmilePlus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Ellipsis, X } from 'lucide-react';
+import { BarChart3, Bell, BellOff, BellRing, FileText, Image as ImageIcon, Megaphone, MessageCircle, Paperclip, Pin, Settings2, SmilePlus, UserPlus } from '@/components/EmojiIcons';
 
 import CircleAlbums from '@/components/CircleAlbums';
 import CircleCover from '@/components/CircleCover';

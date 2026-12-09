@@ -2390,3 +2390,27 @@ C1 supply and demand may not meet (wedge undecided); C2 scam defence is text-onl
 **What stays, and why.** Payment orders where money moved (legal and tax retention; tombstone id, amount, date only); trust and safety reports, cases and appeals (so a deleted member cannot simply return to harm others; tombstone id only, no text or evidence); the security audit log (member id replaced by a one-way hash, details cleared); contracts for the other party (member shown as "Deleted member"); a one-line deletion receipt (hash, date, counts). The legal retention periods need a lawyer's confirmation (open).
 **Open business questions.** (1) Retention period for payment records and security logs once a real gateway exists. (2) With a real gateway, retained paid orders must be refunded first; no refund call exists in the sandbox. (3) Operators (admins) must have the role removed before deletion (refused with 409).
 **Status:** built 2026-11-22; not browser-checked.
+
+## BR25 (added 2026-12-09): Reach a worker now, and see what is for you first
+
+**Source:** owner, 2026-12-09. **Priority:** Must. **Status:** built (FR74 to FR77).
+
+**Problem.** A household with an electrical fault cannot post a need, wait for quotes and book. A business that hires often needs to search workers near a place and contact many of them. Members also met posts and profiles that had nothing to do with them.
+
+**Outcome.**
+1. Any member picks a trade, sees workers nearby who take direct calls, and calls at once. Free, up to a daily limit.
+2. A business with an active plan (the hire subscription) may contact many more workers a day from the same list.
+3. Discover shows work that fits the member, and Businesses shows people near them, until they choose to see everything.
+4. Every filter does what its label says.
+
+**Constraints.** The worker opts in; the number is never in a list, only in the answer to a recorded tap. The plan raises an allowance and never changes who is listed or in what order (BR10, BR11). Search and browsing stay free.
+
+**Traced to:** FR74, FR75, FR76, FR77.
+
+## BR26 (added 2026-12-09): Post credits
+
+**Source:** owner, 2026-12-09. **Status:** built (FR78). **Changes:** BR11 DEC-001 (no posting limits) and the pricing source's free-posting rule, for posts beyond the free allowance. Finding work, applying and quoting stay free.
+
+One credit is one post, and it can be edited any number of times. Everyone gets 2 free a month. When they are used, the member recharges or waits for the next month's credits. A business plan adds monthly credits.
+
+**Traced to:** FR78.

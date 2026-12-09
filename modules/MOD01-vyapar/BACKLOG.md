@@ -49,3 +49,15 @@ This file lists what is still open after the Upwork + WorkIndia competitive buil
   - `check_trust_pack.py`
   - web `scripts/check-i18n-keys.py`
   - web `scripts/check-contrast.mjs`
+
+## Added 9 Dec 2026
+
+| # | Item | Notes |
+|---|---|---|
+| R1 | Revenue decisions | Post credits are decided and built (FR78). Credit prices are agreed. Paid worker benefits are still open in `REVENUE-PLAN.md`. |
+| R2 | Workers must opt in to direct calls | The list is empty until workers turn on "Let people nearby call me directly" (FR74). Ask for it at sign-up for urgent trades. |
+| R3 | Native check | The new Hindi, Telugu, Marathi and Kannada wording (contact.direct, explore.scope) needs a native reader. |
+| R4 | Education filter | WorkIndia filters jobs by education. Vyapar posts do not store it, so a filter would need a new field on posts. |
+
+## Supply (added 2026-12-09, from FUNCTION-CHALLENGES V-3)
+- **S1. First supply for the empty screens.** Fewer than ten live posts and few opted-in workers make "For you" and "Need someone now" look empty. This is a people task, not a code task: ask each Samaj chapter to bring its first 30 to 50 businesses and workers (with "Let people call me" switched on for those who agree), and to post the first week of real needs. Measure: a live post for each of the ten commonest trades within 5 km in the launch city.

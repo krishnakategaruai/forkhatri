@@ -61,11 +61,12 @@ def feed_filters(
     experience: Literal["fresher", "1", "3"] | None = Query(default=None, description="The member's own experience"),
     verified_only: bool = Query(default=False),
     segment: Literal["community", "public"] | None = Query(default=None),
+    scope: Literal["mine", "all"] = Query(default="all", description="mine = only work that fits the member, inside their own distance (results only)"),
 ) -> FeedFilters:
     return FeedFilters.from_query(
         skills=skills, q=q, type=type, work_mode=work_mode, radius_km=radius_km, availability=availability, sort=sort, sort_by=sort_by,
         types=types, pay_kind=pay_kind, pay_min_paise=pay_min_paise, pay_max_paise=pay_max_paise, posted_within=posted_within,
-        shift=shift, experience=experience, verified_only=verified_only, segment=segment,
+        shift=shift, experience=experience, verified_only=verified_only, segment=segment, scope=scope,
     )
 
 

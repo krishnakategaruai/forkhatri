@@ -1030,6 +1030,13 @@ async def update_opportunity(
     # [TR014] type change after publish re-validates type-specific mandatory
     # fields (compensation for employment; location for local_service) —
     # rejects the save otherwise rather than silently accepting a half-typed record.
+    # [V-6, 2026-12-09] One credit is one post (FR78): a published post may be edited,
+    # but not turned into a different kind of work. Its skills may change, though
+    # at least one of the current ones must stay; otherwise it is a new job.
+    if current["state"] != "draft" and body.required_capabilities:
+        before = set(current["required_capabilities"] or [])
+        if before and not (before & set(body.required_capabilities)):
+            raise ApiError(422, "opportunities.error.kindOfWorkLocked", lang)
     new_type = body.type or current["type"]
     if body.type and body.type != current["type"] and current["state"] != "draft":
         if new_type == "employment" and not (body.compensation or current["compensation"]):
@@ -1160,6 +1167,9 @@ async def publish_opportunity(
     if current["type"] == "local_service" and structured.budget_paise is None and not (current["compensation"] or "").strip():
         raise ApiError(422, "opportunities.error.payBasisRequired", lang, error_code="pay_basis_required",
                        extra={"field": "structured.budget_paise"})
+    from app.services.post_credits import charge_post  # local: commercial services import this module
+
+    await charge_post(conn, lang, current["id"])  # last check: a refused publish never costs a credit
     row = await conn.fetchrow(
         """UPDATE vyapar_opportunities.opportunities SET state='active', published_at=now(), last_confirmed_at=now(), updated_at=now()
            WHERE id=$1 RETURNING *""",
@@ -1221,6 +1231,7 @@ class RenewIn(BaseModel):
 
 
 RENEW_MIN_DAYS, RENEW_MAX_DAYS, RENEW_DEFAULT_DAYS = 7, 30, 14
+RENEWABLE_STATES = ("active", "stale", "expired", "closed")
 
 
 async def renew_opportunity(
@@ -1233,6 +1244,10 @@ async def renew_opportunity(
     current = await conn.fetchrow("SELECT * FROM vyapar_opportunities.opportunities WHERE id = $1", opportunity_id)
     if current is None or current["poster_id"] != ctx.member_id:
         raise ApiError(404, "common.error.opportunityNotFound", lang)
+    # A draft is published, a paused post is resumed, and a removed or held one
+    # goes through review: none of them may be made live by "renew".
+    if current["state"] not in RENEWABLE_STATES:
+        raise ApiError(400, "opportunities.error.invalidTransition", lang)
     if current["state"] == "expired" and current["updated_at"] < datetime.now(timezone.utc) - timedelta(days=90):
         # [FR13] renewing an Expired record older than 90 days re-requires
         # material-field confirmation rather than a bare state flip.
@@ -1251,6 +1266,10 @@ async def renew_opportunity(
         start = current["published_at"] or current["created_at"]
         window = (deadline - start).days if start and deadline > start else RENEW_DEFAULT_DAYS
         deadline = now + timedelta(days=max(RENEW_MIN_DAYS, min(RENEW_MAX_DAYS, window)))
+    if current["state"] in ("expired", "closed"):  # bringing a finished post back is a new post
+        from app.services.post_credits import charge_post
+
+        await charge_post(conn, lang, current["id"], again=True)
     row = await conn.fetchrow(
         """UPDATE vyapar_opportunities.opportunities SET state='active', state_reason=NULL, deadline=$2,
              last_confirmed_at=now(), updated_at=now() WHERE id=$1 RETURNING *""",

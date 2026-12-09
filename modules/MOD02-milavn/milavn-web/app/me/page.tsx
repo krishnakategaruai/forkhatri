@@ -7,7 +7,7 @@
  * so settings never crowd the profile. Deletion itself is a ForKhatri
  * platform action. */
 
-import { Bell, Camera, Globe, HelpCircle, LayoutGrid, LogOut, MapPin, Settings, SunMoon, Trash2, Wallet } from 'lucide-react';
+import { Bell, Camera, Globe, HelpCircle, LayoutGrid, LogOut, MapPin, Settings, SunMoon, Trash2, Wallet } from '@/components/EmojiIcons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

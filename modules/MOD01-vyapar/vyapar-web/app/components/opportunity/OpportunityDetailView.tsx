@@ -34,6 +34,7 @@ import { Info, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 // [Trust pack] paid on time, close the loop, restrictions
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trust/CloseLoop";
+import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 
 /** [Design language 2026-09-29, glossary] A yearly "₹9–14 LPA" reads as
@@ -267,9 +268,12 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                 </button>
               )}
               {opp.state === "expired" && (
-                <button className="vy-btn vy-btn-primary" disabled={busy} onClick={props.onRenew}>
-                  {t("opportunities:detail.renew")}
-                </button>
+                <>
+                  <PostCreditsNote />
+                  <button className="vy-btn vy-btn-primary" disabled={busy} onClick={props.onRenew}>
+                    {t("opportunities:detail.renew")}
+                  </button>
+                </>
               )}
               {["active", "paused", "stale"].includes(opp.state) && (
                 <button className="vy-btn vy-btn-ghost" disabled={busy} onClick={() => setClosing(true)}>
@@ -396,6 +400,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                   </div>
                 ))
               )}
+              <PostCreditsNote />
               <button className="vy-btn vy-btn-primary" disabled={busy} onClick={props.onPublish}>
                 {t("opportunities:detail.publish")}
               </button>

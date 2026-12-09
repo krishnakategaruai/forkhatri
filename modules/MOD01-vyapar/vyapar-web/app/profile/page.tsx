@@ -24,7 +24,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Bookmark, FileText, Globe, Inbox, LayoutGrid, LifeBuoy, Lock, MapPin, Megaphone, Phone, ShieldAlert, ShieldCheck, Sparkles, Undo2, Wrench } from "lucide-react";
+import { Bookmark, FileText, Globe, Inbox, LayoutGrid, LifeBuoy, Lock, MapPin, Phone, ShieldAlert, ShieldCheck, Sparkles, Ticket, Undo2, Wrench } from "lucide-react";
 import type { EnquirySummary, Listing, WorkspaceInvite as Invite, WorkspaceRow } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import Screen from "@/app/components/Screen";
@@ -49,7 +49,7 @@ interface HubStats {
 }
 
 export default function ProfilePage() {
-  const { t, i18n } = useTranslation(["profile", "workspace", "adminCommercial", "privacy", "adminOps", "common", "contracts", "contact", "trustSafety", "listings"]);
+  const { t, i18n } = useTranslation(["profile", "workspace", "adminCommercial", "privacy", "adminOps", "common", "contracts", "contact", "trustSafety", "listings", "commercial"]);
   const profile = useMyProfile();
   const me = profile.data;
   const [invites, setInvites] = useState<Invite[]>([]);
@@ -118,8 +118,10 @@ export default function ProfilePage() {
     { href: "/enquiries/mine", label: t("profile:enquiries"), hint: t("profile:hub.desc.enquiries"), icon: Inbox, tint: "brand", count: stats?.openEnquiries },
     { href: "/contracts", label: t("contracts:nav.title"), hint: t("contracts:nav.desc"), icon: FileText, tint: "indigo" },
     { href: "/activity", label: t("profile:hub.saved"), hint: t("profile:hub.desc.saved"), icon: Bookmark, tint: "teal", count: stats?.saved },
-    // [Trust pack §4] No promotions for a profession whose council forbids advertising.
-    ...(noPromotion ? [] : [{ href: "/promotions", label: t("profile:myBoosts"), hint: t("profile:hub.desc.myBoosts"), icon: Megaphone, tint: "amber" as const }]),
+    // [V-1, owner 2026-12-09] One card for posts, plan and promotions; the promotions
+    // list is reached from inside it. (Trust pack §4: a profession whose council
+    // forbids advertising sees no promotions there.)
+    { href: "/credits", label: t("commercial:credits.title"), hint: noPromotion ? t("commercial:credits.hubHintNoPromo") : t("commercial:credits.hubHint"), icon: Ticket, tint: "green" },
     ...workspaces.map(
       (w): Shortcut => ({
         href: routes.workspace(w.listing_id),

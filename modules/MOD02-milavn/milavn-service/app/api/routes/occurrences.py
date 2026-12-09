@@ -69,6 +69,7 @@ class CreateOccurrenceRequest(BaseModel):
     max_guests_per_member: int = 0  # [FR114] how many people each person may bring (free activities only)
     event_format: str | None = None  # [054] workshop | webinar | tournament ... (see activity.EVENT_FORMATS)
     team_size_max: int | None = None  # [054] tournaments only: most people per team, captain included
+    topic: str | None = Field(default=None, max_length=46)  # [057]
 
 
 class UpdateOccurrenceRequest(BaseModel):
@@ -99,6 +100,7 @@ class UpdateOccurrenceRequest(BaseModel):
     max_guests_per_member: int | None = None
     event_format: str | None = None
     team_size_max: int | None = None
+    topic: str | None = Field(default=None, max_length=46)
 
 
 class ParticipationRequest(BaseModel):
@@ -203,6 +205,7 @@ async def create_occurrence(
                     max_guests_per_member=body.max_guests_per_member,
                     event_format=body.event_format,
                     team_size_max=body.team_size_max,
+                    topic=body.topic,
                 )
             except activity.InvalidInput as exc:
                 raise HTTPException(status_code=422, detail={"fields": exc.fields}) from exc
@@ -259,6 +262,7 @@ async def add_series_occurrence(
         refund_cutoff_hours=body.refund_cutoff_hours if "refund_cutoff_hours" in body.model_fields_set else parent.refund_cutoff_hours,
         event_format=body.event_format if "event_format" in body.model_fields_set else parent.event_format,
         team_size_max=body.team_size_max if "team_size_max" in body.model_fields_set else parent.team_size_max,
+        topic=body.topic if "topic" in body.model_fields_set else parent.topic,
     )
     return (await _card(session, occ, member)).model_dump(mode="json")
 
@@ -358,6 +362,7 @@ async def get_occurrence(occurrence_id: UUID, session: DbSession, member: Curren
         "online": online,
         "event_format": occ.event_format,
         "team_size_max": occ.team_size_max,
+        "topic": occ.topic,
         "organizer": {
             "member_id": str(occ.creator_member_id),
             "display_name": host_ident.display_name,

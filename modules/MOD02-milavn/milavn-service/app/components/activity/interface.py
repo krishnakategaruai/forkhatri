@@ -24,6 +24,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config.interests import InvalidInterests, normalise_topic
 from app.components.authorization import interface as authz
 from app.components.places.interface import approximate_centre
 from app.components.trust import interface as trust
@@ -104,6 +105,7 @@ class Occurrence:
     attendance_mode: str = "in_person"  # in_person | online | hybrid
     event_format: str | None = None  # [054] workshop | webinar | tournament ... (separate from the category)
     team_size_max: int | None = None  # [054] tournaments: most people in one team, captain included; None = no teams
+    topic: str | None = None  # [057] shared interest tag, or 'other:<words>'
 
 
 _OCC_COLS = """
@@ -112,7 +114,7 @@ _OCC_COLS = """
     o.cover_image_media_id, o.high_risk, o.visibility_scope::text, o.circle_id, o.organization_scope_id,
     o.canonical_url_slug, o.status::text, o.cancelled_at, o.created_at, a.recurrence_rule,
     o.price_paise, o.refund_cutoff_hours, o.audience_tags, o.food_tags, o.max_guests_per_member,
-    o.locality_state, o.locality_lat, o.locality_lng, o.attendance_mode, o.event_format, o.team_size_max
+    o.locality_state, o.locality_lat, o.locality_lng, o.attendance_mode, o.event_format, o.team_size_max, o.topic
 """
 AUDIENCE_TAGS = ("family_friendly", "elder_friendly", "beginner_friendly")
 FOOD_TAGS = ("veg", "jain_options", "non_veg", "alcohol_free")
@@ -210,6 +212,7 @@ def _row_to_occurrence(r) -> Occurrence:  # noqa: ANN001
         attendance_mode=r[30],
         event_format=r[31],
         team_size_max=r[32],
+        topic=r[33],
     )
 
 
@@ -442,6 +445,7 @@ async def create(
     join_link: str | None = None,
     event_format: str | None = None,
     team_size_max: int | None = None,
+    topic: str | None = None,
 ) -> Occurrence:
     missing = [
         f
@@ -466,6 +470,10 @@ async def create(
     # [FR114] Guests are for free activities: a paid spot is bought per person.
     if not 0 <= max_guests_per_member <= MAX_GUESTS or (max_guests_per_member and price_paise is not None):
         missing.append("max_guests_per_member")
+    try:
+        topic = normalise_topic(topic)
+    except InvalidInterests:
+        missing.append("topic")
     if missing:
         raise InvalidInput(sorted(set(missing)))
 
@@ -497,12 +505,12 @@ async def create(
               (id, activity_id, creator_member_id, title, description, intent_category, time_start, time_end,
                locality_city, locality_zone, locality_locality, capacity, cover_image_media_id, high_risk,
                visibility_scope, circle_id, organization_scope_id, canonical_url_slug, price_paise, refund_cutoff_hours, audience_tags, food_tags,
-               max_guests_per_member, locality_state, locality_lat, locality_lng, attendance_mode, event_format, team_size_max)
+               max_guests_per_member, locality_state, locality_lat, locality_lng, attendance_mode, event_format, team_size_max, topic)
             VALUES
               (:id, :activity_id, :creator, :title, NULLIF(:description, ''), CAST(:cat AS milavn_activity.intent_category),
                :time_start, :time_end, :city, :zone, :locality, :capacity, :cover, :high_risk,
                CAST(:scope AS milavn_activity.visibility_scope), :circle_id, :org_id, :slug, :price, :cutoff, :audience, :food,
-               :max_guests, :state, :lat, :lng, :mode, :event_format, :team_size_max)
+               :max_guests, :state, :lat, :lng, :mode, :event_format, :team_size_max, :topic)
             """
         ),
         {
@@ -535,6 +543,7 @@ async def create(
             "mode": attendance_mode,
             "event_format": event_format,
             "team_size_max": team_size_max,
+            "topic": topic,
         },
     )
     if venue_address or venue_notes or join_link:
@@ -585,7 +594,13 @@ async def update(session: AsyncSession, *, occurrence_id: UUID, actor_member_id:
         "max_guests_per_member",
         "event_format",
         "team_size_max",
+        "topic",
     }
+    if "topic" in changes:
+        try:
+            changes["topic"] = normalise_topic(changes["topic"])
+        except InvalidInterests as exc:
+            raise InvalidInput(["topic"]) from exc
     # [054] Format and team size are judged together with what is already there; a format other than tournament
     # has no teams, and the team size never drops below the biggest team already formed.
     if {"event_format", "team_size_max", "time_end", "time_start"} & changes.keys():

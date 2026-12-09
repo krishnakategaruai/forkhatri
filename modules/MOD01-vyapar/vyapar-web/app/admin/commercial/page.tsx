@@ -78,7 +78,7 @@ export default function AdminCommercialPage() {
   const { t, i18n } = useTranslation(["adminCommercial", "commercial", "trustSafety", "ranking", "common"]);
   const [forbidden, setForbidden] = useState(false);
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [orderKind, setOrderKind] = useState<"promotion" | "entitlement" | "campaign">("promotion");
+  const [orderKind, setOrderKind] = useState<"promotion" | "entitlement" | "campaign" | "post_credits">("promotion");
   const [orders, setOrders] = useState<Order[]>([]);
   const [notice, setNotice] = useState<{ text: string; tone: "good" | "bad" } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -279,7 +279,7 @@ export default function AdminCommercialPage() {
             <span className="vy-dl-sec-hint">{t("adminCommercial:orders.hint")}</span>
           </div>
           <div className="vy-segmented vy-dl-tabs" role="tablist" aria-label={t("adminCommercial:orders.title")}>
-            {(["promotion", "entitlement", "campaign"] as const).map((k) => (
+            {(["promotion", "entitlement", "campaign", "post_credits"] as const).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={orderKind === k} onClick={() => setOrderKind(k)}>
                 {t(`adminCommercial:orders.kind.${k}` as "orders.kind.promotion")}
               </button>

@@ -3,7 +3,7 @@
   "intro": {
     "eyebrow": "Photo check",
     "heading": "Show that your photos are really you",
-    "body": "Look into your camera for a few seconds and make two small head turns. We compare you with the photos on your profile, and your profile then shows “Photos confirmed as you”.",
+    "body": "Look into your camera for a few seconds and make two small head turns. We compare you with the photos on your profile, and your profile then shows “Live photo check passed”.",
     "point1Title": "Checked on this device",
     "point1": "The camera picture is checked on your phone or computer and discarded the moment the check ends. Mangalya never receives it.",
     "point2Title": "Only the outcome is kept",
@@ -42,8 +42,8 @@
   },
   "comparing": "Comparing with your photos…",
   "passed": {
-    "title": "Photos confirmed as you",
-    "body": "Your profile now shows this, with the month you did it. Nothing from the camera was kept.",
+    "title": "Live photo check passed",
+    "body": "Your profile now shows this, with the month you did it. Nothing from the camera was kept. It is a live camera check, not an identity document check.",
     "continue": "Continue",
     "done": "Back to my profile"
   },
@@ -83,7 +83,7 @@
     "body": "You have tried several times today. Please come back tomorrow, in good light."
   },
   "verified": {
-    "fact": "Photos confirmed as you · {{date}}",
+    "fact": "Live photo check passed · {{date}}",
     "until": "Valid until {{date}}. Adding a new photo asks you to confirm again.",
     "redo": "Check again",
     "withdraw": "Withdraw consent",
@@ -95,10 +95,10 @@
   "card": {
     "title": "Confirm your photos are you",
     "hint": "A one-minute camera check. Nothing from the camera is kept.",
-    "confirmed": "Photos confirmed as you",
+    "confirmed": "Live photo check passed",
     "since": "Since {{date}}",
     "optionalTitle": "A one-minute check that it’s you",
-    "optionalHint": "Earns the “Photos confirmed as you” mark. Optional.",
+    "optionalHint": "Earns the “Live photo check passed” mark. Optional.",
     "start": "Start"
   },
   "gate": {

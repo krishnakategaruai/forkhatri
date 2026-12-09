@@ -18,6 +18,7 @@ import OutageGate from '@/components/OutageGate';
 import AppShell from '@/components/AppShell';
 import MangalySplash from '@/components/MangalySplash';
 import ScreenGuard from '@/components/ScreenGuard';
+import ViewerWatermark from '@/components/ViewerWatermark';
 import { I18nProvider } from '@/lib/i18n/provider';
 
 /* Typography (DEC-V1-030, revised 2026-09-25: the owner found the earlier
@@ -141,6 +142,7 @@ export default function RootLayout({
         <I18nProvider>
           <MangalySplash />
           <ScreenGuard />
+          <ViewerWatermark />
           {/* AppShell emits the responsive nav markup: a rail/sidebar at
               desktop widths, a floating bar below. */}
           <AppShell>

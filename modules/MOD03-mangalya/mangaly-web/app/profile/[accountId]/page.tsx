@@ -37,7 +37,7 @@ import {
   readOutlook,
   type OutlookAnswers,
 } from "@/lib/outlook";
-import { listMembers, suggestProfile, type Member } from "@/lib/homeCircle";
+import { askToAct, listMembers, suggestProfile, type Member } from "@/lib/homeCircle";
 import { listConversations, openFamilyConversation } from "@/lib/messages";
 import {
   getSnippet,
@@ -191,6 +191,7 @@ export default function MemberProfilePage() {
   const [noProfile, setNoProfile] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
   const [suggested, setSuggested] = useState(false);
+  const [askedToAct, setAskedToAct] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [publicProfile, setPublicProfile] = useState<PublicProfile | null>(
     null,
@@ -350,12 +351,14 @@ export default function MemberProfilePage() {
     const who = family ? family.candidate_name.split(" ")[0] : null;
     // [Owner, 2026-09-25] Only the candidate, a parent or a guardian sends a
     // request; a sibling or relative suggests instead (the Suggest action).
-    const maySend =
-      !family ||
-      family.relationship_type === "parent" ||
-      family.relationship_type === "guardian";
-    // Answering is the same decision, so they do not get Accept / Not now either.
-    if (!maySend && (link.kind === "none" || link.kind === "incoming")) return null;
+    // [Migration 069] A sibling or relative the family has allowed (or who made
+    // the profile) sends too; the server says so in `can_send`. Answering is a
+    // separate right (`can_answer`): parents and guardians, or a profile's maker
+    // when no parent is in the circle.
+    const maySend = !family || family.can_send === true;
+    const mayAnswer = !family || family.can_answer === true;
+    if (link.kind === "none" && !maySend) return null;
+    if (link.kind === "incoming" && !mayAnswer) return null;
     return (
       <div className="pview__actions" role="group">
         {link.kind === "sent" || link.kind === "connected" ? (
@@ -750,6 +753,31 @@ export default function MemberProfilePage() {
                 Discover card; Discover is a photo wall now, and the decision
                 to suggest is made here, having read the profile. Not once
                 a request exists or they are already connected. */}
+            {link.kind === "none" && family && family.can_send !== true && (
+              <p className="caption" style={{ margin: "8px 0" }}>
+                {family.acting_status === "requested" || askedToAct
+                  ? t("discover:family.askedToSend")
+                  : t("discover:family.cannotSend")}
+                {(family.relationship_type === "sibling" ||
+                  family.relationship_type === "relative") &&
+                  family.acting_status !== "requested" &&
+                  !askedToAct && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="btn btn--ghost"
+                        onClick={async () => {
+                          const outcome = await askToAct(family.membership_id);
+                          if (outcome.ok) setAskedToAct(true);
+                        }}
+                      >
+                        {t("discover:family.askToSend")}
+                      </button>
+                    </>
+                  )}
+              </p>
+            )}
             {link.kind === "none" && (
             <button
               type="button"

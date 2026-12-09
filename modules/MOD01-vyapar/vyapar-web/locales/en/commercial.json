@@ -128,7 +128,8 @@
     "payment_window_expired": "Payment window (24 h) ended",
     "duration_ended": "Promotion period ended",
     "target_inactive_credited": "Item stopped being active; paused and credited",
-    "rejected": "Rejected for safety"
+    "rejected": "Rejected for safety",
+    "included_in_plan": "Included in your plan"
   },
   "report": {
     "title": "Performance",
@@ -155,5 +156,55 @@
     "done": "This order is already {{state}}.",
     "back": "Back to the promotion",
     "safety": "Vyapar never asks you to pay anyone in advance outside this screen."
+  },
+  "credits": {
+    "title": "My posts, plan and promotions",
+    "purpose": "One credit is one post. Editing a post is always free.",
+    "hubHint": "Posts left, your plan and promotions",
+    "left_one": "1 post left",
+    "left_other": "{{count}} posts left",
+    "off": "Posting is free right now, with no limit.",
+    "source": {
+      "free": "Free: {{left}} of {{granted}} left. New ones on {{date}}.",
+      "plan": "Your plan: {{left}} of {{granted}} left. New ones on {{date}}.",
+      "bought": "Bought: {{left}} of {{granted}} left. They do not expire."
+    },
+    "drafts": "Ready to publish",
+    "buy": "Buy more",
+    "pack_one": "1 post",
+    "pack_other": "{{count}} posts",
+    "gst": "GST {{tax}}. You pay {{total}}.",
+    "terms": "Paid once, no auto-renewal. A credit is used when you publish, or when you bring back an expired or closed post.",
+    "planHint": "Post often? The business plan includes {{count}} posts a month.",
+    "seePlan": "See the plan",
+    "usesOne_one": "This uses your last post credit.",
+    "usesOne_other": "This uses 1 of your {{count}} post credits.",
+    "noneLeft": "You have no post credits left. New ones come on {{date}}. Your draft is saved.",
+    "details": "Details",
+    "getMore": "Buy more",
+    "hubHintNoPromo": "Posts left and your plan",
+    "plan": {
+      "title": "Your plan",
+      "renews": "{{name}}. Renews on {{date}}.",
+      "endsOn": "{{name}}. Ends on {{date}} and will not renew."
+    },
+    "promo": {
+      "title": "Promotions",
+      "included": "Free promotion this month: {{left}} of {{granted}} left. A new one on {{date}}.",
+      "none": "No promotion is running.",
+      "all": "All promotions and receipts"
+    }
+  },
+  "offer": {
+    "title_one": "1 reply in {{days}} days",
+    "title_other": "{{count}} replies in {{days}} days",
+    "body": "Promoting shows this post to more people whose work fits it. It is always labelled Sponsored, and we cannot promise replies.",
+    "freeTip": "Free to try first: check that the pay, area and timings are clear.",
+    "see": "See promotion options",
+    "useIncluded": "Use your plan's free promotion",
+    "included": "Included in your plan",
+    "confirmIncluded": "Start. Included in your plan",
+    "startsNow": "As soon as you confirm",
+    "includedTerms": "One a month with your plan. Stopping it early does not give money or another one back."
   }
 }

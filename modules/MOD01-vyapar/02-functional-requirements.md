@@ -1608,6 +1608,31 @@ Suggested incremental slices so each step yields visible app progress:
 
 # Addendum 2026-11-22 — features built after the original FR set (FR56 to FR70)
 
+## FR80 One page for posts, plan and promotions (2026-12-09)
+**Satisfies:** BR26, BR10, BR11. **Status:** built. **Owner decision** (FUNCTION-CHALLENGES V-1): one page, not three places; the Publish screen says only the total.
+- **The page** (`/credits`, now titled "My posts, plan and promotions"): posts left with where they come from (free this month, the plan, bought); the plan the person holds with its renewal date (or "ends on ... and will not renew"); the free promotion the plan includes (how many are left, when a new one comes); the promotions running now with their end dates, and a link to all promotions and receipts; the drafts ready to publish; buying more posts.
+- **Profile hub:** one card for all of this instead of two (posts and promotions). A profession whose council forbids advertising sees no promotions section and a hub hint that says posts and plan only (FR63).
+- **Publish and Renew:** beside the button, only the total ("This uses 1 of your N post credits."), as before (FR78); the breakdown lives on the page.
+- **Endpoint:** GET /v1/post-credits now also returns `plan` and `included_boost`. **Check:** scripts/check_post_credits.py (rolled back).
+
+## FR81 Job seekers are invited, not asked for a price (2026-12-09)
+**Satisfies:** BR05, BR07. **Status:** built. **Decision** (FUNCTION-CHALLENGES V-2, recommended option chosen by Claude on the owner's instruction): one list, the right button.
+- On the Businesses and Professionals list, a person who set "Looking for work" or "Open to work" and chose to show it carries that tag and the button **"Invite to apply"** instead of "Ask for a price". Businesses and professionals keep "Ask for a price". A profession whose council forbids advertising keeps the neutral "Contact".
+- "Invite to apply" opens the same enquiry form with the question choice already selected and the quote choice hidden (a person offering their labour is not asked for a quote). The person's visibility setting is unchanged: the tag appears only when they chose to show it (FR05).
+- **Endpoints:** none new (the listing already carries `intent_state` only when `intent_visible`).
+
+## FR82 Events are not offered in the post chooser (2026-12-09)
+**Satisfies:** BR04. **Status:** built. **Decision** (V-4): the "Post" chooser describes an opportunity as "a job, project, local service need or training" in all five languages; the word "event" is removed because events belong to Milavn (module boundary, BR-scope). No new type, no link out (Vyapar stays independent of any host).
+
+## FR83 "New match" is said only when a skill is shared (2026-12-09)
+**Satisfies:** BR06, FR19. **Status:** built. **Decision** (V-5): the strong-match notification ("this post matches your skills") is sent only for a post that names at least one skill the member has. Nearness and freshness alone never make one, and a post that names no skill never does. The daily cap, the once-per-post rule and the threshold are unchanged. **Check:** scripts/check_match_alert_skill.py (rolled back).
+
+## FR84 A published post keeps its kind of work (2026-12-09)
+**Satisfies:** BR26, FR78. **Status:** built. **Decision** (V-6): after a post is published, its title, description, pay, place and timing can be edited freely and for free, and skills can be added or changed as long as at least one of the current skills stays. A post that named no skill may name one. A change to skills that shares none with the current ones is refused with "A live post keeps its kind of work. To hire for a different kind of work, post it as a new job." (422, `opportunities.error.kindOfWorkLocked`), so one credit cannot be reused for a different job. A draft is unrestricted. **Check:** scripts/check_post_credits.py.
+
+## V-3 empty screens (2026-12-09)
+No code change. The empty "For you" row, the empty Help-now list and the empty Businesses list already say what to do next (see all, post the work, let people near you call you). What is missing is people and posts, which only the community can supply; see BACKLOG S1.
+
 **Document status:** as built, 2026-11-22. FR01 to FR55 above are unchanged and remain the base; where this addendum changes behaviour it says "supersedes" and names the FR. These FRs were reconstructed from code (routers, services, migrations, web components) and the Sept/Oct 2026 records. Endpoint IDs (API-nnn) refer to [API-REFERENCE.md](API-REFERENCE.md) (look up by tag); table IDs (TBL-nnn) to [07a-er-model-as-built.md](07a-er-model-as-built.md). Status: built = live in dev with a screen; partial = code exists, part is a stand-in or has no screen.
 
 Common to all: actor is a signed-in ForKhatri member (FR50; nobody signs in inside Vyapar); every error uses the common error envelope; every user-visible string exists in en, hi, te, mr, kn (FR42/FR65); members must be 18 or over (FR56).
@@ -1677,3 +1702,68 @@ Common to all: actor is a signed-in ForKhatri member (FR50; nobody signs in insi
 **Satisfies:** BR24. **Flow:** POST /v1/privacy/delete-account-data body {"confirm":"DELETE"}, then the web app goes to the entrance after 2.5 s. **Rules:** member session only (a personal access token is refused); typed word must equal DELETE (else 422 confirm_required); 3 attempts per hour per member (429); same erase function as FR71; the ForKhatri session stays valid. **Screen:** Profile, Privacy (app/privacy/page.tsx). **Status:** built. **Acceptance:** wrong word 422, fourth attempt in an hour 429, data gone after success.
 ## FR73 (added 2026-11-22): Old delete path now erases fully
 POST /v1/privacy/delete (FR38) previously only anonymised the name. It now performs the full erase and returns state completed. The old "blocked while a paid order is active" behaviour and its locale text (delete.blocked) are superseded.
+
+# Addendum 2026-12-09: call a worker now, "for you" first, filter fixes
+
+## FR74: Call a worker nearby now
+**Satisfies:** BR25. **Status:** built (migration 034). **Screens:** /help-now ("Need someone now?"), linked from Discover, Businesses and the Hire menu; the worker's switch is on /profile/contact.
+- **Flow:** pick a trade; the member's own area is used until they change it; workers who can be called now come first, then nearest; Call or WhatsApp.
+- **Worker's rules:** "Let people nearby call me directly" is off by default and needs a live profile and a verified phone. Call days, hours, daily cap, channel switches and blocks apply. "Only matching skills" does not apply, because a customer never shares the worker's trade. Professions whose council restricts promotion are excluded.
+- **Distance:** 5, then 10, then 25 km, widening only until somebody can be called now, and the screen says so. Never beyond the distance the worker says they travel.
+- **Record:** each tap is a contact attempt. The first one also opens a request, so both sides keep a record and the worker is notified in their language. If the request is refused (for example, the daily request cap), the call still goes ahead.
+- **Privacy:** the list carries no phone number. A block reads the same as "switched off".
+- **Endpoints:** GET /v1/workers/nearby, POST /v1/workers/{listing_id}/contact, GET and PUT /v1/listings/direct-calls.
+- **Check:** scripts/check_direct_help.py (20 checks, rolled back).
+- **Known gaps:** no masked numbers (BACKLOG B4); no push or SMS (B5); place names outside the Hyderabad list work only when a profile in Vyapar already uses them, otherwise the member uses their location.
+
+## FR75: Hire subscription allowance
+**Satisfies:** BR25, BR11. **Status:** built on the existing Business Workspace plan; no new product or price.
+- Free: DIRECT_HELP_FREE_PER_DAY (5) different workers a day. Active plan, for its owner and team: DIRECT_HELP_PLAN_PER_DAY (50). The same worker again costs nothing, up to 3 taps a day.
+- Real payment still needs a gateway account (BACKLOG B1).
+
+## FR76: "For you" first
+**Satisfies:** BR25. **Extends:** FR15, FR18. **Status:** built.
+- **Discover:** "For you" (default) or "All posts". For you = the member's skill, a related skill in the same trade, or open local work asking for no skill, inside their distance. A post that lists no skills is read from its title, so "Electrician needed" is not shown to an accountant. The labelled Sponsored card must also fit.
+- **Businesses:** "Near you" (default, the member's own distance) or "Everywhere".
+- A search, a chosen trade, a place or a chosen distance is an explicit choice and replaces the default. An empty "For you" says so and offers "See all posts".
+- **API:** `scope=mine|all` on feed results, `scope=near|all` on listing search. The API default stays `all`, so other callers are unchanged.
+
+## FR77: Filter corrections
+**Satisfies:** BR25, FR15, FR18. **Status:** built. Found by testing every filter on live data.
+
+| Screen | Filter | Before | Now |
+|---|---|---|---|
+| Businesses | Distance | Ignored unless a place was typed (5 km returned all 39, up to 22.9 km away) | 5 km returns 7, up to 4.8 km |
+| Businesses | Available this week | Left out people available now | Includes them |
+| Businesses | Trade from the Hire menu | Missed profiles with the skill but not the category (8 of 10) | Finds all 10 |
+| Businesses | Verified | Dropped profiles whose verification is about to expire | Keeps them until it expires |
+| Businesses | Count | Could show at most 20 | Full count; up to 50 shown |
+| Discover | On site or remote | Filtered nothing | Only posts that offer both |
+| Discover | On site | Missed in-person posts with no mode stated | Includes them |
+| Discover | Highest pay | Used an old field most posts leave empty | Uses the pay the post states |
+| Discover | Kind of work, Starts | Worked from links but had no control, so could not be seen or cleared | In More |
+| Discover | Sort | Desktop only | Phones too |
+
+## FR78: Post credits
+**Satisfies:** BR26. **Status:** built (migration 035); real money waits for the payment gateway (BACKLOG B1). **Screens:** /credits, the note beside Publish and Renew, the Profile shortcut.
+- **Free:** POST_CREDITS_FREE_PER_MONTH (2) per member per calendar month, India time. Unused ones do not carry over.
+- **Plan:** 10 a month (`products.credits`), counted from the day the plan started, shared by the team. Unused ones do not carry over.
+- **Bought:** packs of 1, 5 and 10 at ₹99, ₹449 and ₹799 plus GST. The owner agreed these starting prices on 9 December 2026. Bought credits do not expire.
+- **Order of use:** free, plan, bought.
+- **Uses a credit:** publishing a draft; bringing back an expired or closed post. **Free:** editing, pausing, resuming, extending a live post, and publishing again after an operator sends a post back for changes. A post removed for breaking the rules does not return its credit.
+- **None left:** 402 `post_credits_needed` with the date the next ones arrive. The draft stays saved.
+- **Switch:** POST_CREDITS_ENABLED=false removes the limit. Use it if launching before payments are live.
+- **Endpoints:** GET /v1/post-credits, POST /v1/post-credits/orders. **Check:** scripts/check_post_credits.py (rolled back).
+- **Open:** a member can still change a live post's kind of work, so one credit could be reused for a different job.
+
+**Faults repaired with it:**
+- Migration 017 had replaced the payment result function with a boost-only one, so a paid plan or campaign never became active.
+- "Renew" accepted any state, so a draft or a removed post could be made live through it.
+
+## FR79: Promotion offer and the plan's included promotion
+**Satisfies:** BR10, BR11. **Status:** built (migration 036).
+- **When it is offered:** the poster's live post is at least BOOST_OFFER_AFTER_DAYS (2) old, has at most BOOST_OFFER_MAX_REPLIES (2) replies, can be promoted under FR30, has no promotion running or finished in the last 7 days, and at least BOOST_OFFER_MIN_PEOPLE (3) other live profiles do this work within 25 km (anywhere for remote work).
+- **Where:** a card on the post, with a free tip as well as the paid option, and one notification per post. No reach estimate or promise.
+- **Result:** the existing performance report (FR32) on the post and the promotion, split into promoted and organic.
+- **Included in the plan:** one 3-day promotion each plan month (`products.included_boosts`), shared by the team. It starts at once with nothing charged. Stopping it early gives back neither money nor another one.
+- **Endpoints:** GET /v1/promotions/offer; `use_included` on confirm-purchase. **Check:** scripts/check_boost_offer.py (rolled back).

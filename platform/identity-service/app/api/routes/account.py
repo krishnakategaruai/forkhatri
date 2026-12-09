@@ -79,6 +79,43 @@ async def delete_account(
     return {"job_id": str(job_id), "status": "closing"}
 
 
+class SetPasswordRequest(BaseModel):
+    """Set or change the password. Prove it is you with the current password, or with a code sent to
+    your own phone/email (also how a phone-only member sets a first password, or resets a forgotten one)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    new_password: str = Field(min_length=10, max_length=256)
+    current_password: str | None = Field(default=None, max_length=256)
+    challenge_id: UUID | None = None
+    code: str | None = Field(default=None, pattern=r"^\d{6}$")
+
+
+@router.get("/password")
+async def password_status(session: RequiredSession, db: DbSession) -> dict[str, Any]:
+    return await identity.reauth_options(db, session.member.member_id)
+
+
+@router.post("/password/code", response_model=CodeResponse, response_model_exclude_none=True, status_code=202)
+async def password_code(
+    request: Request, session: RequiredSession, db: DbSession, factory: SessionFactory, settings: AppSettings
+) -> CodeResponse:
+    return await send_code(request, session, db, factory, settings)
+
+
+@router.put("/password", status_code=204, response_class=Response)
+async def set_password(
+    body: SetPasswordRequest, session: RequiredSession, db: DbSession, factory: SessionFactory, settings: AppSettings
+) -> Response:
+    member = session.member
+    await identity.check_reauth(
+        db, factory, settings, member, password=body.current_password, challenge_id=body.challenge_id, code=body.code
+    )
+    await identity.set_password(db, member.member_id, body.new_password)
+    await db.commit()
+    return Response(status_code=204)
+
+
 @router.get("/deletion/{job_id}")
 async def deletion_status(job_id: UUID, factory: SessionFactory) -> dict[str, Any]:
     return await deletion.status_of(factory, job_id)

@@ -10,7 +10,8 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 
 import { TABS } from '@/components/TabBar';
-import { ChevronLeft, LayoutGrid, Users } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
+import { LayoutGrid, People } from '@/components/EmojiIcons';
 import { resolveMediaUrl } from '@/lib/api';
 import { useIdentity } from '@/lib/identity';
 import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
@@ -45,7 +46,7 @@ export default function SideNav() {
           );
         })}
         <Link href="/people" className="sidenav__item" aria-current={pathname.startsWith('/people') ? 'page' : undefined}>
-          <Users size={22} strokeWidth={1.7} aria-hidden="true" />
+          <People size={22} />
           <span className="grow">{t('people.title')}</span>
         </Link>
       </nav>

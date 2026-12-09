@@ -934,3 +934,9 @@ stdout logging only (see 08 sections 11 and 12). Design budgets are in 08; none 
 - Retry is owned by the hub (identity retry loop); Milavn has none of its own.
 - Config: no new setting names; the existing platform service-key settings are used (values not recorded).
 - Identity: `identity_bridge` returns "Deleted member" for tombstone ids.
+
+## 2026-12-09 Messaging and women-only changes: technical design (TR42-TR43)
+- **TR42 (migration 058).** `milavn_connect.can_message(a, b)` is replaced: the `participation.status` lists in its second and third conditions are `('going','checked_in','attended')` (no `interested`). Block checks, shared circles and the host condition are unchanged. Existing conversation rows are not touched.
+- **TR43 (migration 059 and code).** `circle.create_circle()` sets `join_policy = 'approval'` when `women_only`; `circle.update_circle()` turns a request for `open` on a women-only circle into `approval`; migration 059 updates existing rows. Text: `group.womenOnlyHint`, `welcome.headline`, `welcome.lede`, `app.tagline` in `milavn-web/locales/{en,hi,te,mr,kn}/common.json` (native check needed). Check: `milavn-service/scripts/check_message_rule.py` (read-only).
+- **Note.** `tests/test_first_run.py::test_spiritual_group_and_all_old_tags` fails because the "spiritual" interest group gained four tags in the earlier topics work; it is not related to these changes.
+

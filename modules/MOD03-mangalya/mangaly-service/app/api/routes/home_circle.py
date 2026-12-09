@@ -23,7 +23,7 @@ from app.api.deps import AuthenticatedAccount, DbSession, Locale
 from app.components.connection import interface as connection  # noqa: E402
 from app.components.discovery import interface as discovery  # noqa: E402
 from app.components.home_circle import interface as home_circle
-from app.components.home_circle.models import RELATION_ROLE, RelationshipType
+from app.components.home_circle.models import RELATION_ROLE, RelationshipType, may_send_for
 from app.components.profile import interface as profile  # noqa: E402
 from app.i18n import translate
 
@@ -256,6 +256,10 @@ class MemberResponse(BaseModel):
     relation: str | None = None
     # [Migration 047] The member's own Mangalya photo, when they have added one.
     member_photo_url: str | None = None
+    # [Migration 069] none | requested | granted | declined, and whether this
+    # member may send requests for the candidate (parents and guardians always).
+    acting_status: str = "none"
+    can_send: bool = False
 
 
 @router.get("/members", response_model=list[MemberResponse])
@@ -290,6 +294,8 @@ async def list_members(
             joined_at=m.joined_at.isoformat(),
             member_name=m.member_name,
             relation=m.relation,
+            acting_status=m.acting_status,
+            can_send=may_send_for(m.relationship_type, m.acting_status),
             member_photo_url=(
                 resolve_url(photos[m.member_account_id]) if m.member_account_id in photos else None
             ),
@@ -332,6 +338,74 @@ async def remove_member(
         await home_circle.remove_member(session, membership_id=membership_id)
     except home_circle.NotFound as exc:
         raise _not_found(lang) from exc
+
+
+class ActingAskResponse(BaseModel):
+    acting_status: str
+
+
+@router.post("/members/{membership_id}/acting/ask", response_model=ActingAskResponse)
+async def ask_to_act(
+    membership_id: UUID, session: DbSession, account_id: AuthenticatedAccount, lang: Locale
+) -> ActingAskResponse:
+    """[Migration 069, owner 2026-12-09] A sibling or relative asks to send requests
+    for the candidate. The candidate, parents and guardians are told."""
+    if not await home_circle.ask_to_act(session, membership_id=membership_id, caller_account_id=account_id):
+        raise _not_found(lang)
+    return ActingAskResponse(acting_status="requested")
+
+
+class ActingDecision(BaseModel):
+    # granted: approve (or give unasked); declined: refuse an ask; none: take it away.
+    status: Literal["granted", "declined", "none"]
+
+
+@router.post("/members/{membership_id}/acting", response_model=ActingAskResponse)
+async def decide_acting(
+    membership_id: UUID,
+    body: ActingDecision,
+    session: DbSession,
+    account_id: AuthenticatedAccount,
+    lang: Locale,
+) -> ActingAskResponse:
+    """[Migration 069] The candidate, a parent or guardian, or the maker of a profile
+    the candidate has not yet taken over, decides who may send requests."""
+    if not await home_circle.set_acting(
+        session, membership_id=membership_id, caller_account_id=account_id, status=body.status
+    ):
+        raise _not_found(lang)
+    return ActingAskResponse(acting_status=body.status)
+
+
+class PendingActingResponse(BaseModel):
+    membership_id: str
+    candidate_account_id: str
+    candidate_name: str | None = None
+    member_account_id: str
+    member_name: str | None = None
+    relationship_type: str
+    relation: str | None = None
+    requested_at: str
+
+
+@router.get("/acting/pending", response_model=list[PendingActingResponse])
+async def list_pending_acting(
+    session: DbSession, account_id: AuthenticatedAccount
+) -> list[PendingActingResponse]:
+    """[Migration 069] Asks waiting for the caller's answer."""
+    return [
+        PendingActingResponse(
+            membership_id=str(p.membership_id),
+            candidate_account_id=str(p.candidate_account_id),
+            candidate_name=p.candidate_name,
+            member_account_id=str(p.member_account_id),
+            member_name=p.member_name,
+            relationship_type=p.relationship_type.value,
+            relation=p.relation,
+            requested_at=p.requested_at.isoformat(),
+        )
+        for p in await home_circle.list_pending_acting(session, account_id=account_id)
+    ]
 
 
 @router.post("/members/{membership_id}/leave", status_code=status.HTTP_204_NO_CONTENT)
@@ -710,6 +784,13 @@ class CircleContextResponse(BaseModel):
     # member acting for a candidate sees the CANDIDATE's answer, never their own,
     # because that is the answer the server ranks and routes requests by.
     looking_for: str | None = None
+    # [Migration 069] May this member send requests for the candidate, ask to,
+    # or answer incoming ones? The screens read these instead of guessing from
+    # the role.
+    acting_status: str = "none"
+    can_send: bool = False
+    can_answer: bool = False
+    can_decide: bool = False
 
 
 class ContextsResponse(BaseModel):
@@ -766,6 +847,14 @@ async def list_contexts(session: DbSession, account_id: AuthenticatedAccount) ->
                 relation=c.relation,
                 joined_at=c.joined_at.isoformat(),
                 looking_for=await looking_for(c.candidate_account_id),
+                acting_status=c.acting_status,
+                can_send=may_send_for(c.relationship_type, c.acting_status),
+                can_answer=await home_circle.may_answer_for(
+                    session, member_account_id=account_id, candidate_account_id=c.candidate_account_id
+                ),
+                can_decide=await home_circle.may_decide_acting(
+                    session, decider_account_id=account_id, candidate_account_id=c.candidate_account_id
+                ),
             )
             for c in circles
         ],

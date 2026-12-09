@@ -88,6 +88,15 @@ const GUIDES: Dest = {
   labelKey: "common:nav.guides",
   icon: (active) => <Icon name="guides" filled={active} />,
 };
+/* [Owner, 2026-12-09] "Most people use" kundli matching on its own: enter two
+ * people's birth details and match them, without a profile. It was linked only
+ * from a card low on Home, so nobody found it. Now in the menu, right after
+ * Discover. */
+const KUNDLI: Dest = {
+  href: "/horoscope/check",
+  labelKey: "common:nav.kundli",
+  icon: (active) => <Icon name="kundli" filled={active} />,
+};
 const FIND_AGENTS: Dest = {
   href: "/agents",
   labelKey: "common:nav.agents",
@@ -113,9 +122,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       .then((r) => setIsAgent(r?.kind === "agent"))
       .catch(() => undefined);
   }, []);
-  const destinations = isAgent
+  const base = isAgent
     ? [AGENT_WORKSPACE, ...DESTINATIONS.slice(0, 4), WEDDING, GUIDES, DESTINATIONS[4]]
     : [...DESTINATIONS.slice(0, 4), WEDDING, FIND_AGENTS, GUIDES, DESTINATIONS[4]];
+  const afterDiscover = base.findIndex((d) => d.href === "/discover") + 1;
+  const destinations = [...base.slice(0, afterDiscover), KUNDLI, ...base.slice(afterDiscover)];
   /* [DEC-V1-030, owner 2026-09-24] Below desktop width the navigation is a
      left drawer opened from a menu button, not a bottom bar — the page keeps
      its full width for photos. Detail screens (a profile, an open chat)

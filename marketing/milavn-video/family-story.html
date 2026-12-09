@@ -1,0 +1,210 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Milavn family story</title>
+<style>
+  body { margin: 0; background: #111; display: grid; place-items: center; min-height: 100vh; font-family: sans-serif; }
+  canvas { height: 92vh; max-width: 100vw; object-fit: contain; }
+</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Animated family story for Milavn, 90 seconds, vertical. Every frame is drawn from the time t alone.
+// Open normally to preview; ?t=30 shows one frame; ?record=1 saves an MP4 through serve.py.
+const c = document.getElementById('c'), x = c.getContext('2d');
+const W = 1080, H = 1920, INK = '#18181a', MUTE = '#62626a', AMBER = '#a15800', GOLD = '#f7b64c', CREAM = '#fbf6ee', GREEN = '#15803d';
+const clamp = v => Math.max(0, Math.min(1, v));
+const ease = v => 1 - Math.pow(1 - clamp(v), 3);
+const pop = v => { v = clamp(v); return 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2); };
+const EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"';
+
+function box(a, b, w, h, r, fill) { x.beginPath(); x.roundRect(a, b, w, h, r); x.fillStyle = fill; x.fill(); }
+function text(s, a, b, size, color = INK, weight = 500, align = 'center', font = 'Geist') {
+  x.font = `${weight} ${size}px ${font}, sans-serif`; x.fillStyle = color; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(s, a, b);
+}
+function emo(e, a, b, size, rot = 0) {
+  if (size <= 0) return;
+  x.save(); x.translate(a, b); x.rotate(rot); x.font = `${size}px ${EMO}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(e, 0, 0); x.restore();
+}
+function bg(top, bottom) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bottom); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function caption(s, t, start, y = 1640, dark = true) {
+  const p = ease((t - start) / 0.7); if (p <= 0) return;
+  x.save(); x.globalAlpha *= p; x.translate(0, (1 - p) * 50);
+  x.font = '700 62px Sora, sans-serif';
+  const lines = []; let line = '';
+  for (const w of s.split(' ')) { const next = line ? line + ' ' + w : w; if (x.measureText(next).width > 880 && line) { lines.push(line); line = w; } else line = next; }
+  lines.push(line);
+  const h = lines.length * 84 + 56;
+  box(60, y - h / 2, 960, h, 44, dark ? 'rgba(20,16,12,.82)' : '#fff');
+  lines.forEach((l, i) => text(l, 540, y - ((lines.length - 1) * 84) / 2 + i * 84, 62, dark ? '#fff' : INK, 700, 'center', 'Sora'));
+  x.restore();
+}
+// A phone showing a real Milavn screenshot (780 x 1688, captured at 390 x 844).
+const IMG = {};
+function cover(img, a, b, w, h) { // fill the box with a photo, cropping the extra
+  const k = Math.max(w / img.width, h / img.height), sw = w / k, sh = h / k;
+  x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, a, b, w, h);
+}
+function phone(t, name, next, switchAt) {
+  const p = ease(t / 0.8), w = 600, h = w * 1688 / 780;
+  x.save(); x.translate(540 - w / 2, 130 + (1 - p) * 300);
+  x.shadowColor = 'rgba(60,35,5,.28)'; x.shadowBlur = 70; x.shadowOffsetY = 30;
+  box(-16, -16, w + 32, h + 32, 80, '#1b1b1d'); x.shadowColor = 'transparent';
+  x.beginPath(); x.roundRect(0, 0, w, h, 64); x.clip();
+  x.drawImage(IMG[name], 0, 0, w, h);
+  if (next && t > switchAt) { x.globalAlpha *= ease((t - switchAt) / 0.5); x.drawImage(IMG[next], 0, 0, w, h); }
+  x.restore();
+}
+function tap(t, at, a, b) { // the finger that taps a real button at (a, b)
+  const f = t - (at - 1.1);
+  if (f > 0 && f < 1.6) emo('👆', a + 20 + (1 - ease(f)) * 200, b + 60 + (1 - ease(f)) * 260, 120);
+  const r = t - at;
+  if (r > 0 && r < 0.5) { x.beginPath(); x.arc(a, b, 30 + r * 160, 0, 7); x.strokeStyle = `rgba(247,182,76,${1 - r * 2})`; x.lineWidth = 12; x.stroke(); }
+}
+
+const SCENES = [
+  [12, t => { // At the window
+    bg('#3b3350', '#b9825a');
+    box(190, 260, 700, 760, 30, '#6b4630'); box(215, 285, 650, 710, 16, '#f4b56c');
+    emo('🌇', 540, 520, 300); box(530, 285, 20, 710, 0, '#6b4630'); box(215, 630, 650, 20, 0, '#6b4630');
+    emo('👵', 420, 1150 + Math.sin(t * 1.4) * 8, 380); emo('🪴', 880, 1250, 190);
+    if (t > 3) { const s = pop((t - 3) / 0.6); x.save(); x.translate(730, 940); x.scale(s, s); box(-250, -90, 500, 180, 60, '#fff'); text('“Such a lovely yatra!”', 0, 0, 42); x.restore(); emo('🧕', 920, 1110, 170 * s); }
+    caption('Last month, they all went.', t, 5.5);
+    caption('Nobody told me.', t, 8.2, 1790);
+  }],
+  [13, t => { // Women's circle
+    bg(CREAM, '#f6dcae');
+    phone(t, 'circle');
+    caption('This time, her daughter-in-law shows her.', t, 1, 1630);
+    caption('Our own women’s circle 🌸', t, 7, 1810);
+  }],
+  [17, t => { // The yatra
+    bg('#fde7c4', '#f2a65a');
+    phone(t, 'yatra', 'going', 9.1);
+    tap(t, 9, 661, 1374);
+    caption('Dates, timings, seats. All clear.', t, 2, 1700);
+    caption('Lakshmi is going! 🙏', t, 9.6, 1700);
+    if (t > 9.2) for (let i = 0; i < 16; i++) { const d = t - 9.2; emo(['🌼', '🌸', '✨'][i % 3], (i * 197) % W, -80 + d * (260 + (i % 5) * 60), 60, d * (i % 2 ? 1 : -1)); }
+  }],
+  [9, t => { // The women talk before the trip
+    bg(CREAM, '#f6dcae'); phone(t, 'posts');
+    caption('Questions answered before the bus leaves.', t, 1.5, 1700);
+  }],
+  [13, t => { // Samaj meeting notice
+    bg('#1f2a44', '#4a5b86');
+    phone(t, 'notice');
+    emo('📣', 150, 330, 170 * pop((t - 0.8) / 0.8), Math.sin(t * 9) * 0.15 * Math.max(0, 1 - t / 3));
+    caption('No more “I didn’t know”.', t, 4.5, 1700, false);
+  }],
+  [10, t => { // The meeting page: who is coming
+    bg('#f9e6c8', '#c98d52'); phone(t, 'sabha');
+    caption('Notice, place and chat in one spot.', t, 2, 1700);
+  }],
+  [12, t => { // Real photos of the place, one after another with a slow zoom
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const shots = [['gopuram', 'Srisailam'], ['pond', 'The temple gopuram'], ['aarti', 'Evening aarti'], ['night', 'The temple at night']];
+    shots.forEach(([n, label], i) => {
+      const d = t - i * 3; if (d < 0 || d > 3.6) return;
+      x.save(); x.globalAlpha = ease(d / 0.6);
+      const z = 1 + d * 0.03; x.translate(540, 960); x.scale(z, z); x.translate(-540, -960);
+      cover(IMG[n], 0, 0, W, H); x.restore();
+      box(60, 130, 40 + label.length * 30, 96, 48, 'rgba(0,0,0,.6)'); text(label, 100, 180, 52, '#fff', 700, 'left');
+    });
+    caption('Those who couldn’t come, came along.', t, 5, 1640);
+  }],
+  [8, t => { // End card
+    bg('#fdf3e1', '#f7b64c');
+    const s = pop(t / 0.9);
+    emo('🤝', 540, 650, 300 * s);
+    text('Milavn', 540, 960, 170 * s, INK, 800, 'center', 'Sora');
+    x.globalAlpha = ease((t - 1) / 0.8);
+    text('Your samaj, close to you.', 540, 1120, 62, INK, 600);
+    text('Part of ForKhatri', 540, 1230, 42, AMBER, 700);
+    text('Photos: Wikimedia Commons contributors, CC BY / CC BY-SA', 540, 1830, 30, INK, 500);
+    x.globalAlpha = 1;
+  }],
+];
+// A photo filling the screen with a slow zoom.
+function full(name, t) {
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  x.save(); const z = 1 + t * 0.035; x.translate(540, 960); x.scale(z, z); x.translate(-540, -960); cover(IMG[name], 0, 0, W, H); x.restore();
+}
+const GENZ = [
+  [4, t => { bg('#0f1530', '#3b2a5c'); emo('🌃', 540, 600, 340); emo('📱', 540, 1050 + Math.sin(t * 3) * 10, 230); caption('New city. Zero plans.', t, 0.6, 1500, false); }],
+  [7, t => { bg(CREAM, '#f7d9a0'); phone(t, 'home'); caption('Your people are nearby.', t, 1.2, 1700); }],
+  [3, t => { full('kw-cricket', t); caption('Sunday. 7 am.', t, 0.3); }],
+  [6, t => { bg('#e8f3e6', '#8fc48a'); phone(t, 'cricket'); tap(t, 4, 661, 1374); caption('Tap. You’re in.', t, 1, 1700); }],
+  [7, t => { bg(CREAM, '#cfe3d0'); phone(t, 'chat'); caption('“We need one more.”', t, 1, 1700); }],
+  [3, t => { full('chai', t); caption('Got an idea?', t, 0.3); }],
+  [5, t => { bg('#ece7fb', '#a99be0'); phone(t, 'founders'); caption('Meet people who build.', t, 0.8, 1700); }],
+  [3, t => { full('hampi', t); caption('Hampi. Who’s in?', t, 0.3); }],
+  [5, t => { bg('#fde7c4', '#f2a65a'); phone(t, 'hampiShot'); caption('Trips with company.', t, 0.8, 1700); }],
+  [6, t => { bg('#18181a', '#3a2a12'); const k = pop(t / 0.8); emo('🤝', 540, 620, 280 * k); text('Milavn', 540, 940, 170 * k, '#fff', 800, 'center', 'Sora');
+    x.globalAlpha = ease((t - 0.8) / 0.7); text('Stop scrolling. Show up.', 540, 1100, 66, GOLD, 700); text('Part of ForKhatri', 540, 1220, 42, '#fff', 600);
+    text('Photos: Wikimedia Commons contributors, CC BY / CC BY-SA', 540, 1830, 30, '#ccc', 500); x.globalAlpha = 1; }],
+];
+const WHICH = new URLSearchParams(location.search).get('v') === 'genz' ? 'genz' : 'family';
+if (WHICH === 'genz') SCENES.splice(0, SCENES.length, ...GENZ);
+const TOTAL = SCENES.reduce((a, s) => a + s[0], 0);
+
+function render(t) {
+  let start = 0;
+  for (const [dur, draw] of SCENES) {
+    if (t < start + dur || start + dur >= TOTAL) {
+      const local = t - start;
+      x.globalAlpha = 1; x.clearRect(0, 0, W, H); draw(local);
+      const fade = Math.max(1 - local / 0.35, start + dur < TOTAL ? 1 - (dur - local) / 0.35 : 0);
+      if (fade > 0 && t > 0) { x.fillStyle = `rgba(251,246,238,${clamp(fade)})`; x.fillRect(0, 0, W, H); }
+      return;
+    }
+    start += dur;
+  }
+}
+
+const FONTS = '../../modules/MOD02-milavn/milavn-web/app/fonts/';
+const FILES = { circle: 'circle.png', yatra: 'yatra.png', going: 'going.png', notice: 'notice.png', gopuram: 'photos/gopuram.jpg', pond: 'photos/gopuram-near.jpg', aarti: 'photos/aarti.jpg', night: 'photos/night.jpg', posts: 'posts.png', sabha: 'sabha.png', home: 'home.png', cricket: 'cricket.png', chat: 'chat.png', founders: 'founders.png', hampi: 'photos/hampi.jpg', hampiShot: 'hampi.png', chai: 'photos/chai.jpg', 'kw-cricket': 'photos/kw-cricket.jpg' };
+const images = Object.entries(FILES).map(([n, f]) => { IMG[n] = new Image(); IMG[n].src = f; return IMG[n].decode(); });
+Promise.all([...images, ...[['Geist', 'geist'], ['Sora', 'sora']].map(([n, f]) => new FontFace(n, `url(${FONTS}${f}.woff2)`, { weight: '100 900' }).load().then(face => document.fonts.add(face)))]).then(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) return render(+q.get('t'));
+  if (q.has('record')) return record();
+  let t0;
+  const step = now => { t0 ??= now; render(((now - t0) / 1000) % TOTAL); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+
+// Encodes every frame exactly (not a live screen recording), so the MP4 has a correct length and plays everywhere.
+// Voice lines (voice/<video>-<n>.wav) and the second at which each one starts.
+const VOICE_AT = { family: [3, 14, 27, 43, 53, 75, 87], genz: [1, 5, 12, 28, 36, 44] };
+async function addVoice(muxer) {
+  const ctx = new OfflineAudioContext(1, 48000 * TOTAL, 48000);
+  for (const [i, at] of VOICE_AT[WHICH].entries()) {
+    const src = ctx.createBufferSource();
+    src.buffer = await ctx.decodeAudioData(await (await fetch(`voice/${WHICH}-${i}.wav?n=${Date.now()}`)).arrayBuffer());
+    src.connect(ctx.destination); src.start(at);
+  }
+  const pcm = (await ctx.startRendering()).getChannelData(0);
+  const enc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: e => { document.title = 'error ' + e.message; } });
+  enc.configure({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 1, bitrate: 128000 });
+  for (let i = 0; i < pcm.length; i += 4800) {
+    const data = pcm.slice(i, i + 4800);
+    const chunk = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: data.length, numberOfChannels: 1, timestamp: Math.round(i / 48000 * 1e6), data });
+    enc.encode(chunk); chunk.close();
+  }
+  await enc.flush();
+}
+
+async function record() {
+  const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, audio: { codec: 'aac', sampleRate: 48000, numberOfChannels: 1 }, fastStart: 'in-memory' });
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { document.title = 'error ' + e.message; } });
+  enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 6e6, framerate: 30 });
+  for (let i = 0; i < TOTAL * 30; i++) {
+    render(i / 30);
+    const frame = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / 30), duration: Math.round(1e6 / 30) });
+    enc.encode(frame, { keyFrame: i % 60 === 0 }); frame.close();
+    while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+  }
+  await enc.flush(); await addVoice(muxer); muxer.finalize();
+  await fetch('/save?v=' + WHICH, { method: 'POST', body: muxer.target.buffer });
+  document.title = 'saved';
+}
+</script>

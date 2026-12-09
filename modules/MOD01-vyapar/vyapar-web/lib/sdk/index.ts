@@ -109,6 +109,7 @@ export {
 export type { AuthStrategy, AuthRequest, TokenSource } from "./auth";
 export * from "./types";
 export type * from "./domains/contact";
+export type { PostCredits } from "./domains/commercial";
 export type * from "./domains/packages";
 export type * from "./domains/savedSearches";
 export type * from "./domains/trust";

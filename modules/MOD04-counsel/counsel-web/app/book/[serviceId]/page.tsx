@@ -197,7 +197,7 @@ function BookPage() {
                 <div className="between"><span className="strong">{t("offers.from_package", { n: pkg.sessions_used + 1, total: pkg.sessions_total })}</span><span className="serif num" style={{ fontSize: "1.3rem" }}>{t("offers.nothing_to_pay")}</span></div>
               ) : (<>
               <div className="between small"><span className="muted">{t("book.price")}</span><span className="num">{money(q.gross_minor, q.currency, lang)}</span></div>
-              <div className="between tiny muted"><span>{t("book.fee_note", { pct: q.platform_fee_percent })}</span><span className="num">{money(q.platform_fee_minor, q.currency, lang)}</span></div>
+              <div className="tiny muted"><span>{t("book.fee_note")}</span></div>
               <div className="between" style={{ fontSize: "1.1rem" }}><span className="strong">{t("book.you_pay")}</span><span className="serif num" style={{ fontSize: "1.4rem" }}>{money(q.gross_minor, q.currency, lang)}</span></div>
               </>)}
             </div>

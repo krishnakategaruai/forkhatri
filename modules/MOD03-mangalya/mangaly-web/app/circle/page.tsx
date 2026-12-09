@@ -27,6 +27,10 @@ import {
   declineInvitation,
   invitationText,
   declineNote,
+  askToAct,
+  setActing,
+  listPendingActing,
+  type PendingActing,
   listMembers,
   listNoteRequests,
   listPendingInvitations,
@@ -70,6 +74,9 @@ type State = {
   pendingInvitations: PendingInvitation[];
   contactRequests: ContactRequest[];
   members: Member[];
+  /* [Migration 069] Siblings and relatives asking to send requests, waiting
+   * for this person's answer. */
+  pendingActing: PendingActing[];
   noteRequests: NoteReadRequest[];
   sharedNotes: SharedNote[];
   suggestions: Suggestion[];
@@ -94,6 +101,7 @@ export default function CirclePage() {
     pendingInvitations: [],
     contactRequests: [],
     members: [],
+    pendingActing: [],
     noteRequests: [],
     sharedNotes: [],
     suggestions: [],
@@ -109,6 +117,7 @@ export default function CirclePage() {
   const [relBusy, setRelBusy] = useState(false);
   const [ownMode, setOwnMode] = useState<"own" | "join">("own");
   const [decidingNote, setDecidingNote] = useState<string | null>(null);
+  const [actingBusy, setActingBusy] = useState<string | null>(null);
 
   /* `circleOf` is whose Home Circle this screen is about: the signed-in
    * member's own, or — when they are acting in a family context — the
@@ -127,6 +136,7 @@ export default function CirclePage() {
       suggestions,
       contactRequests,
       sent,
+      pendingActing,
     ] = await Promise.all([
       listPendingInvitations(),
       listMembers(circleOf),
@@ -137,6 +147,7 @@ export default function CirclePage() {
       listSuggestions(circleOf),
       listContactRequests(),
       listSent(),
+      listPendingActing().catch(() => []),
     ]);
     const [sentInvitations, drafts] = await Promise.all([
       listSentInvitations(circleOf).catch(() => []),
@@ -164,6 +175,7 @@ export default function CirclePage() {
       pendingInvitations,
       contactRequests,
       members,
+      pendingActing,
       noteRequests,
       sharedNotes,
       suggestions,
@@ -224,6 +236,24 @@ export default function CirclePage() {
   async function onRemove(membershipId: string) {
     await removeMember(membershipId);
     await refresh();
+  }
+
+  /* [Migration 069] A sibling or relative asks to send requests; the family
+   * says yes, not now, or takes the right away. */
+  async function onAskAct(membershipId: string) {
+    setActingBusy(membershipId);
+    const outcome = await askToAct(membershipId);
+    setActingBusy(null);
+    if (outcome.ok) await refresh();
+  }
+  async function onSetActing(
+    membershipId: string,
+    status: "granted" | "declined" | "none",
+  ) {
+    setActingBusy(membershipId);
+    const outcome = await setActing(membershipId, status);
+    setActingBusy(null);
+    if (outcome.ok) await refresh();
   }
 
   async function onNoteDecision(noteId: string, read: boolean) {
@@ -445,10 +475,72 @@ export default function CirclePage() {
   /* One card, both roles. The candidate can remove a member; a family member
      sees exactly the same people and cannot (FR010 — removal is the
      candidate's own decision). */
+  /* [Migration 069] Who may decide about acting: the candidate in their own
+   * circle; in a family circle, whoever the server says (a parent, a guardian,
+   * the maker of a profile the candidate has not taken over). */
+  const canDecide = family ? family.can_decide === true : true;
+  const circleSubject = family ? family.candidate_account_id : meAccountId;
+  const actingAsks = state.pendingActing.filter(
+    (a) => a.candidate_account_id === circleSubject,
+  );
+  function capabilityKey(m: Member): string {
+    if (m.relationship_type === "parent" || m.relationship_type === "guardian")
+      return "circle:members.can.parent";
+    if (m.can_send || m.acting_status === "granted") return "circle:members.can.send";
+    if (m.acting_status === "requested") return "circle:members.can.requested";
+    return "circle:members.can.suggest";
+  }
+
   function membersCard(canRemove: boolean, emptyText: string) {
     return (
       <div className="card">
         <h2 className="h2">{t("circle:members.title")}</h2>
+        {actingAsks.length > 0 && (
+          <div className="acting-ask" role="group" aria-label={t("circle:actingPending.title")}>
+            <p className="caption" style={{ margin: "0 0 6px" }}>
+              {t("circle:actingPending.title")}
+            </p>
+            {actingAsks.map((a) => {
+              const relationship = t(
+                relationKey(a.relation, a.relationship_type),
+              ).toLowerCase();
+              return (
+                <div key={a.membership_id} style={{ marginBottom: 10 }}>
+                  <p style={{ margin: "0 0 6px" }}>
+                    {family
+                      ? t("circle:actingPending.forOther", {
+                          name: a.member_name ?? relationship,
+                          relationship,
+                          candidate: a.candidate_name ?? "",
+                        })
+                      : t("circle:actingPending.forYou", {
+                          name: a.member_name ?? relationship,
+                          relationship,
+                        })}
+                  </p>
+                  <div className="form__actions">
+                    <button
+                      className="cta"
+                      disabled={actingBusy === a.membership_id}
+                      // The ref is read only when the button is pressed (inside refresh).
+                      // eslint-disable-next-line react-hooks/refs
+                      onClick={() => onSetActing(a.membership_id, "granted")}
+                    >
+                      {t("circle:members.act.yes")}
+                    </button>
+                    <button
+                      className="btn btn--ghost"
+                      disabled={actingBusy === a.membership_id}
+                      onClick={() => onSetActing(a.membership_id, "declined")}
+                    >
+                      {t("circle:members.act.no")}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
         {state.members.length === 0 ? (
           <div className="empty-art">
             <Vignette id="family" className="empty-art__pic" />
@@ -530,6 +622,48 @@ export default function CirclePage() {
                                 .filter(Boolean)
                                 .join(" · ")}
                             </span>
+                            {/* [Migration 069] What this person may do, in one line,
+                                and the one action that fits: ask (the member),
+                                or say yes / give / take away (the family). */}
+                            <span className="caption member-can">
+                              {t(capabilityKey(m))}
+                            </span>
+                            {(m.relationship_type === "sibling" ||
+                              m.relationship_type === "relative") && (
+                              <span className="member-act">
+                                {isYou &&
+                                  (m.acting_status ?? "none") !== "requested" &&
+                                  (m.acting_status ?? "none") !== "granted" && (
+                                    <button
+                                      className="btn btn--ghost"
+                                      disabled={actingBusy === m.membership_id}
+                                      // eslint-disable-next-line react-hooks/refs
+                                      onClick={() => onAskAct(m.membership_id)}
+                                    >
+                                      {t("circle:members.act.ask")}
+                                    </button>
+                                  )}
+                                {!isYou && canDecide && (m.acting_status ?? "none") === "granted" && (
+                                  <button
+                                    className="btn btn--ghost"
+                                    disabled={actingBusy === m.membership_id}
+                                    onClick={() => onSetActing(m.membership_id, "none")}
+                                  >
+                                    {t("circle:members.act.take")}
+                                  </button>
+                                )}
+                                {!isYou && canDecide &&
+                                  ["none", "declined"].includes(m.acting_status ?? "none") && (
+                                    <button
+                                      className="btn btn--ghost"
+                                      disabled={actingBusy === m.membership_id}
+                                      onClick={() => onSetActing(m.membership_id, "granted")}
+                                    >
+                                      {t("circle:members.act.give")}
+                                    </button>
+                                  )}
+                              </span>
+                            )}
                             {/* Rows from before exact relations recorded only a
                                 role ("Parent"). The candidate, or the member
                                 themselves, answers the one question left —

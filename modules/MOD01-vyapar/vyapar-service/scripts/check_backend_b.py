@@ -939,6 +939,8 @@ async def main() -> int:
     proc = subprocess.Popen(
         [str(SERVICE_DIR / ".venv" / "Scripts" / "python.exe"), "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"],
         cwd=str(SERVICE_DIR), stdout=subprocess.DEVNULL, stderr=open(SERVICE_DIR / "scripts" / "check_backend_b.server.log", "w"),
+        # This check is not about post credits (FR78 has its own); a development member with none left must still be able to publish.
+        env={**os.environ, "POST_CREDITS_ENABLED": "false"},
     )
     print(f"uvicorn pid {proc.pid} on port {port}")
     loop = asyncio.get_running_loop()

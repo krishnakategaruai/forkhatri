@@ -51,7 +51,7 @@ async def create_product_version(
 @router.get("/orders", response_model=list[CommercialOrderOut], operation_id="listCommercialOrders", summary="List commercial orders (admin)")
 async def list_orders(
     lang: Locale,
-    kind: Literal["promotion", "entitlement", "campaign"] = "promotion",
+    kind: Literal["promotion", "entitlement", "campaign", "post_credits"] = "promotion",
     state: str | None = None,
     limit: int = Query(default=50, le=200),
     ctx: AuthzContext = Depends(resolve_authz_context),

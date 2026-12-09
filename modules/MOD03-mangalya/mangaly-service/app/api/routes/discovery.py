@@ -69,6 +69,8 @@ class SearchPageResponse(BaseModel):
     page: int
     page_size: int
     has_more: bool
+    # [M-3] Profiles left out by the seeker's own must-haves (a count only).
+    hidden_by_must: int = 0
     # Which side is being searched for, so browse mode can show what it applied.
     looking_for: str | None = None
 
@@ -202,6 +204,7 @@ async def search(
         page=page_result.page,
         page_size=page_result.page_size,
         has_more=page_result.has_more,
+        hidden_by_must=page_result.hidden_by_must,
         looking_for=str(seeker.get("looking_for") or looking_for or "") or None,
     )
 

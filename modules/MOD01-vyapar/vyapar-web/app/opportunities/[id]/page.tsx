@@ -41,6 +41,7 @@ import { use as useParamsPromise, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSdk } from "@/lib/sdk/react";
 import ReportSheet from "@/app/components/ReportSheet";
+import BoostOfferCard from "@/app/components/commercial/BoostOfferCard";
 import PerformanceReport from "@/app/components/PerformanceReport";
 import ProfileRecommendations from "@/app/components/ProfileRecommendations";
 import Screen from "@/app/components/Screen";
@@ -99,7 +100,12 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
             help={t("discover:profiles.matchingHelp")}
           />
         }
-        performanceSlot={<PerformanceReport targetKind="opportunity" targetId={id} />}
+        performanceSlot={
+          <>
+            <BoostOfferCard opportunityId={id} />
+            <PerformanceReport targetKind="opportunity" targetId={id} />
+          </>
+        }
         reportSlot={<ReportSheet objectKind="opportunity" objectId={id} blockMemberId={opp.poster_id} />}
         applicantsSlot={<ApplicantsSummary opportunityId={id} type={opp.type} />}
         primaryActionSlot={

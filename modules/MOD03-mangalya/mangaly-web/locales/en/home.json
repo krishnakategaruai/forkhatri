@@ -124,6 +124,8 @@
     "current": "You are on {{plan}}",
     "usage": "{{used}} of {{limit}} requests used today",
     "from": "From {{price}} a month",
+    "fromTotal": "From {{price}} for {{term}}",
+    "monthlySmall": "about {{amount}} a month",
     "free": "Free",
     "yours": "Current",
     "compare": "Compare plans"

@@ -53,7 +53,7 @@ These came from comparing Counsel with Topmate, Practo, LawRato, Clarity.fm, Int
 | D2 | Wording of the regulated-area notices | The legal, finance, investment and health notices shown before payment were written during the build. They need a lawyer's review. |
 | D3 | Seed data | Seven sample consultants with reviews and history are in the development database. Two follow-up offers (Neha: 2 for ₹2,800 within 60 days; Ravi: 2 for ₹2,000 within 90 days), paid questions (Ravi, Arjun) and instant consults (Ravi, Kiran) are switched on as samples. Vikram Rao is left "Under review" on purpose, so the admin flow has something to approve. |
 | D4 | What milestone badges unlock | Badges and standing (New, Rising, Established, Senior, Distinguished) are earned automatically and kept with the date and the numbers at the time. Still to decide: the premium price range for each standing, the awards, and whether standing should lift search ranking. Today it changes neither prices nor ranking. |
-| D5 | The fee on follow-ups and questions | The 2% platform fee applies to them as well today. The competitor review gives room to charge more for the marketplace doing the selling (Topmate takes 20% on sales it brings), but a single simple 2% is Counsel's clearest advantage. |
+| D5 | The fee on follow-ups and questions | The platform fee (10% since 2026-12-09) applies to them as well today. The competitor review gives room to charge more for the marketplace doing the selling (Topmate takes 20% on sales it brings), but a single simple fee is Counsel's clearest advantage. |
 
 ## Built from the discovery research (1 Oct 2026)
 

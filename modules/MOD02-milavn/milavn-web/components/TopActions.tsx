@@ -1,10 +1,10 @@
 'use client';
 
 /* Header actions shared by the main screens, in the owner's fixed order:
- * [People] · [Alerts bell with unread count] · [Profile avatar — always last].
+ * [Search] · [People] · [Alerts bell with unread count] · [Profile avatar — always last].
  * Alerts are not a navigation destination; they live here. */
 
-import { Bell, Users } from 'lucide-react';
+import { Bell, People, Search } from '@/components/EmojiIcons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { getUnread, resolveMediaUrl } from '@/lib/api';
 import { useIdentity } from '@/lib/identity';
 
-export default function TopActions({ people = false }: { people?: boolean }) {
+export default function TopActions({ people = false, search = false }: { people?: boolean; search?: boolean }) {
   const { t } = useTranslation();
   const { identity, profile } = useIdentity();
   const pathname = usePathname();
@@ -36,8 +36,11 @@ export default function TopActions({ people = false }: { people?: boolean }) {
     <div className="row" style={{ gap: 8 }}>
       {/* [ParentApp TR16] The way back to the ForKhatri hub lives beside the Milavn wordmark (home), in the
           profile settings sheet and in the desktop rail — not here, where it crowded the bell/avatar row. */}
+      {search && (
+        <Link href="/discover?mode=search" className="icon-btn" aria-label={t('home.modes.search')}><Search size={20} /></Link>
+      )}
       {people && (
-        <Link href="/people" className="icon-btn" aria-label={t('people.title')}><Users size={20} strokeWidth={1.8} aria-hidden="true" /></Link>
+        <Link href="/people" className="icon-btn" aria-label={t('people.title')}><People size={20} /></Link>
       )}
       <Link href="/notifications" className="icon-btn bell" aria-label={unread > 0 ? `${t('nav.notifications')} · ${unread}` : t('nav.notifications')}>
         <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
