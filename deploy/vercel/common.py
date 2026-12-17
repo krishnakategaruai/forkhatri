@@ -375,16 +375,21 @@ def limit_connections(maximum: int = 4) -> None:
     """The hosted database allows few connections, and every running function instance opens its own."""
     import asyncpg
     import sqlalchemy.ext.asyncio as sa
+    from sqlalchemy.pool import NullPool
 
     open_pool, open_engine = asyncpg.create_pool, sa.create_async_engine
 
     def create_pool(*args, **kw):  # noqa: ANN002, ANN003, ANN202
         kw["min_size"], kw["max_size"] = 0, min(kw.get("max_size", maximum), maximum)
-        kw.setdefault("max_inactive_connection_lifetime", 60)
+        kw["max_inactive_connection_lifetime"] = 5
         return open_pool(*args, **kw)
 
     def create_async_engine(*args, **kw):  # noqa: ANN002, ANN003, ANN202
-        kw["pool_size"], kw["max_overflow"] = min(kw.get("pool_size", maximum), maximum), 0
+        # No idle pool: a function instance that is waiting for its next request holds no connection,
+        # so many warm instances cannot fill the pooler (it allows about 15 per login).
+        for k in ("pool_size", "max_overflow", "pool_recycle", "pool_timeout", "pool_pre_ping"):
+            kw.pop(k, None)
+        kw["poolclass"] = NullPool
         return open_engine(*args, **kw)
 
     asyncpg.create_pool, sa.create_async_engine = create_pool, create_async_engine
