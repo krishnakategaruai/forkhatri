@@ -40,6 +40,7 @@ import type { Me } from "@/lib/sdk";
 import ComposerPreview, { PreviewCard } from "@/app/post/_components/ComposerPreview";
 import StructuredResponse, { isStructuredKind } from "@/app/components/respond/StructuredResponse";
 import { useOpportunity } from "@/app/hooks/opportunities";
+import { withBasePath } from "@/lib/base-path";
 
 type Target =
   | { targetKind: "listing"; id: string; name: string; kind: string; locality: string; verificationState: string }
@@ -385,7 +386,7 @@ function ComposeInner() {
                   <div className="vy-dl-row-body">
                     <span>{error}</span>
                     {duplicateEnquiryId && (
-                      <a className="vy-btn vy-btn-secondary vy-dl-btn-sm" style={{ alignSelf: "flex-start", marginTop: 6 }} href={routes.enquiry(duplicateEnquiryId)}>
+                      <a className="vy-btn vy-btn-secondary vy-dl-btn-sm" style={{ alignSelf: "flex-start", marginTop: 6 }} href={withBasePath(routes.enquiry(duplicateEnquiryId))}>
                         {t("enquiries:compose.openIt")}
                       </a>
                     )}

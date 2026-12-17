@@ -16,6 +16,7 @@ import DealsEmpty from "@/app/components/deals/Empty";
 import { formatDate } from "@/lib/format";
 import { promotionTone } from "./tone";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface PromotionRow {
   id: string;
@@ -45,7 +46,7 @@ export default function PromotionsPage() {
         {rows && rows.length > 0 && (
           <div className="vy-dl-list">
             {rows.map((r) => (
-              <a key={r.id} className="vy-dl-row" href={`/promotions/${r.id}`}>
+              <a key={r.id} className="vy-dl-row" href={withBasePath(`/promotions/${r.id}`)}>
                 <span className="vy-dl-tile vy-dl-tile-brand" aria-hidden="true"><Megaphone size={18} strokeWidth={1.75} /></span>
                 <span className="vy-dl-row-body">
                   <span className="vy-dl-row-title">{r.target_title ?? t("commercial:promotion.target")}</span>

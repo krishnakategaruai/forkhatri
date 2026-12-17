@@ -20,6 +20,7 @@ TR006's actual signed-URL logic replaces this local stand-in.
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from fastapi import UploadFile
 
 from app.config.settings import get_settings
 
-_LOCAL_MEDIA_ROOT = Path(__file__).resolve().parents[3] / ".local-media"
+_LOCAL_MEDIA_ROOT = Path(os.environ.get("MANGALY_MEDIA_ROOT") or Path(__file__).resolve().parents[3] / ".local-media")
 _log = logging.getLogger(__name__)
 _ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 _MAX_BYTES = 8 * 1024 * 1024  # 8 MiB — generous for a phone photo, bounded regardless

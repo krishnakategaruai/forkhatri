@@ -14,6 +14,7 @@ import { useDisclosedContacts } from "@/app/hooks/hiring";
 import ProposalSummary, { hasProposalTerms } from "./ProposalSummary";
 import TranslateLink from "@/app/components/respond/TranslateLink";
 import ContactActionsBlock from "@/app/components/contact/ContactActionsBlock";
+import { withBasePath } from "@/lib/base-path";
 
 export default function ApplicantDetail({
   a,
@@ -65,7 +66,7 @@ export default function ApplicantDetail({
 
       {a.stage === "shortlisted" && (a.contact_actions?.length ?? 0) === 0 && (
         <p className="vy-field-hint">
-          {t("hiring:board.noNumberShared", { name })} <a href={`/enquiries/${a.enquiry_id}`}>{t("hiring:board.openConversation")}</a>
+          {t("hiring:board.noNumberShared", { name })} <a href={withBasePath(`/enquiries/${a.enquiry_id}`)}>{t("hiring:board.openConversation")}</a>
         </p>
       )}
 
@@ -90,11 +91,11 @@ export default function ApplicantDetail({
             fallback={<p style={{ fontSize: 13 }}>{t("hiring:board.contactInThread")}</p>}
           />
           <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
-            <a className="vy-btn vy-btn-primary" href={`/enquiries/${a.enquiry_id}`} style={{ textDecoration: "none" }}>
+            <a className="vy-btn vy-btn-primary" href={withBasePath(`/enquiries/${a.enquiry_id}`)} style={{ textDecoration: "none" }}>
               {t("hiring:board.openConversation")}
             </a>
             {contractEligible && (
-              <a className="vy-btn vy-btn-secondary" href={`/contracts/new?enquiry=${a.enquiry_id}`} style={{ textDecoration: "none" }}>
+              <a className="vy-btn vy-btn-secondary" href={withBasePath(`/contracts/new?enquiry=${a.enquiry_id}`)} style={{ textDecoration: "none" }}>
                 {t("hiring:board.startContract")}
               </a>
             )}

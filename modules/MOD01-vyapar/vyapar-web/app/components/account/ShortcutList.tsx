@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { withBasePath } from "@/lib/base-path";
 
 export type Tint = "brand" | "secondary" | "amber" | "sky" | "green" | "indigo" | "plum" | "teal" | "danger" | "warning" | "verified";
 
@@ -51,7 +52,7 @@ function Row({ item }: { item: Shortcut }) {
   const dataBadge = item.badge ? "" : undefined;
   if (external) {
     return (
-      <a className="vy-acct-row" href={item.href} data-badge={dataBadge}>
+      <a className="vy-acct-row" href={withBasePath(item.href)} data-badge={dataBadge}>
         {body}
       </a>
     );

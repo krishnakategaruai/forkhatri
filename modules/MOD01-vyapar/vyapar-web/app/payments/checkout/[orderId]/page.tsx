@@ -21,6 +21,7 @@ import { formatPaise } from "@/lib/money";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface Order {
   id: string;
@@ -112,7 +113,7 @@ export default function SandboxCheckoutPage({ params, searchParams }: { params: 
             ) : (
               <div className="vy-dl-page" style={{ gap: "var(--space-2)" }}>
                 <p className="vy-dl-hint">{t("commercial:checkout.done", { state: t(`commercial:paymentState.${order.state}` as "paymentState.pending") })}</p>
-                <a className="vy-btn vy-btn-secondary" href={backHref} style={{ textDecoration: "none" }}>
+                <a className="vy-btn vy-btn-secondary" href={withBasePath(backHref)} style={{ textDecoration: "none" }}>
                   {backLabel} <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
                 </a>
               </div>

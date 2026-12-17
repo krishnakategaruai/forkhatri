@@ -24,6 +24,7 @@ import PageHeader from "@/app/components/account/PageHeader";
 import SwitchRow from "@/app/components/account/SwitchRow";
 import { formatDate } from "@/lib/format"; // [FE2] Indian date order
 import "@/app/styles/account-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface PrivacySettings {
   capability_visible: boolean;
@@ -121,7 +122,7 @@ export default function PrivacyPage() {
     try {
       await api.post("/v1/privacy/delete-account-data", { confirm: typed });
       setErased(true);
-      window.setTimeout(() => window.location.assign("/"), 2500);
+      window.setTimeout(() => window.location.assign(withBasePath("/")), 2500);
     } catch (e) {
       setNotice(e instanceof ApiError ? String(e.detail) : t("common:state.actionFailed"));
     } finally {

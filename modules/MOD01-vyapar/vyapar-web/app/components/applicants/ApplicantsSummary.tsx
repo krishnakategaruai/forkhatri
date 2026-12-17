@@ -7,6 +7,7 @@
 import { useTranslation } from "react-i18next";
 import { APPLICANT_STAGES } from "@/lib/sdk";
 import { useApplicantCounts } from "@/app/hooks/hiring";
+import { withBasePath } from "@/lib/base-path";
 
 export default function ApplicantsSummary({ opportunityId, type }: { opportunityId: string; type: string }) {
   const { t } = useTranslation("hiring");
@@ -33,7 +34,7 @@ export default function ApplicantsSummary({ opportunityId, type }: { opportunity
           ))}
         </div>
       ) : null}
-      <a className={`vy-btn ${c && c.new > 0 ? "vy-btn-primary" : "vy-btn-secondary"}`} href={`/opportunities/${opportunityId}/applicants`} style={{ textDecoration: "none", textAlign: "center" }}>
+      <a className={`vy-btn ${c && c.new > 0 ? "vy-btn-primary" : "vy-btn-secondary"}`} href={withBasePath(`/opportunities/${opportunityId}/applicants`)} style={{ textDecoration: "none", textAlign: "center" }}>
         {c && c.new > 0 ? t("board.reviewNew", { count: c.new }) : t(`board.open.${noun}`)}
       </a>
     </div>

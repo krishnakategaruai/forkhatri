@@ -24,6 +24,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
 import DisabledReason from "@/app/components/DisabledReason";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface Product {
   id: string;
@@ -124,7 +125,7 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
             title={t(`commercial:ineligible.${reason}` as "ineligible.notActive")}
             action={
               reason === "verifyFirst" ? (
-                <a className="vy-btn vy-btn-primary" style={{ textDecoration: "none" }} href={kind === "listing" ? `/listings/${id}` : "/listings/mine"}>
+                <a className="vy-btn vy-btn-primary" style={{ textDecoration: "none" }} href={withBasePath(kind === "listing" ? `/listings/${id}` : "/listings/mine")}>
                   {t("commercial:ineligible.getVerified")}
                 </a>
               ) : undefined

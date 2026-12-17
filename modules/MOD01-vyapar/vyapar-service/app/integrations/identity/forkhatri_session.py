@@ -62,7 +62,7 @@ class ForKhatriSessionProvider:
 
     async def resolve(self, request: Request) -> ResolvedIdentity | None:
         settings = get_settings()
-        cookie = request.cookies.get("fk_session")
+        cookie = request.cookies.get(get_settings().identity_session_cookie)
         if not cookie:
             return None
         lang = request_language(request)

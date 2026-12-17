@@ -25,6 +25,7 @@ import ProfileCard from "./ProfileCard";
 import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
 import HelpNowLink from "@/app/components/direct/HelpNowLink";
 import { useRoutes } from "@/app/host/HostProvider";
+import { withBasePath } from "@/lib/base-path";
 
 export type BizFilters = Filters & { category?: string | null; locality?: string | null; scope?: "near" | "all" };
 
@@ -291,7 +292,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
               </button>
             ))}
             {response.fallback && (
-              <a className="vy-btn vy-btn-ghost" href={response.fallback.post_link}>
+              <a className="vy-btn vy-btn-ghost" href={withBasePath(response.fallback.post_link)}>
                 {t("discover:businesses.postWhatYouNeed")}
               </a>
             )}

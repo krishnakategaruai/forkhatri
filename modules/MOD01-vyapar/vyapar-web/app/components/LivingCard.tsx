@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import SponsoredBadge from "@/app/components/SponsoredBadge";
 import { Morph } from "@/app/components/Screen";
+import { withBasePath } from "@/lib/base-path";
 
 interface LivingCardProps {
   href: string;
@@ -80,7 +81,7 @@ export default function LivingCard({
     e.preventDefault();
     e.stopPropagation();
     setMenuOpen(false);
-    const url = typeof window !== "undefined" ? `${window.location.origin}${href}` : href;
+    const url = typeof window !== "undefined" ? `${window.location.origin}${withBasePath(href)}` : href;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title, text: shareText, url });

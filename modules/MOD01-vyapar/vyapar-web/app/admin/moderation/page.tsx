@@ -21,6 +21,7 @@ import DealsEmpty from "@/app/components/deals/Empty";
 import DisabledReason from "@/app/components/DisabledReason";
 import { formatDate, formatDateTime } from "@/lib/format";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface Evidence {
   reason: string;
@@ -110,7 +111,7 @@ function CaseCard({ item, onDone }: { item: CaseItem; onDone: () => void }) {
       </div>
       <div className="vy-dl-actions">
         {path && (
-          <a className="vy-btn vy-btn-ghost vy-dl-btn-sm" href={`/${path}/${item.object_id}`}>
+          <a className="vy-btn vy-btn-ghost vy-dl-btn-sm" href={withBasePath(`/${path}/${item.object_id}`)}>
             {t("trustSafety:queue.openObject")} <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
           </a>
         )}

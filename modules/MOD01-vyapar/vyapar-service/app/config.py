@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # same key also authenticates the platform when it calls Vyapar's
     # /internal/v1 bridges (app/integrations/internal_auth.py).
     identity_service_name: str = "vyapar"
+    # The platform's session cookie name (production uses the __Host- prefix).
+    identity_session_cookie: str = "fk_session"
     identity_resolve_cache_seconds: int = 30
     identity_resolve_negative_cache_seconds: int = 5
 

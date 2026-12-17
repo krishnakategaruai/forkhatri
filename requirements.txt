@@ -1,0 +1,18 @@
+# Used only by the Vercel deployment (deploy/vercel/README.md): the union of what the five
+# APIs need. Each API keeps its own list for local work and Docker.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.5
+pydantic-settings==2.15.0
+SQLAlchemy[asyncio]==2.0.52
+asyncpg==0.31.0
+greenlet==3.5.5
+argon2-cffi==25.1.0
+httpx==0.28.1
+email-validator==2.3.0
+python-dotenv==1.2.1
+python-multipart==0.0.32
+tzdata==2025.2
+websockets==15.0.1
+cryptography==50.0.1
+anthropic==1.8.0

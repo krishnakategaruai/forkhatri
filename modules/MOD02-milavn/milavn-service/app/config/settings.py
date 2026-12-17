@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -140,7 +141,7 @@ class Settings(BaseSettings):
 
     @property
     def media_root(self) -> Path:
-        return _SERVICE_DIR / ".local-media"
+        return Path(os.environ.get("MILAVN_MEDIA_ROOT") or _SERVICE_DIR / ".local-media")
 
     @property
     def dev_identities_path(self) -> Path:

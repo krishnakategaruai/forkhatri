@@ -22,6 +22,7 @@ import DealsEmpty from "@/app/components/deals/Empty";
 import DisabledReason from "@/app/components/DisabledReason";
 import ComposerPreview, { PreviewCard } from "@/app/post/_components/ComposerPreview";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface ListingLite {
   id: string;
@@ -215,7 +216,7 @@ function ComposeInner() {
                       <div className="vy-dl-row-body">
                         <span>{error}</span>
                         {showPendingLink && (
-                          <a href="/activity" className="vy-dl-link" style={{ marginTop: 4 }}>{t("partnerships:compose.viewPending")}</a>
+                          <a href={withBasePath("/activity")} className="vy-dl-link" style={{ marginTop: 4 }}>{t("partnerships:compose.viewPending")}</a>
                         )}
                       </div>
                     </div>

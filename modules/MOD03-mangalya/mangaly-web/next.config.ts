@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   // its root, so the root is widened from the app to the repository.
   turbopack: {
     root: path.join(__dirname, "..", "..", ".."),
+    // The tsconfig `paths` entries for React point at its types, so the shared chat
+    // source type-checks. A production build must load the real runtime instead.
+    resolveAlias: {
+      "react/jsx-runtime": "next/dist/compiled/react/jsx-runtime",
+    },
   },
   basePath,
   assetPrefix: basePath,

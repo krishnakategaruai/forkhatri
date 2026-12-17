@@ -17,6 +17,7 @@
 # Traces to: FR11, FR22
 from __future__ import annotations
 
+import os
 import re
 import uuid
 from pathlib import Path
@@ -27,7 +28,7 @@ from pydantic import BaseModel
 from app.identity import AuthzContext
 from app.integrations.storage import get_storage
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent / "uploads"
+UPLOAD_DIR = Path(os.environ.get("VYAPAR_UPLOAD_DIR") or Path(__file__).resolve().parent.parent.parent / "uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 MAX_BYTES = 5 * 1024 * 1024  # [UX12's own 5 MB attachment limit, reused here]

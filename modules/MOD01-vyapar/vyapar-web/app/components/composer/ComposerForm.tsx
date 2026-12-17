@@ -49,6 +49,7 @@ import { FieldBlock, FieldGroup, fieldAnchor, MoneyInput, MoneyRange, OptionChip
 import { experienceLabel } from "./labels";
 import { rupeesToPaise } from "@/lib/money";
 import { ScamShieldNote, type ScamFinding } from "@/app/components/trust/ScamShield";
+import { withBasePath } from "@/lib/base-path";
 
 const SALARY_PRESETS: [number, number][] = [
   [10000, 15000],
@@ -782,7 +783,7 @@ export default function ComposerForm(props: ComposerFormProps) {
           />
         )}
         <span className="vy-field-hint">
-          {t("hiring:precall.explain")} <a href="/profile/contact">{t("hiring:precall.setHours")}</a>
+          {t("hiring:precall.explain")} <a href={withBasePath("/profile/contact")}>{t("hiring:precall.setHours")}</a>
         </span>
       </div>
     );

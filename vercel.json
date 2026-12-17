@@ -1,0 +1,214 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "dub1"
+  ],
+  "services": {
+    "entrance": {
+      "root": "platform/forkhatri-web",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_IDENTITY_API=/api/identity npm run build"
+    },
+    "mangaly-web": {
+      "root": "modules/MOD03-mangalya/mangaly-web",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/mangaly NEXT_PUBLIC_API_BASE=/api/mangaly NEXT_PUBLIC_IDENTITY_API=/api/identity NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL=$FK_PUBLIC_ORIGIN npm run build"
+    },
+    "milavn-web": {
+      "root": "modules/MOD02-milavn/milavn-web",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/milavn NEXT_PUBLIC_API_BASE=/api/milavn NEXT_PUBLIC_IDENTITY_API=/api/identity NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL=$FK_PUBLIC_ORIGIN npm run build",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "milavn-api",
+          "format": "url",
+          "env": "MILAVN_API_INTERNAL_URL"
+        }
+      ]
+    },
+    "vyapar-web": {
+      "root": "modules/MOD01-vyapar/vyapar-web",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/vyapar NEXT_PUBLIC_API_URL=/api/vyapar NEXT_PUBLIC_HOST_IDENTITY_API=/api/identity NEXT_PUBLIC_PLATFORM_URL=$FK_PUBLIC_ORIGIN NEXT_PUBLIC_VYAPAR_AUTH=cookie npm run build"
+    },
+    "counsel-web": {
+      "root": "modules/MOD04-counsel/counsel-web",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/counsel NEXT_PUBLIC_API_BASE=/api/counsel NEXT_PUBLIC_IDENTITY_API=/api/identity NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL=$FK_PUBLIC_ORIGIN npm run build"
+    },
+    "identity-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "deploy.vercel.identity:app"
+    },
+    "mangaly-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "deploy.vercel.mangaly:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "identity-api",
+          "format": "url",
+          "env": "PLATFORM_IDENTITY_URL"
+        },
+        {
+          "type": "service",
+          "service": "horoscope",
+          "format": "url",
+          "env": "HOROSCOPE_SERVICE_URL"
+        }
+      ]
+    },
+    "milavn-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "deploy.vercel.milavn:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "identity-api",
+          "format": "url",
+          "env": "PLATFORM_IDENTITY_URL"
+        }
+      ]
+    },
+    "vyapar-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "deploy.vercel.vyapar:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "identity-api",
+          "format": "url",
+          "env": "PLATFORM_IDENTITY_URL"
+        }
+      ]
+    },
+    "counsel-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "deploy.vercel.counsel:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "identity-api",
+          "format": "url",
+          "env": "PLATFORM_IDENTITY_URL"
+        }
+      ]
+    },
+    "horoscope": {
+      "root": "modules/MOD03-mangalya/horoscope-service",
+      "framework": "node",
+      "entrypoint": "src/vercel.ts"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/identity/(.*)",
+      "destination": {
+        "service": "identity-api"
+      }
+    },
+    {
+      "source": "/api/mangaly/(.*)",
+      "destination": {
+        "service": "mangaly-api"
+      }
+    },
+    {
+      "source": "/api/milavn/(.*)",
+      "destination": {
+        "service": "milavn-api"
+      }
+    },
+    {
+      "source": "/api/vyapar/(.*)",
+      "destination": {
+        "service": "vyapar-api"
+      }
+    },
+    {
+      "source": "/api/counsel/(.*)",
+      "destination": {
+        "service": "counsel-api"
+      }
+    },
+    {
+      "source": "/mangaly",
+      "destination": {
+        "service": "mangaly-web"
+      }
+    },
+    {
+      "source": "/mangaly/(.*)",
+      "destination": {
+        "service": "mangaly-web"
+      }
+    },
+    {
+      "source": "/milavn",
+      "destination": {
+        "service": "milavn-web"
+      }
+    },
+    {
+      "source": "/milavn/(.*)",
+      "destination": {
+        "service": "milavn-web"
+      }
+    },
+    {
+      "source": "/vyapar",
+      "destination": {
+        "service": "vyapar-web"
+      }
+    },
+    {
+      "source": "/vyapar/(.*)",
+      "destination": {
+        "service": "vyapar-web"
+      }
+    },
+    {
+      "source": "/counsel",
+      "destination": {
+        "service": "counsel-web"
+      }
+    },
+    {
+      "source": "/counsel/(.*)",
+      "destination": {
+        "service": "counsel-web"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "entrance"
+      }
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

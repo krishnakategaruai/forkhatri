@@ -18,6 +18,7 @@ import { formatRupees, rupeesToPaise } from "@/lib/money";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { FieldBlock, MoneyInput, MultiChips, OptionChips, Segmented } from "@/app/components/composer/fields";
 import DisabledReason from "@/app/components/DisabledReason";
+import { withBasePath } from "@/lib/base-path";
 
 const WHEN = ["today", "tomorrow", "this_week", "weekend"] as const;
 const QUESTIONS = ["photo", "address", "time", "materials", "budget"] as const;
@@ -131,7 +132,7 @@ export default function QuoteComposer({ opportunity, onSent }: { opportunity: Op
         <div className="vy-stack" style={{ gap: 6 }}>
           <p className="vy-error" role="alert">{error}</p>
           {existing && (
-            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={`/enquiries/${existing}`}>
+            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(`/enquiries/${existing}`)}>
               {t("hiring:apply.openConversation")}
             </a>
           )}

@@ -8,6 +8,7 @@
 import { useTranslation } from "react-i18next";
 import { Share2, Sparkles } from "lucide-react";
 import type { MyProfile } from "@/app/components/account/useMyProfile";
+import { withBasePath } from "@/lib/base-path";
 
 export default function StartOutcomeCard({ kind, me, live, blocked, skillLabel }: {
   kind: "work" | "visible";
@@ -20,7 +21,7 @@ export default function StartOutcomeCard({ kind, me, live, blocked, skillLabel }
   const place = me?.locality ?? "";
   const trades = (me?.skills ?? []).slice(0, 3).map(skillLabel).join(", ");
   const profileId = me?.business?.id ?? me?.work?.id ?? null;
-  const url = typeof window !== "undefined" && profileId ? `${window.location.origin}/listings/${profileId}` : "";
+  const url = typeof window !== "undefined" && profileId ? `${window.location.origin}${withBasePath(`/listings/${profileId}`)}` : "";
   const shareText = t("firstRun:outcome.shareText", { name: me?.business?.name ?? me?.name ?? "", trades, place, url });
 
   const line = live

@@ -21,6 +21,7 @@ import { useSdk } from "@/lib/sdk/react";
 import AcceptancePrompt, { acceptanceKind, type LegalKind } from "@/app/components/respond/AcceptancePrompt";
 import { useRoutes } from "@/app/host/HostProvider";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
+import { withBasePath } from "@/lib/base-path";
 
 interface MyListing {
   id: string;
@@ -101,7 +102,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
         <span className="vy-sent-mark" aria-hidden="true">✓</span>
         <strong style={{ color: "var(--text-primary)", fontSize: 17 }}>{t("hiring:apply.sentTitle")}</strong>
         <p style={{ fontSize: 14 }}>{t("hiring:apply.sentBody", { title: target.title })}</p>
-        <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={routes.enquiry(sentId)}>
+        <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(sentId))}>
           {t("hiring:apply.openConversation")}
         </a>
       </div>
@@ -149,7 +150,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
         ) : (
           <p style={{ fontSize: 14 }}>{t("hiring:apply.noProfile", { name: myName })}</p>
         )}
-        <a href={routes.myListings} style={{ fontSize: 13 }}>{t("hiring:apply.editProfile")}</a>
+        <a href={withBasePath(routes.myListings)} style={{ fontSize: 13 }}>{t("hiring:apply.editProfile")}</a>
       </div>
 
       <div className="vy-field">
@@ -182,7 +183,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
         <div className="vy-stack" style={{ gap: 6 }}>
           <p className="vy-error" role="alert">{error}</p>
           {existing && (
-            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={routes.enquiry(existing)}>
+            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(existing))}>
               {t("hiring:apply.openConversation")}
             </a>
           )}

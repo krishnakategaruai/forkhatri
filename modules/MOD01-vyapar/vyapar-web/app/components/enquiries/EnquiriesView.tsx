@@ -19,6 +19,7 @@ import { Reveal } from "@/app/components/Motion";
 import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
 import { useRoutes } from "@/app/host/HostProvider";
+import { withBasePath } from "@/lib/base-path";
 
 /** A post that has ended, as the quiet chip beside the request's own state. */
 export const ENDED_TARGET_STATES = ["closed", "expired", "removed"] as const;
@@ -204,7 +205,7 @@ export default function EnquiriesView({ role, onRoleChange, items, counts, state
               return (
                 <Reveal key={e.id} index={i}>
                   {/* Phone/tablet: navigate. */}
-                  <a className="vy-dl-row vy-pane-row-mobile" href={routes.enquiry(e.id)}>
+                  <a className="vy-dl-row vy-pane-row-mobile" href={withBasePath(routes.enquiry(e.id))}>
                     {body}
                   </a>
                   {/* Desktop console: select into the pane beside the list. */}

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+// Set only when every ForKhatri app shares one address (deploy/vercel/README.md);
+// unset in development, so `next dev` on :3011 behaves exactly as before.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || undefined;
+
 const nextConfig: NextConfig = {
+  basePath,
   // [FE2, coordinator] the dev "N" indicator floated over page content in
   // phone screenshots; the dev overlay for errors still works without it.
   devIndicators: false,

@@ -32,6 +32,7 @@ import DisabledReason from "@/app/components/DisabledReason";
 import { formatDate } from "@/lib/format";
 import { promotionTone } from "@/app/promotions/tone";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface Plan {
   id: string;
@@ -454,7 +455,7 @@ export default function WorkspacePage({ params }: { params: Promise<{ listingId:
               {ws.campaigns.length > 0 && (
                 <div className="vy-dl-list">
                   {ws.campaigns.map((c) => (
-                    <a key={c.id} className="vy-dl-row" href={`/campaigns/${c.id}`} style={{ boxShadow: "none" }}>
+                    <a key={c.id} className="vy-dl-row" href={withBasePath(`/campaigns/${c.id}`)} style={{ boxShadow: "none" }}>
                       <span className="vy-dl-row-body" style={{ gridColumn: "1 / span 2" }}>
                         <span className="vy-dl-row-title">{c.name}</span>
                         <span className="vy-dl-row-meta">

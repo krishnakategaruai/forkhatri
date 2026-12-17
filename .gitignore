@@ -72,3 +72,6 @@ deploy/secrets/*
 !deploy/secrets/*.example
 # Local Claude Code settings and per-machine files
 .claude/settings.local.json
+
+# Local link to the Vercel project
+.vercel/

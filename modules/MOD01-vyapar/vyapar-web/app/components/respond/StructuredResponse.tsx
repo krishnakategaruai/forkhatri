@@ -24,6 +24,7 @@ import { structuredFacts, type T as LabelT } from "@/app/components/composer/lab
 import ApplyConfirm from "./ApplyConfirm";
 import ProposalComposer from "./ProposalComposer";
 import QuoteComposer from "./QuoteComposer";
+import { withBasePath } from "@/lib/base-path";
 
 export function isStructuredKind(type: string): boolean {
   return type === "employment" || type === "freelance" || type === "local_service";
@@ -73,7 +74,7 @@ export default function StructuredResponse({ opportunity: opp }: { opportunity: 
   return (
     <Screen width="wide">
       <div className="vy-stack" style={{ gap: 6 }}>
-        <a href={routes.opportunity(opp.id)} style={{ fontSize: 14 }}>← {t("hiring:respond.backToPost")}</a>
+        <a href={withBasePath(routes.opportunity(opp.id))} style={{ fontSize: 14 }}>← {t("hiring:respond.backToPost")}</a>
         <h1>{title}</h1>
       </div>
       <div className="vy-compose">
@@ -89,7 +90,7 @@ export default function StructuredResponse({ opportunity: opp }: { opportunity: 
               <span className="vy-sent-mark" aria-hidden="true">✓</span>
               <strong style={{ color: "var(--text-primary)", fontSize: 17 }}>{opp.type === "freelance" ? t("hiring:respond.proposalSent") : t("hiring:respond.messageSent")}</strong>
               <p style={{ fontSize: 14 }}>{t("hiring:apply.sentBody", { title: opp.title })}</p>
-              <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={routes.enquiry(sentId)}>
+              <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(sentId))}>
                 {t("hiring:apply.openConversation")}
               </a>
             </div>

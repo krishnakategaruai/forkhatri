@@ -14,10 +14,11 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 from typing import Protocol
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent.parent / "uploads"
+UPLOAD_DIR = Path(os.environ.get("VYAPAR_UPLOAD_DIR") or Path(__file__).resolve().parent.parent.parent.parent / "uploads")
 
 
 class ObjectStorage(Protocol):

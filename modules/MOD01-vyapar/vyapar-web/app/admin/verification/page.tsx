@@ -20,6 +20,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
 import DisabledReason from "@/app/components/DisabledReason";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface QueueItem {
   id: string;
@@ -109,7 +110,7 @@ export default function VerificationQueuePage() {
           </span>
         </div>
         <div className="vy-dl-actions">
-          <a className="vy-btn vy-btn-ghost vy-dl-btn-sm" href={`/listings/${item.listing_id}`}>
+          <a className="vy-btn vy-btn-ghost vy-dl-btn-sm" href={withBasePath(`/listings/${item.listing_id}`)}>
             {t("verification:openProfile")} <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
           </a>
           {PUBLIC_LOOKUP_URL[item.document_type] && (

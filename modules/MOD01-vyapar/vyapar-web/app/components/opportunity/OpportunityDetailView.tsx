@@ -36,6 +36,7 @@ import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trust/CloseLoop";
 import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
+import { withBasePath } from "@/lib/base-path";
 
 /** [Design language 2026-09-29, glossary] A yearly "₹9–14 LPA" reads as
  *  "₹75,000–₹1,17,000 a month" with "₹9–14 lakh a year" under it — the same
@@ -159,7 +160,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
         {t(opp.type === "employment" ? "opportunities:actionLabel.applyOnSource" : "opportunities:detail.openOfficialWebsite")}
       </a>
     ) : (
-      <a className="vy-btn vy-btn-primary" href={routes.enquireOpportunity(id)} style={{ textDecoration: "none" }}>
+      <a className="vy-btn vy-btn-primary" href={withBasePath(routes.enquireOpportunity(id))} style={{ textDecoration: "none" }}>
         {t(`opportunities:actionLabel.${opp.type_action_label}` as "actionLabel.apply")}
       </a>
     );
@@ -281,7 +282,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                 </button>
               )}
               {opp.state === "active" && (
-                <a className="vy-btn vy-btn-secondary" href={routes.boost("opportunity", id)} style={{ textDecoration: "none" }}>
+                <a className="vy-btn vy-btn-secondary" href={withBasePath(routes.boost("opportunity", id))} style={{ textDecoration: "none" }}>
                   {t("commercial:action.boost")}
                 </a>
               )}
@@ -478,7 +479,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                   <span className="vy-badge vy-badge-verified">✓</span>{" "}
                   {t("opportunities:detail.verifiedBusiness", { name: opp.poster.verified_listing_name })}
                   <br />
-                  <a className="vy-tap-link" href={routes.listing(opp.poster.verified_listing_id)}>{t("opportunities:detail.viewBusiness")} →</a>
+                  <a className="vy-tap-link" href={withBasePath(routes.listing(opp.poster.verified_listing_id))}>{t("opportunities:detail.viewBusiness")} →</a>
                 </p>
               )}
               <p className="vy-muted" style={{ fontSize: 13 }}>

@@ -34,6 +34,7 @@ import { CouncilBadges } from "@/app/components/trust/Council";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import "@/app/styles/account-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 export const LISTING_STATE_KEY: Record<string, string> = {
   draft: "stateDraft",
@@ -208,7 +209,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
           {/* [FR16/FR22] Viewer-facing action, for anyone who isn't the owner. */}
           {!listing.is_owner && (
             <div className="vy-card vy-stack vy-card-actions">
-              <a className="vy-btn vy-btn-primary" href={routes.enquireListing(id)} style={{ textDecoration: "none" }}>
+              <a className="vy-btn vy-btn-primary" href={withBasePath(routes.enquireListing(id))} style={{ textDecoration: "none" }}>
                 {profession?.contact_label ?? (business ? t("listings:detail.enquireNow") : t("listings:detail.contactProfessional"))}
               </a>
               <button className="vy-btn vy-btn-secondary" disabled={busy} onClick={props.onToggleSave}>
@@ -219,7 +220,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
               </button>
               {/* [FR25] hidden entirely when the owner has opted out of partnership requests */}
               {listing.partnership_open && (
-                <a className="vy-btn vy-btn-ghost" href={routes.proposePartnership(id)} style={{ textDecoration: "none" }}>
+                <a className="vy-btn vy-btn-ghost" href={withBasePath(routes.proposePartnership(id))} style={{ textDecoration: "none" }}>
                   {t("partnerships:propose")}
                 </a>
               )}
@@ -234,12 +235,12 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
                 </button>
               )}
               {listing.state.startsWith("active") && !noPromotion && (
-                <a className="vy-btn vy-btn-secondary" href={routes.boost("listing", id)} style={{ textDecoration: "none" }}>
+                <a className="vy-btn vy-btn-secondary" href={withBasePath(routes.boost("listing", id))} style={{ textDecoration: "none" }}>
                   {t("commercial:action.boost")}
                 </a>
               )}
               {noPromotion && listing.profession && <NoPromotionNote profession={listing.profession} />}
-              <a className="vy-btn vy-btn-ghost" href={routes.workspace(id)} style={{ textDecoration: "none" }}>
+              <a className="vy-btn vy-btn-ghost" href={withBasePath(routes.workspace(id))} style={{ textDecoration: "none" }}>
                 {t("workspace:open")}
               </a>
               {listing.state !== "archived" && (

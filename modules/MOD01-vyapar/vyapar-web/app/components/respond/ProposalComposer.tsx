@@ -24,6 +24,7 @@ import { formatRupeeRange, formatRupees, rupeesToPaise, paiseToRupeeInput } from
 import FileUpload from "@/app/components/FileUpload";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { FieldBlock, MoneyInput, OptionChips, Segmented } from "@/app/components/composer/fields";
+import { withBasePath } from "@/lib/base-path";
 
 const TIMELINE_CHIPS = [7, 14, 30, 60, 90] as const;
 const MAX_MILESTONES = 5;
@@ -427,7 +428,7 @@ export default function ProposalComposer({ opportunity, onSent }: { opportunity:
         <div className="vy-stack" style={{ gap: 6 }}>
           <p className="vy-error" role="alert">{errors.form}</p>
           {existing && (
-            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={`/enquiries/${existing}`}>
+            <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(`/enquiries/${existing}`)}>
               {t("hiring:apply.openConversation")}
             </a>
           )}

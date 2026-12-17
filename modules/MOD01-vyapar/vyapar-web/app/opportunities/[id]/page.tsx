@@ -53,6 +53,7 @@ import ApplyConfirm from "@/app/components/respond/ApplyConfirm";
 import Sheet from "@/app/components/respond/Sheet";
 import { useMyResponse } from "@/app/hooks/hiring";
 import PrecallActions from "@/app/components/contact/PrecallActions";
+import { withBasePath } from "@/lib/base-path";
 
 export default function OpportunityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = useParamsPromise(params);
@@ -111,7 +112,7 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
         primaryActionSlot={
           myResponse.data ? (
             // Already responded: one calm row to the thread, never a second Apply.
-            <a className="vy-btn vy-btn-secondary" href={`/enquiries/${myResponse.data.id}`} style={{ textDecoration: "none", textAlign: "center" }}>
+            <a className="vy-btn vy-btn-secondary" href={withBasePath(`/enquiries/${myResponse.data.id}`)} style={{ textDecoration: "none", textAlign: "center" }}>
               {myResponse.data.stage === "declined"
                 ? t("hiring:apply.notSelected")
                 : myResponse.data.stage === "hired"

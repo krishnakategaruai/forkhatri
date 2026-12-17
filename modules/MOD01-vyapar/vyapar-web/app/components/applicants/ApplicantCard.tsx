@@ -13,6 +13,7 @@ import ApplicantContact from "./ApplicantContact";
 // AI reasons/risks about skills would repeat (or contradict) the one verdict line.
 const SKILL_CODES = ["capability_fit", "no_capability_overlap", "partial_capability_overlap"];
 import { formatDateIN, formatRupees } from "@/lib/money";
+import { withBasePath } from "@/lib/base-path";
 
 export interface ApplicantCardProps {
   a: Applicant;
@@ -172,11 +173,11 @@ export default function ApplicantCard(p: ApplicantCardProps) {
           )}
           {a.stage === "hired" && (
             <>
-              <a className="vy-btn vy-btn-primary" href={`/enquiries/${a.enquiry_id}`} style={{ textDecoration: "none" }}>
+              <a className="vy-btn vy-btn-primary" href={withBasePath(`/enquiries/${a.enquiry_id}`)} style={{ textDecoration: "none" }}>
                 {t("hiring:board.openConversation")}
               </a>
               {p.contractEligible && (
-                <a className="vy-btn vy-btn-secondary" href={`/contracts/new?enquiry=${a.enquiry_id}`} style={{ textDecoration: "none" }}>
+                <a className="vy-btn vy-btn-secondary" href={withBasePath(`/contracts/new?enquiry=${a.enquiry_id}`)} style={{ textDecoration: "none" }}>
                   {t("hiring:board.startContract")}
                 </a>
               )}

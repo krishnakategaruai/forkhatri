@@ -22,6 +22,7 @@ import DealsEmpty from "@/app/components/deals/Empty";
 import { formatDate } from "@/lib/format";
 import { promotionTone } from "@/app/promotions/tone";
 import "@/app/styles/deals-2026.css";
+import { withBasePath } from "@/lib/base-path";
 
 interface CampaignItem {
   promotion_id: string;
@@ -180,7 +181,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
                 </div>
                 <div className="vy-dl-list">
                   {campaign.items.map((item) => (
-                    <a key={item.promotion_id} className="vy-dl-row" href={`/${item.kind === "listing" ? "listings" : "opportunities"}/${item.target_id}`}>
+                    <a key={item.promotion_id} className="vy-dl-row" href={withBasePath(`/${item.kind === "listing" ? "listings" : "opportunities"}/${item.target_id}`)}>
                       <span className="vy-dl-row-body" style={{ gridColumn: "1 / span 2" }}>
                         <span className="vy-dl-row-title">{item.title ?? item.target_id}</span>
                         <span className="vy-dl-row-meta">
