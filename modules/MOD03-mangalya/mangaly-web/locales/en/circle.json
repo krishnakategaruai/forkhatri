@@ -43,7 +43,9 @@
     "createForThem": "Create their profile for them →",
     "moreRelatives": "More relatives",
     "switchJoin": "Joining someone else's circle instead?",
-    "switchOwn": "Adding family to your own circle instead?"
+    "switchOwn": "Adding family to your own circle instead?",
+    "inviteOnWhatsApp": "Invite them on WhatsApp →",
+    "whatsAppText": "Hello! I am using ForKhatri to look after a marriage search for our family. Please join ForKhatri so I can add you to our Home Circle: {{url}}"
   },
   "pendingInvitations": {
     "title": "Invitations for you",

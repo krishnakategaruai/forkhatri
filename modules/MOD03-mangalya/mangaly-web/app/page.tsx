@@ -35,7 +35,7 @@ import {
 } from "@/lib/homeCircle";
 import {
   getCompleteness,
-  getOwnProfile,
+  getOwnProfile, getOwnProfileStrict,
   type CompletenessReport,
   type Profile,
 } from "@/lib/profile";
@@ -199,15 +199,29 @@ export default function HomePage() {
         redirectToEntrance();
         return;
       }
-      const [profile, invitations] = await Promise.all([
-        getOwnProfile(),
-        listPendingInvitations().catch(() => [] as PendingInvitation[]),
-      ]);
+      let profile: Awaited<ReturnType<typeof getOwnProfileStrict>>;
+      let invitations: PendingInvitation[];
+      try {
+        [profile, invitations] = await Promise.all([
+          getOwnProfileStrict(),
+          listPendingInvitations().catch(() => [] as PendingInvitation[]),
+        ]);
+      } catch {
+        // The server missed a beat (waking up, busy): say so and offer a retry. Never read that as
+        // "no profile" and send the member to Discover or the profile wizard.
+        if (alive) reportOutage();
+        return;
+      }
       if (!alive) return;
       // Someone invited into a circle answers that first, even before they
       // have a profile or a circle of their own.
       // [Owner walkthrough, 2026-09-30] A marriage agent with no search of
       // their own belongs in the agent workspace, not in "create a profile".
+      if (!profile && !contexts && invitations.length === 0) {
+        // The list of circles did not load: a parent or relative must not be sent to the wizard.
+        reportOutage();
+        return;
+      }
       if (!profile && !contexts?.circles.length && invitations.length === 0) {
         const agent = await getMyAgentRecord().catch(() => null);
         if (!alive) return;

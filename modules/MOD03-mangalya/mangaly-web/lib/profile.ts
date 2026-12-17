@@ -183,6 +183,20 @@ export async function getOwnProfile(): Promise<Profile | null> {
   }
 }
 
+/** Like `getOwnProfile`, but a failed call throws instead of looking like "no profile": a screen that
+ * sends someone to "create a profile" must know the member really has none. */
+export async function getOwnProfileStrict(): Promise<Profile | null> {
+  const res = await apiFetch(`${API_BASE}/profile/me`, {
+    credentials: 'include',
+    cache: 'no-store',
+    headers: currentLanguageHeader(),
+  });
+  if (res.status === 404 || res.status === 204) return null;
+  if (!res.ok) throw new Error(`profile ${res.status}`);
+  const text = await res.text();
+  return text ? (JSON.parse(text) as Profile) : null;
+}
+
 export type Photo = { id: string; url: string; is_primary: boolean };
 export type PhotoOutcome = { ok: true } | { ok: false; message?: string };
 

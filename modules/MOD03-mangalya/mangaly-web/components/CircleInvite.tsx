@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FORKHATRI_ENTRANCE_URL } from "@/lib/platform";
 
 import { Avatar } from "@/components/Avatar";
 import {
@@ -38,6 +39,14 @@ type Props = {
   candidateName?: string;
   onSent: () => void;
 };
+
+/** A WhatsApp chat with the number, the invitation already typed. A bare 10-digit number is Indian. */
+function whatsAppInviteUrl(number: string, text: string): string {
+  let digits = number.replace(/\D/g, "");
+  if (!number.startsWith("+")) digits = digits.replace(/^0+/, "");
+  if (digits.length === 10) digits = `91${digits}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
 
 export default function CircleInvite({
   mode,
@@ -208,9 +217,16 @@ export default function CircleInvite({
                       {t("circle:invite.joinByNumber", { number: typedNumber })}{" "}
                     </>
                   )}
-                  <Link className="link" href="/profile/create?for=child">
-                    {t("circle:invite.createForThem")}
-                  </Link>
+                  {typedNumber && (
+                    <a
+                      className="link"
+                      href={whatsAppInviteUrl(typedNumber, t("circle:invite.whatsAppText", { url: FORKHATRI_ENTRANCE_URL }))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("circle:invite.inviteOnWhatsApp")}
+                    </a>
+                  )}
                 </>
               ) : null}
               {mode === "join"
