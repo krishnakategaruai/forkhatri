@@ -72,7 +72,7 @@ class MatchOutcome:
 async def _call(path: str, body: dict[str, Any]) -> dict[str, Any]:
     settings = get_settings()
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
             res = await client.post(
                 f"{settings.horoscope_service_url}{path}",
                 json=body,
