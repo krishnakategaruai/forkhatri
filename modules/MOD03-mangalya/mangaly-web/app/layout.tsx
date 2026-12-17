@@ -9,6 +9,7 @@ import {
   Noto_Serif_Kannada,
   Noto_Serif_Telugu,
 } from 'next/font/google';
+import { BASE_PATH } from '@/lib/platform';
 import './globals.css';
 import './sindoor.css';
 import './home.css';
@@ -118,6 +119,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${displayLatin.variable} ${displayDevanagari.variable} ${displayTelugu.variable} ${bodyDevanagari.variable} ${bodyTelugu.variable} ${displayKannada.variable} ${bodyKannada.variable} ${bodyFont.variable}`}
+      style={{ ['--brand-mark-url' as string]: `url('${BASE_PATH}/art/mangaly-mark.png')` }}
       suppressHydrationWarning
     >
       <body>

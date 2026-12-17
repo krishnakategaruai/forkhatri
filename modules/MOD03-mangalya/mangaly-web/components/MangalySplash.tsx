@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BASE_PATH } from "@/lib/platform";
 
 /* The first moment of Mangalya (DEC-V1-030).
  *
@@ -94,7 +95,7 @@ export default function MangalySplash() {
       <figure className="msplash__art">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/art/seeta-rama-kalyanam.webp"
+          src={`${BASE_PATH}/art/seeta-rama-kalyanam.webp`}
           alt={t("common:splash.art")}
           width={760}
           height={912}

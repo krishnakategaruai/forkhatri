@@ -6565,3 +6565,15 @@ html[data-i18n-pending] body {
 .check-line { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; line-height: 1.4; }
 .check-line input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
 .biodata__pick { justify-content: center; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Discover: the member's own cards-per-row choice (top-right picker) beats the screen-size default. */
+.dwall[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+.dwall[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dwall[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dwall[data-cols="4"] { gap: 10px 8px; }
+.layoutpick { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink-3) 12%, transparent); }
+.layoutpick__btn { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); cursor: pointer; }
+.layoutpick__btn svg { width: 20px; height: 20px; }
+.layoutpick__btn.is-on { background: var(--surface, #fff); color: var(--ink-1, currentColor); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+.layoutpick__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (max-width: 420px) { .layoutpick__btn { width: 28px; height: 28px; } }

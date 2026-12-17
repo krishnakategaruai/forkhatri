@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import AccountButton from "@/components/AccountButton";
 import ContextChip from "@/components/ContextChip";
 import DiscoverFiltersSheet from "@/components/DiscoverFilters";
+import LayoutPicker, { useWallColumns } from "@/components/LayoutPicker";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
 import MatchmakerEntry from "@/components/MatchmakerEntry";
 import Vignette from "@/components/Vignette";
@@ -114,6 +115,7 @@ export default function DiscoverPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<Record<string, string>>({});
+  const [wallCols, setWallCols] = useWallColumns();
   const [broken, setBroken] = useState<Set<string>>(new Set());
   const sentinel = useRef<HTMLDivElement | null>(null);
   const [shelves, setShelves] = useState<Shelf[] | null>(null);
@@ -429,7 +431,16 @@ export default function DiscoverPage() {
                 alt=""
                 loading="lazy"
                 decoding="async"
-                onError={() => setBroken((b) => new Set(b).add(id))}
+                onError={(e) => {
+                  // A photo can miss once while the server wakes up: try again once before the placeholder.
+                  const img = e.currentTarget;
+                  if (!img.dataset.retried) {
+                    img.dataset.retried = "1";
+                    window.setTimeout(() => { img.src = `${photo}${photo.includes("?") ? "&" : "?"}r=1`; }, 1200);
+                    return;
+                  }
+                  setBroken((b) => new Set(b).add(id));
+                }}
               />
             ) : (
               <span className="dtile__nophoto" aria-hidden="true">
@@ -550,6 +561,7 @@ export default function DiscoverPage() {
               onChoose={choose}
             />
           )}
+          <LayoutPicker value={wallCols} onChange={setWallCols} />
           <ForKhatriHubLink />
           <AccountButton />
         </div>
@@ -782,7 +794,7 @@ export default function DiscoverPage() {
                   })()}
                 </p>
               )}
-              <div className="dwall dwall--lens">
+              <div className="dwall dwall--lens" data-cols={wallCols}>
                 {wall
                   .filter((w) => lens === "everyone" || w.key === lens)
                   .map((w, i) =>
@@ -803,7 +815,7 @@ export default function DiscoverPage() {
             </div>
           )
         ) : !feed ? (
-          <div className="dwall" aria-busy="true">
+          <div className="dwall" data-cols={wallCols} aria-busy="true">
             {Array.from({ length: 10 }, (_, i) => (
               <div key={i} className="dtile dtile--skeleton" aria-hidden="true">
                 <div className="dtile__photo" />
@@ -876,7 +888,7 @@ export default function DiscoverPage() {
           </div>
         ) : (
           <>
-            <div className="dwall">
+            <div className="dwall" data-cols={wallCols}>
               {feed.results.map((r) => renderTile(r))}
             </div>
             <div ref={sentinel} className="dwall__end">

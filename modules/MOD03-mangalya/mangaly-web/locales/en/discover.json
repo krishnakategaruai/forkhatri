@@ -1,4 +1,9 @@
 {
+  "layout": {
+    "label": "Cards per row",
+    "auto": "Auto",
+    "n": "{{count}} per row"
+  },
   "title": "Discover",
   "blurb": "Ranked by evidence you can check, never a score.",
   "identityProtected": "Name and contact are shared only after you connect",

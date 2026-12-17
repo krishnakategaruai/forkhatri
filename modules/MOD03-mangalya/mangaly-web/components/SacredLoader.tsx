@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { BASE_PATH } from "@/lib/platform";
 
 /* Mangalya's loading state (owner, 2026-09-24: "Seeta Rama image to be used
  * as loading"). The same Seeta–Rama Kalyanam as the splash, small and
@@ -19,7 +20,7 @@ export default function SacredLoader({ inline = false }: { inline?: boolean }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="sloader__art"
-        src="/art/seeta-rama-kalyanam-sm.webp"
+        src={`${BASE_PATH}/art/seeta-rama-kalyanam-sm.webp`}
         alt=""
         width={420}
         height={504}

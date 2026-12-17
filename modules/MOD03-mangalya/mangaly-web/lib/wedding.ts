@@ -8,6 +8,7 @@
 import { getJson, postJson, query, type Outcome } from './api';
 import { openDirect, openFamilyConversation, sendMessage, threadHref } from './messages';
 import photoCredits from '@/public/art/wedding/credits.json';
+import { BASE_PATH } from "./platform";
 
 export type Stage = 'first_meeting' | 'families_agreed' | 'wedding_fixed';
 export const STAGES: Stage[] = ['first_meeting', 'families_agreed', 'wedding_fixed'];
@@ -99,7 +100,7 @@ export const PHOTO_CREDITS = photoCredits as Record<string, PhotoCredit[]>;
 /** The `index`-th photo of this kind of place, taking them in turn. */
 export function categoryPhoto(category: string, index = 0): string | null {
   const count = PHOTO_CREDITS[category]?.length ?? 0;
-  return count ? `/art/wedding/${category}-${index % count}.jpg` : null;
+  return count ? `${BASE_PATH}/art/wedding/${category}-${index % count}.jpg` : null;
 }
 
 /* ---- Sharing a place with family ----------------------------------------

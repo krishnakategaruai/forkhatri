@@ -435,7 +435,7 @@ body::after {
 .brand-mark {
   font-size: 0 !important;
   color: transparent !important;
-  background: url('/art/mangaly-mark.png') center / cover no-repeat !important;
+  background: var(--brand-mark-url, url('/art/mangaly-mark.png')) center / cover no-repeat !important;
   border-radius: 9px;
   box-shadow: var(--shadow-accent);
 }
