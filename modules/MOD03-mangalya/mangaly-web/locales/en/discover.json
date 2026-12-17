@@ -90,7 +90,10 @@
       "work": "Education & work"
     },
     "applyCount_one": "Show {{count}} match",
-    "applyCount_other": "Show {{count}} matches"
+    "applyCount_other": "Show {{count}} matches",
+    "profession": "Profession",
+    "professionAny": "Any profession",
+    "professionChosen": "{{count}} selected"
   },
   "verified": {
     "title": "Verified",

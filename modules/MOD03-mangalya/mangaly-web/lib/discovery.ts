@@ -329,3 +329,9 @@ export async function whyThisMatch(
     )) ?? []
   );
 }
+
+/** The professions that exist on the profiles this member can search, most common first. */
+export async function professionOptions(forCandidate?: string, lookingFor?: LookingFor | null): Promise<{ value: string; count: number }[]> {
+  const qs = query({ for_candidate: forCandidate, looking_for: forCandidate ? undefined : (lookingFor ?? undefined) });
+  return (await getJson<{ value: string; count: number }[]>(`/discovery/professions${qs}`)) ?? [];
+}

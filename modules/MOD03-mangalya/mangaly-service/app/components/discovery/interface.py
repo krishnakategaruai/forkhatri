@@ -1647,3 +1647,32 @@ async def _circle_first_names(
         if account and name:
             out.append((account, name.split(" ")[0]))
     return out
+
+
+async def profession_options(
+    session: AsyncSession,
+    *,
+    viewer_account_id: UUID,
+    for_candidate_account_id: UUID | None = None,
+    looking_for: str | None = None,
+    limit: int = 60,
+) -> list[tuple[str, int]]:
+    """The professions found on the profiles this member can search, most common first, so the
+    filter offers only what exists. Names a profession and how many people list it; no person."""
+    ranking = for_candidate_account_id or viewer_account_id
+    seeker = await get_snapshot(session, account_id=ranking) or {}
+    wanted = _GENDER_LOOKED_FOR.get(str(seeker.get("looking_for") or looking_for or ""))
+    if wanted is None:
+        return []
+    rows = (
+        await session.execute(
+            text(
+                "SELECT min(profession) AS name, count(*) AS n FROM mangaly_discovery.discovery_profile_index "
+                "WHERE searchable AND gender = :wanted AND NULLIF(btrim(profession), '') IS NOT NULL "
+                "AND profile_id <> ALL(CAST(:me AS uuid[])) "
+                "GROUP BY lower(btrim(profession)) ORDER BY n DESC, name LIMIT :limit"
+            ),
+            {"wanted": wanted, "me": [str(viewer_account_id), str(ranking)], "limit": limit},
+        )
+    ).all()
+    return [(str(r.name), int(r.n)) for r in rows]

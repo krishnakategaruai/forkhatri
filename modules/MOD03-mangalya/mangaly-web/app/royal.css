@@ -1002,3 +1002,35 @@ html :is(a, button, input, select, textarea, [tabindex], [role='tab']):focus-vis
 @keyframes home-top-strip {
   to { opacity: 1; }
 }
+
+/* Discover tiles fit the screen: a tile is never taller than the window, and its words scale with
+   the tile (so 1, 2 or 4 across all read well). */
+:root .dwall .dtile { container-type: inline-size; }
+@media (min-width: 640px) {
+  :root .dwall .dtile__photo { max-height: calc(100dvh - 170px); }
+}
+:root .dwall .dtile__title { font-size: clamp(0.95rem, 6.2cqw, 1.7rem); }
+:root .dwall .dtile__line { font-size: clamp(0.72rem, 3.7cqw, 1rem); }
+:root .dwall .dtile__quote { font-size: clamp(0.8rem, 4cqw, 1.05rem); }
+:root .dwall .dtile__why { font-size: clamp(0.62rem, 3cqw, 0.8rem); }
+.dtile__facts { display: none; font-size: clamp(0.7rem, 3.2cqw, 0.9rem); color: inherit; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 220px) { .dtile__facts { display: block; } }
+@container (max-width: 200px) {
+  .dtile__save { width: 28px; height: 28px; right: 6px; top: 6px; }
+  .dtile__save svg { width: 14px; height: 14px; }
+  .dtile__badge { width: 20px; height: 20px; left: 6px; top: 6px; }
+  .dtile__count, .dtile__state { font-size: 0.6rem; padding: 2px 6px; }
+}
+
+/* Profession filter: a closed list that opens to tick boxes (many options, so not a wall of chips). */
+.fmulti { border: 1px solid var(--line); border-radius: var(--radius-md, 12px); background: var(--surface); }
+.fmulti > summary { cursor: pointer; list-style: none; padding: 10px 14px; font-size: 0.9375rem; }
+.fmulti > summary::-webkit-details-marker { display: none; }
+.fmulti > summary::after { content: "▾"; float: right; color: var(--ink-3); }
+.fmulti[open] > summary::after { content: "▴"; }
+.fmulti__list { list-style: none; margin: 0; padding: 4px 6px 8px; max-height: 240px; overflow-y: auto; border-top: 1px solid var(--line); }
+.fmulti__list label { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 0.9375rem; }
+.fmulti__list label:hover { background: var(--surface-2); }
+.fmulti__list input { width: 18px; height: 18px; accent-color: var(--accent); }
+.fmulti__list label > span:first-of-type { flex: 1; min-width: 0; }
+.fmulti__n { color: var(--ink-3); font-size: 0.8125rem; }

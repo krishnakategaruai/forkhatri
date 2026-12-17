@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { search, type DiscoverFilters } from "@/lib/discovery";
+import { professionOptions, search, type DiscoverFilters } from "@/lib/discovery";
 import {
   INCOME_BANDS,
   MOTHER_TONGUES,
@@ -35,7 +35,8 @@ type ListKey =
   | "diet"
   | "motherTongue"
   | "subCommunity"
-  | "incomeBand";
+  | "incomeBand"
+  | "profession";
 
 export default function DiscoverFiltersSheet({
   initial,
@@ -46,6 +47,15 @@ export default function DiscoverFiltersSheet({
   const { t } = useTranslation(["discover", "profile"]);
   const [draft, setDraft] = useState<DiscoverFilters>(initial);
   const [count, setCount] = useState<number | null>(null);
+  const [professions, setProfessions] = useState<{ value: string; count: number }[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    void professionOptions(forCandidate).then((o) => alive && setProfessions(o)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [forCandidate]);
 
   // A live count for the apply button, lightly debounced.
   useEffect(() => {
@@ -334,6 +344,33 @@ export default function DiscoverFiltersSheet({
                 )}
               </div>
             </div>
+            {professions.length > 0 && (
+              <div className="fgroup__row">
+                <span className="fgroup__label">{t("discover:filters.profession")}</span>
+                <details className="fmulti">
+                  <summary>
+                    {draft.profession?.length
+                      ? t("discover:filters.professionChosen", { count: draft.profession.length })
+                      : t("discover:filters.professionAny")}
+                  </summary>
+                  <ul className="fmulti__list">
+                    {professions.map((p) => (
+                      <li key={p.value}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={!!draft.profession?.some((x) => x.toLowerCase() === p.value.toLowerCase())}
+                            onChange={() => toggle("profession", p.value)}
+                          />
+                          <span>{p.value}</span>
+                          <span className="fmulti__n">{p.count}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            )}
             <div className="fgroup__row">
               <span className="fgroup__label">
                 {t("profile:field.education_career.income_band")}

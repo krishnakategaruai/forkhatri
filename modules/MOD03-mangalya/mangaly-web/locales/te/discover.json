@@ -90,7 +90,10 @@
       "work": "చదువు & ఉద్యోగం"
     },
     "applyCount_one": "{{count}} సంబంధం చూపించు",
-    "applyCount_other": "{{count}} సంబంధాలు చూపించు"
+    "applyCount_other": "{{count}} సంబంధాలు చూపించు",
+    "profession": "వృత్తి",
+    "professionAny": "ఏ వృత్తి అయినా",
+    "professionChosen": "{{count}} ఎంచుకున్నారు"
   },
   "verified": {
     "title": "ధ్రువీకరించబడింది",

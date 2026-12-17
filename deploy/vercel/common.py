@@ -378,18 +378,41 @@ def limit_connections(maximum: int = 4) -> None:
     from sqlalchemy.pool import NullPool
 
     open_pool, open_engine = asyncpg.create_pool, sa.create_async_engine
+    # Supabase's shared ("transaction") pooler listens on 6543: many app copies share a few real
+    # database connections. The direct/session address (5432) keeps its one-to-one connections.
+    shared_pooler = os.environ.get("DB_PORT") == "6543"
 
     def create_pool(*args, **kw):  # noqa: ANN002, ANN003, ANN202
         kw["min_size"], kw["max_size"] = 0, min(kw.get("max_size", maximum), maximum)
+        if shared_pooler:
+            # The pooler hands a different database connection to each transaction, so nothing may
+            # be remembered on one: no cached statements, no session settings (the role carries them).
+            kw["statement_cache_size"] = 0
+            if isinstance(kw.get("server_settings"), dict):
+                kw["server_settings"] = {k: v for k, v in kw["server_settings"].items() if k != "search_path"} or None
         kw["max_inactive_connection_lifetime"] = 5
         return open_pool(*args, **kw)
 
     def create_async_engine(*args, **kw):  # noqa: ANN002, ANN003, ANN202
-        # No idle pool: a function instance that is waiting for its next request holds no connection,
-        # so many warm instances cannot fill the pooler (it allows about 15 per login).
-        for k in ("pool_size", "max_overflow", "pool_recycle", "pool_timeout", "pool_pre_ping"):
-            kw.pop(k, None)
-        kw["poolclass"] = NullPool
+        if shared_pooler:
+            # Idle connections to the shared pooler cost the database nothing, so keep two warm.
+            kw["pool_size"], kw["max_overflow"], kw["pool_recycle"] = 2, 2, 300
+        else:
+            # Direct address: no idle pool, so a waiting function instance holds no connection (the
+            # pooler allows about 15 per login and many warm instances would fill it).
+            for k in ("pool_size", "max_overflow", "pool_recycle", "pool_timeout", "pool_pre_ping"):
+                kw.pop(k, None)
+            kw["poolclass"] = NullPool
+        if shared_pooler:
+            import uuid
+
+            args_ = dict(kw.get("connect_args") or {})
+            args_.update(
+                statement_cache_size=0,
+                prepared_statement_cache_size=0,
+                prepared_statement_name_func=lambda: f"__asyncpg_{uuid.uuid4()}__",
+            )
+            kw["connect_args"] = args_
         return open_engine(*args, **kw)
 
     asyncpg.create_pool, sa.create_async_engine = create_pool, create_async_engine

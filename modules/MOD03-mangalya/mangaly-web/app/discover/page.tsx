@@ -419,6 +419,14 @@ export default function DiscoverPage() {
     const place = city;
     const work = r.profession ?? null;
     const photos = r.open_photo_urls?.length ?? 0;
+    /* A third line for roomy cards (hidden on small ones): studies, height, mother tongue. */
+    const facts = [
+      r.education_level
+        ? t(`profile:option.highest_education_level.${r.education_level}`, { defaultValue: "" })
+        : "",
+      r.height_cm ? `${r.height_cm} cm` : "",
+      r.mother_tongue ? t(`profile:option.mother_tongue.${r.mother_tongue}`, { defaultValue: "" }) : "",
+    ].filter(Boolean);
     const state = status[id];
     return (
       <article key={id} className={`dtile${featured ? " dtile--featured" : ""}`}>
@@ -482,6 +490,7 @@ export default function DiscoverPage() {
                   {work}
                 </span>
               )}
+              {facts.length > 0 && <span className="dtile__facts">{facts.join(" · ")}</span>}
               {featured && r.open_prompt?.a && (
                 <span className="dtile__quote">“{r.open_prompt.a}”</span>
               )}

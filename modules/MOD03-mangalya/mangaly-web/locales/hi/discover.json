@@ -90,7 +90,10 @@
       "work": "शिक्षा और काम"
     },
     "applyCount_one": "{{count}} रिश्ता दिखाएँ",
-    "applyCount_other": "{{count}} रिश्ते दिखाएँ"
+    "applyCount_other": "{{count}} रिश्ते दिखाएँ",
+    "profession": "व्यवसाय",
+    "professionAny": "कोई भी व्यवसाय",
+    "professionChosen": "{{count}} चुने गए"
   },
   "verified": {
     "title": "सत्यापित",

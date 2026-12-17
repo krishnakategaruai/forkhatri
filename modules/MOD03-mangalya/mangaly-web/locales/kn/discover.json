@@ -90,7 +90,10 @@
       "work": "ಶಿಕ್ಷಣ ಮತ್ತು ಕೆಲಸ"
     },
     "applyCount_one": "{{count}} ಹೊಂದಾಣಿಕೆ ತೋರಿಸಿ",
-    "applyCount_other": "{{count}} ಹೊಂದಾಣಿಕೆಗಳನ್ನು ತೋರಿಸಿ"
+    "applyCount_other": "{{count}} ಹೊಂದಾಣಿಕೆಗಳನ್ನು ತೋರಿಸಿ",
+    "profession": "ವೃತ್ತಿ",
+    "professionAny": "ಯಾವುದೇ ವೃತ್ತಿ",
+    "professionChosen": "{{count}} ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ"
   },
   "verified": {
     "title": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",

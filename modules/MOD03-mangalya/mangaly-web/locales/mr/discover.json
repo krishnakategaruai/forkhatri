@@ -90,7 +90,10 @@
       "work": "शिक्षण आणि काम"
     },
     "applyCount_one": "{{count}} स्थळ दाखवा",
-    "applyCount_other": "{{count}} स्थळे दाखवा"
+    "applyCount_other": "{{count}} स्थळे दाखवा",
+    "profession": "व्यवसाय",
+    "professionAny": "कोणताही व्यवसाय",
+    "professionChosen": "{{count}} निवडले"
   },
   "verified": {
     "title": "पडताळलेले",

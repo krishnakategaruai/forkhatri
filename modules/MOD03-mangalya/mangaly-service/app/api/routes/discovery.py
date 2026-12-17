@@ -75,6 +75,31 @@ class SearchPageResponse(BaseModel):
     looking_for: str | None = None
 
 
+class ProfessionOption(BaseModel):
+    value: str
+    count: int
+
+
+@router.get("/professions", response_model=list[ProfessionOption])
+async def professions(
+    session: DbSession,
+    account_id: AuthenticatedAccount,
+    for_candidate: UUID | None = None,
+    looking_for: Literal["bride", "groom"] | None = None,
+) -> list[ProfessionOption]:
+    """Professions that exist among the profiles this member can search, for the Discover filter."""
+    context_account_id = await authz.resolve_context_account(
+        session, acting_account_id=account_id, for_candidate=for_candidate
+    )
+    found = await discovery.profession_options(
+        session,
+        viewer_account_id=account_id,
+        for_candidate_account_id=context_account_id if context_account_id != account_id else None,
+        looking_for=looking_for,
+    )
+    return [ProfessionOption(value=v, count=n) for v, n in found]
+
+
 @router.get("/search", response_model=SearchPageResponse)
 async def search(
     session: DbSession,
