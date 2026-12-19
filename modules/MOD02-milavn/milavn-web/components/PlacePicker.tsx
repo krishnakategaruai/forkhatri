@@ -22,7 +22,7 @@ const MIN_CHARS = 2;
 const DEBOUNCE_MS = 450;
 
 /** Debounced live place search (shared by the picker sheet and the first-run screen, which searches in place). */
-export function usePlaceSearch(q: string, enabled = true): { hits: PickedPlace[]; busy: boolean; failed: boolean; needleOk: boolean } {
+export function usePlaceSearch(q: string, enabled = true, searchPath = '/profile/places'): { hits: PickedPlace[]; busy: boolean; failed: boolean; needleOk: boolean } {
   const { i18n } = useTranslation();
   const [hits, setHits] = useState<PickedPlace[]>([]);
   const [busy, setBusy] = useState(false);
@@ -35,21 +35,21 @@ export function usePlaceSearch(q: string, enabled = true): { hits: PickedPlace[]
     const mine = ++seq.current;
     setBusy(true);
     const timer = setTimeout(() => {
-      api<PickedPlace[]>(`/profile/places?q=${encodeURIComponent(needle)}`)
+      api<PickedPlace[]>(`${searchPath}?q=${encodeURIComponent(needle)}`)
         .then((r) => { if (mine === seq.current) { setHits(r); setFailed(false); } })
         .catch(() => { if (mine === seq.current) { setHits([]); setFailed(true); } })
         .finally(() => { if (mine === seq.current) setBusy(false); });
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [q, enabled, i18n.language]);
+  }, [q, enabled, i18n.language, searchPath]);
   return { hits, busy, failed, needleOk: q.trim().length >= MIN_CHARS };
 }
 
-export default function PlacePicker({ city, locality, state, onChange, label }: { city: string; locality: string; state?: string | null; onChange: (p: PickedPlace) => void; label?: string }) {
+export default function PlacePicker({ city, locality, state, onChange, label, searchPath }: { city: string; locality: string; state?: string | null; onChange: (p: PickedPlace) => void; label?: string; searchPath?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const { hits, busy, failed, needleOk } = usePlaceSearch(q, open);
+  const { hits, busy, failed, needleOk } = usePlaceSearch(q, open, searchPath);
 
   const choose = (p: PickedPlace) => { onChange(p); setOpen(false); setQ(''); };
   const context = [locality ? city : null, state].filter(Boolean).join(', ');

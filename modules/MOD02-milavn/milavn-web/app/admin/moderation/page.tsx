@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ListingReview from '@/components/ListingReview';
 import { Modal } from '@/components/Sheet';
 import { EmptyState, ErrorState, Toast } from '@/components/States';
 import { api, ApiError } from '@/lib/api';
@@ -18,6 +19,7 @@ type Case = { item_id: string; case_detail: { reporter: { display_name: string }
 
 export default function ModerationPage() {
   const { t } = useTranslation();
+  const [view, setView] = useState<'reports' | 'listings'>('reports');
   const [status, setStatus] = useState('open');
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState(false);
@@ -40,6 +42,12 @@ export default function ModerationPage() {
     <>
       <header className="topbar"><h1>{t('moderation.title')}</h1></header>
       <main className="screen">
+        {/* [060] Reports from members, and outside events waiting for a Samaj reviewer. */}
+        <div className="chips" role="tablist" aria-label={t('moderation.title')}>
+          <button className="chip" role="tab" aria-selected={view === 'reports'} aria-pressed={view === 'reports'} onClick={() => setView('reports')}>{t('listReview.reports')}</button>
+          <button className="chip" role="tab" aria-selected={view === 'listings'} aria-pressed={view === 'listings'} onClick={() => setView('listings')}>{t('listReview.tab')}</button>
+        </div>
+        {view === 'listings' ? <ListingReview /> : <>
         <div className="chips chips--scroll">{['open', 'in_review', 'actioned', 'dismissed'].map((s) => <button key={s} className="chip chip--sm" aria-pressed={status === s} onClick={() => setStatus(s)}>{t(`moderation.${s}`)}</button>)}</div>
         {error && <ErrorState onRetry={load} />}
         {items && items.length === 0 && <EmptyState message={t('moderation.empty')} />}
@@ -53,6 +61,7 @@ export default function ModerationPage() {
             <span className="muted">›</span>
           </button>
         ))}
+        </>}
       </main>
 
       <Modal open={open !== null} onClose={() => setOpen(null)} label="Case">

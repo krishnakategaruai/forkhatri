@@ -510,7 +510,8 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const ended = openedAt >= endMs;
   const live = now >= startMs && now < endMs;
   const tk = pay?.ticket ?? null;
-  const priceLabel = paidActivity ? formatInr(card.price_paise as number, lang) : t('evp.free');
+  // [060] An outside event's entry is the organiser's own note ("₹100 at the gate"); paying happens with them, not here.
+  const priceLabel = card.listed_by ? (card.price_note || t('evp.free')) : paidActivity ? formatInr(card.price_paise as number, lang) : t('evp.free');
   const hostFirst = organizer?.display_name.split(' ')[0] ?? card.host_name.split(' ')[0];
   const mode = detail?.attendance_mode ?? 'in_person';
   const view: 'recap' | 'host' | 'going' | 'deciding' = ended ? 'recap' : isOrganizer ? 'host' : confirmed ? 'going' : 'deciding';
@@ -633,7 +634,19 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const showBarPrice = view === 'deciding' && !!primary && !tk?.hold_active && tk?.status !== 'paid' && status !== 'waitlisted';
 
   /* ---------- blocks shared between the moments ---------- */
-  const hostLine = organizer && (
+  // [060] An outside event from "List your event": who listed it, its hours, entry and ticket page, instead of a member host.
+  const hostLine = card.listed_by ? (
+    <div className="evp-host evp-outside">
+      <span className="evp-outside__emo" aria-hidden="true">🎪</span>
+      <div className="grow stack" style={{ minWidth: 0, gap: 2 }}>
+        <b>{t('outside.listedBy', { name: card.listed_by })}</b>
+        <span className="caption">{t('outside.reviewed')}</span>
+        {card.daily_hours && <span className="caption">🕘 {card.daily_hours}</span>}
+        <span className="caption">🎟️ {card.price_note || t('listEvent.free')}</span>
+        {card.ticket_url && <a className="btn btn--secondary btn--sm" style={{ alignSelf: 'flex-start', marginTop: 6 }} href={card.ticket_url} target="_blank" rel="noopener noreferrer">{t('outside.tickets')} ↗</a>}
+      </div>
+    </div>
+  ) : organizer && (
     <div className="evp-host">
       <Link href={`/p/${organizer.member_id}`} aria-label={organizer.display_name}><Avatar src={organizer.avatar} name={organizer.display_name} size="lg" /></Link>
       <div className="grow" style={{ minWidth: 0 }}>

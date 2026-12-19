@@ -1486,7 +1486,10 @@
     "circleToday": "Something on today",
     "onMap": "On the map",
     "onMapHint": "Tap a photo to see the plan",
-    "openMap": "Open full map"
+    "openMap": "Open full map",
+    "thisWeek": "This week",
+    "nothingToday": "Nothing on today.",
+    "nothingTomorrow": "Nothing on tomorrow."
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",
@@ -1579,5 +1582,89 @@
     "remove": "Remove",
     "category": "Closest category",
     "yours": "Your interests"
+  },
+  "listEvent": {
+    "title": "List your event",
+    "lead": "Running an expo, festival or workshop? Tell us about it. The Samaj team checks every event before our members see it.",
+    "name": "Event name",
+    "namePh": "e.g. Hyderabad Kids Fair 2027",
+    "kind": "What kind of event",
+    "starts": "Starts",
+    "ends": "Ends (optional)",
+    "hours": "Daily hours (optional)",
+    "hoursPh": "e.g. 10 am – 8 pm every day",
+    "venue": "Venue",
+    "venuePh": "e.g. HITEX Exhibition Centre, Hall 3",
+    "area": "Area and city",
+    "address": "Full address (optional)",
+    "entry": "Entry",
+    "free": "Free entry",
+    "paid": "Paid",
+    "price": "Price",
+    "pricePh": "e.g. ₹100 at the gate",
+    "ticket": "Ticket or website link (optional)",
+    "about": "About the event",
+    "aboutPh": "What's on, who it's for, what to bring.",
+    "poster": "Poster or photo (optional)",
+    "you": "About you",
+    "youNote": "Only the Samaj team sees your phone and email, to check the event with you. Members see your name.",
+    "organiser": "Your name or organisation",
+    "phone": "Mobile number",
+    "email": "Email (optional)",
+    "phoneInvalid": "Enter a 10-digit Indian mobile number.",
+    "send": "Send for review",
+    "sending": "Sending…",
+    "reviewNote": "Events show to members of",
+    "sentTitle": "Sent for review",
+    "sentBody": "Thank you. The Samaj team will check it and may call you. Once approved, our members will see it.",
+    "another": "List another event",
+    "over": "This event has already ended."
+  },
+  "listReview": {
+    "reports": "Reports",
+    "tab": "Listed events",
+    "empty": "Nothing here.",
+    "ticketLink": "Ticket page",
+    "similar": "Already in Milavn around these dates:",
+    "feature": "Show in highlights at the top of Home",
+    "unfeature": "Remove from highlights",
+    "note": "Note to the organiser",
+    "notePh": "Needed to send back or reject",
+    "approve": "Approve",
+    "return": "Send back",
+    "reject": "Reject",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "returned": "Sent back",
+      "rejected": "Rejected"
+    },
+    "done": {
+      "approve": "Approved. Members can see it now.",
+      "return": "Sent back with your note.",
+      "reject": "Rejected."
+    }
+  },
+  "mainEvents": {
+    "dayOf": "Day {{n}} of {{total}}"
+  },
+  "outside": {
+    "listedBy": "Listed by {{name}}",
+    "reviewed": "An outside event, checked by the Samaj team",
+    "tickets": "Tickets and details"
+  },
+  "listInvite": {
+    "title": "Know an expo or event?",
+    "body": "Send the organiser this link. They list it, the Samaj checks it, and everyone here can see it.",
+    "message": "You can list your event for the Khatri community on ForKhatri Milavn: {{url}}",
+    "whatsapp": "Send on WhatsApp",
+    "share": "Share link",
+    "copied": "Link copied",
+    "open": "Open the form"
+  },
+  "expos": {
+    "title": "Expos to explore",
+    "lead": "Big fairs with many shops and stalls in one place, listed by their organisers and checked by the Samaj.",
+    "on": "Expo"
   }
 }

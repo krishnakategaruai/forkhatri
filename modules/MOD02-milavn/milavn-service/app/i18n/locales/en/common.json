@@ -245,5 +245,7 @@
   "profile.invalidInterests": "Some of those interests could not be saved. Please choose from the list, or add your own in up to 40 letters.",
   "digest.quietWider": "It's quiet around {locality}, so Home also shows what is close by and online.",
   "reason.nearbyCity": "In {city}, about {km} km from you",
-  "reason.online": "Online — join from anywhere"
+  "reason.online": "Online — join from anywhere",
+  "listing.invalid": "Please check these details: {fields}.",
+  "listing.tooMany": "Too many events sent from here today. Please try again tomorrow."
 }

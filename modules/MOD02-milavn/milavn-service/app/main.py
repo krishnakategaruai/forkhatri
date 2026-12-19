@@ -234,13 +234,14 @@ def _include_feature_routers(app: FastAPI) -> None:
         "tickets",
         "events",  # [054] agenda, speakers, stalls, tournament teams, online join, recording
         "circle_social",  # [053] albums, per-circle notification setting, co-hosting circles
+        "listings",  # [060] "List your event" (public), reviewer queue, main events
     ):
         try:
             module = __import__(f"app.api.routes.{name}", fromlist=["router"])
         except ImportError:
             continue
         app.include_router(module.router)
-        for extra in ("presence_router", "ws_router", "internal_router"):
+        for extra in ("presence_router", "ws_router", "internal_router", "public_router", "discovery_router"):
             if hasattr(module, extra):
                 app.include_router(getattr(module, extra))
 

@@ -73,6 +73,11 @@ export type Card = {
   price_paise?: number | null; // FR102: null = free
   audience_tags?: string[]; food_tags?: string[]; // FR110: who it's for, food and drink
   event_format?: string | null; // [054] workshop | webinar | tournament ... (labels: evt.format.*)
+  listed_by?: string | null; // [060] an outside event: who listed it
+  ticket_url?: string | null; // [060]
+  price_note?: string | null; // [060]
+  daily_hours?: string | null; // [060]
+  featured?: boolean; // [060] a main event of the day
 };
 
 export type Profile = {

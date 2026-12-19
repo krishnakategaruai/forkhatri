@@ -93,6 +93,11 @@ class Card:
     audience_tags: tuple[str, ...] = ()  # [FR110] family_friendly | elder_friendly | beginner_friendly
     food_tags: tuple[str, ...] = ()  # [FR110] veg | jain_options | non_veg | alcohol_free
     event_format: str | None = None  # [054] workshop | webinar | tournament ...
+    listed_by: str | None = None  # [060] an outside event: the organiser's name (host_name is the reviewer who approved it)
+    ticket_url: str | None = None  # [060] the organiser's own ticket page
+    price_note: str | None = None  # [060] e.g. "₹100 at the gate"
+    daily_hours: str | None = None  # [060] e.g. "10 am – 8 pm every day"
+    featured: bool = False  # [060] a main event of the day
     score: float = field(default=0.0, repr=False)
 
 
@@ -344,6 +349,9 @@ async def build_cards(
     trust_map = await trust.trust_for_many(session, subject_type="occurrence", subject_ids=ids)
     hosts = await identity.display_names_for(list({o.creator_member_id for o in occurrences}))
     statuses = await activity.viewer_statuses(session, ids, viewer.member_id) if viewer else {}
+    from app.components.activity import listing as listings
+
+    outside = await listings.public_info(session, ids)
     returning: dict[UUID, int] = {}
     track_record: dict[UUID, int] = {}  # activities each host has already held (0 = new host)
     hidden_occ: set[UUID] = set()
@@ -438,6 +446,11 @@ async def build_cards(
                 audience_tags=tuple(occ.audience_tags),
                 food_tags=tuple(occ.food_tags),
                 event_format=occ.event_format,
+                listed_by=outside[occ.id].organiser_name if occ.id in outside else None,
+                ticket_url=outside[occ.id].ticket_url if occ.id in outside else None,
+                price_note=outside[occ.id].price_note if occ.id in outside else None,
+                daily_hours=outside[occ.id].daily_hours if occ.id in outside else None,
+                featured=outside[occ.id].featured if occ.id in outside else False,
                 score=score,
             )
         )

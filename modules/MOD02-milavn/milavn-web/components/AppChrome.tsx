@@ -19,7 +19,7 @@ import { safeNext } from '@/lib/first-run';
 import { goToEntrance } from '@/lib/platform';
 import { followSystemTheme } from '@/lib/theme';
 
-const CHROMELESS_PREFIXES = ['/welcome', '/onboarding', '/a/', '/create', '/organizer/', '/admin', '/chats/', '/pay/'];
+const CHROMELESS_PREFIXES = ['/welcome', '/onboarding', '/a/', '/list-event', '/create', '/organizer/', '/admin', '/chats/', '/pay/'];
 // On a wide screen the rail stays for everything except the launch/onboarding flow, so a person never loses their way.
 const RAILLESS_PREFIXES = ['/welcome', '/onboarding'];
 
@@ -34,7 +34,8 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
   const { ready, identity, profile, unavailable, reload } = useIdentity();
   const { t } = useTranslation();
 
-  const isPublic = pathname.startsWith('/a/');
+  // [060] "List your event" is open to outside organisers who have no account.
+  const isPublic = pathname.startsWith('/a/') || pathname === '/list-event';
   const chromeless = CHROMELESS_PREFIXES.some((p) => pathname.startsWith(p));
   const railless = RAILLESS_PREFIXES.some((p) => pathname.startsWith(p)) || (!identity && isPublic);
 

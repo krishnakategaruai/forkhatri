@@ -44,6 +44,11 @@ class CardOut(BaseModel):
     audience_tags: list[str] = []  # [FR110]
     food_tags: list[str] = []  # [FR110]
     event_format: str | None = None  # [054]
+    listed_by: str | None = None  # [060]
+    ticket_url: str | None = None  # [060]
+    price_note: str | None = None  # [060]
+    daily_hours: str | None = None  # [060]
+    featured: bool = False  # [060]
 
     @classmethod
     def from_card(cls, c: Card) -> CardOut:
@@ -82,4 +87,9 @@ class CardOut(BaseModel):
             audience_tags=list(c.audience_tags),
             food_tags=list(c.food_tags),
             event_format=c.event_format,
+            listed_by=c.listed_by,
+            ticket_url=c.ticket_url,
+            price_note=c.price_note,
+            daily_hours=c.daily_hours,
+            featured=c.featured,
         )

@@ -23,7 +23,9 @@ import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 import HomeCircles from '@/components/HomeCircles';
 import HomeRail from '@/components/HomeRail';
 import JoinBurst from '@/components/JoinBurst';
+import ListYourEvent from '@/components/ListYourEvent';
 import NearCircles from '@/components/NearCircles';
+import ExposToExplore from '@/components/ExposToExplore';
 import MapView from '@/components/MapView';
 import PlanRail from '@/components/PlanRail';
 import SlideTabs from '@/components/SlideTabs';
@@ -31,11 +33,11 @@ import { CardSkeleton, ErrorState } from '@/components/States';
 import { api, ApiError, type AroundYou, type Card, type Circle, type Profile } from '@/lib/api';
 import { useIdentity } from '@/lib/identity';
 
-type Filter = 'all' | 'today' | 'weekend' | 'circles';
-const FILTERS: Filter[] = ['all', 'today', 'weekend', 'circles'];
+// [owner 2026-12-19] Today is chosen when Home opens, then Tomorrow, This week, All.
+type Filter = 'today' | 'tomorrow' | 'week' | 'all';
+const FILTERS: Filter[] = ['today', 'tomorrow', 'week', 'all'];
 const DAY_MS = 86_400_000;
 const istDay = (v: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(v));
-const istWeekday = (v: string | number) => new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date(v));
 // No end time given: an event counts as on for two hours, the same rule as the LIVE label.
 const endOf = (c: Card) => (c.time_end ? Date.parse(c.time_end) : Date.parse(c.time_start) + 2 * 3600 * 1000);
 
@@ -47,7 +49,7 @@ export default function HomePage() {
   const firstName = (identity?.display_name ?? '').split(' ')[0];
   const [data, setData] = useState<AroundYou | null>(null);
   const [mine, setMine] = useState<Card[] | null>(null); // what I'm going to or hosting (FR026)
-  const [filter, setFilterRaw] = useState<Filter>('all');
+  const [filter, setFilterRaw] = useState<Filter>('today');
   const [dir, setDir] = useState<'next' | 'prev'>('next');
   const router = useRouter();
   const [error, setError] = useState(false);
@@ -153,14 +155,18 @@ export default function HomePage() {
     return { hero: top, heroIsPlan: !!plan, all: [...byId.values()].sort((a, b) => Date.parse(a.time_start) - Date.parse(b.time_start)) };
   }, [data, mine, nowMs, memberKey]);
   // The photo row at the top: the hero, then up to three more coming events that have a photo.
+  // [060] Highlights the Samaj reviewers picked come right after the member's own plan.
+  const [highlights, setHighlights] = useState<Card[]>([]);
+  useEffect(() => { if (signedIn) api<Card[]>('/discovery/main-events').then(setHighlights).catch(() => setHighlights([])); }, [signedIn]);
   const slides = useMemo(() => {
     if (!hero) return [];
-    const more = [...all, ...(data?.nearby ?? [])].filter((c) => c.cover_image_url && c.status !== 'cancelled' && c.id !== hero.id).slice(0, 3);
-    return [hero, ...more];
-  }, [hero, all, data]);
+    const picked = highlights.filter((c) => c.id !== hero.id).slice(0, 3);
+    const seen = new Set([hero.id, ...picked.map((c) => c.id)]);
+    const more = [...all, ...(data?.nearby ?? [])].filter((c) => c.cover_image_url && c.status !== 'cancelled' && !seen.has(c.id)).slice(0, Math.max(0, 3 - picked.length));
+    return [hero, ...picked, ...more];
+  }, [hero, all, data, highlights]);
   const heroLabel = !hero ? '' : !heroIsPlan ? hero.why_reason : hero.host_member_id === memberKey ? t('evp.youreHosting') : hero.viewer_status === 'going' ? t('detail.youreGoing') : t(`card.youAre.${hero.viewer_status}`);
 
-  const circleIds = new Set((data?.circles ?? []).map((c) => c.id));
   // What each of the member's circles has coming up, from the plans already on Home.
   const circleComing: Record<string, number> = {};
   const circleToday = new Set<string>();
@@ -173,8 +179,8 @@ export default function HomePage() {
     : (data?.circles ?? []).map((c) => ({ ...c, type_label: '', description: null, created_by_member_id: '', created_at: '', viewer_role: 'member', is_open: true }));
   const shown = all.filter((c) => {
     if (filter === 'today') return Date.parse(c.time_start) <= nowMs || istDay(c.time_start) === istDay(nowMs);
-    if (filter === 'weekend') return ['Sat', 'Sun'].includes(istWeekday(c.time_start)) && Date.parse(c.time_start) < nowMs + 7 * DAY_MS;
-    if (filter === 'circles') return !!c.circle_id && circleIds.has(c.circle_id);
+    if (filter === 'tomorrow') return istDay(c.time_start) === istDay(nowMs + DAY_MS);
+    if (filter === 'week') return Date.parse(c.time_start) < nowMs + 7 * DAY_MS;
     return true;
   });
   const taken = new Set([hero?.id, ...all.map((c) => c.id)]);
@@ -182,12 +188,16 @@ export default function HomePage() {
   const nearby = wider(data?.nearby);
   const online = wider(data?.online);
   const loaded = !!data && !!mine;
-  const filters = FILTERS.filter((f) => f !== 'circles' || circleIds.size > 0);
+  const filters = FILTERS;
   const setFilter = (f: Filter) => {
     if (f === filter) return;
     setDir(filters.indexOf(f) > filters.indexOf(filter) ? 'next' : 'prev');
     setFilterRaw(f);
   };
+  // An empty Today points to the next choice that has something (Tomorrow, then This week, then All).
+  const countFor = (f: Filter) => all.filter((c) => (f === 'today' ? Date.parse(c.time_start) <= nowMs || istDay(c.time_start) === istDay(nowMs)
+    : f === 'tomorrow' ? istDay(c.time_start) === istDay(nowMs + DAY_MS) : f === 'week' ? Date.parse(c.time_start) < nowMs + 7 * DAY_MS : true)).length;
+  const nextFilled = filters.slice(filters.indexOf(filter) + 1).map((f) => ({ f, n: countFor(f) })).find((x) => x.n > 0) ?? null;
   const stepFilter = (step: 1 | -1) => {
     const next = filters[filters.indexOf(filter) + step];
     if (next) setFilter(next);
@@ -215,7 +225,7 @@ export default function HomePage() {
   const joinAction = (c: Card) => canQuickJoin(c) ? (
     <JoinBurst label={t('circles.join')} doneLabel={t(`card.youAre.${joined[c.id] ?? 'going'}`)} done={!!joined[c.id]} onJoin={() => quickJoin(c)} />
   ) : undefined;
-  const filterLabel: Record<Filter, string> = { all: t('circles.all'), today: t('home.today'), weekend: t('home.weekend'), circles: t('home.yourCircles') };
+  const filterLabel: Record<Filter, string> = { today: t('home.today'), tomorrow: t('home.tomorrow'), week: t('homeMore.thisWeek'), all: t('circles.all') };
 
   const startOne = data && (data.quiet || !hero) && (
     <section className="stack fade-in" style={{ gap: 10 }}>
@@ -267,10 +277,18 @@ export default function HomePage() {
           )}
           {loaded && all.length > 0 && (
             <div key={filter} className={`hm-list hm-list--${dir}`}>
-              {shown.length === 0 && <p className="caption" role="status" style={{ margin: 0 }}>{t('homeMore.filterEmpty')}</p>}
+              {shown.length === 0 && (
+                <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                  <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : t('homeMore.filterEmpty')}</p>
+                  {nextFilled && <button type="button" className="link" onClick={() => setFilter(nextFilled.f)}>{filterLabel[nextFilled.f]} ({nextFilled.n}) ›</button>}
+                </div>
+              )}
               {shown.length > 0 && <PlanRail cards={shown} action={joinAction} onEdge={stepFilter} />}
             </div>
           )}
+
+          {/* [owner 2026-12-19] Expos: big fairs with many stalls, listed by organisers and checked by the Samaj. */}
+          {loaded && <ExposToExplore />}
 
           {/* [Q5] A quiet Home widens, and says plainly where each thing is. */}
           {loaded && nearby.length > 0 && (
@@ -324,6 +342,8 @@ export default function HomePage() {
           )}
           {data && nearGroups && nearGroups.length > 0 && <NearCircles circles={nearGroups} title={t('homeMore.groupsNear')} seeAll={t('home.seeAll')} />}
           {hero && startOne}
+          {/* [060] Members pass the "List your event" link to outside organisers (expos, festivals, workshops). */}
+          {data && <ListYourEvent />}
         </div>
       </main>
       <Link href="/create" className={`fab fab--extended${compactFab || all.length > 0 ? ' fab--compact' : ''}`} aria-label={t('home.makeSomething')}>

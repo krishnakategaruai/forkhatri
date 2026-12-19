@@ -30,6 +30,7 @@ class RateLimitScope(StrEnum):
     MESSAGE_POST = "message_post"  # thread / board (beyond-MVP)
     PHOTO_UPLOAD = "photo_upload"  # moments (beyond-MVP)
     ACCOUNT_DATA_DELETE = "account_data_delete"  # 056: delete my data in Milavn, 3 an hour
+    LISTING_SUBMIT = "listing_submit"  # 060: "List your event" from one device address, 10 a day
 
 
 @dataclass(frozen=True, slots=True)
