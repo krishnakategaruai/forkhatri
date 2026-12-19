@@ -17,6 +17,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, X } from "lucide-react";
 import { usePopoverDismiss } from "@/lib/usePopoverDismiss";
+import { useSwipeDown } from "@/app/hooks/useSwipeDown";
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
@@ -60,6 +61,8 @@ export default function FilterDropdown({
   const [open, setOpen] = useState(false);
   const narrow = useNarrow();
   const panel = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  useSwipeDown(panel, head, () => setOpen(false), open && narrow);
   const anchor = usePopoverDismiss<HTMLDivElement>(open, () => setOpen(false), panel);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
@@ -149,7 +152,7 @@ export default function FilterDropdown({
             <>
               <div className="vy-fdd-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
               <div ref={panel} className="vy-fdd-sheet" role="dialog" aria-modal="true" aria-label={label}>
-                <div className="vy-fdd-head">
+                <div ref={head} className="vy-fdd-head">
                   <strong>{label}</strong>
                   <button type="button" className="vy-iconbtn" aria-label={t("fbar.close")} onClick={() => setOpen(false)}>
                     <X size={20} strokeWidth={2} aria-hidden="true" />

@@ -54,6 +54,8 @@ import Sheet from "@/app/components/respond/Sheet";
 import { useMyResponse } from "@/app/hooks/hiring";
 import PrecallActions from "@/app/components/contact/PrecallActions";
 import { withBasePath } from "@/lib/base-path";
+import { useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 
 export default function OpportunityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = useParamsPromise(params);
@@ -63,6 +65,8 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
   // [FE1] A job's Apply is one tap: the confirmation opens here, in place.
   const [applyOpen, setApplyOpen] = useState(false);
   const myResponse = useMyResponse(id, !!opp && !opp.is_poster);
+  const justPosted = useSearchParams().get("posted") === "1";
+  const reduce = useReducedMotion();
 
   if (error)
     return (
@@ -86,6 +90,27 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
 
   return (
     <Screen width="wide">
+      {/* Right after publishing: one calm "it's live" moment, the tick drawn
+          once, so the poster knows the post went out (not a modal). */}
+      {justPosted && opp.is_poster && (
+        <motion.div
+          className="vy-sent vy-sent-live"
+          role="status"
+          initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.26, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <span className="vy-sent-mark vy-sent-mark-draw" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <div>
+            <strong>{t("opportunities:detail.postedLive")}</strong>
+            <p>{t("opportunities:detail.postedLiveBody")}</p>
+          </div>
+        </motion.div>
+      )}
       <OpportunityDetailView
         opportunity={opp}
         similar={similar}

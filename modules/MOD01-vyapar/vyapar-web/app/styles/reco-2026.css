@@ -54,9 +54,15 @@
   color: var(--text-secondary);
 }
 
-.vy-reco-menu-item:hover,
 .vy-reco-menu-item:focus-visible {
   background: var(--selected-bg);
+}
+
+@media (hover: hover) {
+
+.vy-reco-menu-item:hover {
+  background: var(--selected-bg);
+}
 }
 
 .vy-reco-menu-item:focus-visible {
@@ -106,9 +112,12 @@
     transform var(--dur-press) var(--ease-spring);
 }
 
+@media (hover: hover) {
+
 .vy-reco-reason:hover {
   background: var(--selected-bg);
   border-color: var(--border-default);
+}
 }
 
 .vy-reco-reason:active {
@@ -168,9 +177,12 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .vy-reco-toast-close:hover {
   background: var(--selected-bg);
   color: var(--text-primary);
+}
 }
 
 @keyframes vy-reco-toast-in {
@@ -286,10 +298,13 @@
   transition: background var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
 }
 
+@media (hover: hover) {
+
 .vy-learned-remove:hover {
   background: var(--danger-soft);
   color: var(--danger-text);
   border-color: transparent;
+}
 }
 
 .vy-learned-remove:focus-visible {

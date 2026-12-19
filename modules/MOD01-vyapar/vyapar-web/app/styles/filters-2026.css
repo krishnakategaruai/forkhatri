@@ -727,8 +727,11 @@ a.vy-topbar-host {
   white-space: nowrap;
 }
 
+@media (hover: hover) {
+
 a.vy-topbar-host:hover {
   color: var(--text-primary);
+}
 }
 
 a.vy-topbar-host:focus-visible {

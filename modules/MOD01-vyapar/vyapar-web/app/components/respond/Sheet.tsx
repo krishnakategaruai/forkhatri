@@ -6,6 +6,7 @@
 // open and returns to the opener on close.
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useSwipeDown } from "@/app/hooks/useSwipeDown";
 
 export default function Sheet({
   title,
@@ -20,6 +21,9 @@ export default function Sheet({
 }) {
   const { t } = useTranslation("common");
   const ref = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  // Phones: pull the sheet down by its header to close it.
+  useSwipeDown(ref, head, onClose, typeof window !== "undefined" && window.matchMedia("(max-width: 599px)").matches);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -40,7 +44,7 @@ export default function Sheet({
   return (
     <div className="vy-hsheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className={`vy-hsheet${wide ? " vy-hsheet-wide" : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
-        <div className="vy-hsheet-head">
+        <div ref={head} className="vy-hsheet-head">
           <h2 className="vy-card-title" style={{ fontSize: 20 }}>{title}</h2>
           <button type="button" className="vy-hsheet-close" onClick={onClose} aria-label={t("action.close")}>
             ×

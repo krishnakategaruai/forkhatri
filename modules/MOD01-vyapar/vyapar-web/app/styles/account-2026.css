@@ -60,8 +60,11 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .vy-acct-back:hover {
   color: var(--text-primary);
+}
 }
 
 /* ---- Identity header --------------------------------------------------- */

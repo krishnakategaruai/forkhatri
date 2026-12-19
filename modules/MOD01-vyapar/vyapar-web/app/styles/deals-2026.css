@@ -1485,11 +1485,17 @@
     transition-property: background-color, border-color, color, opacity, box-shadow !important;
   }
 
-  .vy-dl-row:hover,
   .vy-dl-row:active,
   .vy-dl-price:active,
   .vy-dl-choice:active {
     transform: none !important;
+  }
+
+  @media (hover: hover) {
+
+  .vy-dl-row:hover {
+    transform: none !important;
+  }
   }
 
   .vy-dl-price-check {

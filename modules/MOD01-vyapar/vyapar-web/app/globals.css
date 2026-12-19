@@ -2353,9 +2353,12 @@ body:has(.vy-actionbar-in) .vy-hub-float {
   text-decoration: none;
 }
 
+@media (hover: hover) {
+
 .vy-ctx-card dd a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
 }
 
 .vy-ctx-heading {
@@ -2735,10 +2738,17 @@ body:has(.vy-actionbar-in) .vy-hub-float {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-.vy-hub-tile:hover,
 .vy-hub-tile:focus-visible {
   border-color: var(--border-default);
   background: var(--surface-overlay);
+}
+
+@media (hover: hover) {
+
+.vy-hub-tile:hover {
+  border-color: var(--border-default);
+  background: var(--surface-overlay);
+}
 }
 
 .vy-hub-tile-mark {
@@ -2818,10 +2828,17 @@ a:not([class]) {
   font-weight: 600;
 }
 
-a:not([class]):hover,
 a:not([class]):focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+
+a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 }
 
 /* Section spacing carries structure now that borders do less of it. */

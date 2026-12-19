@@ -1262,11 +1262,17 @@ summary:focus-visible {
   .vy-iconbtn:active,
   .vy-hub-item:active,
   .vy-rail-post:active,
-  a.vy-card:hover,
   a.vy-card:active,
-  .vy-card-interactive:hover,
   .vy-card-interactive:active {
     transform: none !important;
+  }
+
+  @media (hover: hover) {
+
+  a.vy-card:hover,
+  .vy-card-interactive:hover {
+    transform: none !important;
+  }
   }
 
   html[data-hero-search="visible"] .vy-topsearch {

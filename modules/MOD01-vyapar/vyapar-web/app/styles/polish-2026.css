@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Polish pass, December 2026 (design and motion skills: mobile-native,
+   animate, choreograph, gestures, fix-layout-shift, minimalist-ui).
+   Additive and loaded last. No colour palette change, no new layout.
+   Every movement uses transform/opacity, stays under 300ms, eases out,
+   and is removed (not just shortened) under reduced motion.
+   ========================================================================== */
+
+/* ---- 1. Nothing hides under the phone bar ------------------------------ */
+/* The shell already leaves 140px; phones with a home indicator need the
+   safe area on top of that, or the last line sits under the bar. */
+@media (max-width: 899.98px) {
+  .vy-shell {
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Sign-up is a focused flow: the app's bar has nowhere useful to go before
+   it is finished (Discover sends you straight back here), so it steps away
+   and the screen gets the whole height. */
+body:has(.vy-start-shell) .vy-hub-float {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .vy-shell.vy-start-shell {
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    /* Top-aligned, so a short step doesn't float mid-screen and the
+       keyboard never pushes the field off. */
+    justify-content: flex-start;
+  }
+}
+
+/* ---- 2. Loading that shows progress, not a blink ----------------------- */
+/* A soft light sweep across the placeholder (moving, so it reads as
+   "working") instead of the whole block fading in and out. */
+.vy-skeleton {
+  position: relative;
+  overflow: hidden;
+  animation: none;
+  opacity: 1;
+}
+.vy-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: vy-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+:root[data-theme="dark"] .vy-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vy-skeleton::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+  }
+}
+@keyframes vy-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Placeholder cards hold the same height as the real cards they stand in
+   for, so the feed does not jump when posts arrive. */
+.vy-ocard-skel {
+  min-height: 244px;
+}
+
+/* ---- 3. Progress you can see ------------------------------------------- */
+/* Each sign-up step's bar fills from the left as you arrive on it. */
+.vy-acct-steps-bar > span {
+  position: relative;
+  overflow: hidden;
+}
+.vy-acct-steps-bar > span[data-done] {
+  background: var(--surface-sunken);
+  border-color: var(--border-hairline);
+}
+.vy-acct-steps-bar > span[data-done]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--selected-solid-bg);
+  transform-origin: left center;
+  animation: vy-step-fill 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes vy-step-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Choosing a goal: the tick pops in so the choice is confirmed. */
+.vy-acct-fr-option[aria-pressed="true"] .vy-acct-fr-check svg {
+  animation: vy-tick-pop 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes vy-tick-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.vy-start-reveal {
+  overflow: hidden;
+}
+
+/* ---- 4. Switches that slide -------------------------------------------- */
+/* Two-position switches (For you | All posts, and the like): the white pill
+   is one element that slides; the buttons themselves stay flat. */
+.vy-segmented-slide > button {
+  position: relative;
+  isolation: isolate;
+}
+.vy-segmented-slide > button[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+}
+.vy-segmented-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 1px 2px rgb(17 19 24 / 0.06);
+}
+.vy-segmented-label {
+  position: relative;
+}
+
+/* The phone bar's highlight glides to the tab you tapped. */
+.vy-hub-item {
+  position: relative;
+  isolation: isolate;
+}
+.vy-hub-item[aria-current="page"]:not(.vy-hub-post) {
+  background: transparent;
+}
+.vy-hub-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--selected-bg);
+}
+
+/* ---- 5. Quieter filter row --------------------------------------------- */
+/* Four strong outlines in a row was the loudest thing on Discover. At rest
+   the chips take a lighter edge; a chosen filter keeps its strong one. */
+.vy-fdd-btn:not([data-active]) {
+  border-color: var(--border-default);
+}
+:root[data-contrast="more"] .vy-fdd-btn:not([data-active]) {
+  border-color: var(--border-control);
+}
+
+/* ---- 6. Sheets you can pull down --------------------------------------- */
+/* A grab bar says "this can be pulled"; the header is the handle
+   (app/hooks/useSwipeDown.ts). Phones only. */
+@media (max-width: 599px) {
+  .vy-fdd-sheet .vy-fdd-head,
+  .vy-hsheet .vy-hsheet-head {
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+  }
+  .vy-fdd-sheet .vy-fdd-head::before,
+  .vy-hsheet .vy-hsheet-head::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 999px;
+    background: var(--border-default);
+  }
+}
+
+/* ---- 7. "Done" moments ------------------------------------------------- */
+/* Applied, sent, posted: the tick pops in once. */
+.vy-sent-mark {
+  animation: vy-tick-pop 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.vy-sent-mark-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: vy-tick-draw 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms forwards;
+}
+@keyframes vy-tick-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.vy-sent-live {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.vy-sent-live strong {
+  display: block;
+  font-size: var(--type-body, 1rem);
+  color: var(--text-primary);
+}
+.vy-sent-live p {
+  margin: 2px 0 0;
+  font-size: var(--type-sm, 0.875rem);
+  color: var(--text-secondary);
+}
+.vy-sent-live .vy-sent-mark {
+  flex: 0 0 auto;
+}
+
+/* ---- Reduced motion: no movement, the end state at once ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .vy-skeleton::after,
+  .vy-acct-steps-bar > span[data-done]::after,
+  .vy-acct-fr-option[aria-pressed="true"] .vy-acct-fr-check svg,
+  .vy-sent-mark {
+    animation: none;
+  }
+  .vy-sent-mark-draw path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

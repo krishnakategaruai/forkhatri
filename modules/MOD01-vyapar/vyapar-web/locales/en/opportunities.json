@@ -65,6 +65,8 @@
     "guide3": "Never ask for a fee or deposit to apply. Such posts are removed."
   },
   "detail": {
+    "postedLive": "Your post is live",
+    "postedLiveBody": "People near you can see it now.",
     "stateActive": "Open",
     "postedBy": "Posted by {{name}}",
     "segmentCommunity": "From your community",

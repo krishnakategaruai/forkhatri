@@ -271,8 +271,11 @@
   transition: transform var(--dur-press) var(--ease-spring), background-color 140ms var(--ease-out);
 }
 
+@media (hover: hover) {
+
 .vy-hero-go:hover {
   background: var(--brand-hover);
+}
 }
 
 .vy-hero-go:active {
@@ -353,8 +356,11 @@
   max-width: 280px;
 }
 
+@media (hover: hover) {
+
 .vy-loc-bare:hover {
   background: var(--selected-bg);
+}
 }
 
 .vy-loc-text {
@@ -708,8 +714,11 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .vy-seeall:hover {
   background: var(--brand-soft);
+}
 }
 
 .vy-row2-arrows {
@@ -730,8 +739,11 @@
   transition: box-shadow 160ms var(--ease-out), transform var(--dur-press) var(--ease-spring);
 }
 
+@media (hover: hover) {
+
 .vy-row2-arrow:hover:not(:disabled) {
   box-shadow: var(--shadow-card);
+}
 }
 
 .vy-row2-arrow:active:not(:disabled) {
@@ -981,10 +993,17 @@
   cursor: pointer;
 }
 
-.vy-ocard-why:hover,
 .vy-ocard-why[aria-expanded="true"] {
   background: var(--selected-bg);
   color: var(--text-primary);
+}
+
+@media (hover: hover) {
+
+.vy-ocard-why:hover {
+  background: var(--selected-bg);
+  color: var(--text-primary);
+}
 }
 
 .vy-ocard-reason {

@@ -108,6 +108,16 @@ export default function CommandHub() {
                 className={isPost ? "vy-hub-item vy-hub-post" : "vy-hub-item"}
                 aria-current={active ? "page" : undefined}
               >
+                {/* The highlight glides from the old tab to the new one, so the
+                    eye follows where you went (one shared element, not five). */}
+                {active && !isPost && (
+                  <motion.span
+                    layoutId="vy-hub-pill"
+                    className="vy-hub-pill"
+                    aria-hidden="true"
+                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }}
+                  />
+                )}
                 <span className="vy-hub-icon" aria-hidden="true">
                   <I size={isPost ? 24 : 22} strokeWidth={isPost ? 2.25 : active ? 2.1 : 1.75} />
                 </span>

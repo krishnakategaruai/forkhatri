@@ -240,13 +240,24 @@ function StartInner() {
               })}
             </div>
 
-            {dobNeeded && (
-              <div className="vy-acct-field">
+            {/* One decision at a time: the date of birth appears only once a
+                goal is picked, sliding open under the choice it belongs to. */}
+            <AnimatePresence initial={false}>
+            {dobNeeded && goal && (
+              <motion.div
+                key="dob"
+                className="vy-acct-field vy-start-reveal"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+              >
                 <label className="vy-label" htmlFor="start-dob">{t("firstRun:start.goal.dobLabel")}</label>
                 <input id="start-dob" className="vy-input vy-num" type="date" value={dob} max={new Date().toISOString().slice(0, 10)} autoComplete="bday" onChange={(e) => setDob(e.target.value)} />
                 <span className="vy-acct-hint">{t("firstRun:start.goal.dobHint")}</span>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
 
             <VoiceEntry variant="profile" onStart={() => setTalking(true)} compact />
 

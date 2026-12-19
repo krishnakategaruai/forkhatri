@@ -39,6 +39,7 @@ import "./styles/trust-2026.css";
 import "./styles/voice-2026.css";
 // [Recommendations 2026-09-30] card "…" menu, Not interested sheet, undo toast, "What Vyapar learned about you"
 import "./styles/reco-2026.css";
+import "./styles/polish-2026.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
 import AppTopBar from "./components/nav/AppTopBar";

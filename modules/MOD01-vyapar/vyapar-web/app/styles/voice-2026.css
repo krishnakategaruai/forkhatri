@@ -124,9 +124,11 @@ body:has(.vy-talk) {
   color: var(--text-secondary);
   cursor: pointer;
 }
+@media (hover: hover) {
 .vy-talk-close:hover {
   background: var(--surface-sunken);
   color: var(--text-primary);
+}
 }
 .vy-talk-close:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -372,8 +374,10 @@ body:has(.vy-talk) {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+@media (hover: hover) {
 .vy-talk-quiet:hover {
   color: var(--text-primary);
+}
 }
 .vy-talk-quiet:disabled {
   opacity: 0.6;
@@ -626,8 +630,10 @@ body:has(.vy-talk) {
 button.vy-talk-line {
   cursor: pointer;
 }
+@media (hover: hover) {
 button.vy-talk-line:hover {
   background: var(--surface-sunken);
+}
 }
 .vy-talk-line svg {
   color: var(--text-tertiary);

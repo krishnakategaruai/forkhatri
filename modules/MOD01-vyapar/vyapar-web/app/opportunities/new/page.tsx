@@ -396,7 +396,7 @@ function Composer() {
       // confirmed as seen — the FR12 gate is kept, not bypassed.
       if (saved.unconfirmed_fields.length) await sdk.posting.confirm(saved.id, saved.unconfirmed_fields);
       await sdk.posting.publish(saved.id);
-      router.push(`/opportunities/${saved.id}`);
+      router.push(`/opportunities/${saved.id}?posted=1`);
     } catch (e) {
       placeError(e);
       setPublishing(false);
