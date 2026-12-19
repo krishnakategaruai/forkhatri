@@ -98,6 +98,7 @@ class Card:
     price_note: str | None = None  # [060] e.g. "₹100 at the gate"
     daily_hours: str | None = None  # [060] e.g. "10 am – 8 pm every day"
     featured: bool = False  # [060] a main event of the day
+    matches_interest: bool = False  # the member's own interests name this plan (a real match, not just the same category)
     score: float = field(default=0.0, repr=False)
 
 
@@ -451,6 +452,7 @@ async def build_cards(
                 price_note=outside[occ.id].price_note if occ.id in outside else None,
                 daily_hours=outside[occ.id].daily_hours if occ.id in outside else None,
                 featured=outside[occ.id].featured if occ.id in outside else False,
+                matches_interest=bool(viewer and _interest_factor(occ, viewer)[0] >= 1.0),
                 score=score,
             )
         )

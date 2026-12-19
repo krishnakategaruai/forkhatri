@@ -1489,7 +1489,9 @@
     "openMap": "पूरा नक्शा खोलें",
     "thisWeek": "इस हफ़्ते",
     "nothingToday": "आज कुछ नहीं है।",
-    "nothingTomorrow": "कल कुछ नहीं है।"
+    "nothingTomorrow": "कल कुछ नहीं है।",
+    "forYou": "आपके लिए",
+    "nothingForYou": "अभी आपकी रुचियों से कुछ नहीं मिलता। प्रोफ़ाइल में और जोड़ें।"
   },
   "evp": {
     "hostedBy": "आयोजक: {{name}}",

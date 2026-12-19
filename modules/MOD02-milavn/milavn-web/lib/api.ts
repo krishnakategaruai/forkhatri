@@ -78,6 +78,7 @@ export type Card = {
   price_note?: string | null; // [060]
   daily_hours?: string | null; // [060]
   featured?: boolean; // [060] a main event of the day
+  matches_interest?: boolean; // the member's own interests name this plan
 };
 
 export type Profile = {

@@ -1489,7 +1489,9 @@
     "openMap": "Open full map",
     "thisWeek": "This week",
     "nothingToday": "Nothing on today.",
-    "nothingTomorrow": "Nothing on tomorrow."
+    "nothingTomorrow": "Nothing on tomorrow.",
+    "forYou": "For you",
+    "nothingForYou": "Nothing matches your interests yet. Add more on your profile."
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",

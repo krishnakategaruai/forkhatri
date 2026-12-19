@@ -35,8 +35,8 @@ import { api, ApiError, type AroundYou, type Card, type Circle, type Profile } f
 import { useIdentity } from '@/lib/identity';
 
 // [owner 2026-12-19] Today is chosen when Home opens, then Tomorrow, This week, All.
-type Filter = 'today' | 'tomorrow' | 'week' | 'all';
-const FILTERS: Filter[] = ['today', 'tomorrow', 'week', 'all'];
+type Filter = 'today' | 'tomorrow' | 'week' | 'foryou' | 'all';
+const FILTERS: Filter[] = ['today', 'tomorrow', 'week', 'foryou', 'all'];
 const DAY_MS = 86_400_000;
 const istDay = (v: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(v));
 // No end time given: an event counts as on for two hours, the same rule as the LIVE label.
@@ -182,6 +182,7 @@ export default function HomePage() {
     if (filter === 'today') return Date.parse(c.time_start) <= nowMs || istDay(c.time_start) === istDay(nowMs);
     if (filter === 'tomorrow') return istDay(c.time_start) === istDay(nowMs + DAY_MS);
     if (filter === 'week') return Date.parse(c.time_start) < nowMs + 7 * DAY_MS;
+    if (filter === 'foryou') return !!c.matches_interest;
     return true;
   });
   const taken = new Set([hero?.id, ...all.map((c) => c.id)]);
@@ -189,7 +190,8 @@ export default function HomePage() {
   const nearby = wider(data?.nearby);
   const online = wider(data?.online);
   const loaded = !!data && !!mine;
-  const filters = FILTERS;
+  // "For you" is only offered once the member has added interests (they filter by them).
+  const filters = FILTERS.filter((f) => f !== 'foryou' || (profile?.interests.length ?? 0) > 0);
   const setFilter = (f: Filter) => {
     if (f === filter) return;
     setDir(filters.indexOf(f) > filters.indexOf(filter) ? 'next' : 'prev');
@@ -197,7 +199,7 @@ export default function HomePage() {
   };
   // An empty Today points to the next choice that has something (Tomorrow, then This week, then All).
   const countFor = (f: Filter) => all.filter((c) => (f === 'today' ? Date.parse(c.time_start) <= nowMs || istDay(c.time_start) === istDay(nowMs)
-    : f === 'tomorrow' ? istDay(c.time_start) === istDay(nowMs + DAY_MS) : f === 'week' ? Date.parse(c.time_start) < nowMs + 7 * DAY_MS : true)).length;
+    : f === 'tomorrow' ? istDay(c.time_start) === istDay(nowMs + DAY_MS) : f === 'week' ? Date.parse(c.time_start) < nowMs + 7 * DAY_MS : f === 'foryou' ? !!c.matches_interest : true)).length;
   const nextFilled = filters.slice(filters.indexOf(filter) + 1).map((f) => ({ f, n: countFor(f) })).find((x) => x.n > 0) ?? null;
   const stepFilter = (step: 1 | -1) => {
     const next = filters[filters.indexOf(filter) + step];
@@ -228,7 +230,7 @@ export default function HomePage() {
   const joinAction = (c: Card) => canQuickJoin(c) ? (
     <JoinBurst label={t('circles.join')} doneLabel={t(`card.youAre.${joined[c.id] ?? 'going'}`)} done={!!joined[c.id]} onJoin={() => quickJoin(c)} />
   ) : undefined;
-  const filterLabel: Record<Filter, string> = { today: t('home.today'), tomorrow: t('home.tomorrow'), week: t('homeMore.thisWeek'), all: t('circles.all') };
+  const filterLabel: Record<Filter, string> = { today: t('home.today'), tomorrow: t('home.tomorrow'), week: t('homeMore.thisWeek'), foryou: t('homeMore.forYou'), all: t('circles.all') };
 
   const startOne = data && (data.quiet || !hero) && (
     <section className="stack fade-in" style={{ gap: 10 }}>
@@ -283,7 +285,7 @@ export default function HomePage() {
               {shown.length === 0 && (
                 <div className="row hm-empty" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                   <AnimatedEmoji emoji="✨" size={28} />
-                  <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : t('homeMore.filterEmpty')}</p>
+                  <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : filter === 'foryou' ? t('homeMore.nothingForYou') : t('homeMore.filterEmpty')}</p>
                   {nextFilled && <button type="button" className="link" onClick={() => setFilter(nextFilled.f)}>{filterLabel[nextFilled.f]} ({nextFilled.n}) ›</button>}
                 </div>
               )}
