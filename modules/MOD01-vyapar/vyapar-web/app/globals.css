@@ -2850,3 +2850,75 @@ a:not([class]):focus-visible {
     padding-right: 28px;
   }
 }
+
+/* ==========================================================================
+   Native feel on a phone (from the mobile-native / animate skills).
+   Additive: no layout or colour change.
+   - no grey tap flash, no double-tap zoom delay on controls
+   - text never resized by the browser when the phone turns
+   - form fields never trigger the iOS auto-zoom (16px minimum on touch)
+   - numbers keep a fixed width so counts and prices don't jiggle
+   - press feedback on tappable cards and tiles, ease-out, under 200ms
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+[role="button"],
+[role="tab"],
+summary,
+label,
+select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.vy-btn {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+.vy-btn,
+[data-count],
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+.vy-btn {
+  transition: transform var(--dur-press) var(--ease-out),
+    opacity var(--dur-exit) var(--ease-out);
+}
+
+@media (hover: none) {
+  a[class*="card"]:active,
+  button[class*="card"]:active,
+  [role="button"][class*="card"]:active,
+  button[class*="tile"]:active,
+  a[class*="tile"]:active {
+    transform: scale(0.985);
+    transition: transform var(--dur-exit) var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-btn:active,
+  a[class*="card"]:active,
+  button[class*="card"]:active,
+  button[class*="tile"]:active,
+  a[class*="tile"]:active {
+    transform: none;
+  }
+}
