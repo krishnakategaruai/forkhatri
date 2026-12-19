@@ -1483,7 +1483,10 @@
     "requested": "विनंती पाठवली",
     "showPlans": "कोणते प्लॅन दाखवायचे",
     "circleComing": "{{count}} येणार",
-    "circleToday": "आज काहीतरी आहे"
+    "circleToday": "आज काहीतरी आहे",
+    "onMap": "नकाशावर",
+    "onMapHint": "प्लॅन पाहण्यासाठी फोटोवर टॅप करा",
+    "openMap": "पूर्ण नकाशा उघडा"
   },
   "evp": {
     "hostedBy": "आयोजक: {{name}}",

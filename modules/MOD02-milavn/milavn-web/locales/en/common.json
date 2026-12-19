@@ -1483,7 +1483,10 @@
     "requested": "Request sent",
     "showPlans": "Which plans to show",
     "circleComing": "{{count}} coming up",
-    "circleToday": "Something on today"
+    "circleToday": "Something on today",
+    "onMap": "On the map",
+    "onMapHint": "Tap a photo to see the plan",
+    "openMap": "Open full map"
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",

@@ -2,7 +2,7 @@
 
 /* Home / Around You (FR004, FR006, FR007, FR008, FR038 · UX04 · UI04).
  * [2026-12 layout] The member's next plan as one large photo (or the best event near them when there is
- * no plan), then the coming days as a list by day and time. Ask, map and search open from the one search
+ * no plan), then the coming plans as a row of cards you swipe (2026-12-19; earlier a list by day and time). Ask, map and search open from the one search
  * button in the header. Circles, the summary and suggestions follow the list; on a wide screen they sit
  * in a column beside it.
  * [2026-10-06 first-run redesign, §9 Q2/Q5] Home is never just "quiet": when the member's own city has
@@ -24,12 +24,12 @@ import HomeCircles from '@/components/HomeCircles';
 import HomeRail from '@/components/HomeRail';
 import JoinBurst from '@/components/JoinBurst';
 import NearCircles from '@/components/NearCircles';
+import MapView from '@/components/MapView';
+import PlanRail from '@/components/PlanRail';
 import SlideTabs from '@/components/SlideTabs';
 import { CardSkeleton, ErrorState } from '@/components/States';
 import { api, ApiError, type AroundYou, type Card, type Circle, type Profile } from '@/lib/api';
-import { formatDayLabel } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
-import { useSwipe } from '@/lib/useSwipe';
 
 type Filter = 'all' | 'today' | 'weekend' | 'circles';
 const FILTERS: Filter[] = ['all', 'today', 'weekend', 'circles'];
@@ -177,17 +177,6 @@ export default function HomePage() {
     if (filter === 'circles') return !!c.circle_id && circleIds.has(c.circle_id);
     return true;
   });
-  const days: { key: string; title: string; live: boolean; cards: Card[] }[] = [];
-  shown.forEach((c) => {
-    const live = Date.parse(c.time_start) <= nowMs && c.status !== 'cancelled';
-    const key = live ? 'live' : istDay(c.time_start);
-    let g = days.find((d) => d.key === key);
-    if (!g) {
-      g = { key, live, title: live ? t('home.happeningNow') : key === istDay(nowMs + DAY_MS) ? t('home.tomorrow') : formatDayLabel(c.time_start, i18n.language), cards: [] };
-      days.push(g);
-    }
-    g.cards.push(c);
-  });
   const taken = new Set([hero?.id, ...all.map((c) => c.id)]);
   const wider = (list?: Card[]) => (filter === 'all' ? (list ?? []).filter((c) => !taken.has(c.id)) : []);
   const nearby = wider(data?.nearby);
@@ -199,10 +188,17 @@ export default function HomePage() {
     setDir(filters.indexOf(f) > filters.indexOf(filter) ? 'next' : 'prev');
     setFilterRaw(f);
   };
-  const swipe = useSwipe((step) => {
+  const stepFilter = (step: 1 | -1) => {
     const next = filters[filters.indexOf(filter) + step];
     if (next) setFilter(next);
-  });
+  };
+  // Every plan on Home that has a place, for the map at the end.
+  const mapList = [...(hero ? [hero] : []), ...all, ...nearby].filter((c) => c.lat !== null && c.lng !== null && c.status !== 'cancelled');
+  const mapKey = mapList.map((c) => c.id).join(',');
+  // Same plans, same array: the map only re-fits when the set of plans changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const mapCards = useMemo(() => mapList, [mapKey]);
+  const [mapPick, setMapPick] = useState<Card | null>(null);
 
   // Join a free event straight from the list. Anything that needs more (a ticket, a question, a full event)
   // still goes through the event page; if the quick join is refused, the page opens so nothing is lost.
@@ -270,14 +266,9 @@ export default function HomePage() {
             <SlideTabs label={t('homeMore.showPlans')} items={filters.map((f) => ({ key: f, label: filterLabel[f] }))} value={filter} onChange={setFilter} />
           )}
           {loaded && all.length > 0 && (
-            <div key={filter} className={`hm-list hm-list--${dir}`} {...swipe}>
+            <div key={filter} className={`hm-list hm-list--${dir}`}>
               {shown.length === 0 && <p className="caption" role="status" style={{ margin: 0 }}>{t('homeMore.filterEmpty')}</p>}
-              {days.map((d) => (
-                <section key={d.key} className="hm-day">
-                  <h2 className="hm-h">{d.live && <><span className="live-dot" aria-hidden="true" /> </>}{d.title}</h2>
-                  {d.cards.map((c) => <AgendaRow key={c.id} card={c} action={joinAction(c)} />)}
-                </section>
-              ))}
+              {shown.length > 0 && <PlanRail cards={shown} action={joinAction} onEdge={stepFilter} />}
             </div>
           )}
 
@@ -286,14 +277,24 @@ export default function HomePage() {
             <section className="hm-day fade-in">
               <h2 className="hm-h">{t('homeMore.nearbyTitle', { city: data.viewer_city ?? data.viewer_locality })}</h2>
               <p className="caption" style={{ margin: 0 }}>{t('homeMore.nearbyNote')}</p>
-              {nearby.map((c) => <AgendaRow key={c.id} card={c} showDay action={joinAction(c)} />)}
+              <PlanRail cards={nearby} action={joinAction} />
             </section>
           )}
           {loaded && online.length > 0 && (
             <section className="hm-day fade-in">
               <h2 className="hm-h">{t('homeMore.onlineTitle')}</h2>
               <p className="caption" style={{ margin: 0 }}>{t('homeMore.onlineNote')}</p>
-              {online.map((c) => <AgendaRow key={c.id} card={c} showDay />)}
+              <PlanRail cards={online} />
+            </section>
+          )}
+
+          {/* [2026-12-19 owner] Plans on the map: each pin is the plan's photo; tap one to see it here and join. */}
+          {loaded && mapCards.length > 0 && (
+            <section className="hm-day fade-in">
+              <div className="row row--between"><h2 className="hm-h">{t('homeMore.onMap')}</h2><Link href="/discover?mode=map" className="link caption">{t('homeMore.openMap')} ›</Link></div>
+              <p className="caption" style={{ margin: 0 }}>{t('homeMore.onMapHint')}</p>
+              <MapView cards={mapCards} selectedId={mapPick?.id ?? null} onSelect={setMapPick} height={300} minHeight={260} label={t('homeMore.onMap')} />
+              {mapPick && <div key={mapPick.id} className="hm-mappick"><AgendaRow card={mapPick} showDay morph={false} action={joinAction(mapPick)} /></div>}
             </section>
           )}
         </div>

@@ -13,7 +13,7 @@ import CategoryIcon from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatDayLabel, formatInr, formatTime } from '@/lib/format';
 
-export default function AgendaRow({ card, showDay = false, action }: { card: Card; showDay?: boolean; action?: ReactNode }) {
+export default function AgendaRow({ card, showDay = false, action, morph = true }: { card: Card; showDay?: boolean; action?: ReactNode; morph?: boolean }) {
   const { t, i18n } = useTranslation();
   const live = useLiveStatus(card.time_start, card.time_end);
   const cancelled = card.status === 'cancelled';
@@ -41,7 +41,7 @@ export default function AgendaRow({ card, showDay = false, action }: { card: Car
             : card.why_reason ? <span className="ag__line ag__why">{card.why_reason}</span> : null}
       </span>
       <span className="ag__pic" data-cat={card.intent_category}>
-        {cover ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={28} />}
+        {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <img src={cover} alt="" loading="lazy" />) : <CategoryIcon category={card.intent_category} size={28} />}
       </span>
     </Link>
   );

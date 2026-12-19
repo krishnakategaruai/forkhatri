@@ -1483,7 +1483,10 @@
     "requested": "अनुरोध भेजा",
     "showPlans": "कौन-सी योजनाएँ दिखाएँ",
     "circleComing": "{{count}} आने वाले",
-    "circleToday": "आज कुछ है"
+    "circleToday": "आज कुछ है",
+    "onMap": "नक्शे पर",
+    "onMapHint": "योजना देखने के लिए फ़ोटो पर टैप करें",
+    "openMap": "पूरा नक्शा खोलें"
   },
   "evp": {
     "hostedBy": "आयोजक: {{name}}",

@@ -170,7 +170,7 @@ function DiscoverInner() {
               <span className="caption">{cards ? t('discover.countNearby', { count: cards.length }) : t('state.loading')}</span>
               <button className="link" onClick={() => setMapList((v) => !v)}>{mapList ? t('discover.mapView') : t('discover.listView')}</button>
             </div>
-            {!mapList && cards && (cards.length ? <MapView cards={cards} onSelect={setPreview} /> : <EmptyState message={t('discover.emptyMap')} />)}
+            {!mapList && cards && (cards.length ? <MapView cards={cards} onSelect={setPreview} selectedId={preview?.id ?? null} /> : <EmptyState message={t('discover.emptyMap')} />)}
             {mapList && cards && (cards.length ? <div className="rail">{cards.map((c) => <ActivityCard key={c.id} card={c} />)}</div> : <EmptyState message={t('discover.emptyMap')} />)}
           </>
         )}
