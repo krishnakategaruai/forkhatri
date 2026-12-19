@@ -11,6 +11,7 @@
  * an optional "What do you enjoy?" card asks for interests (Skip is always there). */
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -19,11 +20,16 @@ import InterestPicker from '@/components/InterestPicker';
 import { TEMPLATES, TEMPLATE_FILL } from '@/lib/first-run';
 import TopActions from '@/components/TopActions';
 import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
-import NextPlan from '@/components/NextPlan';
+import HomeCircles from '@/components/HomeCircles';
+import HomeRail from '@/components/HomeRail';
+import JoinBurst from '@/components/JoinBurst';
+import NearCircles from '@/components/NearCircles';
+import SlideTabs from '@/components/SlideTabs';
 import { CardSkeleton, ErrorState } from '@/components/States';
 import { api, ApiError, type AroundYou, type Card, type Circle, type Profile } from '@/lib/api';
-import { formatDayLabel, initials } from '@/lib/format';
+import { formatDayLabel } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
+import { useSwipe } from '@/lib/useSwipe';
 
 type Filter = 'all' | 'today' | 'weekend' | 'circles';
 const FILTERS: Filter[] = ['all', 'today', 'weekend', 'circles'];
@@ -41,7 +47,9 @@ export default function HomePage() {
   const firstName = (identity?.display_name ?? '').split(' ')[0];
   const [data, setData] = useState<AroundYou | null>(null);
   const [mine, setMine] = useState<Card[] | null>(null); // what I'm going to or hosting (FR026)
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilterRaw] = useState<Filter>('all');
+  const [dir, setDir] = useState<'next' | 'prev'>('next');
+  const router = useRouter();
   const [error, setError] = useState(false);
   const [compactFab, setCompactFab] = useState(false);
   const [digest, setDigest] = useState<string[] | null>(null);
@@ -90,8 +98,10 @@ export default function HomePage() {
     finally { setSavingPicks(false); }
   };
 
-  // "Groups near you": open groups in the member's city they are not in yet, while they have none of their own.
+  // "Groups near you": open groups in the member's city they are not in yet.
   const [nearGroups, setNearGroups] = useState<Circle[] | null>(null);
+  // The member's own circles with their cover and faces, for the tiles (the feed only carries names).
+  const [myCircles, setMyCircles] = useState<Circle[] | null>(null);
   const clearHere = () => { try { sessionStorage.removeItem('milavn.here'); } catch { /* ignore */ } setHere(null); };
 
   // "Make something happen" (thesis §71) is a principle, so the button says
@@ -114,14 +124,18 @@ export default function HomePage() {
   const signedIn = Boolean(identity && profile);
   const homeKey = profile ? `${profile.member_id}|${profile.locality_city}|${profile.locality_zone ?? ''}|${profile.locality_locality ?? ''}` : '';
   useEffect(() => { if (signedIn) load(); }, [signedIn, homeKey, load]);
-  const hasOwnCircles = data ? data.circles.length > 0 : true;
+  // Open circles in the member's city they are not in yet, as a grid with Join (shown whether or not they have circles of their own).
   const homeCity = (profile?.locality_city ?? '').toLowerCase();
   useEffect(() => {
-    if (!signedIn || hasOwnCircles || !homeCity) return;
+    if (!signedIn) return;
+    api<Circle[]>('/circles/mine').then(setMyCircles).catch(() => setMyCircles(null));
+  }, [signedIn]);
+  useEffect(() => {
+    if (!signedIn || !homeCity) return;
     api<Circle[]>('/circles/discover')
-      .then((list) => setNearGroups(list.filter((c) => !c.viewer_role && (c.locality_city ?? '').toLowerCase() === homeCity).slice(0, 3)))
+      .then((list) => setNearGroups(list.filter((c) => !c.viewer_role && (c.locality_city ?? '').toLowerCase() === homeCity).slice(0, 4)))
       .catch(() => setNearGroups([]));
-  }, [signedIn, hasOwnCircles, homeCity]);
+  }, [signedIn, homeCity]);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNowMs(Date.now()), 60000); return () => clearInterval(id); }, []);
@@ -138,9 +152,25 @@ export default function HomePage() {
     if (top) byId.delete(top.id);
     return { hero: top, heroIsPlan: !!plan, all: [...byId.values()].sort((a, b) => Date.parse(a.time_start) - Date.parse(b.time_start)) };
   }, [data, mine, nowMs, memberKey]);
+  // The photo row at the top: the hero, then up to three more coming events that have a photo.
+  const slides = useMemo(() => {
+    if (!hero) return [];
+    const more = [...all, ...(data?.nearby ?? [])].filter((c) => c.cover_image_url && c.status !== 'cancelled' && c.id !== hero.id).slice(0, 3);
+    return [hero, ...more];
+  }, [hero, all, data]);
   const heroLabel = !hero ? '' : !heroIsPlan ? hero.why_reason : hero.host_member_id === memberKey ? t('evp.youreHosting') : hero.viewer_status === 'going' ? t('detail.youreGoing') : t(`card.youAre.${hero.viewer_status}`);
 
   const circleIds = new Set((data?.circles ?? []).map((c) => c.id));
+  // What each of the member's circles has coming up, from the plans already on Home.
+  const circleComing: Record<string, number> = {};
+  const circleToday = new Set<string>();
+  [...(hero ? [hero] : []), ...all].forEach((c) => {
+    if (!c.circle_id || c.status === 'cancelled') return;
+    circleComing[c.circle_id] = (circleComing[c.circle_id] ?? 0) + 1;
+    if (istDay(c.time_start) === istDay(nowMs) || Date.parse(c.time_start) <= nowMs) circleToday.add(c.circle_id);
+  });
+  const tileCircles: Circle[] = myCircles && myCircles.length > 0 ? myCircles
+    : (data?.circles ?? []).map((c) => ({ ...c, type_label: '', description: null, created_by_member_id: '', created_at: '', viewer_role: 'member', is_open: true }));
   const shown = all.filter((c) => {
     if (filter === 'today') return Date.parse(c.time_start) <= nowMs || istDay(c.time_start) === istDay(nowMs);
     if (filter === 'weekend') return ['Sat', 'Sun'].includes(istWeekday(c.time_start)) && Date.parse(c.time_start) < nowMs + 7 * DAY_MS;
@@ -163,6 +193,32 @@ export default function HomePage() {
   const nearby = wider(data?.nearby);
   const online = wider(data?.online);
   const loaded = !!data && !!mine;
+  const filters = FILTERS.filter((f) => f !== 'circles' || circleIds.size > 0);
+  const setFilter = (f: Filter) => {
+    if (f === filter) return;
+    setDir(filters.indexOf(f) > filters.indexOf(filter) ? 'next' : 'prev');
+    setFilterRaw(f);
+  };
+  const swipe = useSwipe((step) => {
+    const next = filters[filters.indexOf(filter) + step];
+    if (next) setFilter(next);
+  });
+
+  // Join a free event straight from the list. Anything that needs more (a ticket, a question, a full event)
+  // still goes through the event page; if the quick join is refused, the page opens so nothing is lost.
+  const [joined, setJoined] = useState<Record<string, string>>({});
+  const canQuickJoin = (c: Card) => c.price_paise == null && c.status !== 'cancelled' && !c.viewer_status && c.host_member_id !== memberKey && c.spots_left !== 0;
+  const quickJoin = async (c: Card) => {
+    try {
+      const r = await api<{ status: string }>(`/occurrences/${c.id}/participation`, { body: { status: 'going' }, idempotent: true });
+      if (r.status === 'cancelled') { router.push(`/a/${c.slug}`); return false; }
+      setJoined((j) => ({ ...j, [c.id]: r.status }));
+      return r.status === 'going';
+    } catch { router.push(`/a/${c.slug}`); return false; }
+  };
+  const joinAction = (c: Card) => canQuickJoin(c) ? (
+    <JoinBurst label={t('circles.join')} doneLabel={t(`card.youAre.${joined[c.id] ?? 'going'}`)} done={!!joined[c.id]} onJoin={() => quickJoin(c)} />
+  ) : undefined;
   const filterLabel: Record<Filter, string> = { all: t('circles.all'), today: t('home.today'), weekend: t('home.weekend'), circles: t('home.yourCircles') };
 
   const startOne = data && (data.quiet || !hero) && (
@@ -202,7 +258,7 @@ export default function HomePage() {
           {hereFailed && data && <p className="caption" role="status" style={{ margin: 0 }}>{t('homeMore.hereFailed', { locality: data.viewer_locality })}</p>}
           {error && <ErrorState onRetry={load} />}
           {!loaded && !error && <CardSkeleton count={2} />}
-          {loaded && hero && <NextPlan card={hero} label={heroLabel} />}
+          {loaded && hero && <HomeRail slides={slides.map((c) => ({ card: c, label: c.id === hero.id ? heroLabel : c.why_reason }))} />}
           {loaded && !hero && (
             <>
               <p className="hm-none" role="status">{t('homeMore.nothingYet', { locality: data.viewer_locality })}</p>
@@ -211,26 +267,26 @@ export default function HomePage() {
           )}
 
           {loaded && all.length > 0 && (
-            <div className="chips chips--scroll">
-              {FILTERS.filter((f) => f !== 'circles' || circleIds.size > 0).map((f) => (
-                <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>{filterLabel[f]}</button>
+            <SlideTabs label={t('homeMore.showPlans')} items={filters.map((f) => ({ key: f, label: filterLabel[f] }))} value={filter} onChange={setFilter} />
+          )}
+          {loaded && all.length > 0 && (
+            <div key={filter} className={`hm-list hm-list--${dir}`} {...swipe}>
+              {shown.length === 0 && <p className="caption" role="status" style={{ margin: 0 }}>{t('homeMore.filterEmpty')}</p>}
+              {days.map((d) => (
+                <section key={d.key} className="hm-day">
+                  <h2 className="hm-h">{d.live && <><span className="live-dot" aria-hidden="true" /> </>}{d.title}</h2>
+                  {d.cards.map((c) => <AgendaRow key={c.id} card={c} action={joinAction(c)} />)}
+                </section>
               ))}
             </div>
           )}
-          {loaded && all.length > 0 && shown.length === 0 && <p className="caption" role="status" style={{ margin: 0 }}>{t('homeMore.filterEmpty')}</p>}
-          {loaded && days.map((d) => (
-            <section key={d.key} className="hm-day fade-in">
-              <h2 className="hm-h">{d.live && <><span className="live-dot" aria-hidden="true" /> </>}{d.title}</h2>
-              {d.cards.map((c) => <AgendaRow key={c.id} card={c} />)}
-            </section>
-          ))}
 
           {/* [Q5] A quiet Home widens, and says plainly where each thing is. */}
           {loaded && nearby.length > 0 && (
             <section className="hm-day fade-in">
               <h2 className="hm-h">{t('homeMore.nearbyTitle', { city: data.viewer_city ?? data.viewer_locality })}</h2>
               <p className="caption" style={{ margin: 0 }}>{t('homeMore.nearbyNote')}</p>
-              {nearby.map((c) => <AgendaRow key={c.id} card={c} showDay />)}
+              {nearby.map((c) => <AgendaRow key={c.id} card={c} showDay action={joinAction(c)} />)}
             </section>
           )}
           {loaded && online.length > 0 && (
@@ -243,19 +299,7 @@ export default function HomePage() {
         </div>
 
         <div className="hm-side">
-          {data && data.circles.length > 0 && (
-            <section className="stack" style={{ gap: 10 }}>
-              <div className="row row--between"><h2 className="hm-h">{t('home.yourCircles')}</h2><Link href="/circles" className="link caption">{t('home.seeAll')} ›</Link></div>
-              <div className="strip">
-                {data.circles.map((c) => (
-                  <Link key={c.id} href={`/circles/${c.id}`} className="strip__item">
-                    <span className="strip__ring strip__ring--fresh"><div>{initials(c.name)}</div></span>
-                    <span className="strip__label">{c.name}</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
+          {data && tileCircles.length > 0 && <HomeCircles circles={tileCircles} coming={circleComing} today={circleToday} />}
           {digest && digest.length > 0 && (
             <div className="digest fade-in" aria-label={t('digest.label')}>
               {digest.map((l) => <div key={l} className="digest__line"><span aria-hidden="true">✦</span><span>{l}</span></div>)}
@@ -277,22 +321,7 @@ export default function HomePage() {
               </div>
             </section>
           )}
-          {data && nearGroups && nearGroups.length > 0 && (
-            <section className="stack fade-in" style={{ gap: 8 }}>
-              <div className="row row--between"><h2 className="hm-h">{t('homeMore.groupsNear')}</h2><Link href="/circles" className="link caption">{t('home.seeAll')} ›</Link></div>
-              <div className="list">
-                {nearGroups.map((c) => (
-                  <Link key={c.id} href={`/circles/${c.id}`} className="lrow lrow--tap">
-                    <span className="grow" style={{ minWidth: 0 }}>
-                      <b className="truncate" style={{ display: 'block' }}>{c.name}</b>
-                      <span className="caption">{[c.locality_label, t('chapter.members', { count: c.member_count }), c.women_only ? t('group.womenOnly') : null].filter(Boolean).join(' · ')}</span>
-                    </span>
-                    <span className="muted" aria-hidden="true">›</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
+          {data && nearGroups && nearGroups.length > 0 && <NearCircles circles={nearGroups} title={t('homeMore.groupsNear')} seeAll={t('home.seeAll')} />}
           {hero && startOne}
         </div>
       </main>

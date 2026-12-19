@@ -123,7 +123,8 @@
     "emptyFor": "Nothing for {{filters}} around {{place}} yet.",
     "emptyNothing": "Nothing coming up around {{place}} yet.",
     "showEverything": "Show everything",
-    "lookInGroups": "Look in groups instead"
+    "lookInGroups": "Look in groups instead",
+    "countNearby": "{{count}} nearby"
   },
   "detail": {
     "interested": "Interested",
@@ -1478,7 +1479,11 @@
     "areaBody": "Home will show what is happening around there. You can change it any time on Profile.",
     "areaYes": "Yes, use {{place}}",
     "areaOther": "Choose a different area",
-    "areaSaved": "{{place}} is now your home area."
+    "areaSaved": "{{place}} is now your home area.",
+    "requested": "Request sent",
+    "showPlans": "Which plans to show",
+    "circleComing": "{{count}} coming up",
+    "circleToday": "Something on today"
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",

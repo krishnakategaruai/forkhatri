@@ -123,7 +123,8 @@
     "emptyFor": "{{place}} के आस-पास अभी {{filters}} के लिए कुछ नहीं है।",
     "emptyNothing": "{{place}} के आस-पास अभी कुछ आने वाला नहीं है।",
     "showEverything": "सब कुछ दिखाएँ",
-    "lookInGroups": "इसके बजाय समूहों में देखें"
+    "lookInGroups": "इसके बजाय समूहों में देखें",
+    "countNearby": "आस-पास {{count}}"
   },
   "detail": {
     "interested": "रुचि है",
@@ -1478,7 +1479,11 @@
     "areaBody": "होम पर वहाँ के आस-पास की गतिविधियाँ दिखेंगी। आप इसे प्रोफ़ाइल में कभी भी बदल सकते हैं।",
     "areaYes": "हाँ, {{place}} रखें",
     "areaOther": "कोई दूसरा इलाका चुनें",
-    "areaSaved": "{{place}} अब आपका इलाका है।"
+    "areaSaved": "{{place}} अब आपका इलाका है।",
+    "requested": "अनुरोध भेजा",
+    "showPlans": "कौन-सी योजनाएँ दिखाएँ",
+    "circleComing": "{{count}} आने वाले",
+    "circleToday": "आज कुछ है"
   },
   "evp": {
     "hostedBy": "आयोजक: {{name}}",

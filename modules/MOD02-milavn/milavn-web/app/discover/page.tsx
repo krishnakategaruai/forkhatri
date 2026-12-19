@@ -15,7 +15,7 @@ import ModeSwitcher, { type Mode } from '@/components/ModeSwitcher';
 import { Sheet } from '@/components/Sheet';
 import { CardSkeleton, EmptyState, ErrorState } from '@/components/States';
 import { api, type Card } from '@/lib/api';
-import { formatWhen } from '@/lib/format';
+import { formatWhen, intlLocale } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
 import { EVENT_FORMATS } from '@/lib/event-formats';
 
@@ -23,7 +23,7 @@ const MapView = dynamic(() => import('@/components/MapView'), { ssr: false, load
 const CATEGORIES = ['play', 'meet', 'eat', 'learn', 'work', 'explore', 'celebrate', 'help', 'professional'];
 
 function DiscoverInner() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const params = useSearchParams();
   const mode = (params.get('mode') as Mode) || 'calendar';
@@ -127,7 +127,7 @@ function DiscoverInner() {
               const on = d.getTime() === day.getTime();
               return (
                 <button key={d.toISOString()} role="tab" aria-pressed={on} aria-selected={on} onClick={() => setDay(d)}>
-                  <small>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</small><b>{d.getDate()}</b>
+                  <small>{d.toLocaleDateString(intlLocale(i18n.language), { weekday: 'short' })}</small><b>{d.getDate()}</b>
                 </button>
               );
             })}
@@ -167,7 +167,7 @@ function DiscoverInner() {
         {mode === 'map' && (
           <>
             <div className="row row--between">
-              <span className="caption">{cards ? `${cards.length} nearby` : t('state.loading')}</span>
+              <span className="caption">{cards ? t('discover.countNearby', { count: cards.length }) : t('state.loading')}</span>
               <button className="link" onClick={() => setMapList((v) => !v)}>{mapList ? t('discover.mapView') : t('discover.listView')}</button>
             </div>
             {!mapList && cards && (cards.length ? <MapView cards={cards} onSelect={setPreview} /> : <EmptyState message={t('discover.emptyMap')} />)}

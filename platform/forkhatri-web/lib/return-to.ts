@@ -37,16 +37,27 @@ export function safeReturnTo(raw: string | null, modules: ModuleEntry[]): URL | 
 
 /** The module a return target belongs to, for "Sign in to continue to Milavn". */
 export function moduleForTarget(target: URL, modules: ModuleEntry[]): ModuleEntry | null {
-  return (
-    modules.find((module) => {
-      if (!module.entry_url) return false;
-      try {
-        return new URL(module.entry_url).origin === target.origin;
-      } catch {
-        return false;
-      }
-    }) ?? null
-  );
+  // When every module shares one origin (one hosted site, modules under /mangaly, /milavn…), the origin
+  // alone matches them all: pick the module whose entry path is the longest prefix of the target's path.
+  let best: ModuleEntry | null = null;
+  let bestLength = -1;
+  for (const candidate of modules) {
+    if (!candidate.entry_url) continue;
+    let entry: URL;
+    try {
+      entry = new URL(candidate.entry_url);
+    } catch {
+      continue;
+    }
+    if (entry.origin !== target.origin) continue;
+    const base = entry.pathname.replace(/\/+$/, "");
+    const onPath = base === "" || target.pathname === base || target.pathname.startsWith(`${base}/`);
+    if (onPath && base.length > bestLength) {
+      best = candidate;
+      bestLength = base.length;
+    }
+  }
+  return best;
 }
 
 /** Removes `return_to` from the address bar once it has been followed or ignored. */

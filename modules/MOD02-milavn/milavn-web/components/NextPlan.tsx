@@ -12,7 +12,7 @@ import CategoryIcon from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatInr, formatWhen } from '@/lib/format';
 
-export default function NextPlan({ card, label }: { card: Card; label: string }) {
+export default function NextPlan({ card, label, morph = true }: { card: Card; label: string; morph?: boolean }) {
   const { t, i18n } = useTranslation();
   const live = useLiveStatus(card.time_start, card.time_end);
   const cover = resolveMediaUrl(card.cover_image_url);
@@ -24,7 +24,7 @@ export default function NextPlan({ card, label }: { card: Card; label: string })
   ].filter(Boolean).join(' · ');
   return (
     <Link href={`/a/${card.slug}`} className="np" data-cat={card.intent_category}>
-      {cover ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img className="np__img" src={cover} alt="" /></ViewTransition> : <span className="np__emo"><CategoryIcon category={card.intent_category} size={72} /></span>}
+      {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img className="np__img" src={cover} alt="" /></ViewTransition> : <img className="np__img" src={cover} alt="" />) : <span className="np__emo"><CategoryIcon category={card.intent_category} size={72} /></span>}
       {label && <span className="np__tag">{label}</span>}
       <span className="np__body">
         <b className="np__title">{card.title}</b>

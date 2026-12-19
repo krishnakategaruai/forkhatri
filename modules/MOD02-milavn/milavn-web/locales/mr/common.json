@@ -123,7 +123,8 @@
     "emptyFor": "{{place}} भागात अजून {{filters}} साठी काही नाही.",
     "emptyNothing": "{{place}} भागात अजून काही येणार नाही.",
     "showEverything": "सर्व दाखवा",
-    "lookInGroups": "त्याऐवजी गटांमध्ये पाहा"
+    "lookInGroups": "त्याऐवजी गटांमध्ये पाहा",
+    "countNearby": "जवळपास {{count}}"
   },
   "detail": {
     "interested": "उत्सुक",
@@ -1478,7 +1479,11 @@
     "areaBody": "होमवर तिथल्या आसपासचे उपक्रम दिसतील. तुम्ही हे प्रोफाइलमध्ये कधीही बदलू शकता.",
     "areaYes": "होय, {{place}} ठेवा",
     "areaOther": "दुसरा परिसर निवडा",
-    "areaSaved": "{{place}} आता तुमचा परिसर आहे."
+    "areaSaved": "{{place}} आता तुमचा परिसर आहे.",
+    "requested": "विनंती पाठवली",
+    "showPlans": "कोणते प्लॅन दाखवायचे",
+    "circleComing": "{{count}} येणार",
+    "circleToday": "आज काहीतरी आहे"
   },
   "evp": {
     "hostedBy": "आयोजक: {{name}}",
