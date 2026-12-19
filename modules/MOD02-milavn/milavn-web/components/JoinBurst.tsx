@@ -1,14 +1,14 @@
 'use client';
 
-/* A Join button that celebrates: it fills amber with a small spring and throws a few emoji when the join
+/* A Join button that celebrates: it fills amber with a small spring, an animated 🎉 pops up and a few sparkles fly when the join
  * goes through. The caller does the real work in `onJoin`; if it fails, the button goes back to Join.
  * Reduced motion: no burst, no spring. */
 
 import { useEffect, useRef, useState } from 'react';
 
-const BITS = [
-  { e: '🎉', x: -34, y: -30 }, { e: '✨', x: 30, y: -34 }, { e: '🪔', x: 44, y: 6 }, { e: '✨', x: -46, y: 8 }, { e: '🙌', x: 4, y: -46 },
-];
+import AnimatedEmoji from '@/components/AnimatedEmoji';
+
+const BITS = [{ e: '✨', x: 34, y: -30 }, { e: '✨', x: -40, y: -18 }, { e: '🙌', x: 46, y: 6 }];
 
 export default function JoinBurst({ label, doneLabel, done, onJoin, wide = false }: {
   label: string; doneLabel: string; done: boolean; onJoin: () => Promise<boolean>; wide?: boolean;
@@ -28,7 +28,7 @@ export default function JoinBurst({ label, doneLabel, done, onJoin, wide = false
     if (ok && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setBurst(true);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setBurst(false), 800);
+      timer.current = setTimeout(() => setBurst(false), 1300);
     }
   };
 
@@ -37,6 +37,8 @@ export default function JoinBurst({ label, doneLabel, done, onJoin, wide = false
       <button type="button" className={`jbx__b${done ? ' jbx__b--on' : ''}`} aria-pressed={done} disabled={busy} onClick={tap}>
         {done ? `✓ ${doneLabel}` : label}
       </button>
+      {/* Google's animated party popper rises from the button and fades; a few sparkles fly out. */}
+      {burst && <span className="jbx__party"><AnimatedEmoji emoji="🎉" size={64} /></span>}
       {burst && BITS.map((b, i) => (
         <span key={i} className="jbx__bit" aria-hidden="true" style={{ '--dx': `${b.x}px`, '--dy': `${b.y}px` } as React.CSSProperties}>{b.e}</span>
       ))}

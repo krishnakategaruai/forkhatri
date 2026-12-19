@@ -1086,7 +1086,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
     <>
       {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
       <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
-        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} animated />}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>

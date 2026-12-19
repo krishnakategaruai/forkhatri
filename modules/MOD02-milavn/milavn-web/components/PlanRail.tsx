@@ -23,7 +23,6 @@ function PlanCard({ card, action }: { card: Card; action?: ReactNode }) {
   const when = live.state === 'live' && !cancelled ? t('home.happeningNow') : formatWhen(card.time_start, i18n.language);
   const spots = card.capacity !== null && card.spots_left !== null ? (card.spots_left > 0 ? t('card.spotsLeft', { count: card.spots_left }) : t('card.full')) : null;
   const facts = [
-    card.going_count === 0 ? t('card.beFirst') : t('card.going', { count: card.going_count }),
     spots,
     card.price_paise != null ? formatInr(card.price_paise, i18n.language) : null,
   ].filter(Boolean).join(' · ');
@@ -31,14 +30,15 @@ function PlanCard({ card, action }: { card: Card; action?: ReactNode }) {
     <article className={`pcard${cancelled ? ' pcard--off' : ''}`}>
       <Link href={`/a/${card.slug}`} className="pcard__link">
         <span className="pcard__pic" data-cat={card.intent_category}>
-          {cover ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={52} />}
+          {cover ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={52} animated />}
           {live.state === 'live' && !cancelled && <span className="pcard__live"><span className="live-dot" aria-hidden="true" /> {t('card.now')}</span>}
         </span>
         <span className="pcard__body">
           <b className="pcard__title">{card.title}</b>
           <span className="pcard__line">📅 {when}</span>
           <span className="pcard__line">📍 {card.location_label}{card.distance_label ? ` · ${card.distance_label}` : ''}</span>
-          <span className="pcard__line">{card.host_name} · {facts}</span>
+          {/* The count rolls in again whenever it changes (someone joined). */}
+          <span className="pcard__line">{card.listed_by ?? card.host_name} · <span key={card.going_count} className="pcard__count">{card.going_count === 0 ? t('card.beFirst') : t('card.going', { count: card.going_count })}</span>{facts ? ` · ${facts}` : ''}</span>
           {cancelled ? <span className="ag__tag ag__tag--off">{t('card.cancelled')}</span>
             : status ? <span className="ag__tag">✓ {t(`card.youAre.${status}`)}</span>
               : card.why_reason ? <span className="pcard__line ag__why">{card.why_reason}</span> : null}

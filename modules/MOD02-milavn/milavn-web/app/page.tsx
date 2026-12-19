@@ -25,6 +25,7 @@ import HomeRail from '@/components/HomeRail';
 import JoinBurst from '@/components/JoinBurst';
 import ListYourEvent from '@/components/ListYourEvent';
 import NearCircles from '@/components/NearCircles';
+import AnimatedEmoji from '@/components/AnimatedEmoji';
 import ExposToExplore from '@/components/ExposToExplore';
 import MapView from '@/components/MapView';
 import PlanRail from '@/components/PlanRail';
@@ -222,6 +223,8 @@ export default function HomePage() {
       return r.status === 'going';
     } catch { router.push(`/a/${c.slug}`); return false; }
   };
+  // After a quick join the card's count goes up by one at once (it rolls in), before the next refresh.
+  const bumped = (c: Card): Card => (joined[c.id] === 'going' ? { ...c, going_count: c.going_count + 1 } : c);
   const joinAction = (c: Card) => canQuickJoin(c) ? (
     <JoinBurst label={t('circles.join')} doneLabel={t(`card.youAre.${joined[c.id] ?? 'going'}`)} done={!!joined[c.id]} onJoin={() => quickJoin(c)} />
   ) : undefined;
@@ -278,12 +281,13 @@ export default function HomePage() {
           {loaded && all.length > 0 && (
             <div key={filter} className={`hm-list hm-list--${dir}`}>
               {shown.length === 0 && (
-                <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                <div className="row hm-empty" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <AnimatedEmoji emoji="✨" size={28} />
                   <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : t('homeMore.filterEmpty')}</p>
                   {nextFilled && <button type="button" className="link" onClick={() => setFilter(nextFilled.f)}>{filterLabel[nextFilled.f]} ({nextFilled.n}) ›</button>}
                 </div>
               )}
-              {shown.length > 0 && <PlanRail cards={shown} action={joinAction} onEdge={stepFilter} />}
+              {shown.length > 0 && <PlanRail cards={shown.map(bumped)} action={joinAction} onEdge={stepFilter} />}
             </div>
           )}
 

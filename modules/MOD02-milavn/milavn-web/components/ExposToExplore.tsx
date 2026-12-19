@@ -52,7 +52,7 @@ export default function ExposToExplore() {
           const day = dayOf(c, now);
           return (
             <Link key={c.id} href={`/a/${c.slug}`} className="mev__card" data-cat={c.intent_category}>
-              {cover ? <img src={cover} alt="" /> : <span className="mev__emo"><CategoryIcon category={c.intent_category} size={64} /></span>}
+              {cover ? <img src={cover} alt="" /> : <span className="mev__emo"><CategoryIcon category={c.intent_category} size={64} animated /></span>}
               <span className="mev__tag">{day ? t('mainEvents.dayOf', { n: day.n, total: day.total }) : t('expos.on')}</span>
               <span className="mev__body">
                 <b className="mev__title">{c.title}</b>

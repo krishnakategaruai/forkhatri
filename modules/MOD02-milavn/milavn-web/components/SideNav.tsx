@@ -5,6 +5,7 @@
  * the primary "Make something happen" action and the signed-in person, so the
  * app reads as a product on a laptop rather than a phone column in a void. */
 
+import { MilavnMark } from '@/components/MilavnMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +32,7 @@ export default function SideNav() {
         <span>{t('platform.hub')}</span>
       </a>
       <Link href="/" className="sidenav__brand">
-        <span className="brand-mark brand-mark--glow">M</span>
+        <MilavnMark size={40} animate />
         <span><b>{t('app.name')}</b><span className="caption" style={{ display: 'block' }}>{t('app.tagline')}</span></span>
       </Link>
       <Link href="/create" className="btn btn--primary btn--glow sidenav__cta"><span aria-hidden="true">＋</span> {t('home.makeSomething')}</Link>

@@ -39,7 +39,8 @@ export default function ListEventPage() {
   const ticketOk = !ticket.trim() || /^https:\/\/\S+$/i.test(ticket.trim());
   const endOk = !end || (!!start && end > start);
   // A running expo can be listed; one that is already over cannot.
-  const over = !!start && Date.parse(end || start) < Date.now();
+  const [openedAt] = useState(() => Date.now());
+  const over = !!start && Date.parse(end || start) < openedAt;
   const phoneOk = /^(\+?91)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ''));
   const ready = title.trim().length >= 3 && !!start && endOk && !over && venue.trim().length >= 2 && !!place && ticketOk && name.trim().length >= 2 && phoneOk;
 
@@ -70,6 +71,12 @@ export default function ListEventPage() {
         <div className="le-done fade-in">
           <span className="le-done__emo" aria-hidden="true">🎪</span>
           <h1 className="h1">{t('listEvent.sentTitle')}</h1>
+          {/* What happens next, shown as three steps lighting up one after another. */}
+          <ol className="le-steps" aria-label={t('listEvent.stepsLabel')}>
+            <li className="le-step le-step--1"><span aria-hidden="true">📨</span>{t('listEvent.step1')}</li>
+            <li className="le-step le-step--2"><span aria-hidden="true">🔎</span>{t('listEvent.step2')}</li>
+            <li className="le-step le-step--3"><span aria-hidden="true">👥</span>{t('listEvent.step3')}</li>
+          </ol>
           <p className="caption">{t('listEvent.sentBody')}</p>
           <button type="button" className="btn btn--secondary" onClick={() => { setSent(false); setTitle(''); setPoster(null); }}>{t('listEvent.another')}</button>
         </div>

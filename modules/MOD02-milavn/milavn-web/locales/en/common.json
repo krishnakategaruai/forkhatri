@@ -1618,7 +1618,11 @@
     "sentTitle": "Sent for review",
     "sentBody": "Thank you. The Samaj team will check it and may call you. Once approved, our members will see it.",
     "another": "List another event",
-    "over": "This event has already ended."
+    "over": "This event has already ended.",
+    "stepsLabel": "What happens next",
+    "step1": "You sent it",
+    "step2": "The Samaj team checks it",
+    "step3": "Members see it near them"
   },
   "listReview": {
     "reports": "Reports",

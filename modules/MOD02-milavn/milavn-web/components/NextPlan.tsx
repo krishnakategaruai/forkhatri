@@ -24,7 +24,7 @@ export default function NextPlan({ card, label, morph = true }: { card: Card; la
   ].filter(Boolean).join(' · ');
   return (
     <Link href={`/a/${card.slug}`} className="np" data-cat={card.intent_category}>
-      {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img className="np__img" src={cover} alt="" /></ViewTransition> : <img className="np__img" src={cover} alt="" />) : <span className="np__emo"><CategoryIcon category={card.intent_category} size={72} /></span>}
+      {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img className="np__img" src={cover} alt="" /></ViewTransition> : <img className="np__img" src={cover} alt="" />) : <span className="np__emo"><CategoryIcon category={card.intent_category} size={72} animated /></span>}
       {label && <span className="np__tag">{label}</span>}
       <span className="np__body">
         <b className="np__title">{card.title}</b>

@@ -9,13 +9,14 @@
 
 import { useTranslation } from 'react-i18next';
 
+import { MilavnWordmark } from '@/components/MilavnMark';
 import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 
 export default function WelcomePage() {
   const { t } = useTranslation();
   return (
     <main className="screen" style={{ minHeight: '100vh', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }} aria-busy="true">
-      <span className="brand-mark brand-mark--glow">M</span>
+      <MilavnWordmark height={56} animate />
       <p className="caption">{t('platform.redirecting')}</p>
       <a className="link" href={`${FORKHATRI_ENTRANCE_URL}/`}>{t('platform.backToHub')}</a>
     </main>

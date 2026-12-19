@@ -31,11 +31,12 @@ export default function MiniMap({ lat, lng, label, exact = false, height = 150, 
       }).setView([lat, lng], exact ? 16 : 14);
       L.tileLayer(TILE_URL, { attribution: TILE_ATTR, maxZoom: 18, className: 'muted-tiles' }).addTo(map);
       if (exact) {
-        const icon = L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [30, 30], iconAnchor: [15, 30] });
+        // [2026-12-19] The exact pin drops in, so the change from "area" to "place" is seen, not just read.
+        const icon = L.divIcon({ className: '', html: '<div class="pin pin--drop"></div>', iconSize: [30, 30], iconAnchor: [15, 30] });
         L.marker([lat, lng], { icon, title: label, interactive: false }).addTo(map);
       } else {
         // The area, not a point: a dashed circle with no pin.
-        L.circle([lat, lng], { radius: 350, color: 'var(--accent-primary)', weight: 2, dashArray: '6 6', fillOpacity: 0.12, interactive: false }).addTo(map);
+        L.circle([lat, lng], { radius: 350, color: 'var(--accent-primary)', weight: 2, dashArray: '6 6', fillOpacity: 0.12, interactive: false, className: 'mm-area' }).addTo(map);
       }
       mapRef.current = map;
     })();

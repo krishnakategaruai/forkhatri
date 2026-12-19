@@ -191,13 +191,12 @@ export function Sigil({ moduleKey, size = 24 }: { moduleKey: string; size?: numb
       );
       break;
     case "milavn":
-      // A circle of people meeting: three members on one ring.
+      // [2026-12-19] Milavn's mark: an M of two people who walk up and join hands.
       art = (
         <>
-          <circle cx="32" cy="34" r="17" {...line} />
-          <circle cx="32" cy="14" r="5.5" fill="currentColor" />
-          <circle cx="15" cy="44" r="5.5" fill="currentColor" />
-          <circle cx="49" cy="44" r="5.5" fill="currentColor" />
+          <circle cx="21" cy="18" r="5" fill="currentColor" />
+          <circle cx="43" cy="18" r="5" fill="currentColor" />
+          <path d="M12 52V37c0-6 3-9 9-9 4 0 8 3 11 7 3-4 7-7 11-7 6 0 9 3 9 9v15" {...line} />
         </>
       );
       break;

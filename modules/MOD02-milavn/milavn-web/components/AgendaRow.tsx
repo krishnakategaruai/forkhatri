@@ -41,7 +41,7 @@ export default function AgendaRow({ card, showDay = false, action, morph = true 
             : card.why_reason ? <span className="ag__line ag__why">{card.why_reason}</span> : null}
       </span>
       <span className="ag__pic" data-cat={card.intent_category}>
-        {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <img src={cover} alt="" loading="lazy" />) : <CategoryIcon category={card.intent_category} size={28} />}
+        {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <img src={cover} alt="" loading="lazy" />) : <CategoryIcon category={card.intent_category} size={28} animated />}
       </span>
     </Link>
   );

@@ -18,6 +18,7 @@ import { useIdentity } from '@/lib/identity';
 import { safeNext } from '@/lib/first-run';
 import { goToEntrance } from '@/lib/platform';
 import { followSystemTheme } from '@/lib/theme';
+import { MilavnWordmark } from '@/components/MilavnMark';
 
 const CHROMELESS_PREFIXES = ['/welcome', '/onboarding', '/a/', '/list-event', '/create', '/organizer/', '/admin', '/chats/', '/pay/'];
 // On a wide screen the rail stays for everything except the launch/onboarding flow, so a person never loses their way.
@@ -77,7 +78,7 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
     return (
       <div className="shell shell--chromeless shell--railless">
         <div className="splash">
-          <div className="brand-mark splash__mark">M</div>
+          <MilavnWordmark height={48} />
           <ErrorState message={t('platform.unavailable')} onRetry={() => void reload()} />
         </div>
       </div>
@@ -90,7 +91,7 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
     return (
       <div className="shell shell--chromeless shell--railless" aria-busy="true">
         <div className="splash">
-          <div className="brand-mark splash__mark splash__mark--breathe">M</div>
+          <MilavnWordmark height={56} animate />
           <p className="caption">{t('app.tagline')}</p>
         </div>
       </div>

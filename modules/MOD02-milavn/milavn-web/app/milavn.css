@@ -535,3 +535,69 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 .lye { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 20px; background: var(--surface-sunken); }
 .lye__emo { font-size: 2rem; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .mev__card { transition: none; } }
+
+/* ---- 13. The Milavn mark and motion that explains (owner, 2026-12-19) ----
+   Mark: an M of two people in the ForKhatri sunrise colours; they walk up and join hands once, then "ilavn"
+   slides in. Living emoji: Google's animated emoji, once when seen. Motion shows what changed: a join pops and
+   the count rolls, the exact pin drops after joining, the header folds as you scroll, photos glide. */
+:root { --mm-head: #f5a700; --mm-left: #f08a24; --mm-right: #d63d72; }
+:root[data-theme='dark'] { --mm-head: #ffc94d; --mm-left: #ff9a3c; --mm-right: #e0457b; }
+.mm { display: block; flex: none; overflow: visible; }
+.mm__head { fill: var(--mm-head); }
+.mm__left { stroke: var(--mm-left); }
+.mm__right { stroke: var(--mm-right); }
+.mm--play .mm__l, .mm--play .mm__r { transform-box: fill-box; transform-origin: center; }
+.mm--play .mm__l { animation: mmLeft 900ms var(--ease-spring) both; }
+.mm--play .mm__r { animation: mmRight 900ms var(--ease-spring) both; }
+@keyframes mmLeft { from { transform: translateX(-18px) rotate(-10deg); opacity: 0; } 40% { opacity: 1; } }
+@keyframes mmRight { from { transform: translateX(18px) rotate(10deg); opacity: 0; } 40% { opacity: 1; } }
+.mw { display: inline-flex; align-items: flex-end; gap: 1px; height: var(--mw-h); }
+.mw__word { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--mw-h) * 0.7); line-height: 1; letter-spacing: -0.03em; color: var(--text-primary); padding-bottom: calc(var(--mw-h) * 0.08); }
+.mw--play .mw__word { animation: mwWord 600ms 650ms var(--ease-standard) both; }
+@keyframes mwWord { from { opacity: 0; transform: translateX(-10px); } }
+.sidenav__brand .mm { width: 40px; height: 40px; }
+
+.aemo { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 1; }
+.aemo__anim { position: absolute; inset: 0; opacity: 0; transition: opacity 200ms; }
+.aemo__anim svg { width: 100% !important; height: 100% !important; }
+.aemo__still { transition: opacity 200ms; }
+.aemo--ready .aemo__anim { opacity: 1; }
+.aemo--ready .aemo__still { opacity: 0; }
+
+.jbx__party { position: absolute; left: 50%; bottom: 60%; pointer-events: none; animation: jbxParty 1.25s var(--ease-standard) forwards; }
+@keyframes jbxParty { 0% { transform: translate(-50%, 20px) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.05); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -26px) scale(0.95); opacity: 0; } }
+.pcard__count { display: inline-block; animation: mvRoll 450ms var(--ease-standard); }
+@keyframes mvRoll { from { transform: translateY(60%); opacity: 0; } }
+
+.prail__row > .pcard { animation: mvRise 420ms var(--ease-standard) both; }
+.prail__row > .pcard:nth-child(2) { animation-delay: 60ms; } .prail__row > .pcard:nth-child(3) { animation-delay: 120ms; } .prail__row > .pcard:nth-child(n+4) { animation-delay: 180ms; }
+
+.hrail__slide .np__img { transform: translateX(var(--px, 0px)) scale(1.1); transition: transform 120ms linear; will-change: transform; }
+
+.pin--drop { animation: pinDrop 650ms var(--ease-spring) both; }
+@keyframes pinDrop { from { transform: rotate(-45deg) translate(30px, -30px) scale(0.6); opacity: 0; } }
+.mm-area { animation: areaBreathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes areaBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.le-steps { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 10px; width: 100%; max-width: 360px; text-align: left; }
+.le-step { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--surface-sunken); border: 1px solid transparent; animation: leStep 500ms var(--ease-standard) both; }
+.le-step span { font-size: 1.4rem; }
+.le-step--1 { border-color: var(--accent-primary); animation-delay: 200ms; }
+.le-step--2 { animation-delay: 700ms; } .le-step--3 { animation-delay: 1200ms; opacity: 0.75; }
+@keyframes leStep { from { opacity: 0; transform: translateY(10px); } }
+
+.hm-empty { padding: 8px 0; }
+
+/* The header folds as you scroll Home: the place name shrinks and its line above fades (scroll-driven, no script). */
+@supports (animation-timeline: scroll()) {
+  .hm-top .hm-place h1 { transform-origin: left center; animation: hmFold linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+  .hm-top .hm-crumb, .hm-top .herechip { animation: hmFade linear both; animation-timeline: scroll(root); animation-range: 0 90px; }
+  @keyframes hmFold { to { transform: scale(0.84); } }
+  @keyframes hmFade { to { opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm--play .mm__l, .mm--play .mm__r, .mw--play .mw__word, .jbx__party, .pcard__count, .prail__row > .pcard, .pin--drop, .mm-area, .le-step,
+  .hm-top .hm-place h1, .hm-top .hm-crumb, .hm-top .herechip { animation: none; }
+  .hrail__slide .np__img { transform: none; transition: none; }
+}
