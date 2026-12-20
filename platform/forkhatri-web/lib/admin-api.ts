@@ -229,6 +229,43 @@ const q = (params: Record<string, string | number | null | undefined>) => {
   return text ? `?${text}` : "";
 };
 
+// Samaj Notices (identity /v1/admin/notices; docs/ParentApp/SAMAJ-NOTICES.md)
+export type NoticeSendAs = { key: string; name: string | null; sent_today: number };
+export type NoticeSamaj = { key: string; name: string; kind: "state" | "city"; parent_key: string | null; office_bearers: number };
+export type NoticeCompose = { send_as: NoticeSendAs[]; daily_limit: number; roles: string[]; samajs: NoticeSamaj[] };
+export type NoticeAudience = { as_samaj: string; chapters: string[]; roles: string[] };
+export type NoticeSent = {
+  id: string;
+  title: string;
+  sent_at: string;
+  from_samaj: string | null;
+  sender_name: string;
+  recipients: number;
+  read: number;
+  shared: number;
+};
+export type NoticeRecipient = {
+  member_id: string;
+  name: string;
+  samaj: string | null;
+  read_at: string | null;
+  shared_at: string | null;
+  reminded_at: string | null;
+  outbound: "pending" | "sent" | "not_configured" | "no_phone" | "failed";
+};
+export type NoticeDetail = {
+  id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  from_samaj: string | null;
+  sender_name: string;
+  sent_at: string;
+  recipients: NoticeRecipient[];
+  read: number;
+  last_reminded_at: string | null;
+};
+
 export type GrantResult = { status: "granted"; assignment_id: string } | { status: "approval_required"; approval_id: string };
 
 export const admin = {
@@ -269,6 +306,14 @@ export const admin = {
   modules: () => call<AdminModule[]>("/modules"),
   setModule: (key: string, availability: AdminModule["availability"], note: string) =>
     call<AdminModule[]>(`/modules/${encodeURIComponent(key)}`, { method: "PATCH", body: { availability, note } }),
+
+  noticeCompose: () => call<NoticeCompose>("/notices/compose"),
+  noticeAudience: (body: NoticeAudience) => call<{ people: number; samajs: number }>("/notices/audience", { method: "POST", body }),
+  sendNotice: (body: NoticeAudience & { title: string; body: string; link: string | null }) =>
+    call<{ notice_id: string; recipients: number; outbound: Record<string, number> }>("/notices", { method: "POST", body }),
+  notices: () => call<NoticeSent[]>("/notices"),
+  notice: (id: string) => call<NoticeDetail>(`/notices/${encodeURIComponent(id)}`),
+  remindNotice: (id: string) => call<{ reminded: number; outbound: Record<string, number> }>(`/notices/${encodeURIComponent(id)}/remind`, { method: "POST", body: {} }),
 
   queues: (lang: Lang) => call<QueueView[]>("/queues", { lang }),
   queueItem: (module: string, view: string, item: string, lang: Lang) =>

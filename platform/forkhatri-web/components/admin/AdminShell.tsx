@@ -37,6 +37,7 @@ const NAV: NavItem[] = [
     show: (c) => c("approvals.decide") || c("members.ban") || c("roles.manage"),
   },
   { href: "/admin/team", label: "navTeam", icon: <I d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />, show: (c, me) => c("roles.view") || me.managed_chapters.length > 0 },
+  { href: "/admin/notices", label: "navNotices", icon: <I d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />, show: (c) => c("notices.send") },
   { href: "/admin/org", label: "navOrg", icon: <I d="M12 3v4M5 21v-6h14v6M12 11v4M8 7h8v4H8z" />, show: (c) => c("org.view") },
   { href: "/admin/audit", label: "navAudit", icon: <I d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" />, show: (c) => c("audit.view") },
   { href: "/admin/modules", label: "navModules", icon: <I d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />, show: () => true },

@@ -1360,3 +1360,87 @@ textarea.adm-input {
 :root:lang(kn) .adm-detail-section h3 {
   letter-spacing: normal;
 }
+
+/* ------------------------------------------------------------------ Samaj notices */
+.adm-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+.adm-notice-reach {
+  margin: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+.adm-notice-samajs {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+}
+.adm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.adm-check span:nth-child(2) {
+  flex: 1;
+}
+.adm-check input {
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--accent);
+}
+.adm-notice-preview {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.adm-notice-preview h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  text-wrap: balance;
+}
+.adm-notice-from {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.adm-notice-body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.adm-notice-link {
+  margin: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.adm-notice-row {
+  flex-wrap: wrap;
+}
+.adm-notice-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.adm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
