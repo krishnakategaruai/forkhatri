@@ -20,6 +20,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Anek_Latin, Anek_Devanagari, Anek_Telugu, Anek_Kannada } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 // [FE2] contact, packages, filters, contracts, badges, Hire/Find work menu
 import "./styles/fe2.css";
@@ -41,6 +42,8 @@ import "./styles/voice-2026.css";
 import "./styles/reco-2026.css";
 import "./styles/polish-2026.css";
 import "./styles/motion-2026.css";
+// [Neel Ledger 2026-12-20] type roles, money colour, ledger cards, stamp, welcome shutter. Loaded last.
+import "./styles/ledger-2026.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
 import AppTopBar from "./components/nav/AppTopBar";
@@ -61,6 +64,16 @@ const anekDevanagari = Anek_Devanagari({ subsets: ["devanagari"], display: "swap
 const anekTelugu = Anek_Telugu({ subsets: ["telugu"], display: "swap", preload: false, variable: "--font-anek-telugu" });
 // [2026-10-06] Kannada from the same Anek family (Marathi uses Anek Devanagari above).
 const anekKannada = Anek_Kannada({ subsets: ["kannada"], display: "swap", preload: false, variable: "--font-anek-kannada" });
+// [Neel Ledger 2026-12-20] design-direction-2027.md §3.4. The width axis is
+// Anek's unused premium lever: wide for signs and page titles, narrow for
+// money. The full variable Latin file with wdth is 104 KB against 45 KB
+// today (+59 KB, over the report's 40 KB limit), so we self-host the two
+// static Google Fonts instances instead (latin subset, ~20 KB each, OFL —
+// app/fonts/README.md). Latin only: Indian scripts fall through to their
+// own Anek faces at normal width, as the report requires. Not preloaded;
+// fetched only when a wide or narrow role is on screen.
+const anekWide = localFont({ src: "./fonts/anek-latin-wide-700-latin.woff2", weight: "700", display: "swap", preload: false, variable: "--font-anek-wide" });
+const anekNarrow = localFont({ src: "./fonts/anek-latin-narrow-600-latin.woff2", weight: "600", display: "swap", preload: false, variable: "--font-anek-narrow" });
 
 export const metadata: Metadata = {
   title: hostMetadata.title,
@@ -73,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const saved = (await cookies()).get(LANGUAGE_COOKIE)?.value;
   const language = isSupported(saved) ? saved : DEFAULT_LANGUAGE;
   return (
-    <html lang={language} className={`${anekLatin.variable} ${anekDevanagari.variable} ${anekTelugu.variable} ${anekKannada.variable}`} suppressHydrationWarning>
+    <html lang={language} className={`${anekLatin.variable} ${anekDevanagari.variable} ${anekTelugu.variable} ${anekKannada.variable} ${anekWide.variable} ${anekNarrow.variable}`} suppressHydrationWarning>
       <head>
         {/* Text size and high contrast before first paint (lib/display.ts). */}
         <script dangerouslySetInnerHTML={{ __html: DISPLAY_BOOT_SCRIPT }} />

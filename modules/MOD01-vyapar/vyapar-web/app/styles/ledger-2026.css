@@ -1,0 +1,92 @@
+/* =========================================================================
+   [Neel Ledger 2026-12-20] modules/MOD01-vyapar/docs/research/design-direction-2027.md
+   Owner approved the direction ("Yes", 20 Dec 2026). Loaded last, so it
+   wins over the earlier 2026 sheets. Look only: no behaviour changes.
+
+   Type roles (§3.2). Anek is one family for five languages; the wide and
+   narrow Latin faces (layout.tsx) give it roles without a second font.
+   Indian scripts have no glyphs in those two faces, so Hindi, Marathi,
+   Telugu and Kannada text falls through to its own Anek face at normal
+   width — the report's "width stays 100 for Indian scripts" rule.
+   ========================================================================= */
+:root {
+  --font-wide: var(--font-anek-wide), var(--font-display);
+  --font-narrow: var(--font-anek-narrow), var(--font-display);
+}
+
+/* Display: page titles and the Discover greeting — wide, like a shop sign. */
+h1,
+.vy-hero-title {
+  font-family: var(--font-wide);
+  font-weight: 700;
+}
+
+/* Sign: rare "it's official" moments. Short titles (1–5 words, BONT). */
+.vy-sign,
+.vy-sent-live strong {
+  font-family: var(--font-wide);
+  font-weight: 700;
+  font-size: var(--type-title);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+/* Money: pay you earn — narrow figures that line up, in the Pay colour.
+   Pay colour is for money only and never for buttons (§4.4). */
+.vy-money,
+.vy-ocard-pay > span,
+.vy-fact-value > .vy-roll {
+  font-family: var(--font-narrow);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--pay);
+}
+.vy-ocard-pay > span {
+  letter-spacing: -0.005em;
+}
+
+/* Overline: section kickers ("NEAR YOU · 2 KM"). Wide, tracked, Neel deep. */
+.vy-eyebrow {
+  font-family: var(--font-wide);
+  font-size: 0.84375rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--brand-deep);
+}
+
+/* Headings balance their lines; paragraphs avoid a lonely last word. */
+h1, h2, h3, .vy-hero-title, .vy-card-title, .vy-ocard-title, .vy-sign {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+
+/* Indian scripts (§3.3): no tracking, normal width, no uppercase kicker. */
+:lang(hi) .vy-eyebrow,
+:lang(mr) .vy-eyebrow,
+:lang(te) .vy-eyebrow,
+:lang(kn) .vy-eyebrow {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 620;
+}
+:lang(hi) :is(.vy-sign, .vy-sent-live strong, .vy-ocard-pay > span),
+:lang(mr) :is(.vy-sign, .vy-sent-live strong, .vy-ocard-pay > span),
+:lang(te) :is(.vy-sign, .vy-sent-live strong, .vy-ocard-pay > span),
+:lang(kn) :is(.vy-sign, .vy-sent-live strong, .vy-ocard-pay > span) {
+  letter-spacing: 0;
+  line-height: var(--leading-heading);
+}
+
+/* Anek's Indian faces have a smaller visible letter height at the same
+   size, so their body text goes one step up (17 → 18 px). Checked on a
+   390 px phone in Telugu and Hindi: no card or row overflowed. */
+:lang(hi),
+:lang(mr),
+:lang(te),
+:lang(kn) {
+  --type-body: 1.125rem;
+}
