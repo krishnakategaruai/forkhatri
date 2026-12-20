@@ -21,6 +21,7 @@
 // whole start (decision 7): the profile interview's answers are saved by the
 // same call and the person lands on results, never back in a form.
 // Traces to: FR44, FR53, FR04, FR01, TR044
+import WelcomeShutter from "@/app/components/start/WelcomeShutter";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -360,9 +361,14 @@ function StartInner() {
 
 export default function StartPage() {
   return (
-    <Suspense fallback={null}>
-      <StartInner />
-    </Suspense>
+    <>
+      {/* [Neel Ledger 2026-12-20] first open only; outside Suspense so it
+          plays while the screen loads (components/start/WelcomeShutter). */}
+      <WelcomeShutter />
+      <Suspense fallback={null}>
+        <StartInner />
+      </Suspense>
+    </>
   );
 }
 

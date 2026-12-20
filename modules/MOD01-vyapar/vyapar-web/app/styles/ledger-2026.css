@@ -249,3 +249,65 @@ html[data-contrast="more"] .vy-ocard-foot {
     animation: none;
   }
 }
+
+/* =========================================================================
+   Welcome, Concept A "Shutter up" (§6, components/start/WelcomeShutter).
+   Frame 1 (0 ms): ink shutter with faint slats and the wordmark — the
+   first paint, no white flash. 120 ms: the wordmark rises 6 px. 300 ms:
+   the shutter lifts in 520 ms. ≈ 820 ms: gone, the first question is
+   there. Theme-independent ink, like a real shutter.
+   ========================================================================= */
+.vy-welcome {
+  display: none;
+}
+.vy-welcome[data-on] {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-1)
+    repeating-linear-gradient(180deg, transparent 0 47px, var(--ink-2) 47px 48px);
+  clip-path: inset(0 0 0 0);
+  animation: vy-shutter-up 520ms var(--ease-in-out) 300ms both;
+  touch-action: manipulation;
+}
+.vy-welcome-word {
+  font-family: var(--font-wide);
+  font-weight: 700;
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+  color: #f6f5f1;
+  animation: vy-welcome-word 180ms var(--ease-out) 120ms both;
+}
+:lang(hi) .vy-welcome-word,
+:lang(mr) .vy-welcome-word,
+:lang(te) .vy-welcome-word,
+:lang(kn) .vy-welcome-word {
+  letter-spacing: 0;
+}
+@keyframes vy-shutter-up {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes vy-welcome-word {
+  from {
+    opacity: 0.6;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vy-welcome[data-on] {
+    animation: vy-welcome-fade 200ms linear both;
+  }
+  .vy-welcome-word {
+    animation: none;
+  }
+}
+@keyframes vy-welcome-fade {
+  to {
+    opacity: 0;
+  }
+}
