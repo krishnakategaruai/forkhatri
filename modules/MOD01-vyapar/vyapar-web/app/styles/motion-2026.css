@@ -50,3 +50,41 @@
     animation-delay: 0ms !important;
   }
 }
+
+/* ---- 2. Spring press ---------------------------------------------------- */
+/* Main buttons squash under the thumb (quick, 90ms) and spring back a little
+   past full size when let go (~3%), then settle. A CSS transition, so a
+   second tap mid-bounce simply re-targets from wherever the button is. */
+:root {
+  --spring-release: linear(0, 0.36 8%, 0.92 18%, 1.38 30%, 1.5 36%, 1.42 44%, 1.12 56%, 0.95 68%, 0.97 80%, 1.005 90%, 1);
+  --press-in: cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+.vy-btn,
+.vy-hub-post .vy-hub-icon,
+.vy-rail-post {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 560ms, 140ms, 140ms, 140ms, 160ms, 140ms;
+  transition-timing-function: var(--spring-release), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out);
+}
+
+.vy-btn:active:not(:disabled),
+.vy-hub-post:active .vy-hub-icon,
+.vy-rail-post:active {
+  transform: scale(0.93);
+  transition-duration: 90ms, 140ms, 140ms, 140ms, 160ms, 140ms;
+  transition-timing-function: var(--press-in), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-btn:active:not(:disabled),
+  .vy-hub-post:active .vy-hub-icon,
+  .vy-rail-post:active {
+    transform: none;
+  }
+}
+
+/* The Post tab presses with its round icon, not the whole tab. */
+.vy-hub-item.vy-hub-post:active {
+  transform: none;
+}
