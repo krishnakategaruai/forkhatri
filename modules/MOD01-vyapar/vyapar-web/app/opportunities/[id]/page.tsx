@@ -45,6 +45,7 @@ import BoostOfferCard from "@/app/components/commercial/BoostOfferCard";
 import PerformanceReport from "@/app/components/PerformanceReport";
 import ProfileRecommendations from "@/app/components/ProfileRecommendations";
 import Screen from "@/app/components/Screen";
+import { growName } from "@/app/components/CardGrow";
 import { SkeletonGrid, EmptyState } from "@/app/components/States";
 import OpportunityDetailView from "@/app/components/opportunity/OpportunityDetailView";
 import { useOpportunityDetailController } from "@/app/components/opportunity/useOpportunityDetailController";
@@ -70,26 +71,26 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
 
   if (error)
     return (
-      <Screen>
+      <Screen grow={growName("opp", id)}>
         <EmptyState mark="⚠" title={t("common:state.notFound")} body={error && error !== t("common:state.notFound") ? error : t("opportunities:detail.goneBody")} />
       </Screen>
     );
   if (!opp)
     return (
-      <Screen width="wide">
+      <Screen width="wide" grow={growName("opp", id)}>
         <div className="vy-skeleton" style={{ height: 40, width: 280, maxWidth: "70%" }} aria-hidden="true" />
         <SkeletonGrid count={2} grid={false} />
       </Screen>
     );
   if (hidden)
     return (
-      <Screen>
+      <Screen grow={growName("opp", id)}>
         <EmptyState mark="◌" title={t("opportunities:detail.hiddenFromFeed")} />
       </Screen>
     );
 
   return (
-    <Screen width="wide">
+    <Screen width="wide" grow={growName("opp", id)}>
       {/* Right after publishing: one calm "it's live" moment, the tick drawn
           once, so the poster knows the post went out (not a modal). */}
       {justPosted && opp.is_poster && (

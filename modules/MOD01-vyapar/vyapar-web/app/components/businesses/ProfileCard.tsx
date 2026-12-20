@@ -24,6 +24,7 @@ import { BadgeCheck, ChevronRight, MapPin, MessageSquareText, Phone, Star } from
 import type { SearchResult } from "@/lib/sdk";
 import { useRoutes } from "@/app/host/HostProvider";
 import { Morph } from "@/app/components/Screen";
+import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
 import { cardVisual, categoryVisual } from "@/app/components/discover/trades";
 // [Trust pack] profession rules, council registrations, paid on time
 import { restrictedProfession } from "@/app/components/trust/Profession";
@@ -35,6 +36,8 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const { t } = useTranslation(["discover", "explore", "reviews", "listings"]);
   const routes = useRoutes();
   const l = result.listing;
+  const growSlot = sponsored ? "sponsored" : "list";
+  const grow = useCardGrow(growName("biz", l.id), growSlot);
   const fromSkills = cardVisual(l.capabilities, "");
   const visual = l.capabilities.length ? fromSkills : categoryVisual(l.categories[0]);
   const Icon = visual.icon;
@@ -73,7 +76,8 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
       : t("reviews:recommendShort", { m: rep.recommends, n: rep.interactions });
 
   return (
-    <article className="vy-card vy-ocard vy-pcard">
+    <CardGrow name={grow.name}>
+    <article className="vy-card vy-ocard vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
       <div className="vy-ocard-top">
         <span className={`vy-trade-tile vy-trade-${visual.family}`} aria-hidden="true">
           <Icon size={22} strokeWidth={1.9} />
@@ -95,7 +99,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
 
       <Morph name={`listing-${l.id}`}>
         <h3 className="vy-ocard-title">
-          <Link href={routes.listing(l.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link">
+          <Link href={routes.listing(l.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link" onClick={grow.claim}>
             {l.name}
           </Link>
         </h3>
@@ -148,5 +152,6 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
         </div>
       )}
     </article>
+    </CardGrow>
   );
 }

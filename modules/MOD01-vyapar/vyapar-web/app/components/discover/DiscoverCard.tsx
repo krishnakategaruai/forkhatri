@@ -18,6 +18,7 @@
 // CSS); reduced motion keeps only colour changes.
 import { useState } from "react";
 import Link from "next/link";
+import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, ChevronRight, MapPin, Clock } from "lucide-react";
 import type { OpportunityCard } from "@/lib/sdk";
@@ -68,10 +69,11 @@ export function payLines(
 
 const TRUST_ORDER = ["verified_business", "verified_professional", "verified", "id_verified", "top_rated", "rising"];
 
-export default function DiscoverCard({ item }: { item: OpportunityCard }) {
+export default function DiscoverCard({ item, slot = "list" }: { item: OpportunityCard; /** Which row/list this card sits in (see CardGrow). */ slot?: string }) {
   const { t, i18n } = useTranslation(["discover", "opportunities", "ranking", "explore"]);
   const routes = useRoutes();
   const [why, setWhy] = useState(false);
+  const grow = useCardGrow(growName("opp", item.id), slot);
   const hidden = useHiddenPosts();
   const visual = cardVisual(item.required_capabilities, item.type);
   const TradeIcon = visual.icon;
@@ -107,7 +109,8 @@ export default function DiscoverCard({ item }: { item: OpportunityCard }) {
   if (hidden.has(item.id)) return null;
 
   return (
-    <Link href={routes.opportunity(item.id)} transitionTypes={["vy-forward"]} className="vy-card vy-ocard">
+    <CardGrow name={grow.name}>
+    <Link href={routes.opportunity(item.id)} transitionTypes={["vy-forward"]} className="vy-card vy-ocard" onClick={grow.claim} {...growCardAttrs(grow.name, slot)}>
       <div className="vy-ocard-top">
         <span className={`vy-trade-tile vy-trade-${visual.family}`} aria-hidden="true">
           <TradeIcon size={22} strokeWidth={1.9} />
@@ -158,5 +161,6 @@ export default function DiscoverCard({ item }: { item: OpportunityCard }) {
       </div>
       {why && <p className="vy-ocard-reason">{reasons.join(" · ")}</p>}
     </Link>
+    </CardGrow>
   );
 }

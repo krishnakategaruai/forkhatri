@@ -1,0 +1,52 @@
+/* ======================================================================
+   Vyapar motion, December 2026 (research canvas: "Where is the motion?").
+   Expressive where it is rare (opening a post, applying, publishing),
+   quiet where it is daily (every tap). Transform and opacity only, except
+   the one clipped view-transition group below. Every block has its
+   reduced-motion answer at the end of this file.
+   ====================================================================== */
+
+:root {
+  /* A soft spring as a CSS easing: about 3% past the target, then settles. */
+  --spring-soft: linear(0, 0.12 4%, 0.4 10%, 0.72 18%, 0.92 26%, 1.02 34%, 1.035 40%, 1.025 50%, 1.006 64%, 0.998 78%, 1);
+}
+
+/* ---- 1. Card grows into the page --------------------------------------- */
+/* The tapped card and the screen it opens share one view-transition name
+   (CardGrow.tsx, Screen grow=). The group is clipped and rounded so the
+   page appears to grow out of the card's own frame; the card's picture
+   leaves quickly, the page's arrives just behind it. */
+::view-transition-group(.vy-grow) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--spring-soft);
+  overflow: clip;
+  border-radius: var(--radius-lg, 18px);
+  background: var(--surface);
+}
+
+::view-transition-old(.vy-grow) {
+  animation: 120ms var(--ease-out) both vy-vt-fade reverse;
+}
+
+::view-transition-new(.vy-grow) {
+  animation: 220ms var(--ease-out) 100ms both vy-vt-fade;
+}
+
+/* The top bar and the phone bar are their own layers, so the growing page
+   passes under them instead of covering them. */
+.vy-topbar {
+  view-transition-name: vy-topbar;
+}
+
+.vy-hub-float {
+  view-transition-name: vy-hub;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.vy-grow),
+  ::view-transition-old(.vy-grow),
+  ::view-transition-new(.vy-grow) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

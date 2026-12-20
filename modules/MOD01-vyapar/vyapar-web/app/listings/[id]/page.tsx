@@ -32,6 +32,7 @@ import ProfileRecommendations from "@/app/components/ProfileRecommendations";
 import { ReviewList } from "@/app/components/Reputation";
 import PerformanceReport from "@/app/components/PerformanceReport";
 import Screen from "@/app/components/Screen";
+import { growName } from "@/app/components/CardGrow";
 import { SkeletonGrid, EmptyState } from "@/app/components/States";
 import ListingDetailView from "@/app/components/listing/ListingDetailView";
 import { useListingDetailController } from "@/app/components/listing/useListingDetailController";
@@ -67,7 +68,7 @@ export default function ListingDetailPage({ params }: { params: Promise<{ id: st
 
   if (error) {
     return (
-      <Screen>
+      <Screen grow={growName("biz", id)}>
         <EmptyState mark="⚠" title={t("common:state.notFound")} body={error} />
       </Screen>
     );
@@ -76,14 +77,14 @@ export default function ListingDetailPage({ params }: { params: Promise<{ id: st
   // "Loading…" line, so the page resolves in place.
   if (!listing)
     return (
-      <Screen width="wide">
+      <Screen width="wide" grow={growName("biz", id)}>
         <div className="vy-skeleton" style={{ height: 40, width: 280, maxWidth: "70%" }} aria-hidden="true" />
         <SkeletonGrid count={2} grid={false} />
       </Screen>
     );
 
   return (
-    <Screen width="wide">
+    <Screen width="wide" grow={growName("biz", id)}>
       <ListingDetailView
         listing={listing}
         busy={busy}

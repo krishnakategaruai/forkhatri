@@ -35,6 +35,7 @@
 // ======================================================================
 
 import * as React from "react";
+import { useGrowBack } from "./CardGrow";
 
 // React's <ViewTransition> ships in the React build Next.js 16's App
 // Router bundles (`next/dist/compiled/react` — verified present in this
@@ -46,6 +47,8 @@ import * as React from "react";
 // application works normally; the transitions do not animate", and this
 // preserves that guarantee at the module level too.
 type VTProps = {
+  name?: string;
+  share?: unknown;
   enter?: unknown;
   exit?: unknown;
   default?: unknown;
@@ -66,19 +69,29 @@ const WIDTH_CLASS: Record<Width, string> = {
 export default function Screen({
   width = "reading",
   className = "",
+  grow,
   children,
 }: {
   width?: Width;
   className?: string;
+  /** [Motion 2026-12] Name shared with the list card that opens this
+      screen (see CardGrow.tsx): the tapped card grows into the page and
+      shrinks back on Back. Unpaired (direct load, other routes) it falls
+      back to the directional slide below. */
+  grow?: string;
   children: React.ReactNode;
 }) {
+  const mainRef = React.useRef<HTMLElement>(null);
+  useGrowBack(grow, mainRef);
   return (
     <ViewTransition
+      name={grow}
+      share={grow ? "vy-grow" : undefined}
       enter={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", default: "none" }}
       exit={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", default: "none" }}
       default="none"
     >
-      <main className={`vy-shell ${WIDTH_CLASS[width]} ${className}`.trim()}>{children}</main>
+      <main ref={mainRef} className={`vy-shell ${WIDTH_CLASS[width]} ${className}`.trim()}>{children}</main>
     </ViewTransition>
   );
 }

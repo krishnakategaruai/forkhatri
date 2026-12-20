@@ -200,7 +200,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
       {!!p.sponsored?.length && (
         <div className="vy-dgrid2">
           {p.sponsored.map((item) => (
-            <DiscoverCard key={`sponsored-${item.id}`} item={item} />
+            <DiscoverCard key={`sponsored-${item.id}`} item={item} slot="sponsored" />
           ))}
         </div>
       )}

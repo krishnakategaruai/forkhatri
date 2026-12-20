@@ -105,7 +105,7 @@ function Row({ row, onSeeAll, index }: { row: FeedRow; onSeeAll: (row: FeedRow) 
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 34, delay: Math.min(i, 6) * 0.03 }}
           >
-            <DiscoverCard item={item} />
+            <DiscoverCard item={item} slot={`row-${row.key}`} />
           </motion.div>
         ))}
       </div>
