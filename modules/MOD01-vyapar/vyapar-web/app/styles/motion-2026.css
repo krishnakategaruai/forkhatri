@@ -38,7 +38,10 @@
   view-transition-name: vy-topbar;
 }
 
-.vy-hub-float {
+/* On the bar itself, not its wrapper: a view-transition name makes an
+   element a backdrop root, and on the wrapper it would hide the feed from
+   the bar's frosted blur. */
+.vy-hub-float > .vy-hub {
   view-transition-name: vy-hub;
 }
 
@@ -158,4 +161,20 @@
   .vy-sent-morph {
     animation: none;
   }
+}
+
+/* ---- 4. Liquid phone bar ------------------------------------------------ */
+/* Frosted: the feed shows through, blurred, while icons and labels stay on
+   a mostly solid surface (88%) so they read as before. "More contrast" and
+   browsers without backdrop blur keep the solid bar. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:not([data-contrast="more"]) .vy-hub-float > .vy-hub {
+    background: color-mix(in srgb, var(--surface-floating) 88%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+  }
+}
+
+.vy-hub-pill {
+  transform-origin: center;
 }

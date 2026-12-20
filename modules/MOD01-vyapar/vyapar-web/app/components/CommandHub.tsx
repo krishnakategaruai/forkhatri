@@ -44,6 +44,15 @@ export default function CommandHub() {
   const { t } = useTranslation("common");
   const pathname = usePathname();
   const reduce = useReducedMotion();
+  // [Motion 2026-12] The highlight stretches like a drop while it travels to
+  // the tab you tapped, then pulls back to its width. Not on first paint:
+  // only a move should stretch.
+  const [shownPath, setShownPath] = useState(pathname);
+  const [moved, setMoved] = useState(false);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setMoved(true);
+  }
   const { brand } = useHost();
   const [condensed, setCondensed] = useState(false);
 
@@ -115,7 +124,19 @@ export default function CommandHub() {
                     layoutId="vy-hub-pill"
                     className="vy-hub-pill"
                     aria-hidden="true"
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40 }}
+                    initial={reduce || !moved ? false : { scaleX: 1, scaleY: 1 }}
+                    animate={reduce || !moved ? { scaleX: 1, scaleY: 1 } : { scaleX: [1, 1.2, 1], scaleY: [1, 0.9, 1] }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : {
+                            type: "spring",
+                            stiffness: 520,
+                            damping: 40,
+                            scaleX: { duration: 0.36, times: [0, 0.35, 1], ease: ["easeOut", "easeInOut"] },
+                            scaleY: { duration: 0.36, times: [0, 0.35, 1], ease: ["easeOut", "easeInOut"] },
+                          }
+                    }
                   />
                 )}
                 <span className="vy-hub-icon" aria-hidden="true">
