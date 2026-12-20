@@ -50,6 +50,8 @@ const pairs = [];
 for (const s of surfaces) {
   pairs.push(["text-primary", s, BODY], ["text-quaternary", s, BODY], ["text-secondary", s, BODY], ["text-tertiary", s, BODY]);
   pairs.push(["brand-text", s, BODY], ["secondary-text", s, BODY]);
+  // [Neel Ledger 2026-12-20] stamp ink and money colour are text on every surface.
+  pairs.push(["brand-deep", s, BODY], ["pay", s, BODY]);
   pairs.push(["success-text", s, BODY], ["warning-text", s, BODY], ["danger-text", s, BODY], ["info-text", s, BODY], ["verified-text", s, BODY]);
   pairs.push(["brand", s, UI], ["focus-ring", s, UI], ["border-strong", s, UI], ["border-control", s, UI], ["selected-border", s, UI]);
 }
@@ -57,6 +59,7 @@ pairs.push(
   ["on-brand", "brand", BODY], ["on-brand", "brand-hover", BODY], ["on-brand", "brand-pressed", BODY],
   ["brand-text", "brand-soft", BODY], ["text-primary", "brand-soft", BODY],
   ["secondary-text", "secondary-soft", BODY],
+  ["brand-deep", "brand-soft", BODY], ["pay", "pay-soft", BODY],
   ["success-text", "success-soft", BODY], ["warning-text", "warning-soft", BODY],
   ["danger-text", "danger-soft", BODY], ["info-text", "info-soft", BODY], ["verified-text", "verified-soft", BODY],
   ["selected-fg", "selected-bg", BODY], ["selected-border", "selected-bg", UI], ["selected-solid-fg", "selected-solid-bg", BODY],

@@ -86,6 +86,15 @@
   --secondary-soft: #e3f3f1;
   --secondary-text: #0e6b67;
 
+  /* [Neel Ledger 2026-12-20] design-direction-2027.md §4. Neel deep is the
+     stamp ink and Sign-size Neel words; Pay marks money you earn or
+     receive and nothing else (never a button); Rule is the ledger line
+     under section headers and between card parts (decorative only). */
+  --brand-deep: #1c2f8f;
+  --pay: #0b5c58;
+  --pay-soft: #e3f3f1;
+  --rule: #e3e1da;
+
   /* Semantic. */
   --success: #1d7a3e;
   --success-soft: #e6f4ea;
@@ -184,6 +193,11 @@
     --secondary-soft: #14302e;
     --secondary-text: #6fd0c7;
 
+    --brand-deep: #c3ccff;
+    --pay: #6fd0c7;
+    --pay-soft: #14302e;
+    --rule: #313745;
+
     --success: #4cbf77;
     --success-soft: #15301f;
     --success-text: #6fd395;
@@ -258,6 +272,11 @@
   --secondary: #4fbfb6;
   --secondary-soft: #14302e;
   --secondary-text: #6fd0c7;
+
+  --brand-deep: #c3ccff;
+  --pay: #6fd0c7;
+  --pay-soft: #14302e;
+  --rule: #313745;
 
   --success: #4cbf77;
   --success-soft: #15301f;
@@ -408,8 +427,27 @@ html[data-contrast="more"]:root {
      decelerating curve; hover/colour: 160ms. */
   --dur-sheet: 240ms;
   --dur-hover: 160ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* [Neel Ledger 2026-12-20] design-direction-2027.md §5.2: a stronger
+     ease-out (Emil Kowalski's), a short exit curve, and four springs as CSS
+     linear() curves so CSS-only screens match the Motion-driven ones.
+     snap = press release, toggles; default = cards, shared elements (≈ the
+     old 320/30); sheet = sheets, page slides (no bounce); reward = stamp,
+     hired, credits only (9% overshoot). Pair each with its duration. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --dur-micro: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-moment: 700ms;
+  --spring-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-spring-snap: 280ms;
+  --spring-default: linear(0, 0.077, 0.218, 0.377, 0.527, 0.656, 0.76, 0.839, 0.897, 0.938, 0.966, 0.983, 0.994, 1, 1.004, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  --dur-spring-default: 480ms;
+  --spring-sheet: linear(0, 0.072, 0.204, 0.349, 0.484, 0.6, 0.695, 0.77, 0.829, 0.873, 0.907, 0.932, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.996, 0.998, 1);
+  --dur-spring-sheet: 650ms;
+  --spring-reward: linear(0, 0.104, 0.306, 0.532, 0.736, 0.894, 1.002, 1.064, 1.089, 1.089, 1.075, 1.055, 1.035, 1.018, 1.005, 0.997, 0.993, 0.992, 0.994, 0.997, 1);
+  --dur-spring-reward: 580ms;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
