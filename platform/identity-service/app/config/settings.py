@@ -142,6 +142,20 @@ class Settings(BaseSettings):
     # deployment can point erasure at a private network address. Every module in SERVICE_KEYS
     # must be reachable by one of the three, otherwise its deletion row stays failed (never skipped).
     erase_module_api_urls: dict[str, str] = {}
+    # Samaj Notices (docs/ParentApp/SAMAJ-NOTICES.md): notices between Samajs.
+    # Per Samaj (the central committee counts as one), per calendar day (IST).
+    notices_daily_limit_per_samaj: int = 3
+    # The same text from the same Samaj within this window is refused.
+    notices_duplicate_window_minutes: int = 60
+    # A reminder to the people who haven't read a notice, at most this often.
+    notices_remind_gap_hours: int = 12
+    # The message outside the app, through the shared messaging utility
+    # (shared/forkhatri-integrations): channel and adapter name. "disabled" until a
+    # WhatsApp/SMS vendor is chosen (BACKLOG V3/V4); "console" logs it in development.
+    notices_outbound_channel: Literal["whatsapp", "sms"] = "whatsapp"
+    notices_outbound_sender: str = "disabled"
+    # Where a notice message links to (the ForKhatri entrance). Environment configuration.
+    entrance_url: str = "http://localhost:3100"
     erase_timeout_seconds: float = 60.0
     # One-way tombstone for deleted members (HMAC-SHA256 of the member id). Real secret in production.
     deletion_tombstone_pepper: str = "CHANGE_ME_dev_deletion_tombstone_pepper"

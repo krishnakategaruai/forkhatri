@@ -79,6 +79,36 @@ PERSONAS: tuple[Persona, ...] = (
         "Meena Khatri: the samaj's general secretary in the admin console; the second person for approvals.",
         for_automated_tests=True,
     ),
+    Persona(
+        "samaj-hyderabad-head",
+        UUID("a0000000-0000-4000-8000-000000000031"),
+        "Ravi Kumar Khatri: president of the Hyderabad Samaj; sends and receives Samaj Notices.",
+        for_automated_tests=True,
+    ),
+    Persona(
+        "samaj-hyderabad-secretary",
+        UUID("a0000000-0000-4000-8000-000000000032"),
+        "Sunita Khatri: secretary of the Hyderabad Samaj; can send Samaj Notices for Hyderabad.",
+        for_automated_tests=True,
+    ),
+    Persona(
+        "samaj-telangana-head",
+        UUID("a0000000-0000-4000-8000-000000000033"),
+        "Prakash Khatri: president of the Telangana (state) Samaj.",
+        for_automated_tests=True,
+    ),
+    Persona(
+        "samaj-warangal-head",
+        UUID("a0000000-0000-4000-8000-000000000034"),
+        "Kavitha Khatri: president of the Warangal Samaj.",
+        for_automated_tests=True,
+    ),
+    Persona(
+        "samaj-vizag-head",
+        UUID("a0000000-0000-4000-8000-000000000035"),
+        "Venkatesh Khatri: president of the Visakhapatnam Samaj; receives notices and shares them with members.",
+        for_automated_tests=True,
+    ),
 )
 
 BY_KEY = {persona.key: persona for persona in PERSONAS}

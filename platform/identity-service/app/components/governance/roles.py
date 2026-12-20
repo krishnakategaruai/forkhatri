@@ -32,6 +32,10 @@ ORG_MANAGE = "org.manage"
 CHAPTER_MANAGE = "chapter.manage"  # appoint office bearers inside one's own chapter
 AUDIT_VIEW = "audit.view"
 MODULES_MANAGE = "modules.manage"
+# Samaj Notices (migration 009): send a notice to the other Samajs. A chapter's office
+# bearers send on behalf of their own Samaj only; national office on behalf of the
+# central committee (app/components/notices).
+NOTICES_SEND = "notices.send"
 
 ALL_PERMISSIONS = (
     MEMBERS_VIEW,
@@ -46,6 +50,7 @@ ALL_PERMISSIONS = (
     CHAPTER_MANAGE,
     AUDIT_VIEW,
     MODULES_MANAGE,
+    NOTICES_SEND,
 )
 
 # What a module lets the console do. A module's own chokepoint still decides; the
@@ -75,6 +80,7 @@ _OFFICE = (
     ORG_VIEW,
     ORG_MANAGE,
     AUDIT_VIEW,
+    NOTICES_SEND,
 )
 
 ROLES: dict[str, Role] = {
@@ -93,8 +99,8 @@ ROLES: dict[str, Role] = {
         ),
         Role("data_protection_officer", "platform", (MEMBERS_VIEW, MEMBERS_CONTACT, AUDIT_VIEW), sensitive=True),
         Role("auditor", "platform", (MEMBERS_VIEW, ROLES_VIEW, ORG_VIEW, AUDIT_VIEW)),
-        Role("chapter_head", "chapter", (ORG_VIEW, ROLES_VIEW, CHAPTER_MANAGE)),
-        Role("chapter_secretary", "chapter", (ORG_VIEW, ROLES_VIEW)),
+        Role("chapter_head", "chapter", (ORG_VIEW, ROLES_VIEW, CHAPTER_MANAGE, NOTICES_SEND)),
+        Role("chapter_secretary", "chapter", (ORG_VIEW, ROLES_VIEW, NOTICES_SEND)),
         Role("moderator", "module", (MEMBERS_VIEW,), ("moderate",)),
         Role("verifier", "module", (), ("verify",)),
     )

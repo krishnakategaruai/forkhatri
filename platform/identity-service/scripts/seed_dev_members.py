@@ -11,6 +11,9 @@ Creates or refreshes:
 - Ramesh Khatri (+919999900011) and Meena Khatri (+919999900012): the samaj's
   president and secretary in the Admin & Governance Console (roles set by
   seed_dev_governance.py).
+- Office bearers of the dev Samajs (+919999900031..35), for Samaj Notices between
+  Samajs: Ravi Kumar Khatri and Sunita Khatri (Hyderabad), Prakash Khatri
+  (Telangana), Kavitha Khatri (Warangal), Venkatesh Khatri (Visakhapatnam).
 And sets the development password on member 11111111-1111-1111-1111-111111111111
 (imported; Asha Reddy in Milavn and in Mangaly).
 
@@ -77,6 +80,43 @@ NEW_MEMBERS = [
         "name": "Meena Khatri",
         "phone": "+919999900012",
         "email": "meena.khatri@forkhatri.test",
+        "language": "te",
+    },
+    # Samaj Notices (docs/ParentApp/SAMAJ-NOTICES.md): office bearers of the dev Samajs,
+    # so notices between Samajs are tested with real people. Roles: seed_dev_governance.py.
+    {
+        "id": UUID("a0000000-0000-4000-8000-000000000031"),
+        "name": "Ravi Kumar Khatri",
+        "phone": "+919999900031",
+        "email": "ravi.khatri@forkhatri.test",
+        "language": "te",
+    },
+    {
+        "id": UUID("a0000000-0000-4000-8000-000000000032"),
+        "name": "Sunita Khatri",
+        "phone": "+919999900032",
+        "email": "sunita.khatri@forkhatri.test",
+        "language": "te",
+    },
+    {
+        "id": UUID("a0000000-0000-4000-8000-000000000033"),
+        "name": "Prakash Khatri",
+        "phone": "+919999900033",
+        "email": "prakash.khatri@forkhatri.test",
+        "language": "hi",
+    },
+    {
+        "id": UUID("a0000000-0000-4000-8000-000000000034"),
+        "name": "Kavitha Khatri",
+        "phone": "+919999900034",
+        "email": "kavitha.khatri@forkhatri.test",
+        "language": "te",
+    },
+    {
+        "id": UUID("a0000000-0000-4000-8000-000000000035"),
+        "name": "Venkatesh Khatri",
+        "phone": "+919999900035",
+        "email": "venkatesh.khatri@forkhatri.test",
         "language": "te",
     },
 ]

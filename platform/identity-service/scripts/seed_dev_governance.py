@@ -6,7 +6,10 @@ Appoints, through governance.role_assignment (migration 005):
 - Meena Khatri (persona `samaj-secretary`): national secretary, one-year term.
 - Milavn Moderator (persona `milavn-moderator`): moderator for Milavn.
 and creates a few samaj chapters (Telangana → Hyderabad, Warangal; Andhra Pradesh →
-Visakhapatnam) with no office bearers, so appointing one is tested through the console.
+Visakhapatnam). Office bearers for Samaj Notices between Samajs: Hyderabad (head Ravi
+Kumar Khatri, secretary Sunita Khatri), Telangana (head Prakash Khatri), Warangal (head
+Kavitha Khatri), Visakhapatnam (head Venkatesh Khatri). Andhra Pradesh has none, so
+appointing one is still tested through the console.
 
 Every appointment is written to the audit log as a seed action (actor empty), exactly
 as a production bootstrap would be. Idempotent. Self-contained (no `app` import) so the
@@ -30,12 +33,18 @@ OWNER = UUID("a0000000-0000-4000-8000-000000000001")
 PRESIDENT = UUID("a0000000-0000-4000-8000-000000000011")
 SECRETARY = UUID("a0000000-0000-4000-8000-000000000012")
 MILAVN_MODERATOR = UUID("99999999-9999-9999-9999-999999999999")
+RAVI, SUNITA, PRAKASH, KAVITHA, VENKATESH = (UUID(f"a0000000-0000-4000-8000-0000000000{n}") for n in range(31, 36))
 
 APPOINTMENTS = [
     (OWNER, "owner", "platform", None, None, None),
     (PRESIDENT, "president", "platform", None, None, "365 days"),
     (SECRETARY, "secretary", "platform", None, "General Secretary", "365 days"),
     (MILAVN_MODERATOR, "moderator", "module", "milavn", None, None),
+    (RAVI, "chapter_head", "chapter", "telangana-hyderabad", "President, Hyderabad Samaj", "365 days"),
+    (SUNITA, "chapter_secretary", "chapter", "telangana-hyderabad", "Secretary, Hyderabad Samaj", "365 days"),
+    (PRAKASH, "chapter_head", "chapter", "telangana", "President, Telangana Samaj", "365 days"),
+    (KAVITHA, "chapter_head", "chapter", "telangana-warangal", "President, Warangal Samaj", "365 days"),
+    (VENKATESH, "chapter_head", "chapter", "andhra-pradesh-visakhapatnam", "President, Visakhapatnam Samaj", "365 days"),
 ]
 CHAPTERS = [
     ("telangana", "Telangana", "state", None),

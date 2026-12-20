@@ -24,6 +24,12 @@
     GET  /v1/admin/queues                     every module queue this admin is appointed to
     GET  /v1/admin/queues/{m}/{view}/{item}   one queue item
     POST /v1/admin/queues/{m}/{view}/{item}/actions/{action}
+    GET  /v1/admin/notices/compose            Samaj Notices: send as which Samaj, today's allowance, every Samaj
+    POST /v1/admin/notices/audience           how many office bearers (and Samajs) a choice reaches
+    POST /v1/admin/notices                    send a notice on behalf of a Samaj (or the central committee)
+    GET  /v1/admin/notices                    notices sent by my Samajs, with read counts
+    GET  /v1/admin/notices/{id}               who read it, who hasn't (names only, never contact details)
+    POST /v1/admin/notices/{id}/remind        remind the people who haven't read it
 
 Everything except /me answers 403 to a member without an administrative role.
 """
@@ -42,6 +48,7 @@ from app.components.deletion import interface as deletion
 from app.components.governance import gateway
 from app.components.governance import interface as gov
 from app.components.governance import roles as R
+from app.components.notices import interface as notices
 from app.config.settings import LANGUAGES
 from app.errors import DomainError
 
@@ -98,6 +105,19 @@ class ChapterBody(BaseModel):
 
 class ModulePatch(Note):
     availability: Literal["available", "in_development", "planned"]
+
+
+class AudienceBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    as_samaj: str = Field(max_length=60)
+    chapters: list[str] = Field(default_factory=list, max_length=200)
+    roles: list[str] = Field(default_factory=list, max_length=10)
+
+
+class NoticeBody(AudienceBody):
+    title: str = Field(max_length=200)
+    body: str = Field(max_length=4000)
+    link: str | None = Field(default=None, max_length=300)
 
 
 class QueueAction(BaseModel):
@@ -367,3 +387,43 @@ async def retry_deletion(job_id: UUID, request: Request, admin: CurrentAdmin, db
 
     launch(get_session_factory(request), settings, job_id)
     return {"retrying": True}
+
+
+# --------------------------------------------------------------------------- Samaj Notices
+
+
+@router.get("/notices/compose")
+async def notices_compose(admin: CurrentAdmin, db: DbSession, settings: AppSettings) -> dict[str, Any]:
+    admin.require(R.NOTICES_SEND)
+    return await notices.compose_context(db, settings, admin)
+
+
+@router.post("/notices/audience")
+async def notices_audience(body: AudienceBody, admin: CurrentAdmin, db: DbSession) -> dict[str, Any]:
+    return await notices.audience_size(db, admin, as_samaj=body.as_samaj, chapters=body.chapters, roles=body.roles)
+
+
+@router.post("/notices")
+async def notices_send(body: NoticeBody, request: Request, admin: CurrentAdmin, db: DbSession, settings: AppSettings) -> dict[str, Any]:
+    return await notices.send(
+        db, settings, admin, as_samaj=body.as_samaj, title=body.title, body=body.body, link=body.link,
+        chapters=body.chapters, roles=body.roles, ip=client_ip(request),
+    )
+
+
+@router.get("/notices")
+async def notices_sent(admin: CurrentAdmin, db: DbSession) -> list[dict[str, Any]]:
+    admin.require(R.NOTICES_SEND)
+    return await notices.sent_list(db, admin)
+
+
+@router.get("/notices/{notice_id}")
+async def notices_detail(notice_id: UUID, admin: CurrentAdmin, db: DbSession) -> dict[str, Any]:
+    admin.require(R.NOTICES_SEND)
+    return await notices.sent_detail(db, admin, notice_id)
+
+
+@router.post("/notices/{notice_id}/remind")
+async def notices_remind(notice_id: UUID, request: Request, admin: CurrentAdmin, db: DbSession, settings: AppSettings) -> dict[str, Any]:
+    admin.require(R.NOTICES_SEND)
+    return await notices.remind(db, settings, admin, notice_id, ip=client_ip(request))

@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.routes import account, admin, auth, insights, internal, members, modules
+from app.api.routes import account, admin, auth, insights, internal, members, modules, notices
 from app.config.settings import Settings, get_settings
 from app.db.engine import assert_non_owning_role, create_engine, create_session_factory
 from app.errors import DomainError
@@ -149,6 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(internal.router)
     app.include_router(insights.router)
     app.include_router(admin.router)
+    app.include_router(notices.router)
     if settings.dev_tools_active:
         # Imported only here: the package is not shipped in the production image (.dockerignore).
         from app.dev_tools.router import router as dev_router
