@@ -90,3 +90,54 @@ p, li {
 :lang(kn) {
   --type-body: 1.125rem;
 }
+
+/* =========================================================================
+   Cards (§8 Depth, Radius). A layered hairline shadow replaces the hard
+   1 px border: crisper on paper, no colour, no glass (Jakub Krehel's
+   values). The border stays 1 px wide but transparent, so nothing moves.
+   Untouched: selected cards (their ink outline is the state), hover (it
+   still gains an edge and lifts), and "More contrast", where every card
+   keeps a real 3:1 border.
+   ========================================================================= */
+:root {
+  --shadow-hairline: 0 0 0 1px rgba(26, 28, 36, 0.07), 0 1px 2px -1px rgba(26, 28, 36, 0.07),
+    0 2px 4px rgba(26, 28, 36, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-hairline: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --shadow-hairline: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 6px 16px -8px rgba(0, 0, 0, 0.5);
+}
+
+html:not([data-contrast="more"]) .vy-card:not(.vy-card-selected):not(.vy-card-nested) {
+  border-color: transparent;
+  box-shadow: var(--shadow-hairline);
+}
+
+/* Ruled line between a card's parts: the ledger rule. */
+.vy-ocard-foot {
+  border-top-color: var(--rule);
+}
+html[data-contrast="more"] .vy-ocard-foot {
+  border-top-color: var(--border-strong);
+}
+
+/* Concentric corners: an inner shape that sits in a card's corner gets the
+   card's radius minus the padding between them, so the two curves run
+   parallel (outer = inner + padding). */
+.vy-ocard .vy-trade-tile {
+  border-radius: max(6px, calc(var(--radius-card) - 16px));
+}
+@media (min-width: 600px) {
+  .vy-ocard .vy-trade-tile {
+    border-radius: max(6px, calc(var(--radius-card) - 18px));
+  }
+}
+.vy-card > .vy-card-nested:first-child {
+  border-radius: max(8px, calc(var(--radius-card) - var(--card-pad)));
+}
