@@ -1283,3 +1283,137 @@
     cursor: not-allowed;
   }
 }
+
+/* ------------------------------------------------------------------ Samaj notices (the bell) */
+@layer components {
+  .icon-btn {
+    position: relative;
+  }
+  .bell-badge {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-ink);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  .notice-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .notice-head h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .notice-new {
+    color: var(--accent-ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .notice-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .notice-row {
+    width: 100%;
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .notice-row[data-unread] {
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .notice-row-from {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+  .notice-row-title {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .notice-row-when,
+  .notice-when {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .notice-open {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .notice-back {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .notice-from {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+  .notice-title {
+    margin: 0;
+    font-size: 1.2rem;
+    text-wrap: balance;
+  }
+  .notice-when {
+    margin: 0;
+  }
+  .notice-body {
+    margin: 4px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  .notice-link {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .notice-share {
+    margin-top: 8px;
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--on-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .notice-shared {
+    margin: 8px 0 0;
+    color: var(--success);
+    font-weight: 600;
+  }
+}

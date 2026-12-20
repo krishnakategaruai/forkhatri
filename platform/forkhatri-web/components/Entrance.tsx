@@ -23,10 +23,11 @@ import AccountSheet from "./AccountSheet";
 import DeleteAccount from "./DeleteAccount";
 import Arrival from "./Arrival";
 import Hub, { EnteringOverlay, HubSkeleton } from "./Hub";
+import NoticesSheet from "./NoticesSheet";
 import Offline from "./Offline";
 import Sheet from "./Sheet";
 import Splash from "./Splash";
-import { Aurora, Avatar, BellIcon, CheckIcon, OrbCore, Wordmark } from "./ui";
+import { Aurora, Avatar, BellIcon, OrbCore, Wordmark } from "./ui";
 
 /**
  * DEVELOPMENT ONLY: the "Act as" member switcher (07-tech-reqs.md "Development tools").
@@ -78,10 +79,22 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
   const [notice, setNotice] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [returnModuleName, setReturnModuleName] = useState<string | null>(null);
+  // Samaj notices waiting under the bell (docs/ParentApp/SAMAJ-NOTICES.md).
+  const [unread, setUnread] = useState(0);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const t = useMemo(() => translator(lang), [lang]);
   const member = phase.kind === "signedIn" ? phase.member : null;
+  const memberId = member?.member_id ?? null;
+  useEffect(() => {
+    if (!memberId) return;
+    const controller = new AbortController();
+    identity.noticesUnread(controller.signal).then(
+      (r) => setUnread(r.unread),
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [memberId]);
   const arrivalLook = phase.kind === "signedOut" || phase.kind === "offline" || phase.kind === "redirecting";
   // Device appearance preference applies everywhere (sign-in screens included) once chosen.
   useThemeSync();
@@ -340,12 +353,17 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label={t("notifications")}
+                  aria-label={unread > 0 ? t("notificationsUnread", { n: unread }) : t("notifications")}
                   aria-haspopup="dialog"
                   aria-expanded={sheet === "notifications"}
                   onClick={() => openSheet("notifications")}
                 >
                   <BellIcon />
+                  {unread > 0 && (
+                    <span className="bell-badge" aria-hidden="true">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -419,14 +437,8 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
             />
 
             <Sheet open={sheet === "notifications"} onClose={closeSheet} title={t("notifications")} closeLabel={t("close")}>
-              {/* No notification service exists yet: an honest empty state, nothing invented. */}
-              <div className="empty-state">
-                <span className="empty-orb" aria-hidden="true">
-                  <CheckIcon size={26} />
-                </span>
-                <p className="empty-title">{t("notificationsEmptyTitle")}</p>
-                <p className="empty-body">{t("notificationsEmptyBody")}</p>
-              </div>
+              {/* Samaj notices; the honest empty state when there are none. */}
+              {sheet === "notifications" && <NoticesSheet t={t} lang={lang} onUnread={setUnread} />}
             </Sheet>
 
             <Sheet open={sheet === "account"} onClose={closeSheet} title={t("accountTitle")} closeLabel={t("close")}>

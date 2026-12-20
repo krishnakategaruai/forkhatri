@@ -34,6 +34,21 @@ export type Member = {
   email_hint: string | null;
 };
 
+/** A Samaj notice as its recipient sees it (docs/ParentApp/SAMAJ-NOTICES.md). */
+export type NoticeItem = {
+  id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  /** The sending Samaj's name; null = the central committee. */
+  from_samaj: string | null;
+  sender_name: string;
+  sent_at: string;
+  read_at: string | null;
+  shared_at: string | null;
+};
+export type NoticeInbox = { items: NoticeItem[]; unread: number; can_share: boolean; my_samajs: string[] };
+
 export type Availability = "available" | "in_development" | "planned";
 
 export type ModuleEntry = {
@@ -230,6 +245,12 @@ export const identity = {
   deleteAccount: (body: { confirm: "DELETE"; password?: string; challenge_id?: string; code?: string }) =>
     request<{ job_id: string; status: string }>("/v1/account/delete", { method: "POST", body }),
   deletionStatus: (jobId: string) => request<DeletionStatus>(`/v1/account/deletion/${encodeURIComponent(jobId)}`),
+
+  /** Samaj Notices for me (the bell): notices other Samajs sent to my Samaj's office bearers. */
+  notices: () => request<NoticeInbox>("/v1/notices"),
+  noticesUnread: (signal?: AbortSignal) => request<{ unread: number }>("/v1/notices/unread-count", { signal }),
+  readNotice: (id: string) => request<{ status: string }>(`/v1/notices/${encodeURIComponent(id)}/read`, { method: "POST" }),
+  shareNotice: (id: string) => request<{ status: string }>(`/v1/notices/${encodeURIComponent(id)}/share`, { method: "POST" }),
 
   enter: (key: string) =>
     request<{ entry_url: string }>(`/v1/modules/${encodeURIComponent(key)}/enter`, { method: "POST" }),
