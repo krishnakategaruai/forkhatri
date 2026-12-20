@@ -15,6 +15,7 @@ import ProposalSummary, { hasProposalTerms } from "./ProposalSummary";
 import TranslateLink from "@/app/components/respond/TranslateLink";
 import ContactActionsBlock from "@/app/components/contact/ContactActionsBlock";
 import { withBasePath } from "@/lib/base-path";
+import Stamp from "@/app/components/Stamp";
 
 export default function ApplicantDetail({
   a,
@@ -80,7 +81,11 @@ export default function ApplicantDetail({
 
       {a.stage === "hired" && (
         <div className="vy-card vy-card-nested vy-stack" style={{ gap: 8, padding: 16 }}>
-          <strong style={{ color: "var(--text-primary)" }}>{t("hiring:board.hiredTitle")}</strong>
+          {/* [Neel Ledger 2026-12-20] the HIRED stamp heads the panel (§7.4). */}
+          <div className="vy-hired-head">
+            <Stamp word="hired" size={56} />
+            <strong style={{ color: "var(--text-primary)" }}>{t("hiring:board.hiredTitle")}</strong>
+          </div>
           {/* FE2's contact block: Call / WhatsApp from the thread's contact
               actions (hours and daily limit applied), the other disclosed
               contacts listed under it. */}

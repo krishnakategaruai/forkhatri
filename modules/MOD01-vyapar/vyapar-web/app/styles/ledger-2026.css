@@ -141,3 +141,111 @@ html[data-contrast="more"] .vy-ocard-foot {
 .vy-card > .vy-card-nested:first-child {
   border-radius: max(8px, calc(var(--radius-card) - var(--card-pad)));
 }
+
+/* =========================================================================
+   Stamp (§8, components/Stamp.tsx): LIVE, HIRED, VERIFIED, PAID. A Neel-
+   deep double ring with an ink fill. It drops from 1.18× and lands with
+   the reward spring, whose overshoot reads as the squash of a real stamp;
+   the ink blooms just after the impact. Rare moments only.
+   ========================================================================= */
+.vy-stamp {
+  --stamp-size: 64px;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--stamp-size);
+  height: var(--stamp-size);
+  border-radius: 50%;
+  border: 2px solid var(--brand-deep);
+  color: var(--brand-deep);
+  display: inline-grid;
+  place-items: center;
+  transform: rotate(-4deg);
+  isolation: isolate;
+}
+.vy-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+}
+.vy-stamp-ink {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  z-index: -1;
+}
+.vy-stamp-word {
+  font-family: var(--font-wide);
+  font-weight: 700;
+  font-size: calc(var(--stamp-size) * 0.2);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  max-width: 82%;
+  overflow-wrap: anywhere;
+}
+:lang(hi) .vy-stamp-word,
+:lang(mr) .vy-stamp-word,
+:lang(te) .vy-stamp-word,
+:lang(kn) .vy-stamp-word {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: calc(var(--stamp-size) * 0.17);
+  line-height: 1.2;
+}
+.vy-stamp[data-press] {
+  animation: vy-stamp-press var(--dur-spring-reward) var(--spring-reward) 60ms both;
+}
+.vy-stamp[data-press] .vy-stamp-ink {
+  animation: vy-stamp-ink 260ms var(--ease-out) 200ms both;
+}
+@keyframes vy-stamp-press {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-7deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+@keyframes vy-stamp-ink {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* "Your post is live": the stamp sits beside a Sign-type title. */
+.vy-sent-live {
+  align-items: center;
+}
+.vy-sent-live strong {
+  font-size: var(--type-title);
+}
+
+/* Hired: the stamp heads the hired panel in the applicant view. */
+.vy-hired-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-stamp[data-press],
+  .vy-stamp[data-press] .vy-stamp-ink {
+    animation: none;
+  }
+}

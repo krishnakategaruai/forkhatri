@@ -117,5 +117,11 @@
     "appeal": "Write why you are appealing",
     "partnership": "Fill in every field (at least 10 characters each) to send",
     "campaign": "Choose a package, pick items and name the campaign"
+  },
+  "stamp": {
+    "live": "Live",
+    "hired": "Hired",
+    "verified": "Verified",
+    "paid": "Paid"
   }
 }

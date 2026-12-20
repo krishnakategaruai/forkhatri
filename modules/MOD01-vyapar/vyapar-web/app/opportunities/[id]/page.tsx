@@ -57,7 +57,7 @@ import PrecallActions from "@/app/components/contact/PrecallActions";
 import { withBasePath } from "@/lib/base-path";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import SparkBurst from "@/app/components/SparkBurst";
+import Stamp from "@/app/components/Stamp";
 
 export default function OpportunityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = useParamsPromise(params);
@@ -92,8 +92,10 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
 
   return (
     <Screen width="wide" grow={growName("opp", id)}>
-      {/* Right after publishing: one calm "it's live" moment, the tick drawn
-          once, so the poster knows the post went out (not a modal). */}
+      {/* Right after publishing: one calm "it's live" moment, so the poster
+          knows the post went out (not a modal). [Neel Ledger 2026-12-20] The
+          LIVE stamp presses on once, replacing the tick and sparks: the
+          stamp is Vyapar's one celebration for official moments (§7.1). */}
       {justPosted && opp.is_poster && (
         <motion.div
           className="vy-sent vy-sent-live"
@@ -102,12 +104,7 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.26, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <span className="vy-sent-mark vy-sent-mark-draw" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-            <SparkBurst />
-          </span>
+          <Stamp word="live" />
           <div>
             <strong>{t("opportunities:detail.postedLive")}</strong>
             <p>{t("opportunities:detail.postedLiveBody")}</p>
