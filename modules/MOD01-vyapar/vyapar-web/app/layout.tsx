@@ -55,6 +55,7 @@ import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE, isSupported } from "@/lib/i18n/langu
 import { HostProvider } from "./host/HostProvider";
 import { hostMetadata } from "./host/meta";
 import { DISPLAY_BOOT_SCRIPT } from "@/lib/display";
+import { WELCOME_BOOT_SCRIPT } from "@/lib/welcome";
 
 // Weight axis only (no width axis): keeps each file small for the budget
 // Android that is our baseline. Display contrast comes from weight and
@@ -90,6 +91,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Text size and high contrast before first paint (lib/display.ts). */}
         <script dangerouslySetInnerHTML={{ __html: DISPLAY_BOOT_SCRIPT }} />
+        {/* First-open welcome shutter on the first-run screen (lib/welcome.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: WELCOME_BOOT_SCRIPT }} />
       </head>
       <body>
         <HostProvider>

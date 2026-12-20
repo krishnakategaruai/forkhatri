@@ -17,20 +17,17 @@
 // - Decorative: hidden from screen readers. The only words are the app's
 //   own name, already translated in common.json.
 //
-// Showing it before the first paint: on a full page load the tiny inline
-// script below switches it on while the HTML is parsed (and lets a tap
-// skip it before React hydrates); on a client-side arrival (the home
-// screen redirecting here) the layout effect does the same before the
-// browser paints. The decision is made once per page load (module scope),
+// Showing it before the first paint: on a full page load the boot script in
+// the root layout's <head> (lib/welcome.ts) switches it on while the HTML is
+// parsed (and lets a tap skip it before React hydrates); on a client-side
+// arrival (the home screen redirecting here) the layout effect does the same
+// before the browser paints. The decision is made once per page load (module scope),
 // so React's development double-run cannot cancel or replay it.
 import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-const KEY = "vyapar.welcome.v1";
-// Runs while the HTML is parsed (full page load only): decides, records the
-// visit, switches the shutter on and makes a tap skip it even before React
-// has hydrated.
-const BOOT = `try{var w=document.getElementById("vy-welcome");if(!localStorage.getItem("${KEY}")){localStorage.setItem("${KEY}","1");window.__vyWelcome=1;window.__vyWelcomeAt=performance.now();var f=function(){w.removeAttribute("data-on");window.__vyWelcomeSkipped=1};w.setAttribute("data-on","");w.addEventListener("pointerdown",f);w.addEventListener("animationend",function(e){if(e.target===w)f()})}else{window.__vyWelcome=0}}catch(e){}`;
+import { WELCOME_KEY as KEY } from "@/lib/welcome";
+
 
 // Once per page load: "play" until it has finished or been skipped, then
 // "done" for good, so coming back to this screen never replays it.
@@ -50,6 +47,7 @@ function decide(): "play" | "done" {
 
 function finish(el: HTMLElement): void {
   el.removeAttribute("data-on");
+  document.documentElement.removeAttribute("data-vy-welcome");
   phase = "done";
 }
 
@@ -70,14 +68,18 @@ export default function WelcomeShutter() {
       // and the new element carries on from where the first one was.
       const w = window as unknown as { __vyWelcome?: number; __vyWelcomeAt?: number; __vyWelcomeSkipped?: number };
       phase = next === "play" && w.__vyWelcome !== undefined && w.__vyWelcomeSkipped ? "done" : next;
-      if (phase === "play" && w.__vyWelcomeAt !== undefined && !el.hasAttribute("data-on")) {
-        const elapsed = performance.now() - w.__vyWelcomeAt;
-        if (elapsed > 900) phase = "done";
-        else el.style.setProperty("--vy-welcome-elapsed", `-${Math.round(elapsed)}ms`);
-      }
+    }
+    // Every shutter element (a client re-render can replace the first one)
+    // carries on from the time already shown instead of starting again.
+    const at = (window as unknown as { __vyWelcomeAt?: number }).__vyWelcomeAt;
+    if (phase === "play" && at !== undefined) {
+      const elapsed = performance.now() - at;
+      if (elapsed > 900) phase = "done";
+      else el.style.setProperty("--vy-welcome-elapsed", `-${Math.round(elapsed)}ms`);
     }
     if (phase !== "play") {
       el.removeAttribute("data-on");
+      document.documentElement.removeAttribute("data-vy-welcome");
       return;
     }
     el.setAttribute("data-on", "");
@@ -108,7 +110,6 @@ export default function WelcomeShutter() {
       >
         <span className="vy-welcome-word">{t("common:app.name")}</span>
       </div>
-      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
     </>
   );
 }

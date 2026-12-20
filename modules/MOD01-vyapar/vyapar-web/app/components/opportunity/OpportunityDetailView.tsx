@@ -187,7 +187,8 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
       </div>
 
       <Morph name={`opportunity-${id}`}>
-        <h1>{opp.title}</h1>
+        {/* Long titles step down (normal width, smaller) so they stay at about three lines on a phone. */}
+        <h1 data-length={opp.title.length > 70 ? "very-long" : opp.title.length > 32 ? "long" : undefined}>{opp.title}</h1>
       </Morph>
 
       {/* [Trust pack §3] the poster sees why their post is restricted, and can appeal */}
