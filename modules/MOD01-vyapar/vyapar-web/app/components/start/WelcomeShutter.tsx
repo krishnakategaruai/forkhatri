@@ -30,7 +30,7 @@ const KEY = "vyapar.welcome.v1";
 // Runs while the HTML is parsed (full page load only): decides, records the
 // visit, switches the shutter on and makes a tap skip it even before React
 // has hydrated.
-const BOOT = `try{var w=document.getElementById("vy-welcome");if(!localStorage.getItem("${KEY}")){localStorage.setItem("${KEY}","1");window.__vyWelcome=1;var f=function(){w.removeAttribute("data-on")};w.setAttribute("data-on","");w.addEventListener("pointerdown",f);w.addEventListener("animationend",function(e){if(e.target===w)f()})}else{window.__vyWelcome=0}}catch(e){}`;
+const BOOT = `try{var w=document.getElementById("vy-welcome");if(!localStorage.getItem("${KEY}")){localStorage.setItem("${KEY}","1");window.__vyWelcome=1;window.__vyWelcomeAt=performance.now();var f=function(){w.removeAttribute("data-on");window.__vyWelcomeSkipped=1};w.setAttribute("data-on","");w.addEventListener("pointerdown",f);w.addEventListener("animationend",function(e){if(e.target===w)f()})}else{window.__vyWelcome=0}}catch(e){}`;
 
 // Once per page load: "play" until it has finished or been skipped, then
 // "done" for good, so coming back to this screen never replays it.
@@ -64,8 +64,17 @@ export default function WelcomeShutter() {
       const next = decide();
       // Full page load: the boot script already started it. If it is no
       // longer showing, it was skipped before React arrived.
-      const boot = (window as unknown as { __vyWelcome?: number }).__vyWelcome;
-      phase = next === "play" && boot !== undefined && !el.hasAttribute("data-on") ? "done" : next;
+      // A member whose language differs from the server's first guess
+      // (Hindi, Telugu…) gets a client re-render, which replaces this element:
+      // so "skipped" is the boot script's own flag, not a missing attribute,
+      // and the new element carries on from where the first one was.
+      const w = window as unknown as { __vyWelcome?: number; __vyWelcomeAt?: number; __vyWelcomeSkipped?: number };
+      phase = next === "play" && w.__vyWelcome !== undefined && w.__vyWelcomeSkipped ? "done" : next;
+      if (phase === "play" && w.__vyWelcomeAt !== undefined && !el.hasAttribute("data-on")) {
+        const elapsed = performance.now() - w.__vyWelcomeAt;
+        if (elapsed > 900) phase = "done";
+        else el.style.setProperty("--vy-welcome-elapsed", `-${Math.round(elapsed)}ms`);
+      }
     }
     if (phase !== "play") {
       el.removeAttribute("data-on");

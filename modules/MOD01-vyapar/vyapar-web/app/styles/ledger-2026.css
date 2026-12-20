@@ -271,6 +271,9 @@ html[data-contrast="more"] .vy-ocard-foot {
     repeating-linear-gradient(180deg, transparent 0 47px, var(--ink-2) 47px 48px);
   clip-path: inset(0 0 0 0);
   animation: vy-shutter-up 520ms var(--ease-in-out) 300ms both;
+  /* After a client re-render the new shutter continues where the first
+     one was (WelcomeShutter sets the time already shown). */
+  animation-delay: calc(300ms + var(--vy-welcome-elapsed, 0ms));
   touch-action: manipulation;
 }
 .vy-welcome-word {
@@ -285,7 +288,12 @@ html[data-contrast="more"] .vy-ocard-foot {
 :lang(mr) .vy-welcome-word,
 :lang(te) .vy-welcome-word,
 :lang(kn) .vy-welcome-word {
+  /* The member's own script, in Anek for that script at normal width (the
+     wide face is Latin only, so it is not even downloaded here). */
+  font-family: var(--font-display);
+  font-stretch: 100%;
   letter-spacing: 0;
+  line-height: 1.3;
 }
 @keyframes vy-shutter-up {
   to {
