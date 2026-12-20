@@ -11,6 +11,7 @@ import type { FeedFilterValues } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import { errorText } from "@/app/hooks/trade";
 import Icon from "@/app/components/Icon";
+import { Bookmark } from "lucide-react";
 
 export default function SaveSearch({ value, name }: { value: FeedFilterValues; name: string }) {
   const { t } = useTranslation(["explore", "common"]);
@@ -48,8 +49,9 @@ export default function SaveSearch({ value, name }: { value: FeedFilterValues; n
 
   return (
     <div className="vy-save-search">
-      <button type="button" className="vy-btn vy-btn-secondary" disabled={busy} onClick={save}>
-        {t("explore:saved.save")}
+      <button type="button" className="vy-btn vy-btn-secondary vy-save-btn" disabled={busy} onClick={save} title={t("explore:saved.save")}>
+        <Bookmark size={16} strokeWidth={2} aria-hidden="true" />
+        <span className="vy-save-label">{t("explore:saved.save")}</span>
       </button>
       <button
         type="button"
@@ -60,7 +62,7 @@ export default function SaveSearch({ value, name }: { value: FeedFilterValues; n
         onClick={() => setAlert((v) => !v)}
       >
         <Icon name="alert" size={16} />
-        <span>{alert ? t("explore:saved.alertOn") : t("explore:saved.alertOff")}</span>
+        <span className="vy-save-label">{alert ? t("explore:saved.alertOn") : t("explore:saved.alertOff")}</span>
       </button>
       {error && <p className="vy-error">{error}</p>}
     </div>

@@ -8,7 +8,7 @@
 // Each button shows its chosen value and opens only its own control. The
 // URL stays the source of truth (feedFilters.ts), so saved searches, "See
 // all" and shared links keep working. Sort lives on the results heading.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { numberLocale } from "@/lib/i18n/languages";
 import type { FeedFilterValues } from "@/lib/sdk";
@@ -28,11 +28,15 @@ export default function DiscoverFilterBar({
   onChange,
   place,
   defaultRadiusKm,
+  lead,
 }: {
   filters: FeedFilterValues;
   onChange: (next: FeedFilterValues) => void;
   place: string | null;
   defaultRadiusKm: number | null;
+  /** [Discover first screen 2026-12-21] Shown first in the same scrolling
+      row (the For you / All posts switch), so it doesn't take its own line. */
+  lead?: ReactNode;
 }) {
   const { t, i18n } = useTranslation(["explore"]);
   const { categories, labelOf } = useTaxonomy();
@@ -52,6 +56,7 @@ export default function DiscoverFilterBar({
   return (
     <div className="vy-fbar" role="group" aria-label={t("fbar.label")}>
       <div className="vy-fbar-row">
+        {lead}
         <FilterDropdown
           label={t("fbar.trade")}
           value={tradeValue(f.skills ?? [], categories, labelOf, (first, count) => t("fbar.tradeMore", { first, count }))}

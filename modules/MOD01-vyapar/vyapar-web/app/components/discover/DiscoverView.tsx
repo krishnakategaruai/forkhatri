@@ -21,6 +21,7 @@
 //             drawer on desktop, FE2's sections inside.
 //   States    card-shaped skeletons, an empty state that offers to widen,
 //             and an error state with Try again.
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, SearchX, Sparkles, UserPlus, WifiOff } from "lucide-react";
 import type { FeedFacets, FeedFilterValues, FeedRow, OpportunityCard } from "@/lib/sdk";
@@ -62,6 +63,9 @@ export interface DiscoverViewProps {
   onRetry?: () => void;
   /** [Start flow 2026-10] cards between the chips and the rows: the outcome line, the completion card. */
   aside?: React.ReactNode;
+  /** [Discover first screen 2026-12-21] Cards about the member (start outcome,
+      profile completion) shown after the first two cards, not above them. */
+  inFeed?: React.ReactNode;
   /** [Critique N2] rows API: rows built from the viewer's skills exist (undefined: infer from the rows). */
   hasPersonalRows?: boolean;
   /** [Critique N2] rows API: the viewer's own work categories, strongest first. */
@@ -179,20 +183,23 @@ export default function DiscoverView(p: DiscoverViewProps) {
 
       <TradeRail skills={f.skills ?? []} viewerCategories={p.viewerCategories} onSkills={(skills) => p.onFiltersChange({ ...f, skills })} />
 
-      <DiscoverFilterBar filters={f} onChange={p.onFiltersChange} place={p.place} defaultRadiusKm={p.defaultRadiusKm} />
-
-      <div className="vy-scope-row">
-        {/* A search or a chosen trade is already an explicit choice. */}
-        {!f.q && !f.skills?.length && (
-          <ScopeSwitch
-            label={t("explore:scope.label")}
-            value={f.scope === "all" ? "all" : "mine"}
-            options={[{ value: "mine", label: t("explore:scope.mine") }, { value: "all", label: t("explore:scope.all") }]}
-            onChange={(scope) => p.onFiltersChange({ ...f, scope })}
-          />
-        )}
-        <HelpNowLink />
-      </div>
+      <DiscoverFilterBar
+        filters={f}
+        onChange={p.onFiltersChange}
+        place={p.place}
+        defaultRadiusKm={p.defaultRadiusKm}
+        lead={
+          // A search or a chosen trade is already an explicit choice.
+          !f.q && !f.skills?.length ? (
+            <ScopeSwitch
+              label={t("explore:scope.label")}
+              value={f.scope === "all" ? "all" : "mine"}
+              options={[{ value: "mine", label: t("explore:scope.mine") }, { value: "all", label: t("explore:scope.all") }]}
+              onChange={(scope) => p.onFiltersChange({ ...f, scope })}
+            />
+          ) : null
+        }
+      />
 
       {p.aside && <div className="vy-stack vy-discover-aside" style={{ gap: 10 }}>{p.aside}</div>}
 
@@ -227,6 +234,9 @@ export default function DiscoverView(p: DiscoverViewProps) {
         ) : (
           <>
             <FeedRows rows={p.rows} onSeeAll={p.onSeeAllRow} />
+            {/* [Discover first screen 2026-12-21] Below the first cards, not above them. */}
+            {p.inFeed && <div className="vy-stack vy-discover-aside" style={{ gap: 10 }}>{p.inFeed}</div>}
+            <HelpNowLink row />
             {(p.enrichmentPrompt || p.rows.length <= 3) && <SparseNudge skills={!!p.enrichmentPrompt} onSkills={p.onAddCapabilities} onPost={p.onPost} />}
           </>
         )
@@ -271,8 +281,18 @@ export default function DiscoverView(p: DiscoverViewProps) {
             />
           ) : (
             <div className="vy-dgrid2">
-              {p.items.map((item) => (
-                <DiscoverCard key={item.id} item={item} />
+              {p.items.map((item, i) => (
+                <Fragment key={item.id}>
+                  <DiscoverCard item={item} />
+                  {/* [Discover first screen 2026-12-21] "Call someone now" sits
+                      in the feed after the first two cards, so the cards come first. */}
+                  {(i === 1 || (i === 0 && p.items!.length === 1)) && (
+                    <div className="vy-dgrid2-full vy-stack" style={{ gap: 10 }}>
+                      {p.inFeed}
+                      <HelpNowLink row />
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           )}

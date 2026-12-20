@@ -56,11 +56,14 @@ export default function ResultsHeader({
     <div className="vy-rhead">
       <div className="vy-rhead-top">
         <h2 className="vy-rhead-title" role="status" aria-live="polite">{heading}</h2>
-        <SortSelect value={String(filters.sort ?? "relevance")} onChange={(s) => onChange({ ...filters, sort: s })} />
+        {/* [Discover first screen 2026-12-21] Save and its alert bell sit next
+            to Sort, not on a line of their own. [2026-09-30] Saving a search
+            only makes sense with results. */}
+        <div className="vy-rhead-tools">
+          {total !== null && total > 0 && <SaveSearch value={filters} name={searchName} />}
+          <SortSelect value={String(filters.sort ?? "relevance")} onChange={(s) => onChange({ ...filters, sort: s })} />
+        </div>
       </div>
-      {/* [2026-09-30] Applied values live in the filter buttons, not in a
-          second chip row; saving a search only makes sense with results. */}
-      {total !== null && total > 0 && <SaveSearch value={filters} name={searchName} />}
     </div>
   );
 }

@@ -175,15 +175,12 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
         aside={
           lookingAround ? (
             <BrowsingNote />
-          ) : ready ? (
-            <>
-              {(welcome === "work" || welcome === "visible") && (
-                <StartOutcomeCard kind={welcome} me={me.data} live={!draftReason} blocked={draftReason} skillLabel={skillLabel} />
-              )}
-              <CompletionCard />
-            </>
+          ) : ready && (welcome === "work" || welcome === "visible") ? (
+            // Just after the start: what happened stays first, once.
+            <StartOutcomeCard kind={welcome} me={me.data} live={!draftReason} blocked={draftReason} skillLabel={skillLabel} />
           ) : null
         }
+        inFeed={!lookingAround && ready ? <CompletionCard /> : null}
       />
     </Screen>
   );
