@@ -261,3 +261,21 @@
     max-width: 760px;
   }
 }
+
+/* [Owner round 2026-12-20] "Look around first": a quiet text link under the
+   main button, and the one-line note on Discover while browsing. */
+.vy-start-browse {
+  align-self: center;
+  min-height: 44px;
+  color: var(--text-secondary);
+}
+.vy-start-browsing {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border-default);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.5;
+}

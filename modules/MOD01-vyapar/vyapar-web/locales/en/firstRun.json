@@ -103,6 +103,11 @@
       "title": "Thank you, {{name}}.",
       "body": "Vyapar is for members who are 18 and over, because it is about paid work and business. We have kept your answer, so you won't be asked again.",
       "later": "The rest of ForKhatri is open to you. Vyapar will be here when you turn 18."
+    },
+    "lookAround": "Look around first",
+    "browsing": {
+      "line": "You're looking around. Finish setting up any time to see what suits you.",
+      "finish": "Finish setting up"
     }
   },
   "completion": {

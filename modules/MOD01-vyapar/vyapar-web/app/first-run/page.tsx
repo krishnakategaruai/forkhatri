@@ -24,6 +24,7 @@
 import WelcomeShutter from "@/app/components/start/WelcomeShutter";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { startBrowsing } from "@/app/components/start/browseMode";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Briefcase, Check, Search, Store, type LucideIcon } from "lucide-react";
@@ -68,6 +69,12 @@ function StartInner() {
 
   const [state, setState] = useState<FirstRunState | null>(null);
   const [screen, setScreen] = useState<Stage>("goal");
+
+  function lookAround() {
+    startBrowsing();
+    // Nothing is known yet to pick "For you" posts, so open on all posts.
+    router.push("/?scope=all");
+  }
   const [goal, setGoal] = useState<StartGoal | null>(null);
   const [dob, setDob] = useState("");
   const [legal, setLegal] = useState<LegalDoc[]>([]);
@@ -282,6 +289,13 @@ function StartInner() {
                 {saving ? t("common:state.saving") : pendingLegal.length ? t("firstRun:start.consent.agreeContinue") : t("common:action.continue")}
               </button>
               <DisabledReason id="start-reason-goal" show={!!goalReason && !saving}>{goalReason ?? ""}</DisabledReason>
+              {/* [Owner round 2026-12-20] "Look around first": browse Discover
+                  before answering. For this browser session only; the start
+                  is offered again on the next visit, and every action that
+                  writes still asks for the terms at that moment. */}
+              <button type="button" className="vy-link-btn vy-start-browse" onClick={lookAround}>
+                {t("firstRun:start.lookAround")}
+              </button>
             </div>
           </motion.div>
         )}

@@ -29,6 +29,8 @@ import { FEED_CHANGED_EVENT } from "@/app/components/reco/feedbackStore";
 // one-question completion card sit on Discover, never on a screen of their own.
 import StartOutcomeCard from "@/app/components/start/StartOutcomeCard";
 import CompletionCard from "@/app/components/start/CompletionCard";
+import BrowsingNote from "@/app/components/start/BrowsingNote";
+import { isBrowsing } from "@/app/components/start/browseMode";
 import { useMyProfile } from "@/app/components/account/useMyProfile";
 import "@/app/styles/start-2026.css";
 
@@ -90,7 +92,10 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
   // The hint only decides WHEN to ask; the server's answer still decides
   // what is shown, and a member who needs the start is still sent there.
   const [startDoneHint] = useState(() => typeof window !== "undefined" && readStartDoneHint());
-  const feedEnabled = state ? ready : startDoneHint;
+  // "Look around first" (first-run): this session may browse before the start.
+  const [browsing] = useState(() => typeof window !== "undefined" && isBrowsing());
+  const lookingAround = needsStart && browsing;
+  const feedEnabled = state ? ready || lookingAround : startDoneHint;
   useEffect(() => {
     if (state) writeStartDoneHint(ready);
   }, [state, ready]);
@@ -114,8 +119,8 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
   // start goes there first — unless the hub sent a search (?q=), which is
   // honoured straight away (decision 1).
   useEffect(() => {
-    if (needsStart && !filters.q) router.replace("/first-run");
-  }, [needsStart, filters.q, router]);
+    if (needsStart && !filters.q && !browsing) router.replace("/first-run");
+  }, [needsStart, filters.q, browsing, router]);
 
   function setFilters(next: FeedFilterValues) {
     const qs = filtersToQuery(next);
@@ -168,7 +173,9 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
         failed={!!((firstRun.error && !state) || (curated ? rows.error && !rows.data : results.error && !results.data))}
         onRetry={() => void (!state ? firstRun.refresh() : curated ? rows.refresh() : results.refresh())}
         aside={
-          ready ? (
+          lookingAround ? (
+            <BrowsingNote />
+          ) : ready ? (
             <>
               {(welcome === "work" || welcome === "visible") && (
                 <StartOutcomeCard kind={welcome} me={me.data} live={!draftReason} blocked={draftReason} skillLabel={skillLabel} />
