@@ -269,3 +269,62 @@
     animation: none !important;
   }
 }
+
+/* ---- Discover entrance (2026-12-21) ------------------------------------
+   Opening Discover should visibly come alive, not sit still until tapped:
+   the greeting rises in, the cards follow one after another (35 ms apart,
+   default spring), and the phone bar's highlight settles. Under 600 ms in
+   all. Only `translate`, `scale` and `opacity` move, and the fill is
+   `backwards` only, so once in place nothing is held: the cards' press
+   spring (transform) and the greeting's scroll tuck (transform on the
+   head) keep working. New cards after a filter change come in the same way;
+   cards that stay do not move again. Reduced motion: none of this. */
+@media (prefers-reduced-motion: no-preference) {
+  .vy-discover2 .vy-hero-title {
+    animation: vy-rise 420ms var(--spring-default) backwards;
+  }
+  .vy-discover2 .vy-hero-sub,
+  .vy-discover2 .vy-hero-tabs {
+    animation: vy-rise 420ms var(--spring-default) 50ms backwards;
+  }
+  .vy-dgrid2 > * {
+    animation: vy-card-in 400ms var(--spring-default) backwards;
+  }
+  .vy-dgrid2 > :nth-child(2) { animation-delay: 35ms; }
+  .vy-dgrid2 > :nth-child(3) { animation-delay: 70ms; }
+  .vy-dgrid2 > :nth-child(4) { animation-delay: 105ms; }
+  .vy-dgrid2 > :nth-child(5) { animation-delay: 140ms; }
+  .vy-dgrid2 > :nth-child(6) { animation-delay: 175ms; }
+  .vy-dgrid2 > :nth-child(n + 7) { animation-delay: 200ms; }
+  /* Skeleton out, cards in: the placeholders fade as they leave. */
+  .vy-discover2 .vy-skeleton {
+    animation: vy-fade-in 160ms var(--ease-out) backwards;
+  }
+  .vy-hub-pill {
+    animation: vy-pill-settle 480ms var(--spring-reward) backwards;
+  }
+  @keyframes vy-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  @keyframes vy-card-in {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+      scale: 0.97;
+    }
+  }
+  @keyframes vy-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vy-pill-settle {
+    from {
+      opacity: 0;
+      scale: 0.7 0.85;
+    }
+  }
+}

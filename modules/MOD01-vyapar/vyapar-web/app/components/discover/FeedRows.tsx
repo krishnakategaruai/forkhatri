@@ -101,8 +101,8 @@ function Row({ row, onSeeAll, index }: { row: FeedRow; onSeeAll: (row: FeedRow) 
             key={item.id}
             role="listitem"
             className="vy-row2-cell"
-            initial={reduce || index > 2 ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduce || index > 2 ? false : { opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 34, delay: Math.min(i, 6) * 0.03 }}
           >
             <DiscoverCard item={item} slot={`row-${row.key}`} />

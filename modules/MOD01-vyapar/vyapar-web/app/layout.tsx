@@ -56,6 +56,7 @@ import { HostProvider } from "./host/HostProvider";
 import { hostMetadata } from "./host/meta";
 import { DISPLAY_BOOT_SCRIPT } from "@/lib/display";
 import { WELCOME_BOOT_SCRIPT } from "@/lib/welcome";
+import { PRESS_BOOT_SCRIPT } from "@/lib/press";
 
 // Weight axis only (no width axis): keeps each file small for the budget
 // Android that is our baseline. Display contrast comes from weight and
@@ -91,6 +92,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Text size and high contrast before first paint (lib/display.ts). */}
         <script dangerouslySetInnerHTML={{ __html: DISPLAY_BOOT_SCRIPT }} />
+        {/* Press feedback on iPhone (lib/press.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: PRESS_BOOT_SCRIPT }} />
         {/* First-open welcome shutter on the first-run screen (lib/welcome.ts). */}
         <script dangerouslySetInnerHTML={{ __html: WELCOME_BOOT_SCRIPT }} />
       </head>
