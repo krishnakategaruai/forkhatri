@@ -131,7 +131,7 @@ export default function CreditsPage() {
                       <input type="radio" name="pack" checked={p.id === pack.id} onChange={() => setChosen(p.id)} />
                       {t("commercial:credits.pack", { count: p.credits })}
                     </span>
-                    <span className="vy-num">{money(p.price_paise)}</span>
+                    <span className="vy-num vy-price">{money(p.price_paise)}</span>
                   </label>
                 ))}
               </div>

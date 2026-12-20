@@ -311,3 +311,24 @@ html[data-contrast="more"] .vy-ocard-foot {
     opacity: 0;
   }
 }
+
+/* Credits packs: prices you pay use the narrow, lined-up figures in ink
+   (Pay teal is only for money you earn, §4.4), and the radios take Neel. */
+.vy-toggle-row input[type="radio"] {
+  accent-color: var(--brand);
+  inline-size: 20px;
+  block-size: 20px;
+}
+.vy-price {
+  font-family: var(--font-narrow);
+  font-weight: 600;
+  font-size: 1.125em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+
+/* A disabled main button keeps a visible edge, so a new member can still
+   see where the next step is (it vanished on the dark theme). */
+.vy-btn-primary:disabled {
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
