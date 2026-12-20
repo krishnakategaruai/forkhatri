@@ -110,7 +110,10 @@ async def test_only_office_bearers_send_and_only_for_their_own_samaj(db: AsyncSe
     assert central["recipients"] >= 5
 
 
-async def test_limit_is_per_samaj_and_duplicate_text_is_refused(db: AsyncSession, settings: Settings) -> None:
+async def test_limit_is_per_samaj_and_duplicate_text_is_refused(db: AsyncSession) -> None:
+    # Three a day on top of whatever the shared development database already holds today.
+    already = await notices._sent_today(db, HYD)
+    settings = Settings(notices_outbound_sender="disabled", notices_daily_limit_per_samaj=already + 3)
     await send_from_hyderabad(db, settings)
     with pytest.raises(DomainError) as duplicate:
         # The secretary of the same Samaj sends the same text: refused.
@@ -153,3 +156,10 @@ async def test_read_share_and_remind(db: AsyncSession, settings: Settings) -> No
         await notices.sent_detail(db, await admin(db, VENKATESH), notice_id)  # another Samaj can't see who read it
     with pytest.raises(DomainError):
         await notices.share(db, uuid4(), notice_id, ip=IP)
+
+
+async def test_whatsapp_nudge_goes_through_the_shared_messaging_utility(db: AsyncSession) -> None:
+    # The development console adapter stands in for a vendor: every recipient with a phone is "sent".
+    console = Settings(notices_outbound_sender="console")
+    sent = await send_from_hyderabad(db, console)
+    assert sent["outbound"].get("sent", 0) == sent["recipients"]
