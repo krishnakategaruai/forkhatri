@@ -13,7 +13,7 @@
 // (with Try again) to the view; the sidebar is gone, filters live in a
 // sheet / drawer that fetches its own preview counts.
 // Traces to: FR44, FR18, FR19, FR20
-import { use, useEffect, useMemo } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import type { FeedFilterValues, ResultsResponse, RowsResponse } from "@/lib/sdk";
@@ -31,6 +31,25 @@ import StartOutcomeCard from "@/app/components/start/StartOutcomeCard";
 import CompletionCard from "@/app/components/start/CompletionCard";
 import { useMyProfile } from "@/app/components/account/useMyProfile";
 import "@/app/styles/start-2026.css";
+
+const START_DONE_KEY = "vy-start-done";
+
+function readStartDoneHint(): boolean {
+  try {
+    return localStorage.getItem(START_DONE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeStartDoneHint(done: boolean) {
+  try {
+    if (done) localStorage.setItem(START_DONE_KEY, "1");
+    else localStorage.removeItem(START_DONE_KEY);
+  } catch {
+    /* private mode: the feed simply waits for the state, as before */
+  }
+}
 
 /** The filter the empty state offers to drop: the narrowest-looking one still set. */
 function withoutLastFilter(f: FeedFilterValues): FeedFilterValues | null {
@@ -64,11 +83,22 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
   // sent to the start; the server says so through `needs_start`.
   const needsStart = !!state && (state.needs_start ?? !state.done);
   const ready = !!state && !needsStart;
+  // [Speed 2026-12-20] A member who has finished the start before on this
+  // device almost always lands on Discover, so ask for the feed at the same
+  // time as the first-run state instead of one after the other: on a slow
+  // phone network that saves a whole round trip before the first real card.
+  // The hint only decides WHEN to ask; the server's answer still decides
+  // what is shown, and a member who needs the start is still sent there.
+  const [startDoneHint] = useState(() => typeof window !== "undefined" && readStartDoneHint());
+  const feedEnabled = state ? ready : startDoneHint;
+  useEffect(() => {
+    if (state) writeStartDoneHint(ready);
+  }, [state, ready]);
   const welcome = (query as Record<string, string | undefined>).welcome;
   const draftReason = (query as Record<string, string | undefined>).draft ?? null;
   const me = useMyProfile();
-  const rows = useResource<RowsResponse>(() => sdk.feed.rows(), [sdk], { enabled: ready && curated });
-  const results = useResource<ResultsResponse>(() => sdk.feed.results(toFeedParams(filters)), [queryKey, sdk], { enabled: ready });
+  const rows = useResource<RowsResponse>(() => sdk.feed.rows(), [sdk], { enabled: feedEnabled && curated });
+  const results = useResource<ResultsResponse>(() => sdk.feed.results(toFeedParams(filters)), [queryKey, sdk], { enabled: feedEnabled });
 
   // [Recommendations 2026-09-30] "Not interested" / "More like this" / Undo:
   // re-read the list so similar posts drop and a learned row can appear.
