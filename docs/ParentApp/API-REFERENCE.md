@@ -195,3 +195,9 @@ Identity (migration 008). Contract: `ACCOUNT-DELETION.md`. Each counts toward 3 
 Internal (service key, hidden from OpenAPI), implemented by each module: `POST /internal/v1/members/{member_id}/erase` returns `{module, status: done | nothing_to_delete | partial, deleted:{kind:count}, retained:[{kind,reason}], files_removed}`. Member-facing module endpoints: Vyapar `POST /v1/privacy/delete-account-data` (the older `/v1/privacy/delete` now does the full erase), Milavn and Mangalya `POST /privacy/delete-account-data`, Counsel `POST /me/delete-account-data` (`/me/delete` kept). All take `{confirm:"DELETE"}` and are limited to 3 per hour.
 
 Exact status codes and schemas for the six identity endpoints were not re-checked against the running OpenAPI (unverified). Rate-limit bucket for deletion attempts: 3 per hour per member (config name not recorded here, unverified). Counts: public identity operations 39 to 45; internal 4 (the module-side erase endpoint is implemented by modules, not by identity).
+
+## 10. Samaj Notices endpoints (added 2026-12-20)
+
+`/v1/admin/notices` (compose, audience, send, sent list, detail, remind) and `/v1/notices`
+(inbox, unread count, read, share). Request and response shapes, error codes and settings
+are in [SAMAJ-NOTICES.md](SAMAJ-NOTICES.md).

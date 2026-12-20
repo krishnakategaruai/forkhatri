@@ -64,3 +64,13 @@ BR-12: FR-031, FR-035 to FR-038. BR-13: FR-034. BR-14: FR-033, FR-039. BR-15: FR
 ## Account deletion (added 2026-11-22)
 
 FR-065: the Modules page lists stuck deletions with a Retry button (`GET /v1/admin/deletions/stuck`, `POST /v1/admin/deletions/{job_id}/retry`). Deletion is refused while a member holds a live admin role (409 `admin_role_held`): remove the role first. Full list: `02-functional-requirements.md`, FR-061 to FR-070.
+
+## FR-049 Samaj Notices between Samajs (added 2026-12-20) - built
+
+Any listed Samaj (a chapter), through its office bearers, sends a notice to the office
+bearers of every other Samaj, or of chosen Samajs. The central committee sends too.
+Notices read "From {Samaj} · sent by {name}" and arrive under the bell. The sending Samaj
+sees read counts, who hasn't read, and can remind them. A Samaj head shares a notice with
+the Samaj's own members (WhatsApp share, recorded). Limits are per Samaj per day, the same
+text is refused within the duplicate window, and every action is audited.
+Full specification, data, API and settings: [SAMAJ-NOTICES.md](SAMAJ-NOTICES.md).
