@@ -22,6 +22,13 @@ import AcceptancePrompt, { acceptanceKind, type LegalKind } from "@/app/componen
 import { useRoutes } from "@/app/host/HostProvider";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { withBasePath } from "@/lib/base-path";
+import { motion, useReducedMotion } from "motion/react";
+import SparkBurst from "@/app/components/SparkBurst";
+
+// [Motion 2026-12] The Apply button and the "Sent" card share one layout id,
+// so the button itself grows into the confirmation (no card from nowhere).
+const MORPH = "vy-apply-morph";
+const MORPH_SPRING = { type: "spring", stiffness: 380, damping: 32 } as const;
 
 interface MyListing {
   id: string;
@@ -55,6 +62,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
   const [sentId, setSentId] = useState<string | null>(null);
   // One key per confirmation: a double tap or a retried request never applies twice.
   const [needsAccept, setNeedsAccept] = useState<LegalKind | null>(null);
+  const reduce = useReducedMotion();
   const [idemKey] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `apply-${Date.now()}`));
 
   useEffect(() => {
@@ -98,14 +106,34 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
 
   if (sentId) {
     return (
-      <div className="vy-sent" role="status">
-        <span className="vy-sent-mark" aria-hidden="true">✓</span>
-        <strong style={{ color: "var(--text-primary)", fontSize: 17 }}>{t("hiring:apply.sentTitle")}</strong>
-        <p style={{ fontSize: 14 }}>{t("hiring:apply.sentBody", { title: target.title })}</p>
-        <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(sentId))}>
-          {t("hiring:apply.openConversation")}
-        </a>
-      </div>
+      <motion.div
+        layoutId={reduce ? undefined : MORPH}
+        transition={{ layout: MORPH_SPRING }}
+        className={reduce ? "vy-sent" : "vy-sent vy-sent-morph"}
+        style={{ borderRadius: 28 }}
+        role="status"
+      >
+        <motion.div
+          layout={!reduce}
+          className="vy-stack"
+          style={{ gap: "var(--space-3)" }}
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ opacity: { duration: 0.2, delay: 0.14 } }}
+        >
+          <span className="vy-sent-mark" aria-hidden="true">
+            <svg className="vy-sent-mark-draw" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            <SparkBurst />
+          </span>
+          <strong style={{ color: "var(--text-primary)", fontSize: 17 }}>{t("hiring:apply.sentTitle")}</strong>
+          <p style={{ fontSize: 14 }}>{t("hiring:apply.sentBody", { title: target.title })}</p>
+          <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(sentId))}>
+            {t("hiring:apply.openConversation")}
+          </a>
+        </motion.div>
+      </motion.div>
     );
   }
 
@@ -190,9 +218,17 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
         </div>
       )}
 
-      <button type="button" className="vy-btn vy-btn-primary" disabled={sending || listings === null} onClick={apply}>
+      <motion.button
+        layoutId={reduce ? undefined : MORPH}
+        transition={{ layout: MORPH_SPRING }}
+        style={{ borderRadius: 999 }}
+        type="button"
+        className="vy-btn vy-btn-primary"
+        disabled={sending || listings === null}
+        onClick={apply}
+      >
         {sending ? t("hiring:apply.sending") : t("hiring:apply.apply")}
-      </button>
+      </motion.button>
       <p className="vy-field-hint">🔒 {t("hiring:apply.privacy")}</p>
     </div>
   );

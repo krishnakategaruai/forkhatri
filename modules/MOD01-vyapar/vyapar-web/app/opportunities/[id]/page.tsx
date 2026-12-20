@@ -57,6 +57,7 @@ import PrecallActions from "@/app/components/contact/PrecallActions";
 import { withBasePath } from "@/lib/base-path";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
+import SparkBurst from "@/app/components/SparkBurst";
 
 export default function OpportunityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = useParamsPromise(params);
@@ -105,6 +106,7 @@ export default function OpportunityDetailPage({ params }: { params: Promise<{ id
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
+            <SparkBurst />
           </span>
           <div>
             <strong>{t("opportunities:detail.postedLive")}</strong>

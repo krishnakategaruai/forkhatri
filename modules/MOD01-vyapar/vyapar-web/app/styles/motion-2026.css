@@ -88,3 +88,74 @@
 .vy-hub-item.vy-hub-post:active {
   transform: none;
 }
+
+/* ---- 3. Apply → Applied, and the success burst ------------------------- */
+/* The Apply button grows into the "Sent" card (motion layoutId in
+   ApplyConfirm.tsx); the card starts in the button's colour and settles
+   into the card colour, so it reads as the same object changing shape. */
+.vy-sent-morph {
+  animation: vy-morph-fill 360ms var(--ease-out) both;
+}
+
+@keyframes vy-morph-fill {
+  from {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.vy-sent-mark {
+  position: relative;
+}
+
+.vy-sent-mark svg {
+  display: block;
+}
+
+.vy-burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.vy-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  animation: vy-burst 620ms var(--ease-out) 160ms both;
+}
+
+.vy-burst i:nth-child(even) {
+  background: var(--accent);
+}
+
+@keyframes vy-burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--r)) translateY(0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--r)) translateY(calc(var(--d) * -1)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-burst {
+    display: none;
+  }
+
+  .vy-sent-morph {
+    animation: none;
+  }
+}
