@@ -178,3 +178,94 @@
 .vy-hub-pill {
   transform-origin: center;
 }
+
+/* ---- 5a. Rolling numbers ------------------------------------------------ */
+.vy-roll {
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.vy-roll-col {
+  position: relative;
+  display: inline-block;
+  line-height: 1.15;
+  clip-path: inset(0 -0.1em);
+}
+
+.vy-roll-final {
+  visibility: hidden;
+}
+
+.vy-roll-strip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1.15em));
+  transition: transform 760ms var(--spring-soft) var(--delay, 0ms);
+}
+
+.vy-roll-strip > span {
+  height: 1.15em;
+  text-align: center;
+}
+
+@starting-style {
+  .vy-roll-strip {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-roll-strip {
+    transition: none;
+  }
+}
+
+/* ---- 5b. Discover header tucks away ------------------------------------ */
+/* Scroll-driven, so it costs nothing per frame in script: as the page
+   scrolls, the greeting shrinks towards the top bar and fades under it,
+   and the top bar turns frosted, so the screen goes to the posts. Browsers
+   without scroll timelines keep today's still header. */
+@supports (animation-timeline: scroll()) {
+  .vy-discover2 .vy-hero-head {
+    transform-origin: left bottom;
+    animation: vy-hero-tuck linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 150px;
+  }
+
+  @keyframes vy-hero-tuck {
+    to {
+      transform: translateY(14px) scale(0.86);
+      opacity: 0;
+    }
+  }
+
+  body:has(.vy-discover2) .vy-topbar {
+    animation: vy-topbar-frost linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 40px 150px;
+  }
+
+  @keyframes vy-topbar-frost {
+    to {
+      background-color: color-mix(in srgb, var(--surface) 84%, transparent);
+      border-bottom-color: var(--border-hairline);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      backdrop-filter: blur(20px) saturate(1.6);
+    }
+  }
+
+  html[data-contrast="more"] body:has(.vy-discover2) .vy-topbar {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-discover2 .vy-hero-head,
+  body:has(.vy-discover2) .vy-topbar {
+    animation: none !important;
+  }
+}

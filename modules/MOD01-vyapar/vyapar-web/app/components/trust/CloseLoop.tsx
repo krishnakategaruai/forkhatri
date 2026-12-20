@@ -19,6 +19,7 @@
 // ======================================================================
 
 import { useEffect, useState } from "react";
+import RollingNumber from "@/app/components/RollingNumber";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { Hourglass, Users } from "lucide-react";
@@ -75,7 +76,7 @@ export function CloseConfirmSheet({ opportunityId, busy, onConfirm, onCancel }: 
               {/* the split only says something when there are both kinds */}
               {check.new > 0 && check.shortlisted > 0 && (
                 <span className="vy-num">
-                  {t("opportunities:closeLoop.newCount", { count: check.new })} · {t("opportunities:closeLoop.shortlistedCount", { count: check.shortlisted })}
+                  <RollingNumber text={`${t("opportunities:closeLoop.newCount", { count: check.new })} · ${t("opportunities:closeLoop.shortlistedCount", { count: check.shortlisted })}`} />
                 </span>
               )}
             </div>

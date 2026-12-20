@@ -16,6 +16,7 @@
 // and the phone action bar that slides in once the action card scrolls
 // away) because it is about presentation, not data.
 import { useEffect, useRef, useState } from "react";
+import RollingNumber from "@/app/components/RollingNumber";
 import { useTranslation } from "react-i18next";
 import type { NotInterestedReason, Opportunity, WhyResponse } from "@/lib/sdk";
 import SponsoredBadge from "@/app/components/SponsoredBadge";
@@ -46,7 +47,7 @@ function PayFact({ label }: { label: string }) {
   const pay = payLines(label, i18n.language);
   return (
     <span className="vy-fact-value">
-      {pay.monthly ? t("explore:card.perMonth", { amount: pay.main }) : pay.main}
+      <RollingNumber text={pay.monthly ? t("explore:card.perMonth", { amount: pay.main }) : pay.main} />
       {pay.lakhRange && <small className="vy-fact-sub">{t("explore:card.perYearLakh", { range: pay.lakhRange })}</small>}
     </span>
   );

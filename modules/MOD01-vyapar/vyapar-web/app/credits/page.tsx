@@ -4,6 +4,7 @@
 // come from, packs to buy, and drafts waiting to be published. The full price,
 // GST and terms are on screen before the one Pay button (FR54).
 import { useState } from "react";
+import RollingNumber from "@/app/components/RollingNumber";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { Opportunity } from "@/lib/sdk";
@@ -68,7 +69,7 @@ export default function CreditsPage() {
       ) : (
         <div className="vy-stack" style={{ gap: 16 }}>
           <section className="vy-card vy-acct-card" style={{ gap: 10 }}>
-            <h2 className="vy-card-title" role="status">{d.enabled ? t("commercial:credits.left", { count: d.left }) : t("commercial:credits.off")}</h2>
+            <h2 className="vy-card-title" role="status">{d.enabled ? <RollingNumber text={t("commercial:credits.left", { count: d.left })} /> : t("commercial:credits.off")}</h2>
             {d.enabled &&
               d.sources.map((s) => (
                 <p key={s.source} className="vy-muted">
