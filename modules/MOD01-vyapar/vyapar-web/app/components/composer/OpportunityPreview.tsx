@@ -34,7 +34,7 @@ export default function OpportunityPreview({
       <span className="vy-chip" style={{ alignSelf: "flex-start" }}>{t(`hiring:kinds.${draft.type}`, { defaultValue: t(`opportunities:type.${draft.type}`) })}</span>
       <h3 className={draft.title.trim() ? undefined : "vy-preview-empty"}>{draft.title.trim() || t("hiring:preview.titlePlaceholder")}</h3>
       {pay ? (
-        <p style={{ color: "var(--text-primary)", fontWeight: 650 }}>{pay}</p>
+        <p className="vy-money" style={{ fontSize: 19 }}>{pay}</p>
       ) : (
         <p className="vy-preview-empty" style={{ fontSize: 14 }}>{t("hiring:preview.noPay")}</p>
       )}
