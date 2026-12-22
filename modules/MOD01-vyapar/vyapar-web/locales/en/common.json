@@ -46,7 +46,10 @@
     "searching": "Searching…",
     "notFound": "No longer available",
     "somethingWentWrong": "Something went wrong.",
-    "actionFailed": "Action failed"
+    "actionFailed": "Action failed",
+    "pageMissing": "This page is not here",
+    "pageMissingBody": "The link may be old, or the post was taken down.",
+    "backToDiscover": "Back to Discover"
   },
   "language": {
     "en": "English",

@@ -46,7 +46,10 @@
     "searching": "వెతుకుతోంది…",
     "notFound": "ఇక అందుబాటులో లేదు",
     "somethingWentWrong": "ఏదో తప్పు జరిగింది.",
-    "actionFailed": "చర్య విఫలమైంది"
+    "actionFailed": "చర్య విఫలమైంది",
+    "pageMissing": "ఈ పేజీ ఇక్కడ లేదు",
+    "pageMissingBody": "లింక్ పాతది కావచ్చు, లేదా పోస్ట్ తీసేశారు.",
+    "backToDiscover": "అన్వేషణకు తిరిగి వెళ్ళండి"
   },
   "language": {
     "en": "English",

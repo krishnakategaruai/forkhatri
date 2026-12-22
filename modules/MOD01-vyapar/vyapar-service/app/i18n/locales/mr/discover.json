@@ -30,7 +30,7 @@
   },
   "rows": {
     "forYou": "तुमच्यासाठी",
-    "nearYou": "तुमच्या जवळ · {km} किमीच्या आत",
+    "nearYou": "तुमच्या जवळ, {km} किमीच्या आत",
     "category": "{category}",
     "newToday": "आज नवीन",
     "startingNow": "या आठवड्यात सुरू",

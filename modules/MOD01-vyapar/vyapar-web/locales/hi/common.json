@@ -46,7 +46,10 @@
     "searching": "खोजा जा रहा है…",
     "notFound": "अब उपलब्ध नहीं है",
     "somethingWentWrong": "कुछ गलत हो गया।",
-    "actionFailed": "कार्रवाई विफल हुई"
+    "actionFailed": "कार्रवाई विफल हुई",
+    "pageMissing": "यह पेज यहाँ नहीं है",
+    "pageMissingBody": "लिंक पुराना हो सकता है, या पोस्ट हटा दी गई है।",
+    "backToDiscover": "खोजें पर वापस जाएँ"
   },
   "language": {
     "en": "English",

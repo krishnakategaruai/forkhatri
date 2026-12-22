@@ -106,7 +106,7 @@
     },
     "lookAround": "Look around first",
     "browsing": {
-      "line": "You're looking around. Finish setting up any time to see what suits you.",
+      "line": "You're looking around.",
       "finish": "Finish setting up"
     }
   },

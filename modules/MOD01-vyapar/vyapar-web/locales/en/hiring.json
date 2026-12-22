@@ -437,9 +437,9 @@
     "alreadyApplied": "You've already responded to this post.",
     "dailyCap": "You've reached today's limit of 20 responses. Try again tomorrow.",
     "privacy": "Your number is shared if the person who posted shortlists you.",
-    "appliedOpen": "Applied ✓ · Open conversation",
-    "hiredOpen": "Hired ✓ · Open conversation",
-    "notSelected": "Not selected this time · Open conversation"
+    "appliedOpen": "Applied. Open conversation",
+    "hiredOpen": "Hired. Open conversation",
+    "notSelected": "Not selected this time. Open conversation"
   },
   "respond": {
     "applyTitle": "Apply",

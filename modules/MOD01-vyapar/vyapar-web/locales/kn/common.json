@@ -46,7 +46,10 @@
     "searching": "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
     "notFound": "ಇದು ಈಗ ಲಭ್ಯವಿಲ್ಲ",
     "somethingWentWrong": "ಏನೋ ತಪ್ಪಾಗಿದೆ.",
-    "actionFailed": "ಕ್ರಿಯೆ ಆಗಲಿಲ್ಲ"
+    "actionFailed": "ಕ್ರಿಯೆ ಆಗಲಿಲ್ಲ",
+    "pageMissing": "ಈ ಪುಟ ಇಲ್ಲಿಲ್ಲ",
+    "pageMissingBody": "ಲಿಂಕ್ ಹಳೆಯದಿರಬಹುದು, ಅಥವಾ ಪೋಸ್ಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
+    "backToDiscover": "ಅನ್ವೇಷಣೆಗೆ ಹಿಂತಿರುಗಿ"
   },
   "language": {
     "en": "English",

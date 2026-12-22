@@ -30,7 +30,7 @@
   },
   "rows": {
     "forYou": "మీ కోసం",
-    "nearYou": "మీ దగ్గర · {km} కి.మీ. లోపు",
+    "nearYou": "మీ దగ్గర, {km} కి.మీ. లోపు",
     "category": "{category}",
     "newToday": "ఈరోజు కొత్తవి",
     "startingNow": "ఈ వారం ప్రారంభం",

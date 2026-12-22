@@ -85,7 +85,7 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
     item.distance_label ?? (item.distance_km != null ? t("discover:businesses.distanceAway", { km: km(item.distance_km) }) : null),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
   const postedFull = freshnessLabel(t, item.posted_days_ago);
   // The clock icon already says "posted": the footer reads "23 days ago".
   const days = item.posted_days_ago;
@@ -159,7 +159,7 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
           <CardMenu postId={item.id} title={displayTitle(item.title)} whyOpen={why} onWhy={reasons.length > 0 ? () => setWhy((v) => !v) : undefined} />
         </span>
       </div>
-      {why && <p className="vy-ocard-reason">{reasons.join(" · ")}</p>}
+      {why && <p className="vy-ocard-reason">{reasons.join(", ")}</p>}
     </Link>
     </CardGrow>
   );

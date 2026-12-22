@@ -30,7 +30,7 @@
   },
   "rows": {
     "forYou": "आपके लिए",
-    "nearYou": "आपके पास · {km} कि.मी. के भीतर",
+    "nearYou": "आपके पास, {km} कि.मी. के भीतर",
     "category": "{category}",
     "newToday": "आज नए",
     "startingNow": "इस हफ़्ते शुरू",

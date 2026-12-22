@@ -30,7 +30,7 @@
   },
   "rows": {
     "forYou": "For you",
-    "nearYou": "Near you · within {km} km",
+    "nearYou": "Near you, within {km} km",
     "category": "{category}",
     "newToday": "New today",
     "startingNow": "Starting this week",

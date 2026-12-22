@@ -46,7 +46,10 @@
     "searching": "शोधत आहे…",
     "notFound": "आता उपलब्ध नाही",
     "somethingWentWrong": "काहीतरी चुकले.",
-    "actionFailed": "कृती पूर्ण झाली नाही"
+    "actionFailed": "कृती पूर्ण झाली नाही",
+    "pageMissing": "हे पान इथे नाही",
+    "pageMissingBody": "लिंक जुनी असू शकते, किंवा पोस्ट काढून टाकली आहे.",
+    "backToDiscover": "शोधा वर परत जा"
   },
   "language": {
     "en": "English",

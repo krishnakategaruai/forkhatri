@@ -174,3 +174,36 @@
     transform: none;
   }
 }
+
+/* 8. Type that settles (redesign skill: orphaned words). Headings balance
+      their lines; paragraphs avoid a lone last word. */
+:where(h1, h2, h3, .vy-card-title) {
+  text-wrap: balance;
+}
+:where(p, .vy-empty p) {
+  text-wrap: pretty;
+}
+
+/* 9. Opened sections arrive instead of teleporting (animation-opportunities
+      sweep: "More options", the terms to read, the post summary on Reply).
+      Occasional, state indication. Opacity and a 6px rise only: the design
+      library forbids animating height. */
+details[open] > :not(summary) {
+  animation: vy-details-in var(--dur-enter) var(--ease-out);
+}
+@keyframes vy-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) {
+    animation-duration: 1ms;
+  }
+}
+
+/* 10. A button inside an empty state is a button, not an underlined link. */
+.vy-empty a.vy-btn {
+  text-decoration: none;
+}

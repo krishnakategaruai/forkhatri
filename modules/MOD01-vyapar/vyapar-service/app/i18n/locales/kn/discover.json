@@ -30,7 +30,7 @@
   },
   "rows": {
     "forYou": "ನಿಮಗಾಗಿ",
-    "nearYou": "ನಿಮ್ಮ ಹತ್ತಿರ · {km} ಕಿ.ಮೀ. ಒಳಗೆ",
+    "nearYou": "ನಿಮ್ಮ ಹತ್ತಿರ, {km} ಕಿ.ಮೀ. ಒಳಗೆ",
     "category": "{category}",
     "newToday": "ಇಂದಿನ ಹೊಸವು",
     "startingNow": "ಈ ವಾರ ಶುರು",
