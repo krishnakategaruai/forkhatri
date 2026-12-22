@@ -161,7 +161,12 @@ body:has(.vy-talk) {
   height: 100%;
   background: var(--text-primary);
   border-radius: inherit;
-  transition: width var(--dur-move) var(--ease-out);
+  /* Grows with transform, not width (design library floor: never animate width). */
+  transform-origin: left center;
+  transition: transform var(--dur-move) var(--ease-out);
+}
+[dir="rtl"] .vy-talk-bar > span {
+  transform-origin: right center;
 }
 
 .vy-talk-body {

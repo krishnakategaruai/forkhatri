@@ -109,7 +109,7 @@ export default function VoiceInterview(p: VoiceInterviewProps) {
       </header>
       {progress && (
         <div className="vy-talk-bar" aria-hidden="true">
-          <span style={{ width: `${Math.round((Math.max(progress.asked - 1, 0) / progress.total) * 100)}%` }} />
+          <span style={{ transform: `scaleX(${Math.max(progress.asked - 1, 0) / progress.total})` }} />
         </div>
       )}
 
