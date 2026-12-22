@@ -27,6 +27,7 @@ export const DOC_KEY: Record<string, string> = {
   credential: "typeCredential",
 };
 import DisabledReason from "@/app/components/DisabledReason";
+import Icon from "@/app/components/Icon";
 
 export interface VerificationFields {
   verification_state: string;
@@ -107,10 +108,10 @@ export function VerificationBadge({ listing, onOpenTrustSheet }: { listing: Veri
   let cls = "vy-badge vy-badge-member-provided";
   if (state === "verified") {
     const key = isCredential ? "label.credentialReviewed" : "label.verified";
-    inner = <>✓ {t(key as "label.verified", { scope, date: fmt(listing.verified_at) })}</>;
+    inner = <><Icon name="check" size={14} strokeWidth={2.25} /> {t(key as "label.verified", { scope, date: fmt(listing.verified_at) })}</>;
     cls = "vy-badge vy-badge-verified";
   } else if (state === "expiring") {
-    inner = <>✓ {t("label.expiring", { scope, date: fmt(listing.verification_expires_at) })}</>;
+    inner = <><Icon name="check" size={14} strokeWidth={2.25} /> {t("label.expiring", { scope, date: fmt(listing.verification_expires_at) })}</>;
     cls = "vy-badge vy-badge-verified";
   } else {
     inner = t(`label.${state}` as "label.not_started");

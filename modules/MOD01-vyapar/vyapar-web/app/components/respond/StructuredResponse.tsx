@@ -25,6 +25,7 @@ import ApplyConfirm from "./ApplyConfirm";
 import ProposalComposer from "./ProposalComposer";
 import QuoteComposer from "./QuoteComposer";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 export function isStructuredKind(type: string): boolean {
   return type === "employment" || type === "freelance" || type === "local_service";
@@ -87,7 +88,7 @@ export default function StructuredResponse({ opportunity: opp }: { opportunity: 
           </details>
           {sentId && opp.type !== "employment" ? (
             <div className="vy-sent" role="status">
-              <span className="vy-sent-mark" aria-hidden="true">✓</span>
+              <span className="vy-sent-mark" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.25} /></span>
               <strong style={{ color: "var(--text-primary)", fontSize: 17 }}>{opp.type === "freelance" ? t("hiring:respond.proposalSent") : t("hiring:respond.messageSent")}</strong>
               <p style={{ fontSize: 14 }}>{t("hiring:apply.sentBody", { title: opp.title })}</p>
               <a className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", textDecoration: "none" }} href={withBasePath(routes.enquiry(sentId))}>

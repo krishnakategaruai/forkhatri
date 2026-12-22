@@ -16,6 +16,7 @@ import TranslateLink from "@/app/components/respond/TranslateLink";
 import ContactActionsBlock from "@/app/components/contact/ContactActionsBlock";
 import { withBasePath } from "@/lib/base-path";
 import Stamp from "@/app/components/Stamp";
+import Icon from "@/app/components/Icon";
 
 export default function ApplicantDetail({
   a,
@@ -123,7 +124,7 @@ export default function ApplicantDetail({
           <span className="vy-fact-label">{t("hiring:board.skillsForThis")}</span>
           <div className="vy-options">
             {a.matched_capability_labels.map((c) => (
-              <span key={c} className="vy-chip vy-chip-match">✓ {c}</span>
+              <span key={c} className="vy-chip vy-chip-match"><Icon name="check" size={14} strokeWidth={2.25} /> {c}</span>
             ))}
             {/* §7: one "Missing: …" chip, never "No <skill>". */}
             {a.skills_match?.missing_text ? (

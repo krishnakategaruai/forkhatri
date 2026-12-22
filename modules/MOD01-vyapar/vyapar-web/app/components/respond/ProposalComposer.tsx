@@ -25,6 +25,7 @@ import FileUpload from "@/app/components/FileUpload";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { FieldBlock, MoneyInput, OptionChips, Segmented } from "@/app/components/composer/fields";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 const TIMELINE_CHIPS = [7, 14, 30, 60, 90] as const;
 const MAX_MILESTONES = 5;
@@ -437,7 +438,7 @@ export default function ProposalComposer({ opportunity, onSent }: { opportunity:
       <button type="button" className="vy-btn vy-btn-primary vy-submit" disabled={sending} onClick={send}>
         {sending ? t("hiring:apply.sending") : t("hiring:proposal.send")}
       </button>
-      <p className="vy-field-hint">🔒 {t("hiring:apply.privacy")}</p>
+      <p className="vy-field-hint vy-icon-line"><Icon name="lock" size={14} /> {t("hiring:apply.privacy")}</p>
     </div>
   );
 }

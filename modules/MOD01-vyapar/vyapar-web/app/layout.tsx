@@ -46,6 +46,8 @@ import "./styles/motion-2026.css";
 import "./styles/ledger-2026.css";
 // [Motion 2026-12-21] key moments: Back slide, pull to refresh, credits added, hired, empty states, save.
 import "./styles/moments-2026.css";
+// [Sweep 2026-12-22] one icon language, sentence links, ledger empty states, press on rows. Loaded last.
+import "./styles/sweep-2026-12.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
 import AppTopBar from "./components/nav/AppTopBar";

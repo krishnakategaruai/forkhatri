@@ -19,6 +19,7 @@ import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { FieldBlock, MoneyInput, MultiChips, OptionChips, Segmented } from "@/app/components/composer/fields";
 import DisabledReason from "@/app/components/DisabledReason";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 const WHEN = ["today", "tomorrow", "this_week", "weekend"] as const;
 const QUESTIONS = ["photo", "address", "time", "materials", "budget"] as const;
@@ -142,7 +143,7 @@ export default function QuoteComposer({ opportunity, onSent }: { opportunity: Op
         {sending ? t("hiring:apply.sending") : mode === "request_quote" ? t("hiring:quote.sendQuote") : t("hiring:quote.sendQuestion")}
       </button>
       <DisabledReason id={"why-quote"} show={!ready}>{t("common:disabled.quote")}</DisabledReason>
-      <p className="vy-field-hint">🔒 {t("hiring:apply.privacy")}</p>
+      <p className="vy-field-hint vy-icon-line"><Icon name="lock" size={14} /> {t("hiring:apply.privacy")}</p>
     </div>
   );
 }

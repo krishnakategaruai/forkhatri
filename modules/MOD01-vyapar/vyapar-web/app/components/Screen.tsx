@@ -88,8 +88,8 @@ export default function Screen({
     <ViewTransition
       name={grow}
       share={grow ? "vy-grow" : undefined}
-      enter={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", default: "none" }}
-      exit={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", default: "none" }}
+      enter={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", "vy-tab-right": "vy-nav-tab-right", "vy-tab-left": "vy-nav-tab-left", default: "none" }}
+      exit={{ "vy-forward": "vy-nav-forward", "vy-back": "vy-nav-back", "vy-tab-right": "vy-nav-tab-right", "vy-tab-left": "vy-nav-tab-left", default: "none" }}
       default="none"
     >
       <main ref={mainRef} className={`vy-shell ${WIDTH_CLASS[width]} ${className}`.trim()}>{children}</main>

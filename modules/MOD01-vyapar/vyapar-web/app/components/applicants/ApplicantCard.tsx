@@ -15,6 +15,7 @@ import Stamp from "@/app/components/Stamp";
 const SKILL_CODES = ["capability_fit", "no_capability_overlap", "partial_capability_overlap"];
 import { formatDateIN, formatRupees } from "@/lib/money";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 export interface ApplicantCardProps {
   a: Applicant;
@@ -84,7 +85,7 @@ export default function ApplicantCard(p: ApplicantCardProps) {
             {p.name}
           </button>
           <div className="vy-options" style={{ gap: 4 }}>
-            {verified && <span className="vy-badge vy-badge-verified">✓ {t("hiring:board.verified")}</span>}
+            {verified && <span className="vy-badge vy-badge-verified"><Icon name="check" size={14} strokeWidth={2.25} /> {t("hiring:board.verified")}</span>}
             {otherBadges.map((b) => (
               <span key={b.key} className="vy-badge vy-badge-member-provided" title={b.description}>{b.label}</span>
             ))}

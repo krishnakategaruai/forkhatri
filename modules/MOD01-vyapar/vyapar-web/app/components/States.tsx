@@ -28,6 +28,12 @@
 // ======================================================================
 
 import { useTranslation } from "react-i18next";
+import Icon from "@/app/components/Icon";
+
+// [Sweep 2026-12-22] Older callers pass a text glyph as the mark. Each one
+// now maps to a line icon from the shared set, so every empty state draws
+// with one stroke (design library, Icons page: no glyphs or emoji as icons).
+const GLYPH_ICON: Record<string, string> = { "⚠": "warn", "◌": "search" };
 
 export function SkeletonCard({ lines = 2 }: { lines?: number }) {
   return (
@@ -76,7 +82,7 @@ export function EmptyState({
   return (
     <div className="vy-empty">
       <span className="vy-empty-mark" aria-hidden="true">
-        {mark}
+        {GLYPH_ICON[mark] ? <Icon name={GLYPH_ICON[mark]} size={26} /> : mark}
       </span>
       <h3 style={{ color: "var(--text-primary)" }}>{title}</h3>
       {body && <p>{body}</p>}

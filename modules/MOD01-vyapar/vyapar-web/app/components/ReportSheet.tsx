@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import DisabledReason from "@/app/components/DisabledReason";
+import Icon from "@/app/components/Icon";
 
 const REASONS = ["scam", "fake", "impersonation", "harassment", "discrimination", "spam", "stale", "privacy", "other"] as const;
 const MONEY_REASON_KINDS = ["opportunity", "enquiry"];
@@ -70,7 +71,7 @@ export default function ReportSheet({
     return (
       <div ref={anchor}>
         <button className="vy-btn vy-btn-ghost" style={{ alignSelf: "flex-start", fontSize: 13 }} onClick={() => setOpen(true)}>
-          ⚑ {t("trustSafety:report.button")}
+          <Icon name="flag" size={16} /> {t("trustSafety:report.button")}
         </button>
       </div>
     );

@@ -24,6 +24,7 @@ import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { withBasePath } from "@/lib/base-path";
 import { motion, useReducedMotion } from "motion/react";
 import SparkBurst from "@/app/components/SparkBurst";
+import Icon from "@/app/components/Icon";
 
 // [Motion 2026-12] The Apply button and the "Sent" card share one layout id,
 // so the button itself grows into the confirmation (no card from nowhere).
@@ -229,7 +230,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
       >
         {sending ? t("hiring:apply.sending") : t("hiring:apply.apply")}
       </motion.button>
-      <p className="vy-field-hint">🔒 {t("hiring:apply.privacy")}</p>
+      <p className="vy-field-hint vy-icon-line"><Icon name="lock" size={14} /> {t("hiring:apply.privacy")}</p>
     </div>
   );
 }

@@ -27,6 +27,7 @@ import { useRoutes } from "@/app/host/HostProvider";
 import LivingCard from "@/app/components/LivingCard";
 import { useReputationText } from "@/app/components/Reputation";
 import { BadgeList } from "@/app/components/trust/Badges";
+import Icon from "@/app/components/Icon";
 
 export type { ProfileCardData };
 
@@ -73,7 +74,7 @@ export function ProfileRecommendationsView({ cards, title, help }: { cards: Prof
                   {chips.map(({ l, match }) =>
                     match ? (
                       <span key={l} className="vy-chip vy-chip-match">
-                        <span aria-hidden="true">✓</span> {l}
+                        <Icon name="check" size={14} strokeWidth={2.25} /> {l}
                       </span>
                     ) : (
                       <span key={l} className="vy-chip">{l}</span>

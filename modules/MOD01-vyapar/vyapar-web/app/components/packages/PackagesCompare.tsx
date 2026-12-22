@@ -70,7 +70,7 @@ export default function PackagesCompare({ packages, providerName, onRequest }: P
     if (sent[p.id]) {
       return (
         <p className="vy-muted" role="status">
-          ✓ {t("packages:sent")}{" "}
+          <Icon name="check" size={14} strokeWidth={2.25} /> {t("packages:sent")}{" "}
           <Link className="vy-link-btn" href={`/enquiries/${sent[p.id]}`}>{t("packages:openConversation")}</Link>
         </p>
       );

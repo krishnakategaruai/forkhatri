@@ -47,6 +47,10 @@ const PATHS: Record<string, string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3",
   pin: "M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   sort: "M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3",
+  // [Neel Ledger sweep 2026-12-22] replace the text glyphs ⚑ and ⚠ so every mark shares one stroke
+  flag: "M5 21V4m0 0h11l-2 4 2 4H5",
+  warn: "M12 4 3 20h18L12 4Zm0 6v4m0 3h.01",
+  ledger: "M6 3h12v18H6V3Zm3 5h6M9 12h6M9 16h4",
 };
 
 export type IconName = keyof typeof PATHS;
@@ -54,7 +58,7 @@ export type IconName = keyof typeof PATHS;
 export default function Icon({
   name,
   size = 20,
-  strokeWidth = 1.6,
+  strokeWidth = 1.75,
   label,
   style,
   className,

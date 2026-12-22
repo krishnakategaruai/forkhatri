@@ -17,6 +17,7 @@
 import { useTranslation } from "react-i18next";
 import { DURATIONS, OPENINGS, SHIFTS, URGENCIES, isoInDays, type ComposerDraft, type Fix, type FixKey, FIX_FIELD, type FieldCode } from "./draft";
 import { INTERVIEW_PRESETS, QUESTION_PRESETS, TIMING_PRESETS } from "./ComposerForm";
+import Icon from "@/app/components/Icon";
 
 export interface ReviewStepProps {
   draft: ComposerDraft;
@@ -90,7 +91,7 @@ export default function ReviewStep({ draft, fixes, loadingFixes, applying, onApp
       default:
         return (
           <button type="button" className="vy-btn vy-btn-ghost" style={{ alignSelf: "flex-start", paddingLeft: 0 }} onClick={() => onEdit(FIX_FIELD[key])}>
-            {key === "fix_title" || key === "expand_description" ? t("tips.editIt") : t("tips.addIt")} →
+            {key === "fix_title" || key === "expand_description" ? t("tips.editIt") : t("tips.addIt")} <Icon name="arrow" size={14} />
           </button>
         );
     }

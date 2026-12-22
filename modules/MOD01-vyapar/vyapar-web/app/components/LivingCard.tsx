@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import SponsoredBadge from "@/app/components/SponsoredBadge";
 import { Morph } from "@/app/components/Screen";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 interface LivingCardProps {
   href: string;
@@ -208,7 +209,7 @@ export default function LivingCard({
         {subtitle && <p style={{ marginBottom: 8 }}>{subtitle}</p>}
         <div className="vy-row" style={{ flexWrap: "wrap", gap: 6 }}>
           {verified && (
-            <span className="vy-badge vy-badge-verified">✓ {verificationLabel ?? t("badge.verified")}</span>
+            <span className="vy-badge vy-badge-verified"><Icon name="check" size={14} strokeWidth={2.25} /> {verificationLabel ?? t("badge.verified")}</span>
           )}
           {memberProvided && <span className="vy-badge vy-badge-member-provided">{t("badge.memberProvided")}</span>}
         </div>

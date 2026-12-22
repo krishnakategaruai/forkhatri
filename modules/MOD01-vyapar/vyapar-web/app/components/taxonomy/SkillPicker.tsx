@@ -25,6 +25,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TaxonomyCategory, TaxonomyTree } from "@/lib/sdk";
+import Icon from "@/app/components/Icon";
 
 export interface SkillPickerProps {
   tree: TaxonomyTree | null;
@@ -174,7 +175,7 @@ export default function SkillPicker({ tree, selected, onChange, max = 10, search
         disabled={!on && atMax}
         onClick={() => toggle(f.slug)}
       >
-        <span className="vy-picker-spec-mark" aria-hidden="true">{on ? "✓" : ""}</span>
+        <span className="vy-picker-spec-mark" aria-hidden="true">{on && <Icon name="check" size={14} strokeWidth={2.25} />}</span>
         <span className="vy-picker-spec-text">
           <strong>{f.label}</strong>
           {(context || f.description) && <span>{[context, f.description].filter(Boolean).join(" · ")}</span>}

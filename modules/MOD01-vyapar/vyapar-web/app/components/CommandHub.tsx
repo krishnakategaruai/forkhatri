@@ -36,6 +36,13 @@ const DESTINATIONS: Dest[] = [
   { href: "/profile", labelKey: "nav.profile", icon: CircleUserRound },
 ];
 
+/** Which way the page should slide when moving from the current tab to `href`. */
+function tabDirection(pathname: string, href: string): "vy-tab-right" | "vy-tab-left" {
+  const from = DESTINATIONS.findIndex((d) => isActive(pathname, d.href));
+  const to = DESTINATIONS.findIndex((d) => d.href === href);
+  return from === -1 || to >= from ? "vy-tab-right" : "vy-tab-left";
+}
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
@@ -114,6 +121,9 @@ export default function CommandHub() {
               <Link
                 key={d.href}
                 href={d.href}
+                // [Sweep 2026-12-22] design direction 7.9: switching tabs slides a
+                // short way in the direction of the tapped tab ("fly, don't teleport").
+                transitionTypes={active ? undefined : [tabDirection(pathname, d.href)]}
                 className={isPost ? "vy-hub-item vy-hub-post" : "vy-hub-item"}
                 aria-current={active ? "page" : undefined}
               >

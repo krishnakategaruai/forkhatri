@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSdk } from "@/lib/sdk/react";
 import type { FeedFilterValues } from "@/lib/sdk";
+import Icon from "@/app/components/Icon";
 
 export interface Filters {
   radius_km?: number;
@@ -178,7 +179,7 @@ export default function FilterSheet({
                 style={{ cursor: "pointer" }}
                 onClick={() => toggleSkill(s.slug)}
               >
-                {(filters.skills ?? []).includes(s.slug) ? "✓ " : ""}{s.label}
+                {(filters.skills ?? []).includes(s.slug) && <Icon name="check" size={14} strokeWidth={2.25} />}{s.label}
               </button>
             ))}
         </div>

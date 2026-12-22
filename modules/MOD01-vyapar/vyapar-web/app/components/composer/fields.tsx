@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 import { formatRupees, rupeesToPaise } from "@/lib/money";
+import Icon from "@/app/components/Icon";
 
 export function fieldAnchor(code: string): string {
   return `vy-field-${code}`;
@@ -65,7 +66,7 @@ export function FieldBlock({
             <span className="vy-badge vy-badge-check">{t("composer.pleaseCheck")}</span>
             {onLooksRight && (
               <button type="button" className="vy-check-ok" onClick={onLooksRight}>
-                ✓ {t("composer.looksRight")}
+                <Icon name="check" size={14} strokeWidth={2.25} /> {t("composer.looksRight")}
               </button>
             )}
           </span>
@@ -140,7 +141,7 @@ export function MultiChips<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
           >
-            {on ? "✓ " : ""}
+            {on && <Icon name="check" size={14} strokeWidth={2.25} />}
             {label(o)}
           </button>
         );

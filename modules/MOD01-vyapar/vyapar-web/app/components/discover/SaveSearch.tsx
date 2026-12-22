@@ -26,7 +26,7 @@ export default function SaveSearch({ value, name }: { value: FeedFilterValues; n
   if (saved && savedFor === key) {
     return (
       <p className="vy-muted" role="status">
-        ✓ {alert ? t("explore:saved.doneAlert") : t("explore:saved.done")}{" "}
+        <Icon name="check" size={14} strokeWidth={2.25} /> {alert ? t("explore:saved.doneAlert") : t("explore:saved.done")}{" "}
         <Link className="vy-link-btn" href="/activity#saved-searches">{t("explore:saved.seeAll")}</Link>
       </p>
     );

@@ -79,6 +79,9 @@ export default function TradeRail({
         type="button"
         className="vy-trade"
         aria-pressed={on}
+        // Motion adds tabindex="0" once a tap gesture is attached on the client;
+        // set it here too so the server HTML matches (no hydration warning).
+        tabIndex={0}
         onClick={() => pick(list)}
         whileTap={reduce ? undefined : { scale: 0.92 }}
         transition={{ type: "spring", stiffness: 500, damping: 26 }}

@@ -1,0 +1,176 @@
+/* ======================================================================
+   Vyapar whole-product sweep, 22 December 2026 ("Neel Ledger", last pass)
+
+   Owner direction: "think of designs, motions etc. Update Vyapar completely".
+   Found by reading every main screen as a member would (390 px phone,
+   English, light). Loaded last so it settles earlier layers without
+   rewriting them (protect the base).
+
+   1. One icon language: text glyphs (✓ ⚑ 🔒 →) became line icons; rows
+      that carry an icon and text line up on the icon's centre.
+   2. Calls to action: one main action per group (design library, CTA page).
+      Text links inside a sentence keep the sentence's size; the tap area
+      is kept with padding instead of height, so the line no longer breaks.
+   3. Ledger empty states (design direction 7.6): ruled lines draw in
+      behind the mark, left to right, once. Nothing loops.
+   4. Words are not cut in the middle in short labels (profile figures).
+   5. Press feedback on profile figures and list rows (design direction 8,
+      "Press").
+   6. Switching tabs slides a short way toward the tapped tab (7.9).
+   ====================================================================== */
+
+/* ---- 1. Icon + text lines -------------------------------------------- */
+.vy-icon-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vy-icon-line > svg {
+  color: var(--text-tertiary);
+}
+.vy-tap-link {
+  gap: 6px;
+}
+.vy-chip > svg,
+.vy-badge > svg {
+  margin-inline-start: -2px;
+}
+
+/* ---- 2. A link inside a sentence stays part of the sentence ---------- */
+.vy-safety-line {
+  line-height: 1.55;
+}
+.vy-safety-line .vy-tap-link {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+  /* 44 px touch area without changing the line: padding, pulled back. */
+  padding-block: 12px;
+  margin-block: -12px;
+  white-space: nowrap;
+}
+
+/* Decision context under the main action: one quiet line, items joined
+   by a middle dot, no list bullets. */
+.vy-signal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.vy-signal-list li::before {
+  content: none;
+}
+.vy-signal-list li + li::before {
+  content: "·";
+  margin: 0 8px;
+  color: var(--text-tertiary);
+}
+
+/* ---- 3. Ledger empty states ------------------------------------------ */
+.vy-empty-mark {
+  position: relative;
+  isolation: isolate;
+}
+.vy-empty-mark::before {
+  /* Three ruled lines of a bill-book page, wider than the mark, passing
+     behind it. One element, the other two lines are its box-shadows. */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 30%;
+  left: 50%;
+  width: 168px;
+  height: 1px;
+  margin-left: -84px;
+  background: var(--rule);
+  box-shadow:
+    0 10px 0 var(--rule),
+    0 20px 0 var(--rule);
+  transform-origin: left center;
+  animation: vy-rule-draw 300ms var(--ease-out) 60ms both;
+}
+.vy-empty-mark > svg {
+  /* The mark sits on the paper: its own tile hides the lines behind it. */
+  position: relative;
+}
+
+/* ---- 4. Short labels are never cut mid-word -------------------------- */
+/* Each figure takes the width its label needs (equal thirds cut
+   "Recommendations" in two); the row still spreads edge to edge. */
+.vy-acct-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.vy-acct-stat {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.vy-acct-stat span {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
+  line-height: 1.25;
+}
+
+/* ---- 5. Press feedback on rows and figures --------------------------- */
+/* Figures shrink like buttons; rows in a list darken instead (a whole row
+   shrinking inside its card looks loose). */
+@media (hover: none) {
+  .vy-acct-stat {
+    transition: transform 100ms var(--ease-out);
+  }
+  .vy-acct-stat:active {
+    transform: scale(0.97);
+  }
+  .vy-acct-row {
+    transition: background-color 100ms linear;
+  }
+  .vy-acct-row:active {
+    background: var(--selected-bg);
+  }
+}
+
+/* ---- 6. Switching tabs (design direction 7.9) ------------------------ */
+/* A short slide (24 px, not a full screen) toward the tapped tab, with the
+   same fade timing as forward and back. */
+::view-transition-old(.vy-nav-tab-right) {
+  --vy-slide: -24px;
+  animation: var(--dur-exit) var(--ease-in-out) both vy-vt-fade reverse,
+    var(--dur-move) var(--ease-in-out) both vy-vt-slide reverse;
+}
+::view-transition-new(.vy-nav-tab-right) {
+  --vy-slide: 24px;
+  animation: var(--dur-enter) var(--ease-out) var(--dur-exit) both vy-vt-fade,
+    var(--dur-move) var(--ease-in-out) both vy-vt-slide;
+}
+::view-transition-old(.vy-nav-tab-left) {
+  --vy-slide: 24px;
+  animation: var(--dur-exit) var(--ease-in-out) both vy-vt-fade reverse,
+    var(--dur-move) var(--ease-in-out) both vy-vt-slide reverse;
+}
+::view-transition-new(.vy-nav-tab-left) {
+  --vy-slide: -24px;
+  animation: var(--dur-enter) var(--ease-out) var(--dur-exit) both vy-vt-fade,
+    var(--dur-move) var(--ease-in-out) both vy-vt-slide;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.vy-nav-tab-right),
+  ::view-transition-new(.vy-nav-tab-right),
+  ::view-transition-old(.vy-nav-tab-left),
+  ::view-transition-new(.vy-nav-tab-left) {
+    animation-name: vy-vt-fade;
+    animation-duration: var(--dur-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-empty-mark::before {
+    animation: none;
+  }
+  .vy-acct-stat:active {
+    transform: none;
+  }
+}

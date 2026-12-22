@@ -39,6 +39,7 @@ import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trus
 import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import { withBasePath } from "@/lib/base-path";
+import Icon from "@/app/components/Icon";
 
 /** [Design language 2026-09-29, glossary] A yearly "₹9–14 LPA" reads as
  *  "₹75,000–₹1,17,000 a month" with "₹9–14 lakh a year" under it — the same
@@ -301,7 +302,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                   have responded and whether this person replies, the
                   question neither reference app answers directly. */}
               {isPublic && opp.source_url ? (
-                <p className="vy-muted" style={{ fontSize: 12 }}>🔒 {t("opportunities:detail.leavingVyaparNotice")}</p>
+                <p className="vy-muted vy-icon-line" style={{ fontSize: 12 }}><Icon name="lock" size={14} /> {t("opportunities:detail.leavingVyaparNotice")}</p>
               ) : (
                 (opp.response_bucket || replyHabit) && (
                   <ul className="vy-signal-list">
@@ -436,7 +437,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                     .map(({ c, match }) =>
                       match ? (
                         <span key={c} className="vy-chip vy-chip-match">
-                          <span aria-hidden="true">✓</span> {c}
+                          <Icon name="check" size={14} strokeWidth={2.25} /> {c}
                           <span className="vy-visually-hidden"> ({t("opportunities:detail.youHaveSkill")})</span>
                         </span>
                       ) : (
@@ -480,10 +481,10 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
               <BadgeList badges={opp.poster_badges} />
               {opp.poster.verified_listing_id && opp.poster.verified_listing_name && (
                 <p>
-                  <span className="vy-badge vy-badge-verified">✓</span>{" "}
+                  <span className="vy-badge vy-badge-verified"><Icon name="check" size={14} strokeWidth={2.25} /></span>{" "}
                   {t("opportunities:detail.verifiedBusiness", { name: opp.poster.verified_listing_name })}
                   <br />
-                  <a className="vy-tap-link" href={withBasePath(routes.listing(opp.poster.verified_listing_id))}>{t("opportunities:detail.viewBusiness")} →</a>
+                  <a className="vy-tap-link" href={withBasePath(routes.listing(opp.poster.verified_listing_id))}>{t("opportunities:detail.viewBusiness")} <Icon name="arrow" size={16} /></a>
                 </p>
               )}
               <p className="vy-muted" style={{ fontSize: 13 }}>

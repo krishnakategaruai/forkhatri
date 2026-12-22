@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { apiFetch, api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format"; // [FE2] Indian date order
 import DisabledReason from "@/app/components/DisabledReason";
+import Icon from "@/app/components/Icon";
 
 interface InviteStatus {
   can_review: boolean;
@@ -109,10 +110,10 @@ export default function ReviewComposer({
       <h2 className="vy-card-title">{t("reviews:composer.question")}</h2>
       <div className="vy-row" role="radiogroup" aria-label={t("reviews:composer.question")}>
         <button role="radio" aria-checked={recommend === true} className="vy-btn" style={choiceStyle(recommend === true)} onClick={() => setRecommend(true)}>
-          {recommend === true ? "✓ " : ""}{t("reviews:composer.yes")}
+          {recommend === true && <Icon name="check" size={14} strokeWidth={2.25} />}{t("reviews:composer.yes")}
         </button>
         <button role="radio" aria-checked={recommend === false} className="vy-btn" style={choiceStyle(recommend === false)} onClick={() => setRecommend(false)}>
-          {recommend === false ? "✓ " : ""}{t("reviews:composer.no")}
+          {recommend === false && <Icon name="check" size={14} strokeWidth={2.25} />}{t("reviews:composer.no")}
         </button>
       </div>
       <p className="vy-muted" aria-live="polite" style={{ fontSize: 13 }}>{t("reviews:composer.pickTags", { n: tags.length })}</p>
