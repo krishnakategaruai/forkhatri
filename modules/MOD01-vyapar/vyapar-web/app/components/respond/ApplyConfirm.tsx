@@ -25,6 +25,7 @@ import { withBasePath } from "@/lib/base-path";
 import { motion, useReducedMotion } from "motion/react";
 import SparkBurst from "@/app/components/SparkBurst";
 import Icon from "@/app/components/Icon";
+import { monogram } from "@/lib/monogram";
 
 // [Motion 2026-12] The Apply button and the "Sent" card share one layout id,
 // so the button itself grows into the confirmation (no card from nowhere).
@@ -154,7 +155,7 @@ export default function ApplyConfirm({ target, onDone }: { target: ApplyTarget; 
           <div className="vy-skeleton" style={{ height: 56 }} />
         ) : snapshot ? (
           <div className="vy-snapshot">
-            <span className="vy-monogram" aria-hidden="true">{(name || "?").trim().charAt(0).toUpperCase()}</span>
+            <span className="vy-monogram" aria-hidden="true">{monogram(name)}</span>
             <div className="vy-snapshot-body">
               <strong>{name}</strong>
               {snapshot.headline && <span style={{ fontSize: 14, color: "var(--text-secondary)" }}>{snapshot.headline}</span>}

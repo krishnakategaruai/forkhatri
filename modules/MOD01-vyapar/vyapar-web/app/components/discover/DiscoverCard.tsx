@@ -30,11 +30,23 @@ import CardMenu from "@/app/components/reco/CardMenu";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
 
 /** "CHAT CHEF NEEDED" → "Chat chef needed"; any mixed-case title is left as written. */
+// Only letters that have a case count: Hindi, Telugu, Kannada and Marathi
+// have none, so "दुकान के लिए GST अकाउंटेंट" must not read as a shouted
+// title and come out as "gst" (break-ui sweep 2026-12-22). A title that is
+// mostly an Indian script is always left as written.
 export function displayTitle(title: string): string {
   const letters = title.replace(/[^\p{L}]/gu, "");
-  if (letters.length < 4 || letters !== letters.toUpperCase() || letters === letters.toLowerCase()) return title;
+  const cased = title.replace(/[^\p{Lu}\p{Ll}]/gu, "");
+  if (cased.length < 4 || cased.length * 2 < letters.length || cased !== cased.toUpperCase()) return title;
   const lower = title.toLowerCase();
   return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+/** Past a month, "108 days ago" is arithmetic for the reader: "3 months ago",
+ *  "last year", in the member's language (break-ui sweep 2026-12-22). */
+function longAgo(days: number, lang: string): string {
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  return days < 365 ? rtf.format(-Math.floor(days / 30), "month") : rtf.format(-Math.floor(days / 365), "year");
 }
 
 function km(d: number): string {
@@ -80,12 +92,11 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
   const rawPay = item.compensation_label || item.compensation;
   const pay = rawPay ? payLines(rawPay, i18n.language) : null;
   // Server labels first ("Madhapur · In your area"), else the older fields.
-  const place = [
-    item.location_label ?? item.location,
-    item.distance_label ?? (item.distance_km != null ? t("discover:businesses.distanceAway", { km: km(item.distance_km) }) : null),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  // Two parts, so a long locality shortens and the distance never does
+  // (break-ui: "Secunderabad Cantonment, 2.6 km a…" hid the number).
+  const placeName = item.location_label ?? item.location;
+  const placeKm = item.distance_label ?? (item.distance_km != null ? t("discover:businesses.distanceAway", { km: km(item.distance_km) }) : null);
+  const place = placeName || placeKm;
   const postedFull = freshnessLabel(t, item.posted_days_ago);
   // The clock icon already says "posted": the footer reads "23 days ago".
   const days = item.posted_days_ago;
@@ -96,7 +107,9 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
         ? t("explore:card.agoToday")
         : days === 1
           ? t("explore:card.agoYesterday")
-          : t("explore:card.agoDays", { days });
+          : days < 30
+            ? t("explore:card.agoDays", { days })
+            : longAgo(days, i18n.language);
   const badge = [...(item.poster_badges ?? [])].sort(
     (a, b) => (TRUST_ORDER.indexOf(a.key) + 99) % 99 - ((TRUST_ORDER.indexOf(b.key) + 99) % 99),
   )[0];
@@ -136,7 +149,8 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
       {place && (
         <p className="vy-ocard-line">
           <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{place}</span>
+          {placeName && <span className="vy-ocard-place">{placeName}</span>}
+          {placeKm && <span className="vy-ocard-km">{placeName ? `, ${placeKm}` : placeKm}</span>}
         </p>
       )}
 

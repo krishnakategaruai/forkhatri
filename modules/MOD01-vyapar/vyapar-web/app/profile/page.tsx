@@ -37,6 +37,7 @@ import { NoPromotionNote } from "@/app/components/trust/Profession";
 import { useHost, useRoutes } from "@/app/host/HostProvider";
 import { formatDate } from "@/lib/format"; // [FE2] Indian date order
 import "@/app/styles/account-2026.css";
+import { monogram } from "@/lib/monogram";
 
 // [FR34] a team invitation is an account-level decision, so it waits here
 
@@ -178,7 +179,7 @@ export default function ProfilePage() {
         <div className="vy-acct-two-main">
           <section className="vy-card vy-acct-identity" aria-label={t("profile:title")}>
             <span className="vy-acct-monogram" aria-hidden="true">
-              {name.trim().charAt(0).toUpperCase()}
+              {monogram(name)}
             </span>
             <div className="vy-acct-identity-text">
               <h1>{name}</h1>

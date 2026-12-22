@@ -20,6 +20,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
 import { useRoutes } from "@/app/host/HostProvider";
 import { withBasePath } from "@/lib/base-path";
+import { monogram } from "@/lib/monogram";
 
 /** A post that has ended, as the quiet chip beside the request's own state. */
 export const ENDED_TARGET_STATES = ["closed", "expired", "removed"] as const;
@@ -96,7 +97,7 @@ export interface EnquiriesViewProps {
 
 function initial(name: string | null | undefined): string {
   const s = (name ?? "").trim();
-  return s ? s.charAt(0).toUpperCase() : "?";
+  return monogram(s);
 }
 
 /** "Today 2:05 pm" is noise in a list; the day is enough: "28 Sep", or "28 Sep 2025" for another year. */

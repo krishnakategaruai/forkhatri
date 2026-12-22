@@ -126,25 +126,28 @@
 /* ---- 6. Switching tabs (design direction 7.9) ------------------------ */
 /* A short slide (24 px, not a full screen) toward the tapped tab, with the
    same fade timing as forward and back. */
+/* improve-animations audit: tabs are switched tens of times a day, so the
+   slide stays inside 260ms in total and starts fast (ease-out), with the
+   new page fading in while the old one leaves rather than after it. */
 ::view-transition-old(.vy-nav-tab-right) {
   --vy-slide: -24px;
-  animation: var(--dur-exit) var(--ease-in-out) both vy-vt-fade reverse,
-    var(--dur-move) var(--ease-in-out) both vy-vt-slide reverse;
+  animation: 120ms var(--ease-out) both vy-vt-fade reverse,
+    220ms var(--ease-out) both vy-vt-slide reverse;
 }
 ::view-transition-new(.vy-nav-tab-right) {
   --vy-slide: 24px;
-  animation: var(--dur-enter) var(--ease-out) var(--dur-exit) both vy-vt-fade,
-    var(--dur-move) var(--ease-in-out) both vy-vt-slide;
+  animation: 180ms var(--ease-out) 40ms both vy-vt-fade,
+    220ms var(--ease-out) both vy-vt-slide;
 }
 ::view-transition-old(.vy-nav-tab-left) {
   --vy-slide: 24px;
-  animation: var(--dur-exit) var(--ease-in-out) both vy-vt-fade reverse,
-    var(--dur-move) var(--ease-in-out) both vy-vt-slide reverse;
+  animation: 120ms var(--ease-out) both vy-vt-fade reverse,
+    220ms var(--ease-out) both vy-vt-slide reverse;
 }
 ::view-transition-new(.vy-nav-tab-left) {
   --vy-slide: -24px;
-  animation: var(--dur-enter) var(--ease-out) var(--dur-exit) both vy-vt-fade,
-    var(--dur-move) var(--ease-in-out) both vy-vt-slide;
+  animation: 180ms var(--ease-out) 40ms both vy-vt-fade,
+    220ms var(--ease-out) both vy-vt-slide;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -206,4 +209,48 @@ details[open] > :not(summary) {
 /* 10. A button inside an empty state is a button, not an underlined link. */
 .vy-empty a.vy-btn {
   text-decoration: none;
+}
+
+/* 11. Card place line (break-ui): the locality shortens, the distance is a
+       number people compare and always shows in full. */
+.vy-ocard-line > .vy-ocard-km {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.vy-ocard-line > .vy-ocard-place + .vy-ocard-km {
+  margin-inline-start: -6px;
+  white-space: pre;
+}
+
+/* 12. Profile with a long real name (break-ui: "Venkata Satya Sai Lakshmi
+       Narasimha Prasad Khatri-Kategaru", a two-line locality).
+       - the monogram sits with the first line of the name, not adrift in
+         the middle of four;
+       - the pin and globe sit on the first line of a wrapped locality;
+       - row hints get two lines instead of an ellipsis nobody can open. */
+.vy-acct-identity {
+  align-items: start;
+}
+.vy-acct-identity > .vy-acct-stats {
+  align-self: end;
+}
+.vy-acct-meta > span {
+  align-items: flex-start;
+}
+.vy-acct-meta svg {
+  margin-top: 0.2em;
+}
+.vy-acct-row-hint {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* 13. Under "Your work profile" / "My business" the card's own capitals
+       label said the heading again (design library: no tracked-caps kicker
+       repeating a heading). The label stays where the card stands alone. */
+.vy-acct-section:has(> .vy-acct-section-head) .vy-acct-pcard-kind {
+  display: none;
 }

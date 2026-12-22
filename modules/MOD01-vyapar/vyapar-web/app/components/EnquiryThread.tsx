@@ -43,6 +43,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 // [Trust pack] the poster's replies pass the scam shield; the paid person is asked "paid on time?"
 import { ScamShieldNote, scamFromError, useScamShield, type ScamFinding } from "@/app/components/trust/ScamShield";
 import { PaidOnTimeForLink } from "@/app/components/trust/PaidOnTime";
+import { monogram } from "@/lib/monogram";
 
 interface Message {
   id: string;
@@ -91,7 +92,7 @@ export const STATE_KEY = ENQUIRY_STATE_KEY;
 
 function initial(name: string | null | undefined): string {
   const s = (name ?? "").trim();
-  return s ? s.charAt(0).toUpperCase() : "?";
+  return monogram(s);
 }
 
 export default function EnquiryThread({

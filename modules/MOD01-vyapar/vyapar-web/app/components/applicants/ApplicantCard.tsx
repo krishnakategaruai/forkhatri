@@ -16,6 +16,7 @@ const SKILL_CODES = ["capability_fit", "no_capability_overlap", "partial_capabil
 import { formatDateIN, formatRupees } from "@/lib/money";
 import { withBasePath } from "@/lib/base-path";
 import Icon from "@/app/components/Icon";
+import { monogram } from "@/lib/monogram";
 
 export interface ApplicantCardProps {
   a: Applicant;
@@ -79,7 +80,7 @@ export default function ApplicantCard(p: ApplicantCardProps) {
         </span>
       )}
       <div className="vy-applicant-top">
-        <span className="vy-monogram" aria-hidden="true">{p.name.trim().charAt(0).toUpperCase()}</span>
+        <span className="vy-monogram" aria-hidden="true">{monogram(p.name)}</span>
         <div className="vy-stack" style={{ gap: 4, minWidth: 0 }}>
           <button type="button" className="vy-applicant-name" onClick={p.onSelect} aria-expanded={p.expandedDetail ? true : undefined}>
             {p.name}
