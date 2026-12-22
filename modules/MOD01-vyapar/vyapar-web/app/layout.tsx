@@ -44,6 +44,8 @@ import "./styles/polish-2026.css";
 import "./styles/motion-2026.css";
 // [Neel Ledger 2026-12-20] type roles, money colour, ledger cards, stamp, welcome shutter. Loaded last.
 import "./styles/ledger-2026.css";
+// [Motion 2026-12-21] key moments: Back slide, pull to refresh, credits added, hired, empty states, save.
+import "./styles/moments-2026.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
 import AppTopBar from "./components/nav/AppTopBar";

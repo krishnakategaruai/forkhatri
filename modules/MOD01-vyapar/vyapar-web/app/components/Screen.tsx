@@ -35,7 +35,7 @@
 // ======================================================================
 
 import * as React from "react";
-import { useGrowBack } from "./CardGrow";
+import { useBackSlide, useGrowBack } from "./CardGrow";
 
 // React's <ViewTransition> ships in the React build Next.js 16's App
 // Router bundles (`next/dist/compiled/react` — verified present in this
@@ -83,6 +83,7 @@ export default function Screen({
 }) {
   const mainRef = React.useRef<HTMLElement>(null);
   useGrowBack(grow, mainRef);
+  useBackSlide(mainRef);
   return (
     <ViewTransition
       name={grow}

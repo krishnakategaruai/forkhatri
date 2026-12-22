@@ -20,6 +20,7 @@ import type { FeedFilterValues, ResultsResponse, RowsResponse } from "@/lib/sdk"
 import { useSdk } from "@/lib/sdk/react";
 import Screen from "@/app/components/Screen";
 import DiscoverView from "@/app/components/discover/DiscoverView";
+import PullToRefresh from "@/app/components/discover/PullToRefresh";
 import { filtersFromQuery, filtersToQuery, isCurated, seeAllQuery, toFeedParams, type FeedQuery } from "@/app/components/discover/feedFilters";
 import { useFirstRunState } from "@/app/hooks/opportunities";
 import { useResource } from "@/app/hooks/useResource";
@@ -142,6 +143,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
 
   return (
     <Screen width="wide">
+      <PullToRefresh onRefresh={() => (curated ? refreshRows() : refreshResults())}>
       <DiscoverView
         displayName={state ? state.display_name : null}
         filters={filters}
@@ -182,6 +184,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
         }
         inFeed={!lookingAround && ready ? <CompletionCard /> : null}
       />
+      </PullToRefresh>
     </Screen>
   );
 }

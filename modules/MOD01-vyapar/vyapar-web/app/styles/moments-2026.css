@@ -1,0 +1,193 @@
+/* ======================================================================
+   [Motion 2026-12-21] Key moments that did not move yet.
+   Each block does ONE of the KKAI motion jobs (design-library
+   01-foundations/motion §1) and is sized by how often it is seen:
+   continuity (Back slide), feedback (pull to refresh, save), reward
+   (credits added, hired — rare), atmosphere (empty states, once).
+   Only transform and opacity move. Reduced motion is at the end: fades,
+   no travel, no overshoot.
+   ====================================================================== */
+
+/* ---- 1. Back slide (continuity) --------------------------------------
+   The page that Back leaves and the one it returns to share one name
+   (vy-page) only for that moment. The slide itself is vy-nav-back in
+   globals.css; the group must not also stretch between the two pages'
+   heights, so its own animation is off. */
+::view-transition-group(vy-page) {
+  animation: none;
+}
+
+/* ---- 2. Pull to refresh (feedback) ----------------------------------- */
+/* While Discover is open the browser's own pull-to-reload (which reloads
+   the whole app) stays out of the way; normal scrolling is untouched. */
+html.vy-ptr-on,
+html.vy-ptr-on body {
+  overscroll-behavior-y: contain;
+}
+.vy-ptr {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  height: 3px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 57;
+}
+/* The ledger line: grows with the pull, turns Neel at the threshold and
+   runs while the feed loads. */
+.vy-ptr-line {
+  display: block;
+  width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rule);
+  transform: scaleX(0);
+  opacity: 0;
+  overflow: hidden;
+  position: relative;
+}
+.vy-ptr-line[data-ready],
+.vy-ptr-line[data-loading] {
+  background: var(--brand-soft);
+}
+.vy-ptr-line[data-ready]::after,
+.vy-ptr-line[data-loading]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform-origin: left;
+}
+.vy-ptr-line[data-loading]::after {
+  width: 40%;
+  animation: vy-ptr-run 0.9s var(--ease-in-out) infinite;
+}
+@keyframes vy-ptr-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.vy-ptr-body {
+  will-change: auto;
+}
+
+/* ---- 3. Credits added (reward, rare) --------------------------------- */
+.vy-paid-moment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  animation: vy-moment-in var(--dur-spring-default) var(--spring-default) both;
+}
+
+@keyframes vy-moment-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 4. Hired (reward, rare) ----------------------------------------- */
+/* The row arrives in the Hired list from slightly below and settles; the
+   stamp presses on its top-right corner. */
+.vy-applicant.vy-just-hired {
+  position: relative;
+  animation: vy-moment-in var(--dur-spring-default) var(--spring-default) both;
+}
+.vy-just-hired-stamp {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+  pointer-events: none;
+}
+.vy-just-hired .vy-applicant-top {
+  padding-right: 64px;
+}
+
+/* ---- 5. Empty states (atmosphere, calm, once) ------------------------ */
+.vy-empty > :first-child {
+  animation: vy-empty-rise var(--dur-moment) var(--ease-out) both;
+}
+.vy-empty > :is(h2, h3)::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: 10px auto 0;
+  background: var(--rule);
+  transform-origin: left center;
+  animation: vy-rule-draw var(--dur-moment) var(--ease-out) 180ms both;
+}
+@keyframes vy-empty-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vy-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- 6. Saved (feedback) --------------------------------------------- */
+.vy-save-mark {
+  display: inline-flex;
+  line-height: 0;
+}
+.vy-save-mark[data-on] {
+  color: var(--brand);
+}
+.vy-save-mark[data-pop] {
+  animation: vy-save-pop var(--dur-spring-default) var(--spring-reward) both;
+}
+@keyframes vy-save-pop {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ---- Reduced motion: fades only -------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .vy-paid-moment,
+  .vy-applicant.vy-just-hired,
+  .vy-empty > :first-child {
+    animation: vy-fade-only var(--dur-base) linear both;
+  }
+  .vy-empty > :is(h2, h3)::after,
+  .vy-save-mark[data-pop] {
+    animation: none;
+  }
+  .vy-ptr-line[data-loading]::after {
+    animation: none;
+    width: 100%;
+  }
+}
+@keyframes vy-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

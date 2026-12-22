@@ -33,6 +33,7 @@ import Sheet from "@/app/components/respond/Sheet";
 import { useContractEligible } from "@/app/components/contracts/ContractEntry";
 import { Segmented } from "@/app/components/composer/fields";
 import ApplicantCard from "@/app/components/applicants/ApplicantCard";
+import RollingNumber from "@/app/components/RollingNumber";
 import ApplicantDetail from "@/app/components/applicants/ApplicantDetail";
 import CompareTable from "@/app/components/applicants/CompareTable";
 import { useApplicantsBoard, type SortKey } from "@/app/components/applicants/useApplicantsBoard";
@@ -105,7 +106,7 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
           <div className="vy-stage-tabs" role="tablist" aria-label={t("hiring:board.stagesLabel")}>
             {APPLICANT_STAGES.map((s) => (
               <button key={s} type="button" role="tab" className="vy-chip vy-tab" aria-selected={b.stage === s} onClick={() => b.changeStage(s)}>
-                {t(`hiring:board.stage.${s}`)} <span className="vy-stage-count">{b.counts[s] ?? 0}</span>
+                {t(`hiring:board.stage.${s}`)} <span className="vy-stage-count"><RollingNumber text={String(b.counts[s] ?? 0)} /></span>
               </button>
             ))}
           </div>
@@ -175,6 +176,7 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
                     comparing={b.compareIds.includes(a.enquiry_id)}
                     compareFull={b.compareIds.length >= 4}
                     confirmingHire={b.confirmHireId === a.enquiry_id}
+                    justHired={b.justHiredId === a.enquiry_id}
                     busy={b.busyId === a.enquiry_id}
                     opportunityType={type}
                     contractEligible={contractEligible}

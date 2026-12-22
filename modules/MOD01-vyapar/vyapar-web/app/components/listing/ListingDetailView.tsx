@@ -35,6 +35,7 @@ import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import "@/app/styles/account-2026.css";
 import { withBasePath } from "@/lib/base-path";
+import SaveMark from "@/app/components/SaveMark";
 
 export const LISTING_STATE_KEY: Record<string, string> = {
   draft: "stateDraft",
@@ -212,8 +213,9 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
               <a className="vy-btn vy-btn-primary" href={withBasePath(routes.enquireListing(id))} style={{ textDecoration: "none" }}>
                 {profession?.contact_label ?? (business ? t("listings:detail.enquireNow") : t("listings:detail.contactProfessional"))}
               </a>
-              <button className="vy-btn vy-btn-secondary" disabled={busy} onClick={props.onToggleSave}>
-                {listing.saved ? `★ ${t("common:action.saved")}` : `☆ ${t("common:action.save")}`}
+              <button className="vy-btn vy-btn-secondary" disabled={busy} onClick={props.onToggleSave} aria-pressed={!!listing.saved}>
+                <SaveMark saved={!!listing.saved} />
+                {listing.saved ? t("common:action.saved") : t("common:action.save")}
               </button>
               <button className="vy-btn vy-btn-ghost" onClick={props.onShare}>
                 {t("common:action.share")}

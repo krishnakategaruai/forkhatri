@@ -9,6 +9,7 @@
 import { useTranslation } from "react-i18next";
 import type { AiShortlistItem, Applicant, Badge, ContactAction } from "@/lib/sdk";
 import ApplicantContact from "./ApplicantContact";
+import Stamp from "@/app/components/Stamp";
 
 // AI reasons/risks about skills would repeat (or contradict) the one verdict line.
 const SKILL_CODES = ["capability_fit", "no_capability_overlap", "partial_capability_overlap"];
@@ -24,6 +25,9 @@ export interface ApplicantCardProps {
   comparing: boolean;
   compareFull: boolean;
   confirmingHire: boolean;
+  /** [Motion 2026-12-21] Hired a moment ago: the HIRED stamp presses on and
+      the row settles into the Hired list (KKAI motion "reward", rare). */
+  justHired?: boolean;
   busy: boolean;
   opportunityType: string;
   /** FE2's useContractEligible rule: freelance and local services only, never jobs. */
@@ -67,7 +71,12 @@ export default function ApplicantCard(p: ApplicantCardProps) {
   const final = a.stage === "hired" || a.stage === "declined";
 
   return (
-    <article className={`vy-applicant${p.selected ? " vy-applicant-selected" : ""}`} aria-label={p.name}>
+    <article className={`vy-applicant${p.selected ? " vy-applicant-selected" : ""}${p.justHired ? " vy-just-hired" : ""}`} aria-label={p.name}>
+      {p.justHired && (
+        <span className="vy-just-hired-stamp">
+          <Stamp word="hired" size={52} />
+        </span>
+      )}
       <div className="vy-applicant-top">
         <span className="vy-monogram" aria-hidden="true">{p.name.trim().charAt(0).toUpperCase()}</span>
         <div className="vy-stack" style={{ gap: 4, minWidth: 0 }}>

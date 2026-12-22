@@ -7,6 +7,7 @@
 // fit a 390px screen. Rows are 56px tall (44px minimum target, more for a
 // budget phone). Internal paths use the router link; the way back to the
 // host platform is a plain anchor.
+import RollingNumber from "@/app/components/RollingNumber";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
@@ -44,7 +45,7 @@ function Row({ item }: { item: Shortcut }) {
         {item.hint && <span className="vy-acct-row-hint">{item.hint}</span>}
       </span>
       <span className="vy-acct-row-end">
-        {item.count != null && item.count > 0 && <span className="vy-acct-row-count">{item.count}</span>}
+        {item.count != null && item.count > 0 && <span className="vy-acct-row-count"><RollingNumber text={String(item.count)} /></span>}
         {item.badge ?? <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />}
       </span>
     </>

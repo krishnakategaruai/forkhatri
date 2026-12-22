@@ -43,6 +43,7 @@ export function useApplicantsBoard(opportunityId: string) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [confirmHireId, setConfirmHireId] = useState<string | null>(null);
+  const [justHiredId, setJustHiredId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -214,6 +215,13 @@ export function useApplicantsBoard(opportunityId: string) {
   async function hire(a: Applicant) {
     setConfirmHireId(null);
     await move(a, "hired");
+    // [Motion 2026-12-21] The hired person settles into the Hired list, where
+    // the HIRED stamp presses on their row once.
+    if (stage !== "hired") {
+      setStage("hired");
+      setCompareIds([]);
+    }
+    setJustHiredId(a.enquiry_id);
     setSelectedId(a.enquiry_id);
     showToast({ text: t("hiring:board.toastHired", { name: displayName(a) }) });
   }
@@ -250,6 +258,7 @@ export function useApplicantsBoard(opportunityId: string) {
     toggleCompare,
     clearCompare: () => setCompareIds([]),
     confirmHireId,
+    justHiredId,
     askHire: setConfirmHireId,
     busyId,
     error,

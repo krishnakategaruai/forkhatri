@@ -193,7 +193,9 @@
       "included": "Free promotion this month: {{left}} of {{granted}} left. A new one on {{date}}.",
       "none": "No promotion is running.",
       "all": "All promotions and receipts"
-    }
+    },
+    "added": "Credits added",
+    "addedBody": "Your new posts are ready to use."
   },
   "offer": {
     "title_one": "1 reply in {{days}} days",

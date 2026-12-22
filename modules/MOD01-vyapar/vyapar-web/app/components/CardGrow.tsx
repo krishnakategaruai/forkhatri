@@ -69,10 +69,10 @@ function waitFor<T>(find: () => T | null, ms: number): Promise<T | null> {
   });
 }
 
-function mark(el: HTMLElement | null, name: string) {
+function mark(el: HTMLElement | null, name: string, cls = "vy-grow") {
   if (!el) return;
   el.style.setProperty("view-transition-name", name);
-  el.style.setProperty("view-transition-class", "vy-grow");
+  el.style.setProperty("view-transition-class", cls);
 }
 function unmark(el: HTMLElement | null) {
   el?.style.removeProperty("view-transition-name");
@@ -98,11 +98,15 @@ let growPage: { name: string; root: React.RefObject<HTMLElement | null> } | null
 
 function onGrowPop(e: Event) {
   const ev = e as GrowPop;
-  if (ev.vyGrow || ev.hasUAVisualTransition || !growPage || typeof document.startViewTransition !== "function") return;
+  if (ev.vyGrow || ev.hasUAVisualTransition || typeof document.startViewTransition !== "function") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!growPage || !growPage.root.current || !opened || opened.key !== growPage.name) {
+    backSlide(e, ev);
+    return;
+  }
   const { name, root } = growPage;
   const page = root.current;
-  if (!page || !opened || opened.key !== name) return;
+  if (!page) return;
   const slot = opened.slot;
   e.stopImmediatePropagation();
   mark(page, name);
@@ -119,6 +123,47 @@ function onGrowPop(e: Event) {
     mark(card, name);
   });
   vt.finished.finally(() => unmark(card)).catch(() => undefined);
+}
+
+// [Motion 2026-12-21, KKAI motion §1 "continuity"] Back that is not a card
+// shrink still says "you went back": the page slides out to the right and the
+// previous one comes in from the left, the same slide an in-app back link
+// gives (vy-nav-back in globals.css). The top bar and the phone bar carry
+// their own view-transition names, so they stay still. Popstate updates are
+// synchronous, so React cannot run this itself: the same catch-and-replay as
+// the card shrink above. No screen mounted, the browser's own back animation,
+// or reduced motion: Back stays exactly as it was.
+let screenPage: React.RefObject<HTMLElement | null> | null = null;
+const PAGE_NAME = "vy-page";
+
+function backSlide(e: Event, ev: GrowPop) {
+  const page = screenPage?.current;
+  if (!page) return;
+  e.stopImmediatePropagation();
+  mark(page, PAGE_NAME, "vy-nav-back");
+  let next: HTMLElement | null = null;
+  const vt = document.startViewTransition(async () => {
+    unmark(page);
+    const replay = new PopStateEvent("popstate", { state: ev.state }) as GrowPop;
+    replay.vyGrow = true;
+    window.dispatchEvent(replay);
+    next = await waitFor(() => {
+      const m = document.querySelector<HTMLElement>("main.vy-shell");
+      return m && m !== page ? m : null;
+    }, 350);
+    mark(next, PAGE_NAME, "vy-nav-back");
+  });
+  vt.finished.finally(() => unmark(next)).catch(() => undefined);
+}
+
+/** Every <Screen> registers its <main>, so a plain Back can slide it out. */
+export function useBackSlide(root: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    screenPage = root;
+    return () => {
+      if (screenPage === root) screenPage = null;
+    };
+  }, [root]);
 }
 
 if (typeof window !== "undefined") window.addEventListener("popstate", onGrowPop, { capture: true });

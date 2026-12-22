@@ -96,5 +96,9 @@
     "adjacent_categories": "Include related categories",
     "remove_filter": "Remove one filter",
     "include_unverified": "Include unverified profiles"
+  },
+  "pull": {
+    "refreshing": "Refreshing posts",
+    "done": "Posts updated"
   }
 }

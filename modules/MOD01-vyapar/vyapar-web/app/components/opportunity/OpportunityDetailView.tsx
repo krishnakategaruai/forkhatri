@@ -31,7 +31,8 @@ import NotInterestedSheet from "@/app/components/reco/NotInterestedSheet";
 import { structuredFacts, type T as LabelT } from "@/app/components/composer/labels";
 import { formatDayMonth, formatMonthYear } from "@/lib/format";
 import { payLines } from "@/app/components/discover/DiscoverCard";
-import { Info, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Info, ThumbsDown, ThumbsUp } from "lucide-react";
+import SaveMark from "@/app/components/SaveMark";
 // [Trust pack] paid on time, close the loop, restrictions
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trust/CloseLoop";
@@ -311,8 +312,9 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
               )}
 
               <div className="vy-row" style={{ gap: 8 }}>
-                <button className="vy-btn vy-btn-secondary" style={{ flex: 1 }} disabled={busy} onClick={props.onToggleSave}>
-                  {opp.saved ? `★ ${t("common:action.saved")}` : `☆ ${t("common:action.save")}`}
+                <button className="vy-btn vy-btn-secondary" style={{ flex: 1 }} disabled={busy} onClick={props.onToggleSave} aria-pressed={!!opp.saved}>
+                  <SaveMark saved={!!opp.saved} />
+                  {opp.saved ? t("common:action.saved") : t("common:action.save")}
                 </button>
                 <button className="vy-btn vy-btn-secondary" style={{ flex: 1 }} onClick={props.onShare}>
                   {t("common:action.share")}
@@ -525,7 +527,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
             onClick={props.onToggleSave}
             aria-label={opp.saved ? t("common:action.saved") : t("common:action.save")}
           >
-            <Star size={20} strokeWidth={2} fill={opp.saved ? "currentColor" : "none"} aria-hidden="true" />
+            <SaveMark saved={!!opp.saved} size={20} />
           </button>
           <div className="vy-actionbar-main">
             {props.primaryActionSlot ?? primaryAction}

@@ -3,7 +3,9 @@
 // [FR78, owner 2026-12-09] Post credits: how many posts are left and where they
 // come from, packs to buy, and drafts waiting to be published. The full price,
 // GST and terms are on screen before the one Pay button (FR54).
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Stamp from "@/app/components/Stamp";
+import { withBasePath } from "@/lib/base-path";
 import RollingNumber from "@/app/components/RollingNumber";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -19,6 +21,8 @@ import { api } from "@/lib/api";
 import { errorText } from "@/app/hooks/trade";
 import { formatDateIN, formatPaise } from "@/lib/money";
 import "@/app/styles/account-2026.css";
+
+const CREDITS_BEFORE = "vy-credits-before";
 
 export default function CreditsPage() {
   const { t, i18n } = useTranslation(["commercial", "common"]);
@@ -44,6 +48,25 @@ export default function CreditsPage() {
   const pack = d?.packs.find((p) => p.id === chosen) ?? d?.packs[0];
   const home = workspaces.data?.[0]?.listing_id;
 
+  // [Motion 2026-12-21, KKAI motion §1 "reward", rare] Back from a paid
+  // checkout (?result=succeeded): the PAID stamp presses on and "posts left"
+  // rolls up from what it was before paying to what it is now. The count
+  // from before is kept for this tab only, just for this moment.
+  const [paidFrom, setPaidFrom] = useState<number | null | undefined>(undefined);
+  const [rolled, setRolled] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("result") !== "succeeded") return;
+    const raw = window.sessionStorage.getItem(CREDITS_BEFORE);
+    window.sessionStorage.removeItem(CREDITS_BEFORE);
+    window.history.replaceState(window.history.state, "", withBasePath("/credits"));
+    const before = raw === null ? NaN : Number(raw);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the page address is only readable after it mounts
+    setPaidFrom(Number.isFinite(before) ? before : null);
+    const id = window.setTimeout(() => setRolled(true), 520);
+    return () => window.clearTimeout(id);
+  }, []);
+  const shownLeft = d && paidFrom !== undefined && paidFrom !== null && !rolled ? paidFrom : d?.left ?? 0;
+
   async function pay() {
     if (!pack) return;
     setBusy(true);
@@ -51,6 +74,7 @@ export default function CreditsPage() {
     try {
       const r = await sdk.commercial.buyPostCredits(pack.id);
       if (r.checkout_url) {
+        if (d?.enabled) window.sessionStorage.setItem(CREDITS_BEFORE, String(d.left));
         window.location.assign(r.checkout_url);
         return;
       }
@@ -68,8 +92,17 @@ export default function CreditsPage() {
         credits.error ? <p className="vy-error" role="alert">{errorText(credits.error, t("common:state.somethingWentWrong"))}</p> : <SkeletonGrid count={2} grid={false} />
       ) : (
         <div className="vy-stack" style={{ gap: 16 }}>
+          {paidFrom !== undefined && (
+            <div className="vy-card vy-paid-moment" role="status">
+              <Stamp word="paid" size={56} />
+              <span className="vy-stack" style={{ gap: 2 }}>
+                <strong>{t("commercial:credits.added")}</strong>
+                <span className="vy-muted">{t("commercial:credits.addedBody")}</span>
+              </span>
+            </div>
+          )}
           <section className="vy-card vy-acct-card" style={{ gap: 10 }}>
-            <h2 className="vy-card-title" role="status">{d.enabled ? <RollingNumber text={t("commercial:credits.left", { count: d.left })} /> : t("commercial:credits.off")}</h2>
+            <h2 className="vy-card-title" role="status">{d.enabled ? <RollingNumber text={t("commercial:credits.left", { count: shownLeft })} /> : t("commercial:credits.off")}</h2>
             {d.enabled &&
               d.sources.map((s) => (
                 <p key={s.source} className="vy-muted">
