@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
 import { Clock, Landmark, Smartphone } from "lucide-react";
 import { MoneyRow } from "@/components/MoneyRow";
+import { Count, burst } from "@/components/motion";
 import { api } from "@/lib/api";
 import { dateLong, money } from "@/lib/format";
 import { Empty, Pending, StatusTag, useAsync, useToast } from "@/components/ui";
@@ -36,14 +37,14 @@ export default function EarningsPage() {
   if (!data && errorCode(error) !== "not_a_provider") return <Pending error={error} onRetry={() => void reload()} h={80} n={3} />;
   if (!data) return <Empty title={t("provide.start_title")} action={<Link href="/provide/profile" className="btn btn-primary">{t("provide.start_cta")}</Link>} />;
   const cur = data.bookings[0]?.currency ?? data.questions[0]?.currency ?? "INR";
-  const payout = async () => { if (!method) { toast(t("payout_method.required")); setEditing(true); return; } setBusy(true); try { const r = await api<{ amount_minor: number }>("/provide/payouts", { method: "POST" }); toast(t("earn.paid_toast", { amount: money(r.amount_minor, cur, lang) })); await reload(); } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); } };
+  const payout = async () => { if (!method) { toast(t("payout_method.required")); setEditing(true); return; } setBusy(true); try { const r = await api<{ amount_minor: number }>("/provide/payouts", { method: "POST" }); burst(null, 44); toast(t("earn.paid_toast", { amount: money(r.amount_minor, cur, lang) })); await reload(); } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); } };
 
   return (
     <div className="stack-lg">
       <div className="earn-top">
       <section className="balance">
         <span className="eyebrow">{t("earn.ready")}</span>
-        <div className="balance-v num">{money(data.ready_minor, cur, lang)}</div>
+        <div className="balance-v num"><Count value={data.ready_minor} format={(n) => money(n, cur, lang)} /></div>
         {data.held_minor > 0 && <div className="small m"><Clock size={14} aria-hidden />{t("earn.held", { amount: money(data.held_minor, cur, lang) })}</div>}
         <p className="tiny">{t("earn.hold_note_hours", { n: data.hold_hours })}</p>
         <button className="btn btn-lg" disabled={busy || data.ready_minor <= 0} onClick={() => void payout()}>{t("earn.request_payout")}</button>

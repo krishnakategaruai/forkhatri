@@ -8,6 +8,7 @@ import { CalendarPlus, Clock, MessageSquare, Mic, NotebookText, RotateCcw, Star,
 import { API_BASE, api, type Booking } from "@/lib/api";
 import { dateShort, dayParts, money, span, timeRangeZone, timeShort } from "@/lib/format";
 import { earningMinor, fullRefundUntil, nextStep } from "@/lib/booking";
+import { burst } from "@/components/motion";
 import { Avatar, StatusTag, useToast } from "@/components/ui";
 
 /** Calendar-style day badge: month, day number, weekday. */
@@ -43,7 +44,7 @@ export function BookingCard({ b, now, onChanged }: { b: Booking; now: number; on
 
   const complete = async () => {
     setBusy(true);
-    try { await api(`/bookings/${b.id}/complete`, { method: "POST" }); toast(t("booking.completed_toast")); onChanged?.(); }
+    try { await api(`/bookings/${b.id}/complete`, { method: "POST" }); toast(t("booking.completed_toast")); burst(null, 36); onChanged?.(); }
     catch (e) { toast(errorText(t, e)); }
     finally { setBusy(false); }
   };

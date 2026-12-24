@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CalendarCheck, Search, Sparkles } from "lucide-react";
-import { api, type Card, type Expertise } from "@/lib/api";
+import { ArrowRight, CalendarCheck, Search, Sparkles, Video } from "lucide-react";
+import { api, type Booking, type Card, type Expertise } from "@/lib/api";
 import { ProviderCard } from "@/components/ProviderCard";
 import { AreaIcon, areaHue } from "@/components/AreaIcon";
-import { Avatar, Pending, Skeleton, useAsync } from "@/components/ui";
+import { Avatar, MovingAvatar, Pending, Skeleton, useAsync, useNow } from "@/components/ui";
+import { Countdown } from "@/components/motion";
+import { rememberCard } from "@/lib/preview";
+import { canJoin } from "@/lib/booking";
 import { useIdentity } from "@/lib/identity";
 
 type Home = { featured: Card[]; recent: Card[]; areas: Expertise[] };
@@ -22,6 +25,34 @@ function PeopleOrbit({ people, asks }: { people: Card[]; asks: string[] }) {
       {people.length > 0 && asks.map((x, i) => <span key={x} className={`ask a${i}`}>{x}</span>)}
     </div>
   );
+}
+
+/** The next consultation, counting down. */
+function NextUp({ count }: { count: number }) {
+  const { t } = useTranslation();
+  const now = useNow(15000);
+  const { data } = useAsync(() => api<Booking[]>("/bookings?scope=upcoming"), []);
+  const next = [...(data ?? [])].filter((b) => b.status !== "pending_payment" && new Date(b.ends_at).getTime() > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  const other = next && (next.role === "seeker" ? next.provider_name : next.seeker_name);
+  return (
+    <section className="card card-pad next-up">
+      <Link href="/bookings" className="next-all"><span className="eyebrow"><CalendarCheck size={14} aria-hidden />{t("home.upcoming", { count })}</span><ArrowRight size={18} className="go" aria-hidden /></Link>
+      {next && other && (
+        <Link href={canJoin(next, now) ? `/room/${next.id}` : `/bookings/${next.id}`} transitionTypes={["forward"]} className="next-main step-in">
+          <Avatar name={other} url={next.role === "seeker" ? next.provider_photo : null} size={52} />
+          <span className="grow"><span className="serif next-title">{next.service_title}</span><span className="small">{next.role === "seeker" ? t("bookings.with", { name: other }) : t("bookings.booked_by", { name: other })}</span></span>
+          {canJoin(next, now) ? <span className="btn btn-primary btn-sm"><Video size={15} aria-hidden />{t("bookings.card.join")}</span> : <Countdown to={next.starts_at} />}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+/** Someone consulted before, face first. */
+function Face({ c }: { c: Card }) {
+  const [leaving, setLeaving] = useState(false);
+  const area = c.expertise.find((e) => e.primary) ?? c.expertise[0];
+  return <Link href={`/p/${c.id}`} transitionTypes={["forward"]} onClick={() => { rememberCard(c); setLeaving(true); }} className={`face ${areaHue(area?.id)}`}><MovingAvatar person={c.id} on={leaving} name={c.name} url={c.photo_url} size={68} /><span className="strong">{c.name}</span>{area && <span className="tiny muted">{area.name}</span>}</Link>;
 }
 
 /** Types the examples into the empty search box, one after another. Still under reduced motion. */
@@ -68,7 +99,7 @@ export default function HomePage() {
         <div className="aurora" aria-hidden><i /><i /><i /></div>
         <div className="stack hero-copy">
         <span className="eyebrow">{t("home.eyebrow")}</span>
-        <h1>{t("home.title")}</h1>
+        <h1 className="words">{t("home.title").split(" ").map((w, i) => <span key={i} style={{ animationDelay: `${0.05 + i * 0.07}s` }}>{w} </span>)}</h1>
         <p className="lede">{t("home.lede")}</p>
         <form className="search search-lg" onSubmit={go} style={{ marginTop: 16, maxWidth: 720 }}>
           <Search size={20} className="muted" />
@@ -85,16 +116,7 @@ export default function HomePage() {
         <PeopleOrbit people={data?.featured ?? []} asks={examples} />
       </section>
 
-      {me?.upcoming ? (
-        <Link href="/bookings" className="card card-pad next-up">
-          <span className="tile-icon"><CalendarCheck size={20} strokeWidth={1.6} aria-hidden /></span>
-          <div className="grow">
-            <div className="eyebrow">{t("home.upcoming_eyebrow")}</div>
-            <div className="serif" style={{ fontSize: "1.2rem" }}>{t("home.upcoming", { count: me.upcoming })}</div>
-          </div>
-          <ArrowRight size={20} className="go" aria-hidden />
-        </Link>
-      ) : null}
+      {me?.upcoming ? <NextUp count={me.upcoming} /> : null}
 
       <section>
         <div className="section-title">
@@ -104,7 +126,7 @@ export default function HomePage() {
         {!data ? <Pending error={error} onRetry={() => void reload()} h={70} n={2} /> : (
           <div className="areas">
             {data?.areas.map((a) => (
-              <Link key={a.id} href={`/discover?area=${a.id}`} className={`area ${areaHue(a.id)}`}>
+              <Link key={a.id} href={`/discover?area=${a.id}`} transitionTypes={["forward"]} className={`area ${areaHue(a.id)}`}>
                 <span className="tile-icon"><AreaIcon id={a.id} /></span>
                 <span className="area-text"><span className="n">{a.name}</span><span className="c">{t("home.n_people", { count: a.providers })}</span></span>
               </Link>
@@ -117,10 +139,7 @@ export default function HomePage() {
         <section>
           <div className="section-title"><h2>{t("home.recent")}</h2></div>
           <div className="faces">
-            {data.recent.map((c) => {
-              const area = c.expertise.find((e) => e.primary) ?? c.expertise[0];
-              return <Link key={c.id} href={`/p/${c.id}`} className={`face ${areaHue(area?.id)}`}><Avatar name={c.name} url={c.photo_url} size={68} /><span className="strong">{c.name}</span>{area && <span className="tiny muted">{area.name}</span>}</Link>;
-            })}
+            {data.recent.map((c) => <Face key={c.id} c={c} />)}
           </div>
         </section>
       )}

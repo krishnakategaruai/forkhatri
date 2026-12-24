@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { ViewTransition, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Star, ShieldCheck } from "lucide-react";
 import { initials } from "@/lib/format";
 import { mediaUrl } from "@/lib/api";
+import { Scene } from "@/components/motion";
 import { errorCode, errorText } from "@/lib/errors";
 
 /* ---------- Toast ---------- */
@@ -20,7 +21,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={show}>
       {children}
-      {msg && <div key={msg} className="toast" role="status">{msg}</div>}
+      {msg && <div key={msg} className="toast" role="status"><i className="toast-dot" aria-hidden />{msg}</div>}
     </ToastCtx.Provider>
   );
 }
@@ -40,6 +41,11 @@ export function Avatar({ name, url, size = 48 }: { name: string; url?: string | 
       {url ? <img src={mediaUrl(url) ?? ""} alt="" /> : initials(name)}
     </span>
   );
+}
+
+/** A person's picture that travels: the same `person` on the next page picks up where this one was. */
+export function MovingAvatar({ person, on = true, ...rest }: { person: string; on?: boolean; name: string; url?: string | null; size?: number }) {
+  return <ViewTransition name={on ? `person-${person}` : undefined} share="person" default="none"><Avatar {...rest} /></ViewTransition>;
 }
 
 /* ---------- Stars ---------- */
@@ -102,9 +108,10 @@ export function VerifiedLine({ dims, max = 3 }: { dims: string[]; max?: number }
 }
 
 /* ---------- Empty ---------- */
-export function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+export function Empty({ title, body, action, art }: { title: string; body?: string; action?: React.ReactNode; art?: "talk" | "search" | "calendar" }) {
   return (
     <div className="empty">
+      <Scene kind={art} />
       <h3>{title}</h3>
       {body && <p className="small">{body}</p>}
       {action && <div style={{ marginTop: 16 }}>{action}</div>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, ViewTransition, startTransition, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ArrowDownUp, MapPin, Search, SlidersHorizontal, Sparkles } from "lucide-react";
@@ -63,9 +63,9 @@ function Discover() {
       if (need) {
         const u = await api<Understood>("/understand", { body: { text: need } });
         if (!alive) return;
-        setUnderstood(u.filters);
+        // A transition, so people glide to their new places instead of the list being redrawn.
+        startTransition(() => { setUnderstood(u.filters); setResults(u.results); setLoading(false); });
         if (u.filters.areas[0]) set({ area: u.filters.areas[0] });
-        setResults(u.results);
       } else {
         const s = fromUrl();
         const p = new URLSearchParams();
@@ -83,11 +83,10 @@ function Discover() {
         if (s.rating) p.set("min_rating", s.rating);
         const r = await api<Card[]>(`/search?${p.toString()}`);
         if (!alive) return;
-        setUnderstood(null);
-        setResults(r);
+        startTransition(() => { setUnderstood(null); setResults(r); setLoading(false); });
       }
     };
-    void run().catch((e) => { if (alive) setFailed(e); }).finally(() => alive && setLoading(false));
+    void run().catch((e) => { if (alive) { setFailed(e); setLoading(false); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, attempt]);
@@ -223,10 +222,10 @@ function Discover() {
       </div>
       {v.sort === "rating" && !need && <p className="tiny muted" style={{ marginTop: -8 }}>{t("sort.rating_note")}</p>}
 
-      {loading || failed ? <Pending error={failed} onRetry={() => setAttempt((n) => n + 1)} h={170} n={4} /> : results && results.length ? (
-        <div className="grid grid-2">{results.map((c) => <ProviderCard key={c.id} c={c} />)}</div>
+      {failed || !results ? <Pending error={failed} onRetry={() => setAttempt((n) => n + 1)} h={170} n={4} /> : results.length ? (
+        <div className="grid grid-2 hits" data-busy={loading || undefined}>{results.map((c) => <ViewTransition key={c.id} name={`hit-${c.id}`} enter="hit-in" exit="hit-out" update="hit-move" default="none"><div className="hit"><ProviderCard c={c} /></div></ViewTransition>)}</div>
       ) : (
-        <Empty title={t("discover.empty_title")} body={t("discover.empty_body")} action={<button className="btn btn-secondary" onClick={() => { set({ q: "", area: "" }); router.push(v.near ? `/discover?near=${v.near}` : "/discover"); }}>{t("discover.clear")}</button>} />
+        <Empty art="search" title={t("discover.empty_title")} body={t("discover.empty_body")} action={<button className="btn btn-secondary" onClick={() => { set({ q: "", area: "" }); router.push(v.near ? `/discover?near=${v.near}` : "/discover"); }}>{t("discover.clear")}</button>} />
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
 import { CalendarClock, Check, Circle, ShieldCheck, Tag, UserRound } from "lucide-react";
+import { Count, Ring } from "@/components/motion";
 import { api, type Booking, type Expertise, type Reputation } from "@/lib/api";
 import { BookingCard } from "@/components/BookingCard";
 import { replyLabel } from "@/components/ProviderCard";
@@ -48,21 +49,19 @@ function FoundSection({ f, approved }: { f: Found; approved: boolean }) {
       {approved && (
         <div className="grid grid-4">
           {stats.map((s) => (
-            <div key={s.k} className="stat"><div className="v">{s.v}</div><div className="k">{s.k}</div><div className="tiny muted">{t("found.prev", { n: s.prev })}</div></div>
+            <div key={s.k} className="stat"><div className="v"><Count value={s.v} /></div><div className="k">{s.k}</div><div className="tiny muted">{t("found.prev", { n: s.prev })}</div></div>
           ))}
-          <div className="stat"><div className="v">{v.conversion_percent === null ? "—" : `${v.conversion_percent}%`}</div><div className="k">{t("found.conversion")}</div><div className="tiny muted">{t("found.conversion_hint")}</div></div>
+          <div className="stat"><div className="v">{v.conversion_percent === null ? "—" : <Count value={v.conversion_percent} format={(n) => `${n}%`} />}</div><div className="k">{t("found.conversion")}</div><div className="tiny muted">{t("found.conversion_hint")}</div></div>
         </div>
       )}
       <div className="grid grid-2">
         <div className="card card-pad stack" style={{ gap: 10, alignContent: "start" }}>
-          <div className="between"><span className="eyebrow">{t("found.strength")}</span><span className="strong">{f.strength.percent}%</span></div>
-          <div className="meter light" role="progressbar" aria-valuenow={f.strength.percent} aria-valuemin={0} aria-valuemax={100} aria-label={t("found.strength")}><span style={{ width: `${f.strength.percent}%` }} /></div>
+          <div className="strength-top"><Ring percent={f.strength.percent} label={t("found.strength")} /><div className="stack" style={{ gap: 4 }}><span className="eyebrow">{t("found.strength")}</span><p className="tiny muted">{t("found.strength_why")}</p></div></div>
           {missing.length ? (
             <div className="strength-list small">
               {missing.map((i) => <Link key={i.id} href={i.href}><Circle size={14} className="muted" /><span>{t(`strength.${i.id}`)}</span></Link>)}
             </div>
           ) : <p className="small">{t("found.strength_full")}</p>}
-          <p className="tiny muted">{t("found.strength_why")}</p>
         </div>
         <div className="card card-pad stack" style={{ gap: 10, alignContent: "start" }}>
           <span className="eyebrow">{t("found.standing")}</span>
@@ -137,7 +136,7 @@ export default function ProvideHome() {
       )}
 
       <div className="grid grid-2">
-        <div className="card card-pad stack" style={{ gap: 8 }}>
+        <div className="card card-pad stack todo" style={{ gap: 8 }}>
           <span className="eyebrow">{t("provide.checklist")}</span>
           {steps.map((s) => (
             <Link key={s.label} href={s.href} className="row small" style={{ gap: 8 }}>
@@ -153,7 +152,7 @@ export default function ProvideHome() {
       </div>
 
       {d.status === "approved" && (
-        <div className="card card-pad between">
+        <div className="card card-pad between instant" data-on={online}>
           <div className="stack" style={{ gap: 2 }}>
             <span className="strong row" style={{ gap: 8 }}><span className="presence" data-on={online} />{online ? t("offers.online_until", { when: timeShort(d.available_until!, lang) }) : t("offers.offline")}</span>
             <span className="tiny muted">{t("offers.online_hint")}</span>
@@ -196,19 +195,19 @@ export default function ProvideHome() {
       <section className="stack">
         <h2>{t("provide.performance")}</h2>
         <div className="grid grid-4">
-          <div className="stat"><div className="v">{d.reputation.completed}</div><div className="k">{t("rep.completed")}</div></div>
+          <div className="stat"><div className="v"><Count value={d.reputation.completed} /></div><div className="k">{t("rep.completed")}</div></div>
           <div className="stat"><div className="v">{d.reputation.rating?.toFixed(1) ?? "—"}</div><div className="k">{t("rep.rating", { n: d.reputation.review_count })}</div></div>
-          <div className="stat"><div className="v">{d.reputation.repeat_clients}</div><div className="k">{t("rep.repeat")}</div></div>
-          <div className="stat"><div className="v">{d.reputation.reliability_percent === null ? "—" : `${d.reputation.reliability_percent}%`}</div><div className="k">{t(d.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
+          <div className="stat"><div className="v"><Count value={d.reputation.repeat_clients} /></div><div className="k">{t("rep.repeat")}</div></div>
+          <div className="stat"><div className="v">{d.reputation.reliability_percent === null ? "—" : <Count value={d.reputation.reliability_percent} format={(n) => `${n}%`} />}</div><div className="k">{t(d.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
         </div>
       </section>
 
       <section className="stack">
         <div className="section-title"><h2>{t("provide.earnings")}</h2><Link href="/provide/earnings" className="link small">{t("provide.details")}</Link></div>
         <div className="grid grid-3">
-          <div className="stat"><div className="v">{money(d.earnings.last_30, d.currency, lang)}</div><div className="k">{t("earn.last_30")}</div></div>
-          <div className="stat"><div className="v">{money(d.earnings.pending_payout, d.currency, lang)}</div><div className="k">{t("earn.pending")}</div></div>
-          <div className="stat"><div className="v">{money(d.earnings.paid_out, d.currency, lang)}</div><div className="k">{t("earn.paid")}</div></div>
+          <div className="stat"><div className="v"><Count value={d.earnings.last_30} format={(n) => money(n, d.currency, lang)} /></div><div className="k">{t("earn.last_30")}</div></div>
+          <div className="stat"><div className="v"><Count value={d.earnings.pending_payout} format={(n) => money(n, d.currency, lang)} /></div><div className="k">{t("earn.pending")}</div></div>
+          <div className="stat"><div className="v"><Count value={d.earnings.paid_out} format={(n) => money(n, d.currency, lang)} /></div><div className="k">{t("earn.paid")}</div></div>
         </div>
       </section>
     </div>

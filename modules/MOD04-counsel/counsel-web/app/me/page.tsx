@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Bookmark, BriefcaseBusiness, ChevronRight, LayoutGrid, ShieldCheck, UserRound } from "lucide-react";
 import { errorText } from "@/lib/errors";
+import { reveal } from "@/components/motion";
 import { Avatar, Dialog, useToast } from "@/components/ui";
 import { API_BASE, api } from "@/lib/api";
 import { useIdentity } from "@/lib/identity";
@@ -39,7 +41,7 @@ export default function MePage() {
         <span className="eyebrow">{t("me.language")}</span>
         <div className="row">{SUPPORTED_LANGUAGES.map((l) => <button key={l} className="chip" aria-pressed={i18n.language === l} onClick={() => chooseLanguage(l as Language)}>{LANGUAGE_NATIVE[l]}</button>)}</div>
         <span className="eyebrow" style={{ marginTop: 8 }}>{t("me.appearance")}</span>
-        <div className="row">{["auto", "light", "dark"].map((v) => <button key={v} className="chip" aria-pressed={theme === v} onClick={() => applyTheme(v)}>{t(`me.theme_${v}`)}</button>)}</div>
+        <div className="row">{["auto", "light", "dark"].map((v) => <button key={v} className="chip" aria-pressed={theme === v} onClick={(e) => reveal(e, () => flushSync(() => applyTheme(v)))}>{t(`me.theme_${v}`)}</button>)}</div>
       </section>
       <section className="card menu">
         <Link href="/provide"><BriefcaseBusiness size={18} strokeWidth={1.6} aria-hidden /><span>{me.provider_status ? t("me.provider_dashboard") : t("me.become_provider")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>

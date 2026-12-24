@@ -1,5 +1,6 @@
 "use client";
 
+import { Glide } from "@/components/motion";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -641,6 +642,7 @@ export default function RoomPage() {
 
         <div className="card room-side">
           <div className="room-tabs" role="tablist">
+            <Glide />
             {tabs.map((k) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); if (k === "chat") setUnread(0); }}>{t(`room.tab.${k}`)}{k === "chat" && unread > 0 && <span className="badge">{unread}</span>}</button>)}
           </div>
           <div className={`room-panel stack ${tab === "chat" ? "chat" : ""}`} style={{ gap: 8 }}>

@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { errorText } from "@/lib/errors";
 import { dateLong, timeShort, money, relative, span, timeRangeZone } from "@/lib/format";
 import { canJoin as roomOpen, canMove, earningMinor, refundPercentNow } from "@/lib/booking";
+import { Countdown, burst } from "@/components/motion";
 import { Confetti } from "@/components/Confetti";
 import { SlotPicker } from "@/components/SlotPicker";
 import { DateBadge } from "@/components/BookingCard";
@@ -105,12 +106,12 @@ function Detail() {
     setBusy(true);
     try {
       await api(`/bookings/${id}/reschedule`, { body: { starts_at: moveTo } });
-      setMove(false); toast(t("booking.moved_toast", { name: other })); await reload();
+      setMove(false); burst(null, 30); toast(t("booking.moved_toast", { name: other })); await reload();
     } catch (e) { toast(errorText(t, e)); void loadMoveSlots(); } finally { setBusy(false); }
   };
-  const act = async (fn: () => Promise<unknown>, ok: string) => {
+  const act = async (fn: () => Promise<unknown>, ok: string, good = false) => {
     setBusy(true);
-    try { await fn(); toast(ok); await reload(); } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); }
+    try { await fn(); toast(ok); if (good) burst(null, 44); await reload(); } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); }
   };
 
   return (
@@ -132,7 +133,7 @@ function Detail() {
               <span>{t("service.minutes", { n: b.duration_min })}</span>
               <span className="row" style={{ gap: 4 }}>{voice ? <Mic size={14} /> : <Video size={14} />}{t(voice ? "bookings.card.voice" : "bookings.card.video")}</span>
             </div>
-            {live && !canJoin && startsIn > 0 && <span className="small strong">{t("bookings.card.starts_in", { time: span(startsIn, lang) })}</span>}
+            {live && !canJoin && startsIn > 0 && <><span className="small strong">{t("bookings.card.starts_in", { time: span(startsIn, lang) })}</span><Countdown to={b.starts_at} quiet /></>}
           </div>
         </header>
 
@@ -143,7 +144,7 @@ function Detail() {
               <div className="small muted">{t("booking.held_body", { when: `${dateLong(b.pay_by, lang)}, ${timeShort(b.pay_by, lang)}` })}</div>
               <span className="bhint warn"><Clock size={14} />{t("bookings.card.pay_within", { time: span(new Date(b.pay_by).getTime() - now, lang) })}</span>
             </div>
-            <button className="btn btn-primary" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/pay`, { body: { proof: { mock_result: "success" } } }), t("book.confirmed_toast"))}>{t("book.pay_confirm", { amount: money(b.gross_minor, b.currency, lang) })}</button>
+            <button className="btn btn-primary" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/pay`, { body: { proof: { mock_result: "success" } } }), t("book.confirmed_toast"), true)}>{t("book.pay_confirm", { amount: money(b.gross_minor, b.currency, lang) })}</button>
           </div>
         )}
         {b.status === "pending_payment" && b.role === "provider" && <div className="card card-pad small muted">{t("bookings.card.awaiting_payment", { name: other })}</div>}
@@ -242,7 +243,7 @@ function Detail() {
         </div>
         <div className="card card-pad stack b-actions">
           {live && now < new Date(b.ends_at).getTime() && <a className="btn btn-secondary btn-block" href={`${API_BASE}/bookings/${b.id}/calendar.ics`}><CalendarPlus size={16} />{t("offers.add_calendar")}</a>}
-          {canComplete && <button className={`btn btn-block ${now > new Date(b.ends_at).getTime() && !b.dispute ? "btn-primary" : "btn-secondary"}`} disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"))}>{t("booking.mark_complete")}</button>}
+          {canComplete && <button className={`btn btn-block ${now > new Date(b.ends_at).getTime() && !b.dispute ? "btn-primary" : "btn-secondary"}`} disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"), true)}>{t("booking.mark_complete")}</button>}
           {canNoShow && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/no-show`, { method: "POST" }), t("booking.no_show_toast"))}><AlertTriangle size={15} />{t("booking.report_no_show")}</button>}
           {movable && <button className="btn btn-secondary btn-block" onClick={openMove}><CalendarClock size={16} />{t("booking.move")}</button>}
           {canCancel && (
@@ -294,7 +295,7 @@ function Detail() {
         <textarea className="textarea" value={r.body} onChange={(e) => setR({ ...r, body: e.target.value })} placeholder={t("booking.review_placeholder")} />
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button className="btn btn-ghost" onClick={() => setReview(false)}>{t("common.cancel")}</button>
-          <button className="btn btn-primary" disabled={busy || RATED.some((k) => !r[k])} onClick={() => void act(() => api(`/bookings/${id}/review`, { body: r }), t("booking.review_thanks")).then(() => setReview(false))}>{t("booking.review_submit")}</button>
+          <button className="btn btn-primary" disabled={busy || RATED.some((k) => !r[k])} onClick={() => void act(() => api(`/bookings/${id}/review`, { body: r }), t("booking.review_thanks"), true).then(() => setReview(false))}>{t("booking.review_submit")}</button>
         </div>
       </Dialog>
 

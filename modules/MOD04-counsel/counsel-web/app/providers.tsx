@@ -3,6 +3,7 @@
 import { I18nProvider } from "@/lib/i18n/provider";
 import { IdentityProvider } from "@/lib/identity";
 import { ToastProvider } from "@/components/ui";
+import { PointerFx } from "@/components/motion";
 import { useEffect } from "react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <I18nProvider>
       <IdentityProvider>
+        <PointerFx />
         <ToastProvider>{children}</ToastProvider>
       </IdentityProvider>
     </I18nProvider>
