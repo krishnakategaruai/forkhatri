@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { errorCode, errorText } from "@/lib/errors";
+import { errorCode } from "@/lib/errors";
 import { Plus, Trash2 } from "lucide-react";
+import { SaveBar, useSaving } from "@/components/SaveBar";
 import { api } from "@/lib/api";
 import { dateLong, timeZoneLabel } from "@/lib/format";
-import { Pending, useAct, useToast } from "@/components/ui";
+import { Pending, useAct } from "@/components/ui";
 
 type Rule = { weekday: number; start_time: string; end_time: string; kind: "window" | "slot" };
 type Exc = { id: string; on_date: string; start_time: string | null; end_time: string | null; available: boolean; note: string | null };
@@ -14,15 +15,20 @@ const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export default function AvailabilityPage() {
   const { t, i18n } = useTranslation();
-  const toast = useToast();
   const [rules, setRules] = useState<Rule[] | null>(null);
+  const [base, setBase] = useState<Rule[] | null>(null);   // the week as last saved
   const [exc, setExc] = useState<Exc[]>([]);
   const [tz, setTz] = useState("");
   const [ne, setNe] = useState({ on_date: "", available: false, start_time: "", end_time: "", note: "" });
 
-  const load = async () => {
+  // `fill` only on opening: adding a day off must never undo hours that are not saved yet.
+  const load = async (fill = true) => {
     const r = await api<{ rules: Rule[]; exceptions: Exc[]; timezone: string }>("/provide/availability");
-    setRules(r.rules.map((x) => ({ ...x, kind: x.kind ?? "window", start_time: x.start_time.slice(0, 5), end_time: x.end_time.slice(0, 5) }))); setExc(r.exceptions); setTz(r.timezone);
+    if (fill) {
+      const week = r.rules.map((x) => ({ weekday: x.weekday, kind: x.kind ?? "window", start_time: x.start_time.slice(0, 5), end_time: x.end_time.slice(0, 5) }));
+      setRules(week); setBase(week);
+    }
+    setExc(r.exceptions); setTz(r.timezone);
   };
   // A failed load must not look like an empty week: saving that would erase the real hours.
   const [error, setError] = useState<unknown>(null);
@@ -30,12 +36,13 @@ export default function AvailabilityPage() {
   useEffect(reload, []);
   const act = useAct();
 
-  const save = async () => { try { await api("/provide/availability/rules", { method: "PUT", body: rules }); toast(t("common.saved")); } catch (e) { toast(errorText(t, e)); } };
+  const saving = useSaving(rules, base, async () => { await api("/provide/availability/rules", { method: "PUT", body: rules }); setBase(rules); },
+    rules?.some((r) => !r.start_time || !r.end_time) ? t("save.need_times") : null);
   const addWin = (d: number) => setRules((r) => [...(r ?? []), { weekday: d, start_time: "18:00", end_time: "20:00", kind: "window" }]);
   const addSlot = (d: number) => setRules((r) => [...(r ?? []), { weekday: d, start_time: "19:00", end_time: "19:01", kind: "slot" }]);
   const addExc = () => act(async () => {
     await api("/provide/availability/exceptions", { body: { on_date: ne.on_date, available: ne.available, start_time: ne.start_time || null, end_time: ne.end_time || null, note: ne.note || null } });
-    setNe({ on_date: "", available: false, start_time: "", end_time: "", note: "" }); await load();
+    setNe({ on_date: "", available: false, start_time: "", end_time: "", note: "" }); await load(false);
   });
 
   if (!rules) return <Pending error={error} onRetry={reload} h={80} n={3} />;
@@ -70,8 +77,8 @@ export default function AvailabilityPage() {
               );
             })}
           </div>
-          <div><button className="btn btn-primary" onClick={() => void save()}>{t("common.save")}</button></div>
         </section>
+        <SaveBar state={saving} next={rules.length ? t("save.next_hours") : null} />
 
         <section className="card card-pad stack">
           <h2>{t("avail.exceptions")}</h2>
@@ -90,7 +97,7 @@ export default function AvailabilityPage() {
             {exc.map((e) => (
               <div key={e.id} className="item" style={{ padding: "8px 0" }}>
                 <div className="grow small">{dateLong(e.on_date, i18n.language)} · {e.available ? `${t("avail.extra_hours")} ${e.start_time?.slice(0, 5)}–${e.end_time?.slice(0, 5)}` : t("avail.day_off")}{e.note ? ` · ${e.note}` : ""}</div>
-                <button className="icon-btn" aria-label={t("common.remove")} onClick={() => void api(`/provide/availability/exceptions/${e.id}`, { method: "DELETE" }).then(load)}><Trash2 size={15} /></button>
+                <button className="icon-btn" aria-label={t("common.remove")} onClick={() => void api(`/provide/availability/exceptions/${e.id}`, { method: "DELETE" }).then(() => load(false))}><Trash2 size={15} /></button>
               </div>
             ))}
           </div>

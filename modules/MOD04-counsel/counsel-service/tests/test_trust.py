@@ -36,6 +36,11 @@ async def test_search_by_an_indian_word(as_member):
     assert names == ["Arjun Nair"]
 
 
+async def test_areas_come_with_the_words_people_use(as_member):
+    words = {a["id"]: a["words"] for a in await as_member(None)("GET", "/expertise")}
+    assert "vakeel" in words["legal"] and "gst" in words["finance"] and "kheti" in words["agriculture"]
+
+
 async def test_reviews_never_show_a_full_name(as_member):
     p = await as_member(None)("GET", f"/providers/{MEERA}")
     assert p["reviews"] and {r["reviewer"] for r in p["reviews"]} == {"Asha R.", "Rahul V."}
@@ -141,3 +146,23 @@ async def test_erasing_a_member_leaves_no_trace_of_them(as_member):
     left = [f"{c['table_name']}.{c['column_name']}" for c in cols
             if await db.fetchval(f"SELECT 1 FROM {c['table_name']} WHERE {c['column_name']}=$1 LIMIT 1", UUID(gone))]
     assert left == []
+
+
+@pytest.mark.parametrize(("years", "ok"), [(0, False), (1, True), (60, True), (61, False), (1000, False), (-1, False)])
+async def test_years_of_experience_are_a_working_life(as_member, years, ok):
+    c = as_member(NEWBIE)
+    body = {"headline": "Tailor", "expertise": [{"id": "career", "years": years}]}
+    await c("PUT", "/provide/profile", body, expect=200 if ok else 422)
+
+
+@pytest.mark.parametrize(("first", "last", "ok"), [(2010, 2015, True), (2010, None, True), (2015, 2010, False), (2010, 2999, False), (12, None, False)])
+async def test_evidence_years_make_sense(as_member, first, last, ok):
+    c = as_member(MEERA)
+    await c("POST", "/provide/evidence", {"kind": "experience", "title": "Shop", "year_from": first, "year_to": last}, expect=200 if ok else 422)
+
+
+@pytest.mark.parametrize("change,ok", [
+    ({}, True), ({"price_minor": 1}, False), ({"price_minor": 99_99_99_999_00}, False), ({"formats": []}, False), ({"formats": ["fax"]}, False), ({"title": ""}, False)])
+async def test_a_service_must_be_bookable(as_member, change, ok):
+    body = {"title": "Try", "area_id": "business", "duration_min": 30, "price_minor": 500_00, "formats": ["video"], "status": "paused", **change}
+    await as_member(MEERA)("POST", "/provide/services", body, expect=200 if ok else 422)

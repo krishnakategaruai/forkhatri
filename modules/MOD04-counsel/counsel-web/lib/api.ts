@@ -12,7 +12,8 @@ export class ApiError extends Error {
     const d = detail as { code?: string; message?: string } | null;
     super(d?.message ?? `HTTP ${status}`);
     this.status = status;
-    this.code = d?.code ?? "error";
+    // A list is the server's own check of the fields (a number too large, a bad date).
+    this.code = Array.isArray(detail) ? "invalid_input" : d?.code ?? "error";
     this.detail = detail;
   }
 }
@@ -61,7 +62,7 @@ export type Me = {
   member_id: string; display_name: string; language: string; is_admin: boolean;
   provider_status: string | null; unread: number; upcoming: number; entrance_url: string;
 };
-export type Expertise = { id: string; name: string; regulated: boolean; providers: number; parent_id: string | null };
+export type Expertise = { id: string; name: string; regulated: boolean; providers: number; parent_id: string | null; words?: string[] };
 export type ExpertiseTag = { id: string; name: string; years: number; primary: boolean; regulated: boolean };
 export type Card = {
   id: string; name: string; headline: string; photo_url: string | null; city: string | null; country: string; languages: string[];

@@ -601,7 +601,7 @@
     "photo": "Photo URL",
     "photo_hint": "A clear, recent photo of your face. People choose people.",
     "what": "What you know",
-    "expertise_hint": "Pick every area you can genuinely help with. Areas with a shield are regulated and need verification before you can list a service.",
+    "expertise_hint": "Add up to 8 areas you can genuinely help with, and your years in each.",
     "years": "years",
     "primary": "Main",
     "request_area": "My area isn't listed — request it",
@@ -632,7 +632,17 @@
     "city_other": "Another city or town",
     "city_other_placeholder": "Type your city or town",
     "city_hint": "People looking for someone nearby will find you.",
-    "city_other_hint": "Towns not in the list are shown on your profile, but \"near me\" search can't measure the distance to them yet."
+    "city_other_hint": "Towns not in the list are shown on your profile, but \"near me\" search can't measure the distance to them yet.",
+    "area_add": "Add what you know",
+    "area_add_more": "Add another area",
+    "area_count": "{{n}} of {{max}} areas",
+    "area_search": "Search: GST, farming, interviews…",
+    "area_none": "Nothing matches “{{q}}”. You can request it below.",
+    "area_done": "Done, {{n}} of {{max}}",
+    "needs_proof": "Needs proof",
+    "make_main": "Make main",
+    "years_less": "One year less",
+    "years_more": "One year more"
   },
   "services": {
     "intro": "A consultation is what people book: a clear title, what they leave with, a duration and a price. You control the price.",
@@ -660,15 +670,26 @@
     "price": "Price (₹)",
     "formats": "How it happens",
     "advanced": "Booking rules",
-    "min_notice": "Min notice (hours)",
-    "max_advance": "Book up to (days ahead)",
-    "buffer": "Buffer after (min)",
+    "min_notice": "Shortest notice",
+    "max_advance": "Book up to this far ahead",
+    "buffer": "Break after each call",
     "recording_allowed": "Allow recording when both agree",
     "fee_note": "ForKhatri keeps {{pct}}% of each paid consultation. The rest is yours.",
     "verification_required": "Before a service in this area goes live, ForKhatri must verify: {{dims}}. Add evidence on your profile.",
     "allow_custom_time": "Let people propose their own time",
     "allow_custom_time_hint": "They request a time outside your slots; you accept or decline.",
-    "custom_on": "custom times on"
+    "custom_on": "custom times on",
+    "need_title": "Give it a title.",
+    "need_area": "Choose an area.",
+    "need_price": "Set a price from {{min}} to {{max}}.",
+    "need_format": "Choose at least one way to hold it.",
+    "price_range": "From {{min}} to {{max}}.",
+    "you_get": "You get {{amount}} each time.",
+    "n_hours_one": "{{count}} hour",
+    "n_hours_other": "{{count}} hours",
+    "n_days_one": "{{count}} day",
+    "n_days_other": "{{count}} days",
+    "none": "None"
   },
   "avail": {
     "weekly": "Weekly hours",
@@ -931,7 +952,9 @@
     "recording_not_allowed": "Recording is not available for this consultation.",
     "not_movable": "This booking can no longer be moved.",
     "already_moved": "A booking can be moved once.",
-    "same_time": "That is the time you already have."
+    "same_time": "That is the time you already have.",
+    "invalid_input": "Something you entered is not allowed. Check the numbers and dates.",
+    "invalid_years": "Check the years: not in the future, and the end after the start."
   },
   "requests": {
     "to_you": "Time requests for you",
@@ -1267,5 +1290,24 @@
   "notif_by": {
     "seeker": "client",
     "provider": "consultant"
+  },
+  "save": {
+    "new": "Not saved yet.",
+    "dirty": "Your changes are not saved yet.",
+    "saving": "Saving…",
+    "done": "Saved.",
+    "all": "Everything is saved.",
+    "failed": "Not saved.",
+    "leave": "Your changes are not saved. Leave without saving?",
+    "next_draft": "Next: add proof below, then submit for review.",
+    "next_review": "ForKhatri is checking your profile. You can keep editing.",
+    "next_live": "People can see this now.",
+    "see": "See my profile",
+    "next_hours": "People can book these hours.",
+    "need_headline": "Write a headline first.",
+    "need_area": "Pick at least one area you know.",
+    "need_years": "Enter your years for each area, from 1 to 60.",
+    "need_language": "Pick at least one language.",
+    "need_times": "Fill in every start and end time."
   }
 }

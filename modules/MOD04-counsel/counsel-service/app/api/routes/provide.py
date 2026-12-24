@@ -8,7 +8,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import db
 from app.components import audit, bookings, money, places, providers, storage
@@ -27,6 +27,15 @@ async def _own(actor: Actor) -> dict:
     return dict(p)
 
 
+MAX_YEARS = 60   # a working life; the profile form shows the same limit
+
+
+class AreaIn(BaseModel):
+    id: str = Field(max_length=80)
+    years: int = Field(ge=1, le=MAX_YEARS)
+    primary: bool | None = None
+
+
 class ProfileIn(BaseModel):
     headline: str = Field(max_length=120)
     intro: str = Field(default="", max_length=2000)
@@ -35,7 +44,7 @@ class ProfileIn(BaseModel):
     timezone: TimeZone = "Asia/Kolkata"
     languages: list[str] = ["en"]
     links: dict[str, str] = {}
-    expertise: list[dict] = []   # [{id, years, primary}]
+    expertise: list[AreaIn] = Field(default=[], max_length=8)
 
     @field_validator("links")
     @classmethod
@@ -94,11 +103,11 @@ async def put_profile(body: ProfileIn, actor: Actor = Depends(current_actor)):
             actor.member_id, body.headline, body.intro, places.label((body.city or "").strip() or None, "en"), body.country, body.timezone, body.languages, body.links,
         )
         await conn.execute("DELETE FROM provider_expertise WHERE provider_id=$1", actor.member_id)
-        for i, e in enumerate(body.expertise[:8]):
-            if await conn.fetchval("SELECT 1 FROM expertise_area WHERE id=$1 AND status='active'", e.get("id")):
+        for i, e in enumerate(body.expertise):
+            if await conn.fetchval("SELECT 1 FROM expertise_area WHERE id=$1 AND status='active'", e.id):
                 await conn.execute(
                     "INSERT INTO provider_expertise (provider_id, area_id, years, is_primary) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-                    actor.member_id, e["id"], int(e.get("years") or 0), bool(e.get("primary", i == 0)))
+                    actor.member_id, e.id, e.years, i == 0 if e.primary is None else e.primary)
         if not existing:
             await audit.record(conn, actor.member_id, "provider.created", "provider", actor.member_id)
     return {"ok": True}
@@ -119,9 +128,16 @@ class EvidenceIn(BaseModel):
     kind: Literal["experience", "qualification", "certification", "registration", "business", "portfolio"]
     title: str = Field(max_length=160)
     issuer: str | None = None
-    year_from: int | None = None
-    year_to: int | None = None
+    year_from: int | None = Field(default=None, ge=1940)
+    year_to: int | None = Field(default=None, ge=1940)
     reference_no: str | None = None
+
+    @model_validator(mode="after")
+    def years_make_sense(self):
+        this_year = date.today().year
+        if any(y and y > this_year for y in (self.year_from, self.year_to)) or (self.year_from and self.year_to and self.year_to < self.year_from):
+            raise ValueError("years must not be in the future, and must end after they start")
+        return self
 
 
 @router.post("/evidence")
@@ -199,13 +215,13 @@ async def my_expertise_requests(actor: Actor = Depends(current_actor)):
 # --- Services --------------------------------------------------------------------
 
 class ServiceIn(BaseModel):
-    title: str = Field(max_length=100)
+    title: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=2000)
     outcomes: list[str] = []
     area_id: str
     duration_min: int = Field(ge=15, le=240)
-    price_minor: int = Field(gt=0)
-    formats: list[str] = ["video"]
+    price_minor: int = Field(ge=money.PRICE_MIN, le=money.PRICE_MAX)
+    formats: list[Literal["video", "audio", "screen", "files"]] = Field(default=["video"], min_length=1)
     min_notice_hours: int = Field(default=12, ge=0, le=168)
     max_advance_days: int = Field(default=30, ge=1, le=90)
     buffer_min: int = Field(default=10, ge=0, le=60)

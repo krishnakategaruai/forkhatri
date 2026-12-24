@@ -10,7 +10,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import db, identity
-from app.components import availability, bookings, limits, purchases
+from app.components import availability, bookings, limits, money, purchases
 from app.components.timezones import TimeZone
 from app.errors import DomainError, not_found
 from app.identity import Actor, current_actor
@@ -24,7 +24,7 @@ router = APIRouter(tags=["offers"])
 class PackageIn(BaseModel):
     # Follow-ups: 1–3 check-ins on the same problem, not a course.
     sessions: int = Field(ge=1, le=3)
-    price_minor: int = Field(gt=0)
+    price_minor: int = Field(gt=0, le=money.PRICE_MAX * 3)
     valid_days: int = Field(default=60, ge=30, le=90)
     active: bool = True
 
@@ -54,7 +54,7 @@ async def remove_package(package_id: UUID, actor: Actor = Depends(current_actor)
 
 
 class QuestionSettings(BaseModel):
-    question_price_minor: int | None = Field(default=None, gt=0)
+    question_price_minor: int | None = Field(default=None, ge=money.PRICE_MIN, le=money.PRICE_MAX)
     question_answer_days: int = Field(default=3, ge=1, le=7)
     instant_allowed: bool = False
 

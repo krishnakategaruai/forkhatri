@@ -108,6 +108,16 @@ Closed: pay without attendance, repeatable refunds and payouts, late payments, a
 | T20 | **Day view for consultants** | A one-day agenda with free gaps between consultations (Calendly's timeline, Zocdoc's calendar), next to the weekly availability editor. |
 | T21 | **Countdown on the home page** | Show the next consultation's card (with Join when the room opens) on the Counsel home page, not only under Bookings. |
 
+## Forms that answer back (24 Dec 2026)
+
+From the product owner's own test of the consultant profile (1000 years of experience was accepted, and Save only went grey).
+
+- `components/SaveBar.tsx` (profile and weekly hours) always says where the form stands: not saved, saving, saved and what comes next, or why not. Save is never silently disabled; it names what is missing and goes to it. Leaving with unsaved changes asks first.
+- Years of experience are 1 to 60, evidence years cannot be in the future or backwards, prices are ₹10 to ₹5,00,000. The server checks the same limits.
+- `components/AreaPicker.tsx` replaces the wall of area pills: chosen areas with their years beside them, and a searchable list that knows everyday words (GST, vakeel, kheti). At most 8 areas.
+- Search ranks a consultant by their longest experience, no longer by the years of all areas added together.
+- **Translations are done together at the end** (product owner). New English text since then: `services.need_*`, `price_range`, `you_get`, `n_hours`, `n_days`, `none`. `python scripts/check_locale_parity.py` lists what is missing.
+
 ## Before the real launch (product owner, 24 Dec 2026)
 
 The hosted site stays a demonstration with test data while Counsel is developed further. It goes live properly once these are done:

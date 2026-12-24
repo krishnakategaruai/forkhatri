@@ -23,6 +23,8 @@ from uuid import UUID
 
 from app.settings import get_settings
 
+PRICE_MIN, PRICE_MAX = 10_00, 500_000_00   # rupees 10 to 5 lakh, in paise; the services form shows the same limits
+
 
 async def setting(conn, key: str, default=None):
     v = await conn.fetchval("SELECT value FROM platform_setting WHERE key = $1", key)

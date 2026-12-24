@@ -24,7 +24,8 @@ async def expertise(request: Request):
     rows = await db.fetch(
         "SELECT a.*, (SELECT count(DISTINCT pe.provider_id) FROM provider_expertise pe JOIN provider p ON p.member_id=pe.provider_id "
         "WHERE pe.area_id=a.id AND p.status='approved') AS providers FROM expertise_area a WHERE a.status='active' ORDER BY a.sort_order")
-    return [{"id": r["id"], "name": area_name(dict(r), lang), "regulated": r["regulated"], "providers": r["providers"], "parent_id": r["parent_id"]} for r in rows]
+    return [{"id": r["id"], "name": area_name(dict(r), lang), "regulated": r["regulated"], "providers": r["providers"], "parent_id": r["parent_id"],
+             "words": providers.words_for(ai.AREA_HINTS.get(r["id"], []))} for r in rows]
 
 
 async def _count_impressions(conn, results: list[dict], actor: Actor | None) -> None:

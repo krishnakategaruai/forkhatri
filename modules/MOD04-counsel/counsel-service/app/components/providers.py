@@ -51,6 +51,13 @@ for _g in _SAME:
         _SYNONYMS[_stem(_w)] = frozenset(_stem(x) for x in _g)
 
 
+def words_for(hints: list[str]) -> list[str]:
+    """What people call an area, with the Indian words for the same thing ("legal" brings
+    "vakeel"), so a list of areas can be searched in one's own words."""
+    out = [h.strip() for h in hints]
+    return sorted({*out, *(s for h in out for s in _SYNONYMS.get(_stem(h), ()))})
+
+
 def term_matches(term: str, words: set[str]) -> bool:
     """Whole words, not fragments ("tax" must not find "syntax"). The start of a longer
     word counts ("consult" finds "consultation"), and Indian words may carry an ending."""
@@ -276,7 +283,7 @@ async def search(conn, *, lang: str, q: str = "", area: str | None = None, max_p
                array_remove(array_agg(DISTINCT nullif(concat_ws(' ', a.name_en, a.name_hi, a.name_te, a.name_mr, a.name_kn), '')), NULL) AS area_names,
                array_remove(array_agg(DISTINCT s.title || ' ' || s.description), NULL) AS service_text,
                min(s.price_minor) AS from_minor, min(s.duration_min) AS min_duration,
-               (SELECT coalesce(sum(years),0) FROM provider_expertise x WHERE x.provider_id=p.member_id) AS years,
+               (SELECT coalesce(max(years),0) FROM provider_expertise x WHERE x.provider_id=p.member_id) AS years,
                (SELECT count(*) FROM verification v WHERE v.provider_id=p.member_id) AS vcount,
                (SELECT count(*) FROM booking b WHERE b.provider_id=p.member_id AND b.status='completed') AS completed,
                (SELECT avg(overall) FROM review r WHERE r.provider_id=p.member_id AND NOT r.hidden) AS rating,
