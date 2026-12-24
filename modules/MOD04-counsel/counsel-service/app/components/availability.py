@@ -16,7 +16,8 @@ def _combine(d: date, t: time, tz: ZoneInfo) -> datetime:
     return datetime.combine(d, t, tzinfo=tz)
 
 
-async def slots(conn, provider_id: UUID, service: dict, from_date: date, days: int, now: datetime | None = None) -> list[datetime]:
+async def slots(conn, provider_id: UUID, service: dict, from_date: date, days: int, now: datetime | None = None, moving: UUID | None = None) -> list[datetime]:
+    """`moving` is a booking being moved: the time it holds now does not stand in its own way."""
     now = now or datetime.now(timezone.utc)
     prov = await conn.fetchrow("SELECT timezone FROM provider WHERE member_id = $1", provider_id)
     tz = ZoneInfo(prov["timezone"] if prov else "Asia/Kolkata")
@@ -30,8 +31,8 @@ async def slots(conn, provider_id: UUID, service: dict, from_date: date, days: i
     earliest = now + timedelta(hours=service["min_notice_hours"])
     latest = now + timedelta(days=service["max_advance_days"])
     busy = await conn.fetch(
-        "SELECT starts_at, ends_at FROM booking WHERE provider_id = $1 AND status IN ('pending_payment','confirmed','in_progress') AND ends_at > $2",
-        provider_id, now,
+        "SELECT starts_at, ends_at FROM booking WHERE provider_id = $1 AND status IN ('pending_payment','confirmed','in_progress') AND ends_at > $2 "
+        "AND ($3::uuid IS NULL OR id <> $3)", provider_id, now, moving,
     )
     busy_ranges = [(b["starts_at"] - buffer, b["ends_at"] + buffer) for b in busy]
 
@@ -109,6 +110,6 @@ def _subtract(windows: list[tuple[time, time]], cut: tuple[time, time]) -> list[
     return res
 
 
-async def is_free(conn, provider_id: UUID, service: dict, starts_at: datetime) -> bool:
+async def is_free(conn, provider_id: UUID, service: dict, starts_at: datetime, moving: UUID | None = None) -> bool:
     day = starts_at.astimezone(ZoneInfo((await conn.fetchval("SELECT timezone FROM provider WHERE member_id=$1", provider_id)) or "Asia/Kolkata")).date()
-    return any(abs((s - starts_at).total_seconds()) < 1 for s in await slots(conn, provider_id, service, day, 1))
+    return any(abs((s - starts_at).total_seconds()) < 1 for s in await slots(conn, provider_id, service, day, 1, moving=moving))

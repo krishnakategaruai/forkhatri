@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { TabNav } from "@/components/TabNav";
 
 const TABS = [
   ["/provide", "provide.tab.overview"],
@@ -15,16 +14,13 @@ const TABS = [
 
 export default function ProvideLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const path = usePathname();
   return (
     <div className="wrap page stack">
       <div className="stack" style={{ gap: 4 }}>
         <span className="eyebrow">{t("provide.eyebrow")}</span>
         <h1 style={{ fontSize: "clamp(1.7rem,3vw,2.3rem)" }}>{t("provide.title")}</h1>
       </div>
-      <nav className="tabs" aria-label={t("provide.title")}>
-        {TABS.map(([href, key]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{t(key)}</Link>)}
-      </nav>
+      <TabNav label={t("provide.title")} tabs={TABS.map(([href, key]) => ({ href, label: t(key) }))} />
       {children}
     </div>
   );

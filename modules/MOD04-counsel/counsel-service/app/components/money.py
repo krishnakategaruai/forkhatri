@@ -8,11 +8,15 @@ locally with no money moving (PAYMENT_PROVIDER=mock, the default). Any other
 PAYMENT_PROVIDER goes through `SharedPaymentProvider`, which wraps ForKhatri's
 shared payments library (shared/forkhatri-integrations): the same gateway,
 sandbox and future MOD06 client every module uses. The rest of Counsel does
-not change."""
+not change.
+
+Every call that moves money carries a key built from what it is for, never a
+random one: if a step fails after the gateway has acted, the retry sends the
+same key and the gateway returns the first result instead of paying twice."""
 
 from __future__ import annotations
 
-import secrets
+import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from uuid import UUID
@@ -40,7 +44,7 @@ class Quote:
 
 
 async def quote(conn, price_minor: int, currency: str) -> Quote:
-    pct = float(await setting(conn, "platform_fee_percent", 2))
+    pct = float(await setting(conn, "platform_fee_percent", 10))
     fee = round(price_minor * pct / 100)
     processing = 0  # the gateway adapter reports its own fee once one is connected
     tax = 0         # tax treatment is represented separately, configured per deployment
@@ -70,13 +74,23 @@ class PaymentIntent:
     checkout: dict         # what the client needs to complete (mock: nothing)
 
 
+@dataclass
+class PayoutResult:
+    external_ref: str
+    settled: bool          # False: accepted, and a payout event will say how it ended
+
+
+def _ref(prefix: str, key: str) -> str:
+    return f"{prefix}_{hashlib.sha256(key.encode()).hexdigest()[:16]}"
+
+
 class PaymentProvider:
     name = "abstract"
 
     async def create_payment(self, booking_id: UUID, amount_minor: int, currency: str) -> PaymentIntent: ...
     async def verify_payment(self, external_ref: str, proof: dict) -> bool: ...
-    async def refund(self, external_ref: str, amount_minor: int) -> str: ...
-    async def create_payout(self, provider_id: UUID, amount_minor: int, currency: str) -> str: ...
+    async def refund(self, external_ref: str, amount_minor: int, key: str) -> str: ...
+    async def create_payout(self, provider_id: UUID, amount_minor: int, currency: str, key: str, destination: dict) -> PayoutResult: ...
 
 
 class MockPaymentProvider(PaymentProvider):
@@ -86,16 +100,16 @@ class MockPaymentProvider(PaymentProvider):
     name = "mock"
 
     async def create_payment(self, booking_id, amount_minor, currency):
-        return PaymentIntent(external_ref=f"mock_{secrets.token_hex(8)}", status="created", checkout={"mode": "mock"})
+        return PaymentIntent(external_ref=_ref("mock", str(booking_id)), status="created", checkout={"mode": "mock"})
 
     async def verify_payment(self, external_ref, proof):
         return proof.get("mock_result", "success") == "success"
 
-    async def refund(self, external_ref, amount_minor):
-        return f"mockrf_{secrets.token_hex(6)}"
+    async def refund(self, external_ref, amount_minor, key):
+        return _ref("mockrf", key)
 
-    async def create_payout(self, provider_id, amount_minor, currency):
-        return f"mockpo_{secrets.token_hex(6)}"
+    async def create_payout(self, provider_id, amount_minor, currency, key, destination):
+        return PayoutResult(_ref("mockpo", key), True)
 
 
 class SharedPaymentProvider(PaymentProvider):
@@ -122,19 +136,20 @@ class SharedPaymentProvider(PaymentProvider):
             proof = self.gw.return_proof(external_ref)   # the sandbox checkout's own "Pay" button
         return self.gw.verify_return(external_ref, {k: str(v) for k, v in proof.items()})
 
-    async def refund(self, external_ref, amount_minor):
+    async def refund(self, external_ref, amount_minor, key):
         from forkhatri_integrations import payments
 
         r = await self.gw.refund(payments.RefundRequest(charge_reference=external_ref, amount_minor=amount_minor,
-                                                        idempotency_key=f"counsel-refund-{external_ref}-{secrets.token_hex(4)}"))
+                                                        idempotency_key=f"counsel-refund-{key}"))
         return r.reference
 
-    async def create_payout(self, provider_id, amount_minor, currency):
+    async def create_payout(self, provider_id, amount_minor, currency, key, destination):
         from forkhatri_integrations import payments
 
-        p = await self.gw.create_payout(payments.PayoutRequest(idempotency_key=f"counsel-payout-{provider_id}-{secrets.token_hex(6)}",
-                                                               payee_id=str(provider_id), amount_minor=amount_minor, currency=currency))
-        return p.reference
+        p = await self.gw.create_payout(payments.PayoutRequest(
+            idempotency_key=f"counsel-payout-{key}", payee_id=str(provider_id), amount_minor=amount_minor, currency=currency,
+            destination=destination, narration="Counsel consultations"))
+        return PayoutResult(p.reference, p.settled)
 
 
 def running_locally() -> bool:

@@ -51,14 +51,42 @@ def path_for(key: str) -> Path:
     return path
 
 
+# First bytes of each file type people may share. Text formats have none; they must simply not be binary.
+_OLE, _ZIP = b"\xd0\xcf\x11\xe0", b"PK"
+_SIGNATURES = {"image/jpeg": b"\xff\xd8", "image/png": b"\x89PNG", "image/webp": b"RIFF", "image/gif": b"GIF8", "application/pdf": b"%PDF",
+               "application/zip": _ZIP, "application/msword": _OLE, "application/vnd.ms-excel": _OLE, "application/vnd.ms-powerpoint": _OLE,
+               "video/webm": b"\x1a\x45\xdf\xa3", "audio/webm": b"\x1a\x45\xdf\xa3"}
+
+
+def matches_type(mime: str, data: bytes) -> bool:
+    """Whether the content is what its declared type says, so a renamed program is refused."""
+    if mime.startswith("application/vnd.openxmlformats-officedocument."):
+        return data.startswith(_ZIP)
+    if mime.startswith("text/") or mime == "application/json":
+        return b"\0" not in data[:4096]
+    if mime == "application/vnd.ms-excel" and b"\0" not in data[:4096]:
+        return True   # Windows labels .csv files this way
+    if mime == "image/webp":
+        return data.startswith(b"RIFF") and data[8:12] == b"WEBP"
+    if mime == "video/mp4":
+        return data[4:8] == b"ftyp"
+    sig = _SIGNATURES.get(mime)
+    return sig is None or data.startswith(sig)
+
+
+def remove(key: str) -> None:
+    try:
+        path_for(key).unlink(missing_ok=True)
+    except Exception:
+        log.warning("could not remove a stored file")
+
+
 def check(mime: str, data: bytes, allowed: dict[str, str], max_mb: int) -> str:
     if mime not in allowed:
         raise DomainError("file_type", "That file type is not allowed.", 422)
     if len(data) > max_mb * 1024 * 1024:
         raise DomainError("file_too_large", f"Files up to {max_mb} MB.", 422)
-    # Cheap content sniffing so a renamed executable is not accepted as an image/PDF.
-    magic = {"image/jpeg": b"\xff\xd8", "image/png": b"\x89PNG", "image/webp": b"RIFF", "application/pdf": b"%PDF"}
-    if mime in magic and not data.startswith(magic[mime]):
+    if not matches_type(mime, data):
         raise DomainError("file_type", "The file does not match its type.", 422)
     return allowed[mime]
 

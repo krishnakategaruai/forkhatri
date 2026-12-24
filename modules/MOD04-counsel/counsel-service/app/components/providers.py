@@ -19,6 +19,66 @@ def _fold(s: str) -> str:
     return re.sub(r"[^a-z0-9ऀ-ॿఀ-౿ಀ-೿ ]+", " ", (s or "").lower()).strip()
 
 
+# --- Matching words ---------------------------------------------------------------
+# People type the word they know, often an Indian word in English letters. Each group
+# lists words that mean the same thing for finding a consultant.
+_SAME = (
+    {"lawyer", "advocate", "legal", "vakil", "vakeel", "wakil", "nyayavadi", "kanoon"},
+    {"tax", "gst", "itr", "pannu", "terige"},
+    {"accountant", "accounts", "ca", "chartered", "bookkeeping"},
+    {"farm", "farming", "farmer", "agriculture", "kheti", "sheti", "krishi", "vyavasayam", "raitu"},
+    {"job", "career", "naukri", "nokri", "udyogam", "employment"},
+    {"business", "startup", "vyapar", "vyaparam", "karobar"},
+    {"doctor", "medical", "health", "vaidya", "vaidyudu", "arogya", "arogyam"},
+)
+
+
+def _stem(w: str) -> str:
+    """Plural and singular meet: taxes/tax, crops/crop. Only for English words."""
+    if w.isascii() and len(w) > 3:
+        if w.endswith("ies") and len(w) > 4:
+            return w[:-3] + "y"
+        if w.endswith(("xes", "ches", "shes", "sses")):
+            return w[:-2]
+        if w.endswith("s") and not w.endswith("ss"):
+            return w[:-1]
+    return w
+
+
+_SYNONYMS: dict[str, frozenset[str]] = {}
+for _g in _SAME:
+    for _w in _g:
+        _SYNONYMS[_stem(_w)] = frozenset(_stem(x) for x in _g)
+
+
+def term_matches(term: str, words: set[str]) -> bool:
+    """Whole words, not fragments ("tax" must not find "syntax"). The start of a longer
+    word counts ("consult" finds "consultation"), and Indian words may carry an ending."""
+    def one(t: str) -> bool:
+        if t in words:
+            return True
+        return len(t) >= 3 and any(w.startswith(t) or (len(w) >= 4 and t.startswith(w)) for w in words)
+
+    t = _stem(term)
+    return one(t) or any(s in words for s in _SYNONYMS.get(t, ()))
+
+
+# --- What others see -----------------------------------------------------------------
+
+RELIABILITY_MIN = 10   # below this many bookings a percentage says more than is known
+
+
+def reviewer_label(name: str | None, sensitive: bool) -> str | None:
+    """In a community where people know each other, a full name beside a consultant tells
+    everyone who needed advice. Reviews show "Asha R."; in regulated areas (health, legal,
+    money) no name at all (the client then reads "ForKhatri member")."""
+    from app.components.privacy import DELETED_NAME
+    parts = (name or "").split()
+    if sensitive or not parts or name == DELETED_NAME:
+        return None
+    return parts[0] if len(parts) == 1 else f"{parts[0]} {parts[-1][0]}."
+
+
 async def reputation(conn, provider_id: UUID) -> dict:
     r = await conn.fetchrow(
         """
@@ -39,7 +99,7 @@ async def reputation(conn, provider_id: UUID) -> dict:
         provider_id,
     )
     total = r["total"] or 0
-    reliability = round(100 * (1 - (r["provider_cancels"] or 0) / total)) if total else None
+    reliability = round(100 * (1 - (r["provider_cancels"] or 0) / total)) if total >= RELIABILITY_MIN else None
     return {
         "completed": r["completed"], "clients": r["clients"], "repeat_clients": r["repeat_clients"],
         "reliability_percent": reliability,
@@ -136,7 +196,8 @@ async def card(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = None
     notices, ratings_hidden = await regulated_notices(conn, provider_id)
     if ratings_hidden:
         earned = [b for b in earned if b["id"] not in RATING_BADGES]
-    top = sorted(earned, key=lambda b: badge_rules.CARD_PRIORITY.index(b["id"]) if b["id"] in badge_rules.CARD_PRIORITY else 99)[:2]
+    # The card already lists each check ("Identity", "Registration"): a second, broader stamp says less.
+    top = sorted((b for b in earned if b["id"] != "verified_professional"), key=lambda b: badge_rules.CARD_PRIORITY.index(b["id"]) if b["id"] in badge_rules.CARD_PRIORITY else 99)[:2]
     return {
         "notices": notices, "ratings_hidden": ratings_hidden,
         "id": str(provider_id), "name": p["display_name"], "headline": p["headline"], "photo_url": p["photo_url"],
@@ -169,10 +230,12 @@ async def profile(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = N
     for e in evidence:
         e["id"] = str(e["id"])
     reviews = db.rows(await conn.fetch(
-        "SELECT r.id, r.overall, r.body, r.created_at, m.display_name AS reviewer FROM review r LEFT JOIN member m ON m.member_id=r.reviewer_id "
+        "SELECT r.id, r.overall, r.body, r.created_at, m.display_name AS reviewer, coalesce(a.regulated, true) AS sensitive FROM review r LEFT JOIN member m ON m.member_id=r.reviewer_id "
+        "JOIN booking b ON b.id=r.booking_id JOIN service s ON s.id=b.service_id LEFT JOIN expertise_area a ON a.id=s.area_id "
         "WHERE r.provider_id=$1 AND NOT r.hidden ORDER BY r.created_at DESC LIMIT 20", provider_id))
     for r in reviews:
         r["id"] = str(r["id"]); r["created_at"] = r["created_at"].isoformat()
+        r["reviewer"] = reviewer_label(r["reviewer"], r.pop("sensitive"))
     rep = await reputation(conn, provider_id)
     if c["ratings_hidden"]:
         reviews = []
@@ -217,11 +280,13 @@ async def search(conn, *, lang: str, q: str = "", area: str | None = None, max_p
                (SELECT count(*) FROM verification v WHERE v.provider_id=p.member_id) AS vcount,
                (SELECT count(*) FROM booking b WHERE b.provider_id=p.member_id AND b.status='completed') AS completed,
                (SELECT avg(overall) FROM review r WHERE r.provider_id=p.member_id AND NOT r.hidden) AS rating,
+               bool_or(s.area_id = 'legal' OR sa.parent_id = 'legal') AS ratings_hidden,
                (SELECT count(*) FROM review r WHERE r.provider_id=p.member_id AND NOT r.hidden) AS reviews,
                (SELECT count(*) FROM booking b WHERE b.provider_id=p.member_id AND b.status IN ('cancelled_by_provider','no_show_provider')) AS pcancels
         FROM provider p
         JOIN member m ON m.member_id = p.member_id
         JOIN service s ON s.provider_id = p.member_id AND s.status = 'active'
+        JOIN expertise_area sa ON sa.id = s.area_id
         LEFT JOIN provider_expertise pe ON pe.provider_id = p.member_id
         LEFT JOIN expertise_area a ON a.id = pe.area_id
         WHERE p.status = 'approved'
@@ -232,7 +297,10 @@ async def search(conn, *, lang: str, q: str = "", area: str | None = None, max_p
     terms = [t for t in _fold(q).split() if len(t) > 1]
     scored = []
     facts: dict = {}
-    for r in rows:
+    for r in map(dict, rows):
+        if r["ratings_hidden"]:
+            # Not shown on the card, so not usable to filter or rank by either.
+            r["rating"], r["reviews"] = None, 0
         if area and area not in (r["areas"] or []):
             continue
         if max_price_minor and (r["from_minor"] or 0) > max_price_minor:
@@ -253,7 +321,8 @@ async def search(conn, *, lang: str, q: str = "", area: str | None = None, max_p
         hay = _fold(" ".join([r["display_name"], r["headline"], r["intro"], " ".join(r["area_names"] or []), " ".join(r["service_text"] or [])]))
         relevance = 0.0
         if terms:
-            hits = sum(1 for t in terms if t in hay)
+            words = {_stem(w) for w in hay.split()}
+            hits = sum(1 for t in terms if term_matches(t, words))
             if hits == 0:
                 continue
             relevance = hits / len(terms)

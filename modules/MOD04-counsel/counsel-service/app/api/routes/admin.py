@@ -6,11 +6,11 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
 from app import db, identity
-from app.components import audit, bookings as bk, money, notifications, providers, storage
+from app.components import audit, bookings as bk, notifications, providers, storage
 from app.errors import DomainError, not_found
 from app.i18n import request_language
 from app.identity import Actor, admin_actor
@@ -199,6 +199,8 @@ async def upsert_area(area_id: str, body: AreaIn, actor: Actor = Depends(admin_a
                      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,500) "
                      "ON CONFLICT (id) DO UPDATE SET parent_id=$2, name_en=$3, name_hi=$4, name_te=$5, name_mr=coalesce($6, expertise_area.name_mr), name_kn=coalesce($7, expertise_area.name_kn), regulated=$8, status=$9",
                      area_id, body.parent_id, body.name_en, body.name_hi, body.name_te, body.name_mr or None, body.name_kn or None, body.regulated, body.status)
+    async with db.tx() as conn:
+        await audit.record(conn, actor.member_id, "expertise_area.changed", "expertise_area", area_id, {"status": body.status, "regulated": body.regulated})
     return {"ok": True}
 
 
@@ -217,7 +219,11 @@ class ReportDecision(BaseModel):
 
 @router.post("/reports/{report_id}/decide")
 async def decide_report(report_id: UUID, body: ReportDecision, actor: Actor = Depends(admin_actor)):
-    await db.execute("UPDATE report SET status=$2, decided_by=$3, decided_at=now() WHERE id=$1", report_id, body.status, actor.member_id)
+    async with db.tx() as conn:
+        r = await conn.fetchrow("UPDATE report SET status=$2, decided_by=$3, decided_at=now() WHERE id=$1 AND status='open' RETURNING target_kind, target_id", report_id, body.status, actor.member_id)
+        if not r:
+            raise not_found("report")
+        await audit.record(conn, actor.member_id, f"report.{body.status}", "report", report_id, dict(r))
     return {"ok": True}
 
 
@@ -226,9 +232,11 @@ async def disputes(status: str = "open"):
     rows = db.rows(await db.fetch(
         "SELECT d.*, b.service_title, b.gross_minor, b.refund_minor, b.currency, b.status AS booking_status, b.seeker_id, b.provider_id, b.starts_at "
         "FROM dispute d JOIN booking b ON b.id=d.booking_id WHERE d.status=$1 ORDER BY d.created_at", status))
-    names = await identity.display_names([r["seeker_id"] for r in rows] + [r["provider_id"] for r in rows] + [r["opened_by"] for r in rows])
+    names = await identity.display_names([r["seeker_id"] for r in rows] + [r["provider_id"] for r in rows] + [r["opened_by"] for r in rows if r["opened_by"]])
     for r in rows:
         r["seeker_name"] = names.get(str(r["seeker_id"]), ""); r["provider_name"] = names.get(str(r["provider_id"]), ""); r["opened_by_name"] = names.get(str(r["opened_by"]), "")
+        r["by_counsel"] = r["opened_by"] is None
+        r["attendance"] = await bk.attendance(db, await bk.get(db, r["booking_id"]))
     return rows
 
 
@@ -240,17 +248,16 @@ class DisputeDecision(BaseModel):
 @router.post("/disputes/{dispute_id}/decide")
 async def decide_dispute(dispute_id: UUID, body: DisputeDecision, actor: Actor = Depends(admin_actor)):
     async with db.tx() as conn:
-        d = await conn.fetchrow("SELECT * FROM dispute WHERE id=$1 AND status='open'", dispute_id)
+        d = await conn.fetchrow("SELECT * FROM dispute WHERE id=$1 AND status='open' FOR UPDATE", dispute_id)
         if not d:
             raise not_found("dispute")
-        b = await bk.get(conn, d["booking_id"])
+        b = await bk.get(conn, d["booking_id"], lock=True)
         refundable_percent = max(0, 100 - round(100 * b["refund_minor"] / b["gross_minor"])) if b["gross_minor"] else 0
         pct = min(body.refund_percent, refundable_percent)
         refunded = await bk._refund(conn, b, pct, f"dispute {dispute_id}") if pct else 0
         status = "refunded" if pct >= refundable_percent and pct > 0 else ("partially_refunded" if pct else "closed")
         await conn.execute("UPDATE dispute SET status=$2, resolution=$3, refund_minor=$4, decided_by=$5, decided_at=now() WHERE id=$1", dispute_id, status, body.resolution, refunded, actor.member_id)
-        if refunded:
-            await conn.execute("UPDATE booking SET payout_status = CASE WHEN payout_status='eligible' AND provider_payable_minor - refund_minor <= 0 THEN 'none' ELSE payout_status END WHERE id=$1", b["id"])
+        await bk.settle_after_dispute(conn, b["id"], by_counsel=d["opened_by"] is None)
         for m in (b["seeker_id"], b["provider_id"]):
             await notifications.notify(conn, m, "dispute.decided", {"title": b["service_title"], "refund_minor": refunded}, b["id"])
         await audit.record(conn, actor.member_id, "dispute.decided", "booking", b["id"], {"refund_percent": pct, "refunded_minor": refunded})
@@ -258,7 +265,7 @@ async def decide_dispute(dispute_id: UUID, body: DisputeDecision, actor: Actor =
 
 
 @router.get("/transactions")
-async def transactions(limit: int = 100):
+async def transactions(limit: int = Query(default=100, ge=1, le=500)):
     rows = db.rows(await db.fetch(
         "SELECT id, service_title, provider_id, seeker_id, starts_at, status, gross_minor, platform_fee_minor, refund_minor, provider_payable_minor, payout_status, currency, created_at "
         "FROM booking WHERE status <> 'expired' ORDER BY created_at DESC LIMIT $1", limit))
@@ -277,8 +284,30 @@ class SettingIn(BaseModel):
     value: dict | list | int | float | str | bool
 
 
+def _check_setting(key: str, v) -> None:
+    """These numbers move money the moment they are saved, so a slip of the finger is refused."""
+    def number(x, low, high) -> bool:
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and low <= x <= high
+
+    ok = True
+    if key == "platform_fee_percent":
+        ok = number(v, 0, 50)
+    elif key in ("payout_hold_hours", "review_window_days"):
+        ok = number(v, 0, 24 * 60)
+    elif key in ("retention_recording_days", "retention_file_days"):
+        ok = number(v, 1, 3650)
+    elif key == "cancellation_policy":
+        tiers = v.get("seeker") if isinstance(v, dict) else None
+        ok = (isinstance(tiers, list) and bool(tiers)
+              and all(isinstance(x, dict) and number(x.get("min_hours_before"), 0, 24 * 30) and number(x.get("refund_percent"), 0, 100) for x in tiers)
+              and all(number(v.get(k, 0), 0, 100) for k in ("provider_cancel_refund_percent", "seeker_no_show_refund_percent", "provider_no_show_refund_percent")))
+    if not ok:
+        raise DomainError("invalid_setting", "That value is outside the allowed range.", 422)
+
+
 @router.put("/settings/{key}")
 async def settings_put(key: str, body: SettingIn, actor: Actor = Depends(admin_actor)):
+    _check_setting(key, body.value)
     if key not in ("platform_fee_percent", "cancellation_policy", "payout_hold_hours", "review_window_days", "retention_recording_days", "retention_file_days"):
         raise DomainError("unknown_setting", "Unknown setting.", 422)
     async with db.tx() as conn:
@@ -288,5 +317,5 @@ async def settings_put(key: str, body: SettingIn, actor: Actor = Depends(admin_a
 
 
 @router.get("/audit")
-async def audit_log(limit: int = 100):
+async def audit_log(limit: int = Query(default=100, ge=1, le=500)):
     return db.rows(await db.fetch("SELECT * FROM audit_log ORDER BY id DESC LIMIT $1", limit))

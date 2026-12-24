@@ -41,10 +41,18 @@ AREA_HINTS = {
 STOP = set("i need someone who can help me with my a an the to for and of in on about want looking find some please review discuss talk chat minutes minute mins hour hours has have built build under below budget".split())
 
 
+def _hint_in(hint: str, text: str) -> bool:
+    """A hint matches from the start of a word. Very short ones ("ai", "ui", "ca") must be the
+    whole word, or "aim" would mean technology and "camp" accounting."""
+    h = hint.strip()
+    end = r"s?(?![a-z0-9])" if h.isascii() and len(h) <= 3 else ""
+    return re.search(r"(?<!\S)" + re.escape(h) + end, text) is not None
+
+
 def rules_parse(text: str) -> dict:
     t = text.lower()
-    padded = f" {t} "
-    scored = [(sum(1 for h in hints if f" {h}" in padded), a) for a, hints in AREA_HINTS.items()]
+    words = re.sub(r"[.,;:!?()\"'/-]+", " ", t)
+    scored = [(sum(1 for h in hints if _hint_in(h, words)), a) for a, hints in AREA_HINTS.items()]
     # Regulated/specific areas outrank broad ones on a tie (GST beats "freelance").
     specificity = {"finance": 2, "legal": 2, "health": 2, "investment": 2, "mental-health": 2, "agriculture": 1, "travel": 1}
     areas = [a for n, a in sorted(scored, key=lambda x: (-x[0], -specificity.get(x[1], 0))) if n > 0]

@@ -26,7 +26,7 @@ UI: Counsel web, account page (`/me`), card "Your data": "Download my data" and 
 
 The stand-in id is `sha256("counsel-erased:" + member_id + service key)`, one way, per member. Rows that must stay point at it, never at the real id.
 
-## Inventory (40 tables in schema `counsel`)
+## Inventory (40 tables in schema `counsel`; 013 added `message_read`, whose rows are deleted with the member)
 | Store | What it holds about a member | Action |
 |---|---|---|
 | member | name, language, time zone (the "mirror" of identity) | hard delete; stand-in row "Deleted member" inserted |
@@ -62,4 +62,4 @@ Consultations other people took part in (as "Deleted member"); payment and tax r
 Known gap for the owner: an expert's earnings that are eligible but not yet paid out (`payout_status = eligible`) cannot be paid after payout details are deleted; the member is warned before confirming.
 
 ## Check
-Counsel has no pytest suite. `counsel-service/scripts/check_account_deletion.py` is a repeatable end-to-end check (throwaway member #34 as consumer and expert, QA members #1 and #2); it cleans up after itself. Last run: all 16 checks passed.
+`counsel-service/tests/test_trust.py` checks that no uuid column still holds an erased member. `counsel-service/scripts/check_account_deletion.py` is a repeatable end-to-end check (throwaway member #34 as consumer and expert, QA members #1 and #2); it cleans up after itself. Last run: all 16 checks passed.

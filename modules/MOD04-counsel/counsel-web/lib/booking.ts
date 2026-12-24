@@ -19,11 +19,18 @@ export function refundPercentNow(b: Booking, now: number): number {
   if (b.role === "provider") return b.cancellation_policy?.provider_cancel_refund_percent ?? 100;
   const hoursLeft = (new Date(b.starts_at).getTime() - now) / 3600000;
   const tiers = [...(b.cancellation_policy?.seeker ?? [])].sort((a, c) => c.min_hours_before - a.min_hours_before);
-  return tiers.find((tier) => hoursLeft >= tier.min_hours_before)?.refund_percent ?? 0;
+  // A moved booking never returns more than it would have when it was moved.
+  return Math.min(tiers.find((tier) => hoursLeft >= tier.min_hours_before)?.refund_percent ?? 0, b.refund_cap_percent ?? 100);
+}
+
+/** The client may move a paid booking once, until the room opens. */
+export function canMove(b: Booking, now: number): boolean {
+  return b.role === "seeker" && b.status === "confirmed" && !b.moved_at && now < new Date(b.starts_at).getTime() - ROOM_OPENS_MIN * MIN;
 }
 
 /** When the full refund ends for the seeker (null when it has already ended or the policy has no full tier). */
 export function fullRefundUntil(b: Booking, now: number): Date | null {
+  if ((b.refund_cap_percent ?? 100) < 100) return null;
   const full = (b.cancellation_policy?.seeker ?? []).filter((t) => t.refund_percent >= 100).sort((a, c) => a.min_hours_before - c.min_hours_before)[0];
   if (!full) return null;
   const until = new Date(new Date(b.starts_at).getTime() - full.min_hours_before * 3600000);
@@ -42,14 +49,16 @@ export type NextStep =
   | { kind: "book_again" }
   | { kind: "none" };
 
+/** Over but not closed: the consultant is asked at the end, the client once the room has shut too. */
+const toClose = (b: Booking, now: number) => isLive(b) && now > new Date(b.ends_at).getTime() && (b.role === "provider" || !canJoin(b, now));
+
 export function nextStep(b: Booking, now: number): NextStep {
   const start = new Date(b.starts_at).getTime();
   if (b.status === "pending_payment") {
     return b.role === "seeker" && b.pay_by ? { kind: "pay", until: b.pay_by } : { kind: "await_payment" };
   }
   if (isLive(b)) {
-    // After the scheduled end the consultant closes it; the room stays open a while longer.
-    if (b.role === "provider" && now > new Date(b.ends_at).getTime()) return { kind: "complete" };
+    if (toClose(b, now)) return { kind: "complete" };
     if (canJoin(b, now)) return { kind: "join", startsIn: start - now };
     return { kind: "calendar", startsIn: start - now };
   }
@@ -70,8 +79,7 @@ export function needsAction(b: Booking, now: number): boolean {
     const done = new Date(b.completed_at ?? b.ends_at).getTime();
     return now - done < REVIEW_ASK_DAYS * 86400000;
   }
-  if (isLive(b) && b.role === "provider" && now > new Date(b.ends_at).getTime()) return true;
-  return false;
+  return toClose(b, now);
 }
 
 export const sameDay = (iso: string, now: number) => new Date(iso).toDateString() === new Date(now).toDateString();

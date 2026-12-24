@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { api, type Booking } from "@/lib/api";
 import { needsAction, sameDay } from "@/lib/booking";
 import { BookingCard } from "@/components/BookingCard";
-import { Empty, Skeleton, useAsync, useNow } from "@/components/ui";
+import { Count, Glide } from "@/components/motion";
+import { Empty, Pending, useAsync, useNow } from "@/components/ui";
 
 type Who = "any" | "seeker" | "provider";
 type PastFilter = "all" | "completed" | "cancelled";
@@ -38,7 +39,7 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
   const past = useAsync(() => api<Booking[]>(`/bookings?scope=past&role=${role}`), [role]);
   const reload = () => { void up.reload(); void past.reload(); };
 
-  if (up.loading && !up.data) return <Skeleton h={140} n={3} />;
+  if (!up.data || !past.data) return <Pending error={up.error ?? past.error} onRetry={reload} h={140} n={3} />;
   const all = [...(up.data ?? []), ...(past.data ?? [])];
   const both = role === "any" && all.some((b) => b.role === "provider") && all.some((b) => b.role === "seeker");
   const mine = (b: Booking) => who === "any" || b.role === who;
@@ -66,9 +67,9 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
   return (
     <div className="stack-lg">
       <div className="bsummary" role="list">
-        <div role="listitem"><span className="v">{upcoming.filter((b) => sameDay(b.starts_at, now)).length}</span><span className="k">{t("bookings.sum_today")}</span></div>
-        <div role="listitem"><span className="v">{thisWeek}</span><span className="k">{t("bookings.sum_week")}</span></div>
-        <div role="listitem" data-on={action.length > 0}><span className="v">{action.length}</span><span className="k">{t("bookings.sum_action")}</span></div>
+        <div role="listitem"><span className="v"><Count value={upcoming.filter((b) => sameDay(b.starts_at, now)).length} /></span><span className="k">{t("bookings.sum_today")}</span></div>
+        <div role="listitem"><span className="v"><Count value={thisWeek} /></span><span className="k">{t("bookings.sum_week")}</span></div>
+        <div role="listitem" data-on={action.length > 0}><span className="v"><Count value={action.length} /></span><span className="k">{t("bookings.sum_action")}</span></div>
       </div>
 
       {both && (
@@ -80,24 +81,25 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
       )}
 
       <div className="tabs" role="tablist" style={{ marginBottom: 0 }}>
+        <Glide />
         <button role="tab" aria-selected={tab === "upcoming"} onClick={() => setTab("upcoming")}>{t("bookings.upcoming")} <span className="bcount">{upcoming.length}</span></button>
         <button role="tab" aria-selected={tab === "past"} onClick={() => setTab("past")}>{t("bookings.past")} <span className="bcount">{done.length}</span></button>
       </div>
 
       {tab === "upcoming" ? (
-        <div className="stack-lg">
+        <div key="upcoming" className="stack-lg step-in">
           <Group title={t("bookings.needs_action")} count={action.length} tone="action">{action.map(card)}</Group>
           {extra}
           <Group title={t("bookings.today")} count={today.length}>{today.map(card)}</Group>
           <Group title={t("bookings.coming_up")} count={later.length}>{later.map(card)}</Group>
           {!upcoming.length && (
-            <Empty title={role === "provider" || who === "provider" ? t("provide.no_upcoming") : t("bookings.empty_upcoming")}
+            <Empty art="calendar" title={role === "provider" || who === "provider" ? t("provide.no_upcoming") : t("bookings.empty_upcoming")}
               body={role === "provider" || who === "provider" ? t("provide.no_upcoming_body") : t("bookings.empty_body")}
               action={emptyAction ?? <Link href="/discover" className="btn btn-primary">{t("bookings.find")}</Link>} />
           )}
         </div>
       ) : (
-        <div className="stack-lg">
+        <div key="past" className="stack-lg step-in">
           {done.length > 0 && (
             <div className="row" style={{ gap: 8 }} role="group" aria-label={t("bookings.past")}>
               {(["all", "completed", "cancelled"] as const).map((f) => (
@@ -107,7 +109,7 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
           )}
           {months.map(([m, list]) => <Group key={m} title={m} count={list.length}>{list.map(card)}</Group>)}
           {!pastShown.length && (
-            <Empty title={t("bookings.empty_past")} body={done.length ? undefined : t("bookings.empty_body")}
+            <Empty art="calendar" title={t("bookings.empty_past")} body={done.length ? undefined : t("bookings.empty_body")}
               action={done.length ? undefined : (emptyAction ?? <Link href="/discover" className="btn btn-primary">{t("bookings.find")}</Link>)} />
           )}
         </div>

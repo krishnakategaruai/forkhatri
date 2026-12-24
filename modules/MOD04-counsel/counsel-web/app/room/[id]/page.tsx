@@ -1,13 +1,15 @@
 "use client";
 
+import { Glide } from "@/components/motion";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "@/lib/errors";
 import { ArrowLeft, Circle, PictureInPicture2, Settings2, ThumbsDown, ThumbsUp, WifiOff, Download, FileUp, Maximize2, Mic, MicOff, Minimize2, MonitorUp, Paperclip, Phone, PhoneOff, Send, Trash2, Video, VideoOff } from "lucide-react";
 import { API_BASE, WS_BASE, api, type ActionItem, type Message, type RoomFile, type RoomState } from "@/lib/api";
 import { dateLong, fileSize, timeShort } from "@/lib/format";
-import { Avatar, Dialog, Skeleton, useToast } from "@/components/ui";
+import { Avatar, Dialog, Pending, useToast } from "@/components/ui";
 
 type Tab = "chat" | "notes" | "private" | "actions" | "files";
 
@@ -80,7 +82,9 @@ export default function RoomPage() {
     setConsents(s.consents); setRecording(s.recording); setPresent(s.present);
     setMsgs(await api<Message[]>(`/bookings/${id}/messages`));
   }, [id]);
-  useEffect(() => { void load(); }, [load]);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const reload = useCallback(() => { setLoadError(null); void load().catch(setLoadError); }, [load]);
+  useEffect(reload, [reload]);
   useEffect(() => { const box = chatEnd.current?.parentElement; if (box) box.scrollTop = box.scrollHeight; }, [msgs.length, tab, typing]);
 
   const send = useCallback((payload: unknown) => { if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify(payload)); }, []);
@@ -305,7 +309,7 @@ export default function RoomPage() {
       const blob = new Blob(chunks.current, { type: kind });
       if (!blob.size) return;
       const form = new FormData(); form.append("file", new File([blob], "recording.webm", { type: kind }));
-      try { await api(`/bookings/${id}/recordings`, { form }); toast(t("room.recording_saved")); } catch (e) { toast((e as Error).message); }
+      try { await api(`/bookings/${id}/recordings`, { form }); toast(t("room.recording_saved")); } catch (e) { toast(errorText(t, e)); }
     };
     rec.start(5000);
     recorder.current = rec;
@@ -476,31 +480,35 @@ export default function RoomPage() {
   const sendChat = async () => {
     if (!text.trim()) return;
     const body = text.trim(); setText("");
-    const m = await api<Message>(`/bookings/${id}/messages`, { body: { body } });
-    setMsgs((s) => (s.some((x) => x.id === m.id) ? s : [...s, m]));
+    try {
+      const m = await api<Message>(`/bookings/${id}/messages`, { body: { body } });
+      setMsgs((s) => (s.some((x) => x.id === m.id) ? s : [...s, m]));
+    } catch (e) { setText(body); toast(errorText(t, e)); }
   };
   const onShared = (v: string) => {
     setShared(v);
     if (noteTimer.current) window.clearTimeout(noteTimer.current);
-    noteTimer.current = window.setTimeout(() => void api(`/bookings/${id}/note`, { method: "PUT", body: { body: v, private: false } }), 600);
+    noteTimer.current = window.setTimeout(() => void api(`/bookings/${id}/note`, { method: "PUT", body: { body: v, private: false } }).catch(() => toast(t("room.note_unsaved"))), 600);
   };
   const onPriv = (v: string) => {
     setPriv(v);
     if (privTimer.current) window.clearTimeout(privTimer.current);
-    privTimer.current = window.setTimeout(() => void api(`/bookings/${id}/note`, { method: "PUT", body: { body: v, private: true } }), 600);
+    privTimer.current = window.setTimeout(() => void api(`/bookings/${id}/note`, { method: "PUT", body: { body: v, private: true } }).catch(() => toast(t("room.note_unsaved"))), 600);
   };
   const addAction = async () => {
     if (!newAction.trim()) return;
-    const a = await api<ActionItem>(`/bookings/${id}/actions`, { body: { text: newAction.trim() } });
-    setActions((s) => (s.some((x) => x.id === a.id) ? s : [...s, a])); setNewAction("");
+    try {
+      const a = await api<ActionItem>(`/bookings/${id}/actions`, { body: { text: newAction.trim() } });
+      setActions((s) => (s.some((x) => x.id === a.id) ? s : [...s, a])); setNewAction("");
+    } catch (e) { toast(errorText(t, e)); }
   };
   const upload = async (f: File) => {
     const form = new FormData(); form.append("file", f);
     try { const r = await api<RoomFile>(`/bookings/${id}/files`, { form }); setFiles((s) => (s.some((x) => x.id === r.id) ? s : [...s, r])); toast(t("room.uploaded")); }
-    catch (e) { toast((e as Error).message); }
+    catch (e) { toast(errorText(t, e)); }
   };
 
-  if (!state) return <div className="wrap page"><Skeleton h={300} n={1} /></div>;
+  if (!state) return <div className="wrap page"><Pending error={loadError} onRetry={reload} h={300} n={1} /></div>;
   const other = state.role === "seeker" ? state.booking.provider_id : state.booking.seeker_id;
   const otherName = state.names[other] ?? "";
   const otherHere = present.includes(other);
@@ -634,6 +642,7 @@ export default function RoomPage() {
 
         <div className="card room-side">
           <div className="room-tabs" role="tablist">
+            <Glide />
             {tabs.map((k) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); if (k === "chat") setUnread(0); }}>{t(`room.tab.${k}`)}{k === "chat" && unread > 0 && <span className="badge">{unread}</span>}</button>)}
           </div>
           <div className={`room-panel stack ${tab === "chat" ? "chat" : ""}`} style={{ gap: 8 }}>
@@ -641,7 +650,7 @@ export default function RoomPage() {
               <>
                 <div className="stack chat-scroll" style={{ gap: 8 }}>
                   {msgs.map((m) => m.kind === "system" ? <div key={m.id} className="bubble sys">{t(`system.${m.body}`, { defaultValue: m.body })}</div> : (
-                    <div key={m.id} className={`bubble ${m.sender_id === state.me ? "mine" : ""}`}>{m.kind === "file" ? `📎 ${m.body}` : m.body}<div className="tiny muted">{timeShort(m.created_at, lang)}</div></div>
+                    <div key={m.id} className={`bubble ${m.sender_id === state.me ? "mine" : ""}`}>{m.kind === "file" ? <span className="m"><Paperclip size={14} aria-hidden />{m.body}</span> : m.body}<div className="tiny muted">{timeShort(m.created_at, lang)}</div></div>
                   ))}
                   {typing && <div className="tiny muted">{t("room.typing", { name: otherName })}</div>}
                   <div ref={chatEnd} />

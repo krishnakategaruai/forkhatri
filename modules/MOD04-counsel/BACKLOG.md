@@ -1,6 +1,6 @@
 # Counsel backlog
 
-Last updated: 1 Oct 2026.
+Last updated: 24 Dec 2026.
 
 This file lists what is still open after the Counsel build of 30 Sep 2026, which followed the Counsel product definition and a review of eight competitors. Everything else in that build is done and was checked on screen. Each item says what already exists on our side and what would unblock it.
 
@@ -92,12 +92,30 @@ The owner asked for "better bookings, proper cards with them", for the person wh
 | **Time requests, follow-ups, questions** | Shown as the same cards (day badge, time zone, the reason given, Accept/Decline or Withdraw); follow-ups show sessions used as a bar. |
 | **API** | `GET /bookings` takes `role=any|seeker|provider` and returns `provider_photo` and `has_recap`; new `GET /bookings/{id}/timeline`. No migration was needed. |
 
-## Bookings ideas not built yet
+## Trust and money pass (24 Dec 2026)
 
-| # | Item | Notes |
+Closed: pay without attendance, repeatable refunds and payouts, late payments, asynchronous payouts, bookings with suspended consultants, reviewer names, whole-word search, unread counts, rate limits, error screens instead of endless loading, and the first automated tests. Details in 01 section "gaps" and 08 section 11.
+
+| # | Open item | Notes |
 |---|---|---|
-| T17 | **Reschedule** | Calendly, Zocdoc and Intro let people move a booking. Counsel can only cancel and book again (or propose a time). A reschedule would move a confirmed booking to another free slot under the cancellation rules (free 24 hours or more before), keeping the payment. Needs a decision on how late a move is allowed (see D1). |
-| T18 | **Unread message counts on cards** | `GET /bookings` returns `unread: 0`. Counting chat messages since each person last opened the booking needs a per-member "last read" mark. |
+| T22 | **Outbox and reconciliation for payments** | Gateway calls still run inside the database transaction. Stable keys make a retry safe, but a daily comparison with the gateway is needed before real money (B1). |
+| T23 | **Shared rate limits** | Limits are counted per server process. With several instances they need a shared store. |
+| D7 | **Late cancellations are charged** | Decided 24 Dec 2026 by the product owner: cancelling late without rescheduling costs the client. The charge is the part the cancellation rules do not return, and it goes to the consultant who held the time. Moving the booking instead is free (T17). |
+|---|---|---|
+| T17 | **Reschedule** (done 24 Dec 2026) | The client can move a confirmed booking once, free, to another free slot, until the room opens (15 minutes before). The payment moves with it. After a move, cancelling never returns more than it would have at the moment of the move (`refund_cap_percent`), so moving is not a way around the late charge. Consultants cannot move a booking. The product owner confirmed the 15 minute limit and the one move on 24 Dec 2026. |
+| T18 | **Unread message counts on cards** | Done 2026-12-24: `message_read` keeps each person's last read message; cards show "2 new messages". |
 | T19 | **Client history for consultants** | Show "3rd consultation with you" and links to earlier recaps on the consultant's card, as Practo shows a patient's past visits. |
 | T20 | **Day view for consultants** | A one-day agenda with free gaps between consultations (Calendly's timeline, Zocdoc's calendar), next to the weekly availability editor. |
 | T21 | **Countdown on the home page** | Show the next consultation's card (with Join when the room opens) on the Counsel home page, not only under Bookings. |
+
+## Before the real launch (product owner, 24 Dec 2026)
+
+The hosted site stays a demonstration with test data while Counsel is developed further. It goes live properly once these are done:
+
+- [ ] Real payments, refunds and payouts (B1), with a daily check against the gateway (T22)
+- [ ] SMS and WhatsApp messages (B2)
+- [ ] Google sign-in. This belongs to the shared ForKhatri sign-in, not to Counsel
+- [ ] Security review, and test mode off on the hosted site (`FK_QA=false`)
+- [ ] Legal review: privacy, refund and cancellation terms, and the regulated-area notices (D2)
+- [ ] A clean production database, with migrations applied as part of every deployment. Today migrations 013 and 014 must be run by hand before pull request 1 is merged
+- [ ] Tests on real phones and in Safari; Hindi, Telugu, Marathi and Kannada wording read by native speakers

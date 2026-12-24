@@ -54,19 +54,10 @@ class DeleteIn(BaseModel):
     confirm: str
 
 
-_delete_attempts: dict[str, list[float]] = {}
-
-
 def _rate_limit_delete(member_id: str) -> None:
     """3 attempts per hour per member (contract: ACCOUNT-DELETION.md)."""
-    import time
-    from app.errors import DomainError
-    now = time.monotonic()
-    hits = [h for h in _delete_attempts.get(member_id, []) if h > now - 3600]
-    if len(hits) >= 3:
-        raise DomainError("rate_limited", "Too many attempts. Try again in an hour.", 429)
-    hits.append(now)
-    _delete_attempts[member_id] = hits
+    from app.components import limits
+    limits.hit("delete_account", member_id, 3, 3600)
 
 
 @router.post("/me/delete-account-data")

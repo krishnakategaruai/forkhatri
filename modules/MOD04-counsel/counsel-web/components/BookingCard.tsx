@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Clock, Mic, NotebookText, RotateCcw, Star, Video } from "lucide-react";
-import { API_BASE, api, ApiError, type Booking } from "@/lib/api";
+import { errorText } from "@/lib/errors";
+import { CalendarPlus, Clock, MessageSquare, Mic, NotebookText, RotateCcw, Star, Video } from "lucide-react";
+import { API_BASE, api, type Booking } from "@/lib/api";
 import { dateShort, dayParts, money, span, timeRangeZone, timeShort } from "@/lib/format";
 import { earningMinor, fullRefundUntil, nextStep } from "@/lib/booking";
+import { burst } from "@/components/motion";
 import { Avatar, StatusTag, useToast } from "@/components/ui";
 
 /** Calendar-style day badge: month, day number, weekday. */
@@ -42,8 +44,8 @@ export function BookingCard({ b, now, onChanged }: { b: Booking; now: number; on
 
   const complete = async () => {
     setBusy(true);
-    try { await api(`/bookings/${b.id}/complete`, { method: "POST" }); toast(t("booking.completed_toast")); onChanged?.(); }
-    catch (e) { toast(t(`errors.${(e as ApiError).code}`, { defaultValue: (e as Error).message })); }
+    try { await api(`/bookings/${b.id}/complete`, { method: "POST" }); toast(t("booking.completed_toast")); burst(null, 36); onChanged?.(); }
+    catch (e) { toast(errorText(t, e)); }
     finally { setBusy(false); }
   };
 
@@ -93,7 +95,10 @@ export function BookingCard({ b, now, onChanged }: { b: Booking; now: number; on
       <div className="bcard-main">
         <div className="bcard-top">
           <Link href={`/bookings/${b.id}`} className="bcard-title">{b.service_title}</Link>
-          <StatusTag status={b.status} role={b.role} />
+          <span className="row" style={{ gap: 6 }}>
+            {!!b.unread && <Link href={`/bookings/${b.id}`} className="tag tag-warn"><MessageSquare size={12} />{t("bookings.card.unread", { count: b.unread })}</Link>}
+            <StatusTag status={b.status} role={b.role} />
+          </span>
         </div>
         <div className="bcard-who small">
           <Avatar name={other} url={b.role === "seeker" ? b.provider_photo : null} size={24} />

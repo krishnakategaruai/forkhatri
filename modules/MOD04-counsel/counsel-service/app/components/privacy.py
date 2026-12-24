@@ -23,7 +23,6 @@ from uuid import UUID
 from cryptography.fernet import Fernet
 
 from app.components import audit, money, storage
-from app.errors import DomainError
 from app.settings import get_settings
 
 DELETED_NAME = "Deleted member"
@@ -117,7 +116,7 @@ MEMBER_COLUMNS: dict[str, tuple[str, ...]] = {
     "member": ("member_id",), "provider": ("member_id",), "booking": ("seeker_id", "provider_id"),
     "purchase": ("buyer_id", "provider_id"), "payout": ("provider_id",), "review": ("reviewer_id", "provider_id"),
     "message": ("sender_id",), "note": ("owner_id",), "action_item": ("owner_id", "created_by"),
-    "file": ("owner_id",), "call_feedback": ("member_id",), "recording_consent": ("member_id",), "session_event": ("member_id",),
+    "file": ("owner_id",), "call_feedback": ("member_id",), "recording_consent": ("member_id",), "message_read": ("member_id",), "session_event": ("member_id",),
     "dispute": ("opened_by",), "report": ("reporter_id",), "notification": ("member_id",),
     "delivery": ("member_id",), "block": ("member_id", "blocked_id"), "saved_provider": ("member_id", "provider_id"),
     "time_request": ("seeker_id", "provider_id"), "expertise_request": ("proposed_by",),
@@ -176,9 +175,7 @@ async def _close_open_work(conn, member_id: UUID, counts: dict) -> None:
             if p["kind"] == "package":
                 await purchases.refund_unused(conn, p["id"], "member_deleted", member_id)
             else:
-                await money.provider().refund(p["external_ref"], p["gross_minor"])
-                await purchases._ledger(conn, p["id"], "refund", -p["gross_minor"], p["currency"], "member_deleted")
-                await conn.execute("UPDATE purchase SET status='refunded', refund_minor=gross_minor, updated_at=now() WHERE id=$1", p["id"])
+                await purchases._refund_all(conn, p, "member_deleted")
         else:
             await conn.execute("UPDATE purchase SET status='expired', updated_at=now() WHERE id=$1", p["id"])
         await notifications.notify(conn, other, "purchase.closed_deleted", {"kind": p["kind"]})
@@ -212,7 +209,7 @@ async def _erase_in_tx(conn, member_id: UUID, reason: str) -> tuple[dict, list[s
     add("open_packages_and_questions_closed", closed.get("purchases", 0))
 
     # 2. Files on disk: evidence proofs, photo, every file this member uploaded.
-    keys = [r["document_url"] for r in await conn.fetch("SELECT document_url FROM provider_evidence WHERE provider_id=$1 AND document_url IS NOT NULL", member_id)]
+    keys = [r["document_url"] for r in await conn.fetch("SELECT document_url FROM provider_evidence WHERE provider_id=$1 AND starts_with(document_url, $2)", member_id, f"private/evidence/{sid}/")]
     keys += [r["storage_key"] for r in await conn.fetch("SELECT storage_key FROM file WHERE owner_id=$1", member_id)]
     photo = await conn.fetchval("SELECT photo_url FROM provider WHERE member_id=$1", member_id)
     if photo and photo.startswith("/media/photos/"):
@@ -225,6 +222,7 @@ async def _erase_in_tx(conn, member_id: UUID, reason: str) -> tuple[dict, list[s
     add("action_items", await _count(conn, "DELETE FROM action_item WHERE owner_id=$1 OR created_by=$1", member_id))
     add("call_feedback", await _count(conn, "DELETE FROM call_feedback WHERE member_id=$1", member_id))
     add("recording_consents", await _count(conn, "DELETE FROM recording_consent WHERE member_id=$1", member_id))
+    await conn.execute("DELETE FROM message_read WHERE member_id=$1", member_id)
     add("time_requests", await _count(conn, "DELETE FROM time_request WHERE seeker_id=$1 OR provider_id=$1", member_id))
     add("saved_people", await _count(conn, "DELETE FROM saved_provider WHERE member_id=$1 OR provider_id=$1", member_id))
     add("blocks", await _count(conn, "DELETE FROM block WHERE member_id=$1 OR blocked_id=$1", member_id))

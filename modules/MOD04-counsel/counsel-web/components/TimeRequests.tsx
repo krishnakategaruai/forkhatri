@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, ApiError } from "@/lib/api";
+import { errorText } from "@/lib/errors";
+import { api } from "@/lib/api";
 import { Clock } from "lucide-react";
 import { money, timeRangeZone } from "@/lib/format";
 import { Avatar, useAsync, useToast } from "@/components/ui";
@@ -28,7 +29,7 @@ export function TimeRequests({ role, pendingOnly = false }: { role: "seeker" | "
   if (!list.length) return null;
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
-    try { await fn(); toast(ok); await reload(); } catch (e) { toast(t(`errors.${(e as ApiError).code}`, { defaultValue: (e as Error).message })); }
+    try { await fn(); toast(ok); await reload(); } catch (e) { toast(errorText(t, e)); }
   };
 
   return (

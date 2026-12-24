@@ -38,7 +38,7 @@ modules/MOD04-counsel/
 | Identity | `identity.py`, web `lib/identity.tsx`, `lib/platform.ts`, `proxy.ts` |
 
 ## 3. Run, test, migrate
-See RUNBOOK.md. Migrate: `bash counsel-service/db/init.sh` (needs `.env` with DB_ADMIN/OWNER/APP credentials; creates DB, roles, extension, runs every migration in order, optional seeds). Tests: none exist (G-10).
+See RUNBOOK.md. Migrate: `bash counsel-service/db/init.sh` (needs `.env` with DB_ADMIN/OWNER/APP credentials; creates DB, roles, extension, runs every migration in order, optional seeds). Tests: `pip install -r requirements-dev.txt && python -m pytest` in `counsel-service` (builds and drops its own `counsel_test` database).
 
 ## 4. Dev tooling
 QA/dev members: `modules/MOD02-milavn/QA-USERS.md` (password sign-in `+9198000200NN`). Dev sessions: `platform/identity-service/scripts/dev_session.py`. Hub "Act as (development)". Seed consultants: Meera Iyer (business), Ravi Kumar (CA), Priya Sharma (design), Arjun Nair (legal), Neha Verma (career), Kiran Das (agriculture), Vikram Rao (pending review for admin demo). Admin in dev: members in `ADMIN_MEMBER_IDS`.

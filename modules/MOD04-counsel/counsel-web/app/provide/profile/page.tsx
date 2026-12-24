@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Camera, FileCheck, Paperclip, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { errorText } from "@/lib/errors";
+import { Camera, FileCheck, Paperclip, Plus, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { API_BASE, api, type Evidence, type Expertise } from "@/lib/api";
-import { Avatar, Dialog, Skeleton, useToast } from "@/components/ui";
+import { AreaIcon } from "@/components/AreaIcon";
+import { Avatar, Dialog, Pending, useAct, useToast } from "@/components/ui";
 import { usePlaces } from "@/lib/places";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/config";
 
@@ -38,39 +40,42 @@ export default function ProfileSetup() {
     setAreas(a); setP(mine);
     if (mine) setForm({ headline: mine.headline, intro: mine.intro, city: mine.city ?? "", country: mine.country, timezone: mine.timezone, languages: mine.languages, links: mine.links ?? {}, photo_url: mine.photo_url ?? "", expertise: mine.expertise.map((e) => ({ id: e.id, years: e.years, primary: e.primary })) });
   };
-  useEffect(() => { void load(); }, []);
+  const [error, setError] = useState<unknown>(null);
+  const reload = () => { setError(null); void load().catch(setError); };
+  useEffect(reload, []);
+  const act = useAct();
 
   const save = async () => {
     setSaving(true);
     try {
-      await api("/provide/profile", { method: "PUT", body: { ...form, photo_url: form.photo_url || null, city: form.city || null } });
+      await api("/provide/profile", { method: "PUT", body: { ...form, city: form.city || null } });
       toast(t("common.saved")); await load();
-    } catch (e) { toast((e as Error).message); } finally { setSaving(false); }
+    } catch (e) { toast(errorText(t, e)); } finally { setSaving(false); }
   };
-  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await load(); } catch (e) { toast((e as Error).message); } };
+  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await load(); } catch (e) { toast(errorText(t, e)); } };
   const toggleArea = (id: string) => setForm((f) => {
     const has = f.expertise.some((e) => e.id === id);
     const next = has ? f.expertise.filter((e) => e.id !== id) : [...f.expertise, { id, years: 0, primary: f.expertise.length === 0 }];
     if (!next.some((e) => e.primary) && next[0]) next[0].primary = true;
     return { ...f, expertise: next };
   });
-  const addEvidence = async () => {
+  const addEvidence = () => act(async () => {
     await api("/provide/evidence", { body: { ...ev, year_from: ev.year_from ? Number(ev.year_from) : null, year_to: ev.year_to ? Number(ev.year_to) : null, issuer: ev.issuer || null, reference_no: ev.reference_no || null } });
-    setEvOpen(false); setEv({ kind: "experience", title: "", issuer: "", year_from: "", year_to: "", reference_no: "" }); toast(t("common.saved")); await load();
-  };
+    setEvOpen(false); setEv({ kind: "experience", title: "", issuer: "", year_from: "", year_to: "", reference_no: "" }); await load();
+  }, t("common.saved"));
   const uploadPhoto = async (file: File) => {
     const form = new FormData(); form.append("file", file);
     try { const r = await api<{ photo_url: string }>("/provide/photo", { form }); setForm((f) => ({ ...f, photo_url: r.photo_url })); toast(t("common.saved")); }
-    catch (e) { toast((e as Error).message); }
+    catch (e) { toast(errorText(t, e)); }
   };
   const uploadProof = async (id: string, file: File) => {
     const form = new FormData(); form.append("file", file);
     try { await api(`/provide/evidence/${id}/document`, { form }); toast(t("profile.proof_added")); await load(); }
-    catch (e) { toast((e as Error).message); }
+    catch (e) { toast(errorText(t, e)); }
   };
-  const requestArea = async () => { await api("/provide/expertise-requests", { body: { ...req, parent_id: req.parent_id || null } }); setReqOpen(false); toast(t("provide.area_requested")); };
+  const requestArea = () => act(async () => { await api("/provide/expertise-requests", { body: { ...req, parent_id: req.parent_id || null } }); setReqOpen(false); }, t("provide.area_requested"));
 
-  if (p === undefined) return <Skeleton h={90} n={4} />;
+  if (p === undefined) return <Pending error={error} onRetry={reload} h={90} n={4} />;
 
   return (
     <div className="two-col">
@@ -78,6 +83,16 @@ export default function ProfileSetup() {
         <section className="card card-pad stack">
           <h2>{t("profile.who")}</h2>
           <p className="tiny muted">{t("profile.name_note", { name: p?.display_name ?? "" })}</p>
+          <div className="photo-row">
+            <Avatar name={p?.display_name ?? ""} url={form.photo_url || null} size={72} />
+            <div className="stack" style={{ gap: 4 }}>
+              {p ? (
+                <label className="btn btn-secondary btn-sm" style={{ justifySelf: "start" }}><Camera size={15} />{form.photo_url ? t("profile.photo_change") : t("profile.photo_add")}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); e.target.value = ""; }} /></label>
+              ) : <span className="tiny muted">{t("profile.save_first_photo")}</span>}
+              <span className="hint">{t("profile.photo_hint")}</span>
+            </div>
+          </div>
           <label className="field"><span className="label">{t("profile.headline")}</span><input className="input" maxLength={120} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={t("profile.headline_placeholder")} /><span className="hint">{t("profile.headline_hint")}</span></label>
           <label className="field"><span className="label">{t("profile.intro")}</span><textarea className="textarea" maxLength={2000} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} placeholder={t("profile.intro_placeholder")} /></label>
           <div className="grid grid-2">
@@ -112,23 +127,13 @@ export default function ProfileSetup() {
               <div className="row">{SUPPORTED_LANGUAGES.map((l) => <button key={l} type="button" className="chip" aria-pressed={form.languages.includes(l)} onClick={() => setForm({ ...form, languages: form.languages.includes(l) ? form.languages.filter((x) => x !== l) : [...form.languages, l] })}>{t(`lang.${l}`)}</button>)}</div>
             </div>
           </div>
-          <div className="row" style={{ gap: 14 }}>
-            <Avatar name={p?.display_name ?? ""} url={form.photo_url || null} size={72} />
-            <div className="stack" style={{ gap: 4 }}>
-              {p ? (
-                <label className="btn btn-secondary btn-sm" style={{ justifySelf: "start" }}><Camera size={15} />{form.photo_url ? t("profile.photo_change") : t("profile.photo_add")}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); e.target.value = ""; }} /></label>
-              ) : <span className="tiny muted">{t("profile.save_first_photo")}</span>}
-              <span className="hint">{t("profile.photo_hint")}</span>
-            </div>
-          </div>
         </section>
 
         <section className="card card-pad stack">
           <h2>{t("profile.what")}</h2>
           <p className="small muted">{t("profile.expertise_hint")}</p>
-          <div className="row">
-            {areas.map((a) => <button key={a.id} type="button" className="chip" aria-pressed={form.expertise.some((e) => e.id === a.id)} onClick={() => toggleArea(a.id)}>{a.name}{a.regulated ? " ·" : ""}</button>)}
+          <div className="row chips-area" style={{ gap: 8 }}>
+            {areas.map((a) => <button key={a.id} type="button" className="chip" aria-pressed={form.expertise.some((e) => e.id === a.id)} onClick={() => toggleArea(a.id)}><AreaIcon id={a.id} size={15} />{a.name}{a.regulated && <ShieldAlert size={14} className="reg" role="img" aria-label={t("admin.regulated")} />}</button>)}
           </div>
           {form.expertise.length > 0 && (
             <div className="list">
@@ -141,7 +146,7 @@ export default function ProfileSetup() {
               ))}
             </div>
           )}
-          <button type="button" className="link small" onClick={() => setReqOpen(true)}>{t("profile.request_area")}</button>
+          <button type="button" className="link small" style={{ justifySelf: "start" }} onClick={() => setReqOpen(true)}>{t("profile.request_area")}</button>
         </section>
 
         <section className="card card-pad stack">
@@ -151,7 +156,7 @@ export default function ProfileSetup() {
           </div>
         </section>
 
-        <div className="row">
+        <div className="save-bar">
           <button className="btn btn-primary btn-lg" disabled={saving || !form.headline || !form.expertise.length} onClick={() => void save()}>{t("common.save")}</button>
           {p && (p.status === "draft" || p.status === "changes_requested") && <button className="btn btn-secondary btn-lg" onClick={() => void submit()}>{t("provide.submit")}</button>}
         </div>

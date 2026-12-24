@@ -91,13 +91,13 @@ export type ServiceDetail = Service & { follow_up_eligible?: boolean; packages: 
 export type Booking = {
   id: string; service_id: string; provider_id: string; seeker_id: string; starts_at: string; ends_at: string; status: string; brief: string;
   service_title: string; duration_min: number; currency: string; gross_minor: number; platform_fee_minor: number; provider_payable_minor: number;
-  refund_minor: number; cancellation_policy: Policy; recording_allowed: boolean; formats: string[]; cancel_reason: string | null;
+  moved_at?: string | null; refund_cap_percent?: number | null; refund_minor: number; cancellation_policy: Policy; recording_allowed: boolean; formats: string[]; cancel_reason: string | null;
   provider_name: string; seeker_name: string; role: "seeker" | "provider"; reviewed?: boolean; provider_photo?: string | null;
   pay_by?: string | null; recap?: string | null; purchase_id?: string | null; service_price_minor?: number;
   follow_ups?: { id: string; sessions: number; price_minor: number; valid_days: number }[];
-  review?: { overall: number; body: string } | null; dispute?: { id: string; status: string; reason: string; resolution: string | null; refund_minor: number } | null;
+  review?: { overall: number; body: string } | null; dispute?: { id: string; status: string; reason: string; resolution: string | null; refund_minor: number; by_counsel?: boolean } | null;
   checkout?: { external_ref: string; mode: string };
-  has_recap?: boolean; payout_status?: "none" | "eligible" | "paid"; completed_at?: string | null; cancelled_at?: string | null; created_at?: string;
+  has_recap?: boolean; payout_status?: "none" | "eligible" | "processing" | "paid"; unread?: number; completed_at?: string | null; cancelled_at?: string | null; created_at?: string;
 };
 export type TimelineEvent = { kind: string; at: string; who: "you" | "other" | null; params: { amount_minor?: number; overall?: number; status?: string } };
 export type Message = { id: number; sender_id: string | null; kind: "chat" | "system" | "file"; body: string; file_id: string | null; created_at: string };
