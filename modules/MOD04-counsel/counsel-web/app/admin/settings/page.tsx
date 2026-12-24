@@ -28,6 +28,7 @@ export default function AdminSettings() {
       <section className="card card-pad stack">
         <div className="stack" style={{ gap: 4 }}><h3>{t("book.cancellation")}</h3><p className="small muted">{t("admin.policy_hint")}</p></div>
         <div className="set-list">
+          <div className="eyebrow" style={{ textAlign: "right" }}>{t("admin.refund")}</div>
           {pol.seeker.map((tier, i) => (
             <div key={i} className="set-row tier">
               <span className="m">{t("admin.tier_at_least")} {num(t("admin.hours_before"), tier.min_hours_before, "", (n) => setTier(i, "min_hours_before", n))} {t("admin.hours_before")}</span>
