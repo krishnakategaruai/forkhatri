@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/lib/errors";
-import { Camera, FileCheck, Paperclip, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, FileCheck, Paperclip, Plus, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { API_BASE, api, type Evidence, type Expertise } from "@/lib/api";
+import { AreaIcon } from "@/components/AreaIcon";
 import { Avatar, Dialog, Pending, useAct, useToast } from "@/components/ui";
 import { usePlaces } from "@/lib/places";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/config";
@@ -82,6 +83,16 @@ export default function ProfileSetup() {
         <section className="card card-pad stack">
           <h2>{t("profile.who")}</h2>
           <p className="tiny muted">{t("profile.name_note", { name: p?.display_name ?? "" })}</p>
+          <div className="photo-row">
+            <Avatar name={p?.display_name ?? ""} url={form.photo_url || null} size={72} />
+            <div className="stack" style={{ gap: 4 }}>
+              {p ? (
+                <label className="btn btn-secondary btn-sm" style={{ justifySelf: "start" }}><Camera size={15} />{form.photo_url ? t("profile.photo_change") : t("profile.photo_add")}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); e.target.value = ""; }} /></label>
+              ) : <span className="tiny muted">{t("profile.save_first_photo")}</span>}
+              <span className="hint">{t("profile.photo_hint")}</span>
+            </div>
+          </div>
           <label className="field"><span className="label">{t("profile.headline")}</span><input className="input" maxLength={120} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={t("profile.headline_placeholder")} /><span className="hint">{t("profile.headline_hint")}</span></label>
           <label className="field"><span className="label">{t("profile.intro")}</span><textarea className="textarea" maxLength={2000} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} placeholder={t("profile.intro_placeholder")} /></label>
           <div className="grid grid-2">
@@ -116,23 +127,13 @@ export default function ProfileSetup() {
               <div className="row">{SUPPORTED_LANGUAGES.map((l) => <button key={l} type="button" className="chip" aria-pressed={form.languages.includes(l)} onClick={() => setForm({ ...form, languages: form.languages.includes(l) ? form.languages.filter((x) => x !== l) : [...form.languages, l] })}>{t(`lang.${l}`)}</button>)}</div>
             </div>
           </div>
-          <div className="row" style={{ gap: 14 }}>
-            <Avatar name={p?.display_name ?? ""} url={form.photo_url || null} size={72} />
-            <div className="stack" style={{ gap: 4 }}>
-              {p ? (
-                <label className="btn btn-secondary btn-sm" style={{ justifySelf: "start" }}><Camera size={15} />{form.photo_url ? t("profile.photo_change") : t("profile.photo_add")}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); e.target.value = ""; }} /></label>
-              ) : <span className="tiny muted">{t("profile.save_first_photo")}</span>}
-              <span className="hint">{t("profile.photo_hint")}</span>
-            </div>
-          </div>
         </section>
 
         <section className="card card-pad stack">
           <h2>{t("profile.what")}</h2>
           <p className="small muted">{t("profile.expertise_hint")}</p>
-          <div className="row">
-            {areas.map((a) => <button key={a.id} type="button" className="chip" aria-pressed={form.expertise.some((e) => e.id === a.id)} onClick={() => toggleArea(a.id)}>{a.name}{a.regulated ? " ·" : ""}</button>)}
+          <div className="row chips-area" style={{ gap: 8 }}>
+            {areas.map((a) => <button key={a.id} type="button" className="chip" aria-pressed={form.expertise.some((e) => e.id === a.id)} onClick={() => toggleArea(a.id)}><AreaIcon id={a.id} size={15} />{a.name}{a.regulated && <ShieldAlert size={14} className="reg" role="img" aria-label={t("admin.regulated")} />}</button>)}
           </div>
           {form.expertise.length > 0 && (
             <div className="list">
@@ -145,7 +146,7 @@ export default function ProfileSetup() {
               ))}
             </div>
           )}
-          <button type="button" className="link small" onClick={() => setReqOpen(true)}>{t("profile.request_area")}</button>
+          <button type="button" className="link small" style={{ justifySelf: "start" }} onClick={() => setReqOpen(true)}>{t("profile.request_area")}</button>
         </section>
 
         <section className="card card-pad stack">
@@ -155,7 +156,7 @@ export default function ProfileSetup() {
           </div>
         </section>
 
-        <div className="row">
+        <div className="save-bar">
           <button className="btn btn-primary btn-lg" disabled={saving || !form.headline || !form.expertise.length} onClick={() => void save()}>{t("common.save")}</button>
           {p && (p.status === "draft" || p.status === "changes_requested") && <button className="btn btn-secondary btn-lg" onClick={() => void submit()}>{t("provide.submit")}</button>}
         </div>

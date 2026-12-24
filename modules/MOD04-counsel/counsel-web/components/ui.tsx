@@ -113,7 +113,15 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
 }
 
 export function Skeleton({ h = 90, n = 3 }: { h?: number; n?: number }) {
-  return <div className="stack">{Array.from({ length: n }).map((_, i) => <div key={i} className="skel" style={{ height: h }} />)}</div>;
+  // Tall blocks stand in for person cards, so the page keeps its shape when the real ones arrive.
+  const cards = h >= 150;
+  return (
+    <div className={cards ? "grid grid-2" : "stack"} aria-hidden>
+      {Array.from({ length: n }).map((_, i) => cards ? (
+        <div key={i} className="skel-card" style={{ minHeight: h }}><i className="skel dot-l" /><i className="skel" /><i className="skel" /><i className="skel" /></div>
+      ) : <div key={i} className="skel" style={{ height: h }} />)}
+    </div>
+  );
 }
 
 /** What a page shows until its data arrives: a skeleton, or why it did not arrive and a way to try again. */

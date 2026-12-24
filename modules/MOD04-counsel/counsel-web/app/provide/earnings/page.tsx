@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
+import { Clock, Landmark, Smartphone } from "lucide-react";
+import { MoneyRow } from "@/components/MoneyRow";
 import { api } from "@/lib/api";
 import { dateLong, money } from "@/lib/format";
 import { Empty, Pending, StatusTag, useAsync, useToast } from "@/components/ui";
@@ -38,14 +40,18 @@ export default function EarningsPage() {
 
   return (
     <div className="stack-lg">
-      <div className="card card-pad between">
-        <div><div className="eyebrow">{t("earn.ready")}</div><div className="serif" style={{ fontSize: "1.8rem" }}>{money(data.ready_minor, cur, lang)}</div>{data.held_minor > 0 && <div className="small">{t("earn.held", { amount: money(data.held_minor, cur, lang) })}</div>}<div className="tiny muted">{t("earn.hold_note_hours", { n: data.hold_hours })}</div></div>
-        <button className="btn btn-primary" disabled={busy || data.ready_minor <= 0} onClick={() => void payout()}>{t("earn.request_payout")}</button>
-      </div>
+      <div className="earn-top">
+      <section className="balance">
+        <span className="eyebrow">{t("earn.ready")}</span>
+        <div className="balance-v num">{money(data.ready_minor, cur, lang)}</div>
+        {data.held_minor > 0 && <div className="small m"><Clock size={14} aria-hidden />{t("earn.held", { amount: money(data.held_minor, cur, lang) })}</div>}
+        <p className="tiny">{t("earn.hold_note_hours", { n: data.hold_hours })}</p>
+        <button className="btn btn-lg" disabled={busy || data.ready_minor <= 0} onClick={() => void payout()}>{t("earn.request_payout")}</button>
+      </section>
       <section className="card card-pad stack">
         <div className="between"><span className="eyebrow">{t("payout_method.title")}</span>{method && !editing && <button className="link small" onClick={() => setEditing(true)}>{t("common.edit")}</button>}</div>
         {method && !editing ? (
-          <div className="small">{method.kind === "upi" ? t("payout_method.upi_masked", { last4: method.last4 }) : t("payout_method.bank_masked", { last4: method.last4, ifsc: method.ifsc })} · {method.holder_name}</div>
+          <div className="paid-to"><span className="tile-icon">{method.kind === "upi" ? <Smartphone size={20} strokeWidth={1.6} aria-hidden /> : <Landmark size={20} strokeWidth={1.6} aria-hidden />}</span><div><div className="strong">{method.kind === "upi" ? t("payout_method.upi_masked", { last4: method.last4 }) : t("payout_method.bank_masked", { last4: method.last4, ifsc: method.ifsc })}</div><div className="small muted">{method.holder_name}</div></div></div>
         ) : (
           <>
             <div className="row">{["upi", "bank"].map((k) => <button key={k} className="chip" aria-pressed={pm.kind === k} onClick={() => setPm({ ...pm, kind: k })}>{t(`payout_method.${k}`)}</button>)}</div>
@@ -63,19 +69,17 @@ export default function EarningsPage() {
           </>
         )}
       </section>
+      </div>
 
       <section className="stack">
         <h2>{t("earn.transactions")}</h2>
         {!data.bookings.length ? <p className="muted small">{t("earn.none")}</p> : (
-          <div className="card list" style={{ padding: "0 18px" }}>
+          <div className="card list rows">
             {data.bookings.map((b) => (
-              <Link key={b.id} href={`/bookings/${b.id}`} className="item">
-                <div className="grow"><div className="small strong">{b.service_title} · {b.seeker_name}</div><div className="tiny muted">{dateLong(b.starts_at, lang)} · <StatusTag status={b.status} /> · {t(`payout.${b.payout_status}`)}</div></div>
-                <div style={{ textAlign: "right" }}>
-                  <div className="num">{money(Math.max(0, b.provider_payable_minor - b.refund_minor), b.currency, lang)}</div>
-                  <div className="tiny muted num">{t("earn.breakdown", { gross: money(b.gross_minor, b.currency, lang), fee: money(b.platform_fee_minor, b.currency, lang) })}{b.refund_minor ? ` · ${t("booking.refunded")} ${money(b.refund_minor, b.currency, lang)}` : ""}</div>
-                </div>
-              </Link>
+              <MoneyRow key={b.id} href={`/bookings/${b.id}`} title={b.service_title} sub={`${b.seeker_name}, ${dateLong(b.starts_at, lang)}`}
+                state={<><StatusTag status={b.status} />{b.payout_status !== "none" && <span className="tiny muted">{t(`payout.${b.payout_status}`)}</span>}</>}
+                amount={money(Math.max(0, b.provider_payable_minor - b.refund_minor), b.currency, lang)}
+                note={<>{t("earn.breakdown", { gross: money(b.gross_minor, b.currency, lang), fee: money(b.platform_fee_minor, b.currency, lang) })}{b.refund_minor ? `, ${t("booking.refunded")} ${money(b.refund_minor, b.currency, lang)}` : ""}</>} />
             ))}
           </div>
         )}
@@ -83,15 +87,11 @@ export default function EarningsPage() {
       {data.questions.length > 0 && (
         <section className="stack">
           <h2>{t("earn.questions")}</h2>
-          <div className="card list" style={{ padding: "0 18px" }}>
+          <div className="card list rows">
             {data.questions.map((q) => (
-              <div key={q.id} className="item">
-                <div className="grow"><div className="small strong">{q.service_title}, {q.buyer_name}</div><div className="tiny muted">{dateLong(q.answered_at, lang)}, {t(`payout.${q.payout_status}`)}</div></div>
-                <div style={{ textAlign: "right" }}>
-                  <div className="num">{money(q.provider_payable_minor, q.currency, lang)}</div>
-                  <div className="tiny muted num">{t("earn.breakdown", { gross: money(q.gross_minor, q.currency, lang), fee: money(q.platform_fee_minor, q.currency, lang) })}</div>
-                </div>
-              </div>
+              <MoneyRow key={q.id} title={q.service_title} sub={[q.buyer_name, dateLong(q.answered_at, lang)].filter(Boolean).join(", ")}
+                state={<span className="tiny muted">{t(`payout.${q.payout_status}`)}</span>} amount={money(q.provider_payable_minor, q.currency, lang)}
+                note={t("earn.breakdown", { gross: money(q.gross_minor, q.currency, lang), fee: money(q.platform_fee_minor, q.currency, lang) })} />
             ))}
           </div>
         </section>
@@ -99,8 +99,8 @@ export default function EarningsPage() {
       <section className="stack">
         <h2>{t("earn.payouts")}</h2>
         {!data.payouts.length ? <p className="muted small">{t("earn.no_payouts")}</p> : (
-          <div className="card list" style={{ padding: "0 18px" }}>
-            {data.payouts.map((p) => <div key={p.id} className="item"><div className="grow small">{dateLong(p.created_at, lang)} <span className="tiny muted mono">{p.external_ref}</span></div><div className="num">{money(p.amount_minor, p.currency, lang)}</div><span className={`tag ${PAYOUT_TAG[p.status] ?? ""}`}>{t(`payout.${p.status}`)}</span></div>)}
+          <div className="card list rows">
+            {data.payouts.map((p) => <MoneyRow key={p.id} title={dateLong(p.created_at, lang)} sub={<span className="mono">{p.external_ref}</span>} amount={money(p.amount_minor, p.currency, lang)} state={<span className={`tag ${PAYOUT_TAG[p.status] ?? ""}`}>{t(`payout.${p.status}`)}</span>} />)}
           </div>
         )}
       </section>

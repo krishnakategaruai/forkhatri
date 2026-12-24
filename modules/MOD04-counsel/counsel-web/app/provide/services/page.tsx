@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
-import { Plus } from "lucide-react";
+import { CalendarPlus, Clock, Plus, Video } from "lucide-react";
 import { api, ApiError, type Expertise, type Service } from "@/lib/api";
 import { money } from "@/lib/format";
+import { AreaIcon } from "@/components/AreaIcon";
 import { Dialog, Empty, Pending, useAct, useToast } from "@/components/ui";
 
 const FORMATS = ["video", "audio", "screen", "files"];
@@ -86,12 +87,18 @@ export default function ServicesPage() {
       {!list.length ? <Empty title={t("services.empty")} body={t("services.empty_body")} /> : (
         <div className="grid grid-2">
           {list.map((s) => (
-            <div key={s.id} className="card card-pad stack" style={{ gap: 8 }}>
-              <div className="between" style={{ alignItems: "flex-start" }}><h3>{s.title}</h3><span className={`tag ${s.status === "active" ? "tag-ok" : "tag-warn"}`}>{t(`services.status.${s.status}`)}</span></div>
-              <div className="tiny muted">{s.area_name} · {t("service.minutes", { n: s.duration_min })} · {s.formats.map((x) => t(`format.${x}`)).join(", ")}{s.allow_custom_time ? ` · ${t("services.custom_on")}` : ""}</div>
-              <div className="serif" style={{ fontSize: "1.3rem" }}>{money(s.price_minor, s.currency, lang)}</div>
-              <div className="row"><button className="btn btn-secondary btn-sm" onClick={() => startEdit(s)}>{t("common.edit")}</button><button className="btn btn-secondary btn-sm" onClick={() => void openOffers(s)}>{t("offers.more_ways")}</button><button className="btn btn-ghost btn-sm" onClick={() => void pause(s)}>{s.status === "active" ? t("services.pause") : t("services.resume")}</button></div>
-            </div>
+            <article key={s.id} className={`card svc fade-in${s.status === "active" ? "" : " paused"}`}>
+              <div className="svc-head"><span className="tile-icon"><AreaIcon id={s.area_id} /></span><div className="grow"><h3>{s.title}</h3><div className="tiny muted">{s.area_name}</div></div><span className={`tag ${s.status === "active" ? "tag-ok" : "tag-warn"}`}>{t(`services.status.${s.status}`)}</span></div>
+              <div className="bcard-meta small">
+                <span className="m"><Clock size={14} aria-hidden />{t("service.minutes", { n: s.duration_min })}</span>
+                <span className="m"><Video size={14} aria-hidden />{s.formats.map((x) => t(`format.${x}`)).join(", ")}</span>
+                {s.allow_custom_time && <span className="m"><CalendarPlus size={14} aria-hidden />{t("services.custom_on")}</span>}
+              </div>
+              <div className="svc-foot">
+                <span className="glance-v">{money(s.price_minor, s.currency, lang)}</span>
+                <div className="row" style={{ gap: 6 }}><button className="btn btn-ghost btn-sm" onClick={() => void pause(s)}>{s.status === "active" ? t("services.pause") : t("services.resume")}</button><button className="btn btn-secondary btn-sm" onClick={() => void openOffers(s)}>{t("offers.more_ways")}</button><button className="btn btn-secondary btn-sm" onClick={() => startEdit(s)}>{t("common.edit")}</button></div>
+              </div>
+            </article>
           ))}
         </div>
       )}

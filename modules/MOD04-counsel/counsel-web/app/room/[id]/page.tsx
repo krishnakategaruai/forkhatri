@@ -648,7 +648,7 @@ export default function RoomPage() {
               <>
                 <div className="stack chat-scroll" style={{ gap: 8 }}>
                   {msgs.map((m) => m.kind === "system" ? <div key={m.id} className="bubble sys">{t(`system.${m.body}`, { defaultValue: m.body })}</div> : (
-                    <div key={m.id} className={`bubble ${m.sender_id === state.me ? "mine" : ""}`}>{m.kind === "file" ? `📎 ${m.body}` : m.body}<div className="tiny muted">{timeShort(m.created_at, lang)}</div></div>
+                    <div key={m.id} className={`bubble ${m.sender_id === state.me ? "mine" : ""}`}>{m.kind === "file" ? <span className="m"><Paperclip size={14} aria-hidden />{m.body}</span> : m.body}<div className="tiny muted">{timeShort(m.created_at, lang)}</div></div>
                   ))}
                   {typing && <div className="tiny muted">{t("room.typing", { name: otherName })}</div>}
                   <div ref={chatEnd} />

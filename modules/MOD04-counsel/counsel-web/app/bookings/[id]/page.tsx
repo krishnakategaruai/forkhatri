@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CalendarPlus, Check, Clock, Mic, NotebookText, Send, Star, Video } from "lucide-react";
+import { AlertTriangle, CalendarPlus, Check, Clock, Mic, NotebookText, Paperclip, Send, Star, Video } from "lucide-react";
 import { API_BASE, api, type Booking, type Message, type TimelineEvent } from "@/lib/api";
 import { PackageOffer } from "@/components/Offers";
 import { useRouter } from "next/navigation";
@@ -12,7 +12,7 @@ import { errorText } from "@/lib/errors";
 import { dateLong, timeShort, money, relative, span, timeRangeZone } from "@/lib/format";
 import { canJoin as roomOpen, earningMinor, refundPercentNow } from "@/lib/booking";
 import { DateBadge } from "@/components/BookingCard";
-import { Avatar, Dialog, Pending, Skeleton, StarInput, StatusTag, useAsync, useNow, useToast } from "@/components/ui";
+import { Avatar, Dialog, Pending, Skeleton, StarInput, Stars, StatusTag, useAsync, useNow, useToast } from "@/components/ui";
 
 /** Joins new messages to the ones on screen, each once and in order. */
 function mergeMessages(have: Message[], more: Message[]): Message[] {
@@ -92,10 +92,10 @@ function Detail() {
   };
 
   return (
-    <div className="wrap page two-col">
+    <div className="wrap page two-col booking">
       <div className="stack-lg">
-        {sp.get("new") && <div className="card card-pad row fade-in" style={{ borderColor: "var(--accent)" }}><Check className="muted" /><div><div className="strong">{t("booking.confirmed_title")}</div><div className="small muted">{t("booking.confirmed_body")}</div></div></div>}
-        <header className="card bhead">
+        {sp.get("new") && <div className="booked b-top" role="status"><span className="booked-tick"><Check size={20} strokeWidth={2.4} aria-hidden /></span><div><div className="strong">{t("booking.confirmed_title")}</div><div className="small muted">{t("booking.confirmed_body")}</div></div></div>}
+        <header className="card bhead b-top">
           <DateBadge iso={b.starts_at} muted={!live && b.status !== "pending_payment"} />
           <div className="stack" style={{ gap: 8, minWidth: 0 }}>
             <div className="row"><StatusTag status={b.status} role={b.role} /><span className="tiny muted">{relative(b.starts_at, lang)}</span>{b.purchase_id && <span className="tag">{t("offers.package_session")}</span>}</div>
@@ -106,7 +106,7 @@ function Detail() {
               {b.role === "seeker" && <Link href={`/p/${b.provider_id}`} className="link">{t("booking.view_profile")}</Link>}
             </div>
             <div className="bcard-meta small">
-              <span className="row" style={{ gap: 4 }}><Clock size={14} />{dateLong(b.starts_at, lang)} · {timeRangeZone(b.starts_at, b.ends_at, lang)}</span>
+              <span className="row" style={{ gap: 4 }}><Clock size={14} />{dateLong(b.starts_at, lang)}, {timeRangeZone(b.starts_at, b.ends_at, lang)}</span>
               <span>{t("service.minutes", { n: b.duration_min })}</span>
               <span className="row" style={{ gap: 4 }}>{voice ? <Mic size={14} /> : <Video size={14} />}{t(voice ? "bookings.card.voice" : "bookings.card.video")}</span>
             </div>
@@ -115,7 +115,7 @@ function Detail() {
         </header>
 
         {b.status === "pending_payment" && b.role === "seeker" && b.pay_by && (
-          <div className="card card-pad between" style={{ borderColor: "var(--accent)" }}>
+          <div className="card card-pad between b-top" style={{ borderColor: "var(--accent)" }}>
             <div className="stack" style={{ gap: 4 }}>
               <div className="serif" style={{ fontSize: "1.2rem" }}>{t("booking.held_title")}</div>
               <div className="small muted">{t("booking.held_body", { when: `${dateLong(b.pay_by, lang)}, ${timeShort(b.pay_by, lang)}` })}</div>
@@ -126,7 +126,7 @@ function Detail() {
         )}
         {b.status === "pending_payment" && b.role === "provider" && <div className="card card-pad small muted">{t("bookings.card.awaiting_payment", { name: other })}</div>}
         {canJoin && (
-          <Link href={`/room/${b.id}`} className="card card-pad between" style={{ background: "var(--accent-soft)", borderColor: "transparent" }}>
+          <Link href={`/room/${b.id}`} className="card card-pad between b-top" style={{ background: "var(--accent-soft)", borderColor: "transparent" }}>
             <div>
               <div className="serif" style={{ fontSize: "1.2rem" }}>{t("booking.room_ready")}</div>
               <div className="small muted">{startsIn > 0 ? t("bookings.card.starts_in", { time: span(startsIn, lang) }) : t("bookings.card.live_now")} · {t("booking.room_hint")}</div>
@@ -135,7 +135,7 @@ function Detail() {
           </Link>
         )}
         {b.role === "seeker" && b.status === "completed" && !b.reviewed && (
-          <div className="card card-pad between">
+          <div className="card card-pad between b-top">
             <div><div className="serif" style={{ fontSize: "1.2rem" }}>{t("booking.review_ask_title")}</div><div className="small muted">{t("bookings.card.review_hint", { name: other })}</div></div>
             <button className="btn btn-primary" onClick={() => setReview(true)}><Star size={16} />{t("booking.write_review")}</button>
           </div>
@@ -151,7 +151,7 @@ function Detail() {
               <div key={m.id} className="bubble sys">{t(`system.${m.body}`, { defaultValue: m.body })}</div>
             ) : (
               <div key={m.id} className={`bubble ${m.sender_id === (b.role === "seeker" ? b.seeker_id : b.provider_id) ? "mine" : ""}`}>
-                {m.kind === "file" ? <Link className="link" href={`/room/${b.id}`}>📎 {m.body}</Link> : m.body}
+                {m.kind === "file" ? <Link className="link" href={`/room/${b.id}`}><Paperclip size={14} aria-hidden /> {m.body}</Link> : m.body}
                 <div className="tiny muted">{timeShort(m.created_at, lang)}</div>
               </div>
             ))}
@@ -179,7 +179,7 @@ function Detail() {
             <div className="recap small">{b.recap.split("\n").map((line, i) => line.startsWith("## ") ? <div key={i} className="strong" style={{ marginTop: 6 }}>{t(`offers.recap_h.${line.slice(3).toLowerCase().replace(/ /g, "_")}`, { defaultValue: line.slice(3) })}</div> : <div key={i}>{line}</div>)}</div>
           </section>
         )}
-        {b.review && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.your_review")}</span><div className="row"><span className="stars">{"★".repeat(b.review.overall)}</span></div>{b.review.body && <p className="small">{b.review.body}</p>}</section>}
+        {b.review && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.your_review")}</span><Stars value={b.review.overall} />{b.review.body && <p className="small">{b.review.body}</p>}</section>}
         {b.dispute && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.dispute")}</span><div className="row"><span className="tag tag-warn">{t(`dispute.${b.dispute.status}`)}</span></div><p className="small">{b.dispute.by_counsel ? t(b.role === "seeker" ? "dispute.attendance_seeker" : "dispute.attendance_provider") : b.dispute.reason}</p>{b.dispute.resolution && <p className="small muted">{b.dispute.resolution === "confirmed_by_client" ? t("dispute.confirmed_by_client") : b.dispute.resolution}</p>}</section>}
 
         {!!tl?.events.length && (
@@ -216,9 +216,9 @@ function Detail() {
             {tiers.map((tier) => <li key={tier.min_hours_before} className={b.status === "confirmed" && currentTier === tier ? "strong" : undefined} style={b.status === "confirmed" && currentTier === tier ? { color: "var(--ink)" } : undefined}>{tier.min_hours_before > 0 ? t("policy.tier", { h: tier.min_hours_before, pct: tier.refund_percent }) : t("policy.tier_last", { pct: tier.refund_percent })}</li>)}
           </ul>
         </div>
-        <div className="card card-pad stack">
+        <div className="card card-pad stack b-actions">
           {live && now < new Date(b.ends_at).getTime() && <a className="btn btn-secondary btn-block" href={`${API_BASE}/bookings/${b.id}/calendar.ics`}><CalendarPlus size={16} />{t("offers.add_calendar")}</a>}
-          {canComplete && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"))}>{t("booking.mark_complete")}</button>}
+          {canComplete && <button className={`btn btn-block ${now > new Date(b.ends_at).getTime() && !b.dispute ? "btn-primary" : "btn-secondary"}`} disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"))}>{t("booking.mark_complete")}</button>}
           {canNoShow && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/no-show`, { method: "POST" }), t("booking.no_show_toast"))}><AlertTriangle size={15} />{t("booking.report_no_show")}</button>}
           {canCancel && (
             <div className="stack" style={{ gap: 4 }}>

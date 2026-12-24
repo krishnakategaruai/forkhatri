@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ShieldAlert } from "lucide-react";
+import { AreaIcon } from "@/components/AreaIcon";
 import { api, type Expertise } from "@/lib/api";
 import { Empty, Pending, useAct, useAsync } from "@/components/ui";
 
@@ -33,7 +35,7 @@ export default function AdminExpertise() {
       <section className="stack"><h2>{t("admin.expertise_requests")}</h2>
         {!data ? <Pending error={error} onRetry={() => void reload()} h={90} n={2} /> : !data.length ? <Empty title={t("admin.no_requests")} /> : data.map((r) => (
           <div key={r.id} className="card card-pad stack">
-            <div><div className="serif" style={{ fontSize: "1.15rem" }}>{r.name}</div><div className="tiny muted">{t("admin.proposed_by", { name: r.proposed_by_name })}{r.parent_id ? ` · ${t("admin.under", { area: areas?.find((a) => a.id === r.parent_id)?.name ?? r.parent_id })}` : ""}</div>{r.note && <p className="small" style={{ marginTop: 4 }}>{r.note}</p>}</div>
+            <div><div className="serif" style={{ fontSize: "1.15rem" }}>{r.name}</div><div className="tiny muted">{t("admin.proposed_by", { name: r.proposed_by_name })}{r.parent_id ? `, ${t("admin.under", { area: areas?.find((a) => a.id === r.parent_id)?.name ?? r.parent_id })}` : ""}</div>{r.note && <p className="small" style={{ marginTop: 4 }}>{r.note}</p>}</div>
             <div className="grid grid-4">
               <label className="field"><span className="label">{t("admin.slug")}</span><input className="input" value={edit[r.id]?.id ?? ""} onChange={(e) => change(r.id, { id: e.target.value })} placeholder={r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")} /></label>
               {NAME_LANGS.map((l) => (
@@ -46,7 +48,7 @@ export default function AdminExpertise() {
         ))}
       </section>
       <section className="stack"><h2>{t("admin.taxonomy")}</h2>
-        <div className="row">{areas?.map((a) => <span key={a.id} className="tag">{a.name} <span className="muted">· {a.providers}</span>{a.regulated ? " ·R" : ""}</span>)}</div>
+        <div className="row">{areas?.map((a) => <span key={a.id} className="tag area-tag"><AreaIcon id={a.id} size={14} />{a.name}{a.regulated && <ShieldAlert size={13} role="img" aria-label={t("admin.regulated")} />}<b className="num">{a.providers}</b></span>)}</div>
       </section>
     </div>
   );

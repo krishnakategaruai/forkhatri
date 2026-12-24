@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Bookmark, BriefcaseBusiness, ChevronRight, LayoutGrid, UserRound } from "lucide-react";
+import { Bookmark, BriefcaseBusiness, ChevronRight, LayoutGrid, ShieldCheck, UserRound } from "lucide-react";
 import { errorText } from "@/lib/errors";
 import { Avatar, Dialog, useToast } from "@/components/ui";
 import { API_BASE, api } from "@/lib/api";
@@ -44,6 +44,7 @@ export default function MePage() {
       <section className="card menu">
         <Link href="/provide"><BriefcaseBusiness size={18} strokeWidth={1.6} aria-hidden /><span>{me.provider_status ? t("me.provider_dashboard") : t("me.become_provider")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>
         <Link href="/saved"><Bookmark size={18} strokeWidth={1.6} aria-hidden /><span>{t("nav.saved")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>
+        {me.is_admin && <Link href="/admin"><ShieldCheck size={18} strokeWidth={1.6} aria-hidden /><span>{t("nav.admin")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>}
         <a href={`${FORKHATRI_ENTRANCE_URL}/account`}><UserRound size={18} strokeWidth={1.6} aria-hidden /><span>{t("me.forkhatri_account")}</span><ChevronRight size={18} className="go" aria-hidden /></a>
         <a href={FORKHATRI_ENTRANCE_URL}><LayoutGrid size={18} strokeWidth={1.6} aria-hidden /><span>{t("me.back_to_hub")}</span><ChevronRight size={18} className="go" aria-hidden /></a>
       </section>

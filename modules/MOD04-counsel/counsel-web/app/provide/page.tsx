@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
-import { Check, Circle } from "lucide-react";
+import { CalendarClock, Check, Circle, ShieldCheck, Tag, UserRound } from "lucide-react";
 import { api, type Booking, type Expertise, type Reputation } from "@/lib/api";
 import { BookingCard } from "@/components/BookingCard";
 import { replyLabel } from "@/components/ProviderCard";
@@ -100,13 +100,17 @@ export default function ProvideHome() {
   if (!data && errorCode(error) !== "not_a_provider") return <Pending error={error} onRetry={() => void reload()} h={100} n={3} />;
   if (!data) {
     return (
-      <div className="card card-pad stack" style={{ maxWidth: 640 }}>
-        <h2>{t("provide.start_title")}</h2>
-        <p className="muted">{t("provide.start_body")}</p>
-        <ul className="small" style={{ margin: 0, paddingLeft: 18, color: "var(--ink-2)" }}>
-          <li>{t("provide.start_1")}</li><li>{t("provide.start_2")}</li><li>{t("provide.start_3")}</li><li>{t("provide.start_4")}</li>
-        </ul>
-        <div><Link href="/provide/profile" className="btn btn-primary btn-lg">{t("provide.start_cta")}</Link></div>
+      <div className="start">
+        <div className="stack">
+          <h2>{t("provide.start_title")}</h2>
+          <p className="lede">{t("provide.start_body")}</p>
+          <div><Link href="/provide/profile" className="btn btn-primary btn-lg">{t("provide.start_cta")}</Link></div>
+        </div>
+        <ol className="start-steps">
+          {[UserRound, ShieldCheck, Tag, CalendarClock].map((Icon, i) => (
+            <li key={i} className="fade-in" style={{ animationDelay: `${i * 0.06}s` }}><span className="tile-icon"><Icon size={20} strokeWidth={1.6} aria-hidden /></span><span>{t(`provide.start_${i + 1}`)}</span></li>
+          ))}
+        </ol>
       </div>
     );
   }

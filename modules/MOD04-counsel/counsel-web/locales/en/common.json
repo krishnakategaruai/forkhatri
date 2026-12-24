@@ -282,9 +282,9 @@
     "tier_last": "Later than that: {{pct}}% refund",
     "provider_cancels": "If the consultant cancels: {{pct}}% refund",
     "no_show": "If you do not turn up: {{pct}}% refund",
-    "provider_cancels_label": "Consultant cancels →",
-    "seeker_no_show_label": "Seeker no-show →",
-    "provider_no_show_label": "Consultant no-show →"
+    "provider_cancels_label": "Consultant cancels",
+    "seeker_no_show_label": "Seeker no-show",
+    "provider_no_show_label": "Consultant no-show"
   },
   "disclaimer": {
     "legal": "This is a consultation with an independent advocate, not legal representation by ForKhatri. Court filings and representation need a separate engagement.",
@@ -585,7 +585,7 @@
     "photo": "Photo URL",
     "photo_hint": "A clear, recent photo of your face. People choose people.",
     "what": "What you know",
-    "expertise_hint": "Pick every area you can genuinely help with. Areas marked · are regulated and need verification before you can list a service.",
+    "expertise_hint": "Pick every area you can genuinely help with. Areas with a shield are regulated and need verification before you can list a service.",
     "years": "years",
     "primary": "Main",
     "request_area": "My area isn't listed — request it",
@@ -833,7 +833,7 @@
     "fee_hint": "Applied to every new booking. Existing bookings keep their snapshot.",
     "policy_hint": "Snapshotted onto each booking at payment time.",
     "tier_at_least": "At least",
-    "hours_before": "hours before →",
+    "hours_before": "hours before",
     "refund": "refund",
     "payout_hold": "Payout hold",
     "hours": "hours",
