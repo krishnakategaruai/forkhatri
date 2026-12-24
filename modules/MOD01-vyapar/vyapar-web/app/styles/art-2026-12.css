@@ -30,7 +30,7 @@
 .vy-street::after { content: ""; position: absolute; inset: 0 0 45%; background: linear-gradient(rgb(12 20 48 / 0.62), rgb(12 20 48 / 0.34) 70%, transparent); }
 .vy-streethead :is(h1, p) { color: #fff; }
 @keyframes st-in { from { opacity: 0; transform: scale(1.06); } }
-@media (max-width: 899px) { .vy-streethead > p { display: none; } }
+@media (max-width: 899px) { .vy-streethead { height: 112px; padding-top: 6px; } .vy-streethead > p { display: none; } }
 @media (min-width: 900px) { .vy-streethead { height: 244px; padding: 20px 28px; } }
 
 /* ---- Other places a drawing stands ------------------------------------------ */
@@ -84,3 +84,8 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 /* The street took room above; the trades below give some back, so the first
    card's title and pay are on the first screen of a small phone. */
 @media (max-width: 899px) { .vy-discover2 .vy-trade { width: auto; min-width: 68px; flex-basis: auto; } .vy-discover2 .vy-trade-label { display: block; white-space: nowrap; } .vy-discover2 { gap: 8px; } }
+
+/* The contact card's place while it loads (its usual height). */
+.vy-contact-wait { display: grid; align-content: start; gap: 14px; min-height: 284px; }
+.vy-contact-wait > .vy-skeleton { display: block; }
+@media (min-width: 900px) { .vy-contact-wait { min-height: 264px; } }

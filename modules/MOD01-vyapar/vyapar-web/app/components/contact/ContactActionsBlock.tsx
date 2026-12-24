@@ -34,8 +34,17 @@ export default function ContactActionsBlock({
   const [busy, setBusy] = useState<ContactChannel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // still loading: render nothing rather than flashing the fallback block
-  if (enabled && !data && !loadError) return null;
+  // Still loading: hold the block's place, so the messages below do not jump.
+  if (enabled && !data && !loadError) {
+    return (
+      <div className="vy-dl-panel vy-contact-wait" aria-hidden="true">
+        <span className="vy-skeleton" style={{ width: "46%", height: 20 }} />
+        <span className="vy-skeleton" style={{ height: 48, borderRadius: 14 }} />
+        <span className="vy-skeleton" style={{ height: 48, borderRadius: 14 }} />
+        <span className="vy-skeleton" style={{ width: "80%", height: 14 }} />
+      </div>
+    );
+  }
   // One-way reveal (a shortlisted applicant): say so from this side, calmly.
   if (data && !data.revealed && data.counterpart_can_contact) {
     return <p className="vy-muted">{t("contact:thread.theyMayCall", { name: data.counterpart_name ?? t("contact:thread.them") })}</p>;
