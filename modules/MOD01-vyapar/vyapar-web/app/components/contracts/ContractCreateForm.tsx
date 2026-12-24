@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, ClipboardList, IndianRupee, ListChecks, Plus, X } from "lucide-react";
 import type { ContractCreateInput, ContractKind } from "@/lib/sdk";
 import { formatRupees, paiseToInput, rupeesToPaise } from "@/lib/format";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 export interface MilestoneDraft {
   title: string;
@@ -284,14 +284,13 @@ export default function ContractCreateForm({
         )}
         <div className="vy-dl-page" style={{ gap: "var(--space-2)" }}>
           <div className="vy-dl-actions">
-            <button className="vy-btn vy-btn-primary" aria-describedby={blocker ? "cn-why" : undefined} disabled={busy || !!blocker} onClick={() => submit(true)}>
+            <GoButton className="vy-btn vy-btn-primary" why={(!!blocker && !busy) && (blocker)} disabled={busy} onClick={() => submit(true)}>
               {busy ? t("contracts:new.sending") : t("contracts:new.send", { name: counterpart })}
-            </button>
+            </GoButton>
             <button className="vy-btn vy-btn-ghost" disabled={busy || !d.title.trim()} onClick={() => submit(false)}>
               {t("contracts:new.saveDraft")}
             </button>
           </div>
-          <DisabledReason id="cn-why" show={!!blocker && !busy}>{blocker}</DisabledReason>
         </div>
       </div>
 

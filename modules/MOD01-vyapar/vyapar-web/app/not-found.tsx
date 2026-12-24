@@ -11,6 +11,7 @@ export default function NotFound() {
   return (
     <Screen>
       <EmptyState
+        as="h1"
         title={t("common:state.pageMissing")}
         body={t("common:state.pageMissingBody")}
         action={

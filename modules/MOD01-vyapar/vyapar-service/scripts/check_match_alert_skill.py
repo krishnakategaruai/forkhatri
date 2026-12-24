@@ -57,7 +57,7 @@ async def main() -> None:
         for n in new:
             p = n["params"] if isinstance(n["params"], dict) else json.loads(n["params"] or "{}")
             shared = await conn.fetchval(
-                """SELECT cardinality(ARRAY(SELECT unnest(m.capabilities) INTERSECT SELECT unnest(o.required_capabilities)))
+                """SELECT cardinality(ARRAY((SELECT unnest(m.capabilities) UNION SELECT unnest(l.capabilities) FROM vyapar_listings.listings l WHERE l.owner_id = m.id AND l.state <> 'archived') INTERSECT SELECT unnest(o.required_capabilities)))
                      FROM vyapar_identity.members m, vyapar_opportunities.opportunities o WHERE m.id = $1 AND o.id = $2""",
                 n["member_id"], p["opportunity_id"])
             bad += 0 if shared and shared > 0 else 1

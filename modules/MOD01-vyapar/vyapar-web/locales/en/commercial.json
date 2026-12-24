@@ -158,9 +158,9 @@
     "safety": "Vyapar never asks you to pay anyone in advance outside this screen."
   },
   "credits": {
-    "title": "My posts, plan and promotions",
+    "title": "Plan and promotions",
     "purpose": "One credit is one post. Editing a post is always free.",
-    "hubHint": "Posts left, your plan and promotions",
+    "hubHint": "Your plan, posts left and boosts",
     "left_one": "1 post left",
     "left_other": "{{count}} posts left",
     "off": "Posting is free right now, with no limit.",

@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { ServicePackage } from "@/lib/sdk";
 import { formatRupees } from "@/lib/format";
 import Icon from "@/app/components/Icon";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 const TIER_ORDER = ["basic", "standard", "premium"];
 
@@ -80,10 +80,9 @@ export default function PackagesCompare({ packages, providerName, onRequest }: P
         <div className="vy-stack" style={{ gap: 8 }}>
           <textarea className="vy-textarea" rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} aria-label={t("packages:messageLabel")} />
           <div className="vy-row" style={{ flexWrap: "wrap" }}>
-            <button className="vy-btn vy-btn-primary" aria-describedby={message.trim().length < 5 ? "why-package-msg" : undefined} disabled={busy || message.trim().length < 5} onClick={() => send(p)}>
+            <GoButton className="vy-btn vy-btn-primary" why={(message.trim().length < 5) && (t("common:disabled.min5"))} disabled={busy} onClick={() => send(p)}>
               {busy ? t("packages:sending") : t("packages:send")}
-            </button>
-            <DisabledReason id={"why-package-msg"} show={message.trim().length < 5}>{t("common:disabled.min5")}</DisabledReason>
+            </GoButton>
             <button className="vy-btn vy-btn-ghost" onClick={() => setAsking(null)}>{t("common:action.cancel")}</button>
           </div>
           {error && <p className="vy-error">{error}</p>}

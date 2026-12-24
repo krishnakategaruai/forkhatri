@@ -108,7 +108,7 @@
     "appealAgainst": "Appeal against: {{action}}"
   },
   "outcomes": {
-    "title": "Moderation outcomes",
+    "title": "Decisions about my posts",
     "empty": "No decisions on your content",
     "process": "You can appeal a decision once, within 15 days. A different operator reviews appeals where possible, usually within 7 days.",
     "decidedOn": "Decided {{date}}",

@@ -36,7 +36,7 @@ export default function RestrictionsPage() {
           <span className="vy-empty-mark" aria-hidden="true">
             <ShieldCheck size={26} strokeWidth={1.9} />
           </span>
-          <h3 style={{ color: "var(--text-primary)" }}>{t("trustSafety:restrictions.none")}</h3>
+          <h2 className="vy-empty-title">{t("trustSafety:restrictions.none")}</h2>
         </div>
       )}
       {items && items.length > 0 && (

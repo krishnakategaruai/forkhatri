@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import FileUpload from "@/app/components/FileUpload";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 export default function AppealForm({ caseId, onDone, onCancel }: { caseId: string; onDone: () => void; onCancel: () => void }) {
   const { t } = useTranslation(["trustSafety", "common"]);
@@ -18,7 +18,6 @@ export default function AppealForm({ caseId, onDone, onCancel }: { caseId: strin
   const [evidenceUrl, setEvidenceUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const reasonId = `why-appeal-${caseId}`;
 
   async function appeal() {
     setBusy(true);
@@ -54,16 +53,13 @@ export default function AppealForm({ caseId, onDone, onCancel }: { caseId: strin
         </p>
       )}
       <div className="vy-row">
-        <button className="vy-btn vy-btn-primary" aria-describedby={!text ? reasonId : undefined} disabled={!text || busy} onClick={appeal}>
+        <GoButton className="vy-btn vy-btn-primary" why={(!text) && (t("common:disabled.appeal"))} disabled={busy} onClick={appeal}>
           {t("trustSafety:outcomes.appeal")}
-        </button>
+        </GoButton>
         <button className="vy-btn vy-btn-ghost" disabled={busy} onClick={onCancel}>
           {t("common:action.cancel")}
         </button>
       </div>
-      <DisabledReason id={reasonId} show={!text}>
-        {t("common:disabled.appeal")}
-      </DisabledReason>
     </div>
   );
 }

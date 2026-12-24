@@ -26,7 +26,7 @@ export const DOC_KEY: Record<string, string> = {
   shops_est: "typeShopsEst",
   credential: "typeCredential",
 };
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import Icon from "@/app/components/Icon";
 
 export interface VerificationFields {
@@ -118,7 +118,7 @@ export function VerificationBadge({ listing, onOpenTrustSheet }: { listing: Veri
   }
   if (!onOpenTrustSheet) return <span className={cls}>{inner}</span>;
   return (
-    <button type="button" className={cls} style={{ border: "none", cursor: "pointer" }} onClick={onOpenTrustSheet} aria-label={t("whatWasChecked")}>
+    <button type="button" className={cls} style={{ border: "none", cursor: "pointer" }} onClick={onOpenTrustSheet} title={t("whatWasChecked")}>
       {inner}
     </button>
   );
@@ -227,10 +227,9 @@ export function VerificationPanel({
         <input className="vy-input" value={identifier} onChange={(e) => setIdentifier(e.target.value.toUpperCase())} placeholder={t("verification:identifierLabel")} />
       )}
       {error && <p className="vy-error">{error}</p>}
-      <button className="vy-btn vy-btn-primary" aria-describedby={!ready ? "why-verification" : undefined} disabled={!ready || busy} onClick={submit}>
+      <GoButton className="vy-btn vy-btn-primary" why={(!ready) && (t("common:disabled.verification"))} disabled={busy} onClick={submit}>
         {busy ? t("common:state.saving") : t("verification:submit")}
-      </button>
-      <DisabledReason id={"why-verification"} show={!ready}>{t("common:disabled.verification")}</DisabledReason>
+      </GoButton>
     </div>
   );
 }

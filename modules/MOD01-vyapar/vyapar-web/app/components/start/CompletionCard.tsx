@@ -96,9 +96,11 @@ export default function CompletionCard() {
                   );
                 })}
               </div>
-              <button type="button" className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start", padding: "9px 16px", fontSize: 14 }} disabled={busy || picked.length === 0} onClick={() => answer(picked)}>
-                {t("common:action.save")}
-              </button>
+              {picked.length > 0 && (
+                <button type="button" className="vy-btn vy-btn-primary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={() => answer(picked)}>
+                  {t("common:action.save")}
+                </button>
+              )}
             </div>
           )}
           {q.kind === "text" && (

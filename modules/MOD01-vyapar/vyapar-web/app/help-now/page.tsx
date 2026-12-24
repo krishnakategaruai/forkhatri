@@ -145,7 +145,7 @@ export default function HelpNowPage() {
             ))}
             <div className="vy-row" style={{ gap: 8, flexWrap: "wrap" }}>
               <Link className="vy-btn vy-btn-secondary" href={`/businesses?skills=${data.skill}`}>{t("contact:direct.seeProfiles", { trade: data.skill_label })}</Link>
-              <Link className="vy-btn vy-btn-ghost" href="/post">{t("contact:direct.postInstead")}</Link>
+              <Link className="vy-btn vy-btn-ghost" href="/opportunities/new">{t("contact:direct.postInstead")}</Link>
             </div>
             {allowance && (
               <p className="vy-muted">

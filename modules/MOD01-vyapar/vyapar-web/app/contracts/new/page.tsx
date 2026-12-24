@@ -100,11 +100,12 @@ export default function NewContractPage({ searchParams }: { searchParams: Promis
           {t("contracts:new.back")}
         </Link>
         {!enquiryId || enquiry.error ? (
-          <DealsEmpty tone="neutral" icon={infoIcon} title={t("common:state.notFound")} />
+          <DealsEmpty as="h1" tone="neutral" icon={infoIcon} title={t("common:state.notFound")} />
         ) : !e || !prefill || eligible === null || (!r && !roles.error) ? (
           <SkeletonGrid count={2} grid={false} />
         ) : r?.live_contract_id ? (
           <DealsEmpty
+            as="h1"
             tone="neutral"
             icon={infoIcon}
             title={t("contracts:new.title")}
@@ -117,15 +118,16 @@ export default function NewContractPage({ searchParams }: { searchParams: Promis
           />
         ) : !r || r.my_role !== "client" ? (
           <DealsEmpty
+            as="h1"
             tone="neutral"
             icon={infoIcon}
             title={t("contracts:new.notClientTitle", { name })}
             body={t(r?.basis === "requester_pays" ? "contracts:new.notClientBodyRequester" : "contracts:new.notClientBodyPoster", { name })}
           />
         ) : eligible === false ? (
-          <DealsEmpty tone="neutral" icon={infoIcon} title={t("contracts:new.title")} body={t("contracts:new.notForJobs")} />
+          <DealsEmpty as="h1" tone="neutral" icon={infoIcon} title={t("contracts:new.title")} body={t("contracts:new.notForJobs")} />
         ) : e.state !== "in_progress" ? (
-          <DealsEmpty tone="neutral" icon={infoIcon} title={t("contracts:new.title")} body={t("contracts:new.notAccepted")} />
+          <DealsEmpty as="h1" tone="neutral" icon={infoIcon} title={t("contracts:new.title")} body={t("contracts:new.notAccepted")} />
         ) : (
           <>
             <div className="vy-dl-head">

@@ -7,16 +7,12 @@
 // [IMP38 — Refactor C] Only the route: the useActivity data hook (SDK,
 // re-fetched on a live language switch) and <ActivityView>.
 //
-// DECISION (kept from IMP33): a group list, NOT a list+detail split pane.
-// Activity's rows are heterogeneous — a row can be a profile, a post, a
-// request or a partnership, each with its own full screen — so a shared
-// right pane would have to be four different detail views. On desktop the
-// width goes to a two-column layout instead: contracts and saved searches
-// on the left, the grouped list on the right.
 // Traces to: FR55, TR055, FR22-FR24
+import { useEffect } from "react";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
 import ActivityView from "@/app/components/activity/ActivityView";
+import { setWaiting } from "@/app/hooks/waiting";
 import { useActivity } from "@/app/hooks/engagement";
 import ActivityExtras, { useActivityExtras } from "@/app/components/activity/ActivityExtras";
 import "@/app/styles/account-2026.css";
@@ -24,6 +20,10 @@ import "@/app/styles/account-2026.css";
 export default function ActivityPage() {
   const { data } = useActivity();
   const extras = useActivityExtras();
+  useEffect(() => { if (data) setWaiting(data.waiting); }, [data]);
+  // "/activity#saved" from another screen: the lists arrive after the page does.
+  const ready = !!data;
+  useEffect(() => { if (ready && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, [ready]);
 
   if (!data)
     return (
@@ -35,7 +35,7 @@ export default function ActivityPage() {
 
   return (
     <Screen width="wide">
-      <ActivityView data={data} extrasSlot={<ActivityExtras extras={extras} />} hasExtras={extras.hasAny} />
+      <ActivityView data={data} contracts={extras.contracts} extrasSlot={extras.hasSearches ? <ActivityExtras extras={extras} /> : undefined} />
     </Screen>
   );
 }

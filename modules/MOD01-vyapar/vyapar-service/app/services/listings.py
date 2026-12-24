@@ -121,7 +121,7 @@ class ListingCreate(BaseModel):
     lat: float | None = None
     lng: float | None = None
     service_mode: Literal["on_site", "remote", "both"] = "both"
-    service_radius_km: int = 10
+    service_radius_km: int = Field(default=10, ge=1, le=500)
     primary_phone: str | None = None
     contacts: list[ContactIn] = Field(default_factory=list)
     opportunity_participation: bool = True
@@ -137,11 +137,11 @@ class ListingPatch(BaseModel):
     lat: float | None = None
     lng: float | None = None
     service_mode: Literal["on_site", "remote", "both"] | None = None
-    service_radius_km: int | None = None
+    service_radius_km: int | None = Field(default=None, ge=1, le=500)
     primary_phone: str | None = None
     enquiry_pref: Literal["enabled", "disabled"] | None = None
     opportunity_participation: bool | None = None
-    experience_years: int | None = None
+    experience_years: int | None = Field(default=None, ge=0, le=60)
     languages: list[str] | None = None
     availability: Literal["now", "this_week", "later"] | None = None
     evidence_links: list[str] | None = None

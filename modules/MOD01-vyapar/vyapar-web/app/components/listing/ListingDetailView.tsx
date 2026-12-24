@@ -17,12 +17,12 @@
 // "Looking for work / Open to work / Just looking"). Data flow unchanged.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, MapPin, Store, UserRound } from "lucide-react";
 import type { Listing, ListingContact } from "@/lib/sdk";
 import { VerificationBadge, TrustContextSheet } from "@/app/components/Verification";
 import { ReputationLine } from "@/app/components/Reputation";
 import SponsoredBadge from "@/app/components/SponsoredBadge";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import { Morph } from "@/app/components/Screen";
 import { BadgeList } from "@/app/components/trust/Badges";
 import { useRoutes } from "@/app/host/HostProvider";
@@ -107,6 +107,10 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
   // [Critique agent finding, fixed here — UX07 Trust context sheet]
   const [showTrustSheet, setShowTrustSheet] = useState(false);
   const business = listing.kind === "business";
+  const HeroMark = business ? Store : UserRound;
+  // Live is the normal state and the badges say what is checked; readers only
+  // need a word when a profile is not live. Its owner always sees the state.
+  const showState = listing.is_owner || !listing.state.startsWith("active");
   // A category and a skill can share a label ("Legal advice"): show it once.
   const skills = [...new Set(listing.category_labels.concat(listing.capability_labels))];
   // [Trust pack §4] A council that forbids advertising (advocates, architects):
@@ -126,7 +130,8 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
 
   return (
     <>
-      <header className="vy-acct-detail-head">
+      <header className={`vy-acct-detail-head vy-pagehero vy-trade-${business ? "indigo" : "teal"}`}>
+        <HeroMark className="vy-pagehero-mark" strokeWidth={1.2} aria-hidden="true" />
         <KindTile kind={listing.kind} size={48} />
         {/* [IMP33] Shared-element target: the card the person tapped on
             Businesses morphs into this heading. */}
@@ -134,7 +139,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
           <h1>{listing.name}</h1>
         </Morph>
         <div className="vy-acct-detail-badges">
-          <span className="vy-badge vy-badge-member-provided">{t(`listings:mine.${LISTING_STATE_KEY[listing.state] ?? "stateDraft"}` as "mine.stateDraft")}</span>
+          {showState && <span className="vy-badge vy-badge-member-provided">{t(`listings:mine.${LISTING_STATE_KEY[listing.state] ?? "stateDraft"}` as "mine.stateDraft")}</span>}
           {/* [FR10] One shared badge for all eight states. */}
           {/* [Trust pack §5] a checked council entry says it better: don't repeat it as a second badge */}
           {!councilChecked && <VerificationBadge listing={listing} onOpenTrustSheet={() => setShowTrustSheet(true)} />}
@@ -213,13 +218,15 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
               <a className="vy-btn vy-btn-primary" href={withBasePath(routes.enquireListing(id))} style={{ textDecoration: "none" }}>
                 {profession?.contact_label ?? (business ? t("listings:detail.enquireNow") : t("listings:detail.contactProfessional"))}
               </a>
+              <div className="vy-pair">
               <button className="vy-btn vy-btn-secondary" disabled={busy} onClick={props.onToggleSave} aria-pressed={!!listing.saved}>
                 <SaveMark saved={!!listing.saved} />
                 {listing.saved ? t("common:action.saved") : t("common:action.save")}
               </button>
-              <button className="vy-btn vy-btn-ghost" onClick={props.onShare}>
+              <button className="vy-btn vy-btn-secondary" onClick={props.onShare}>
                 {t("common:action.share")}
               </button>
+              </div>
               {/* [FR25] hidden entirely when the owner has opted out of partnership requests */}
               {listing.partnership_open && (
                 <a className="vy-btn vy-btn-ghost" href={withBasePath(routes.proposePartnership(id))} style={{ textDecoration: "none" }}>
@@ -285,18 +292,16 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
                         <span aria-hidden="true">+91</span>
                         <input type="tel" inputMode="numeric" aria-label={t("listings:new.phoneLabel")} placeholder={t("listings:new.phonePlaceholder")} value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, ""))} />
                       </div>
-                      <button className="vy-btn vy-btn-primary" style={{ alignSelf: "flex-start" }} aria-describedby={!phone ? "why-phone" : undefined} disabled={!phone || busy} onClick={() => props.onRequestOtp(`+91${phone.replace(/\D/g, "")}`)}>
+                      <GoButton className="vy-btn vy-btn-primary" style={{ alignSelf: "flex-start" }} why={(!phone) && (t("common:disabled.phone"))} disabled={busy} onClick={() => props.onRequestOtp(`+91${phone.replace(/\D/g, "")}`)}>
                         {t("listings:detail.sendCode")}
-                      </button>
-                      <DisabledReason id="why-phone" show={!phone}>{t("common:disabled.phone")}</DisabledReason>
+                      </GoButton>
                     </div>
                   ) : (
                     <div className="vy-acct-form" style={{ gap: 10 }}>
                       <input className="vy-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={t("listings:detail.codePlaceholder")} aria-label={t("listings:detail.codePlaceholder")} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
-                      <button className="vy-btn vy-btn-primary" style={{ alignSelf: "flex-start" }} aria-describedby={code.length !== 6 ? "why-code" : undefined} disabled={code.length !== 6 || busy} onClick={() => props.onVerifyOtp(code)}>
+                      <GoButton className="vy-btn vy-btn-primary" style={{ alignSelf: "flex-start" }} why={(code.length !== 6) && (t("common:disabled.code"))} disabled={busy} onClick={() => props.onVerifyOtp(code)}>
                         {t("listings:detail.verify")}
-                      </button>
-                      <DisabledReason id="why-code" show={code.length !== 6}>{t("common:disabled.code")}</DisabledReason>
+                      </GoButton>
                     </div>
                   )}
                   {devCode && <p className="vy-acct-hint">{t("listings:detail.devCodeNotice", { code: devCode })}</p>}

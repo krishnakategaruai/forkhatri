@@ -254,7 +254,7 @@
   },
   "composer": {
     "startTitle": "What do you need?",
-    "startSubtitle": "Describe it in your own words — type or speak. We fill in the form; you check it.",
+    "startSubtitle": "Say it in your own words. We write the post, you check it.",
     "describeLabel": "Describe what you need",
     "describePlaceholder": {
       "any": "e.g. Need 2 delivery riders in Kukatpally, ₹15,000–18,000 a month, own bike, 9 am to 7 pm",
@@ -262,19 +262,19 @@
       "freelance": "e.g. Need someone to set up Tally for my kirana shop and file GST for 3 months, budget ₹20,000–30,000",
       "local_service": "e.g. Plumber needed today in Madhapur, kitchen sink is leaking, budget ₹800"
     },
-    "describeHint": "Hindi, Telugu, English or a mix — all fine.",
-    "tryExample": "Or start from an example:",
+    "describeHint": "Any language, or a mix.",
+    "tryExample": "Not sure what to write? Tap an example.",
     "examples": {
       "employment": "Hiring 2 delivery riders in KPHB Colony, Kukatpally. ₹15,000 to ₹18,000 a month plus incentives. Own two-wheeler and licence. 10th pass, freshers welcome. 9 am to 7 pm.",
       "freelance": "Need an accountant to set up Tally for my kirana shop in Ameerpet and file GST for 3 months. Fixed budget ₹20,000 to ₹30,000.",
       "local_service": "Need a plumber today in Madhapur — kitchen sink is leaking. Budget ₹800."
     },
-    "draftIt": "Draft it",
+    "draftIt": "Write my post",
     "readPhoto": "Read from a photo",
     "fillMyself": "Skip — fill in myself",
     "drafting": "Reading what you wrote…",
     "readingPhoto": "Reading the photo…",
-    "otherWays": "Other ways to post",
+    "otherWays": "Or do it another way",
     "altShare": "Paste a forwarded message or link",
     "altShareDesc": "Found it on WhatsApp or a website? Paste it; we pull out what we can.",
     "altUpload": "Upload a screenshot",
@@ -328,7 +328,9 @@
       "budgetRequired": "Add a budget or an hourly rate.",
       "budgetRange": "The minimum is more than the maximum.",
       "sourceRequired": "Say where you found it.",
-      "payBasisRequired": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit)."
+      "payBasisRequired": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit).",
+      "amountOdd": "Check the amount. Enter more than ₹0, up to ₹10 crore.",
+      "datePast": "This date has passed. Choose today or later."
     },
     "ask": {
       "salary": "What is the salary range? Give both the minimum and the maximum.",
@@ -341,7 +343,16 @@
     "removePhoto": "Remove",
     "confirmTitle": "Read from your words — please check",
     "changeField": "Change",
-    "confirmToPublish": "Tap “Looks right” on the pay (and openings) to publish."
+    "confirmToPublish": "Tap “Looks right” on the pay (and openings) to publish.",
+    "emptyBox": "Write a line about what you need, or tap an example below.",
+    "wayTalk": "Talk",
+    "wayTalkBody": "Answer a few questions out loud",
+    "wayPhoto": "Photo",
+    "wayPhotoBody": "We read a notice or screenshot",
+    "wayPaste": "Paste",
+    "wayPasteBody": "A WhatsApp message or link",
+    "wayForm": "Fill the form",
+    "wayFormBody": "Type every detail yourself"
   },
   "tips": {
     "title": "Get more responses",
@@ -398,7 +409,9 @@
     "compare_count": "Pick 2 to 4 people to compare.",
     "poster_only": "Only the person who posted this can see that.",
     "opportunity_not_found": "This post is no longer available.",
-    "pay_basis_required": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit)."
+    "pay_basis_required": "Say what this job pays: add a budget, or how it is paid (for example ₹300 a visit).",
+    "amount_invalid": "Check the amount. It must be more than ₹0 and at most ₹10 crore.",
+    "deadline_in_past": "The last date to apply has passed. Choose today or later."
   },
   "precall": {
     "label": "Calls before you accept",

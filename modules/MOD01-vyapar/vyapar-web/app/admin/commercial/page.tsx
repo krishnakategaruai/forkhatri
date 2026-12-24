@@ -233,7 +233,7 @@ export default function AdminCommercialPage() {
           {products === null ? (
             <SkeletonGrid count={2} grid={false} />
           ) : (
-            <div className="vy-dl-table-wrap">
+            <div className="vy-dl-table-wrap" tabIndex={0}>
               <table className="vy-dl-table">
                 <thead>
                   <tr>
@@ -287,7 +287,7 @@ export default function AdminCommercialPage() {
           </div>
           {orders.length === 0 && <p className="vy-dl-hint">{t("adminCommercial:orders.empty")}</p>}
           {orders.length > 0 && (
-            <div className="vy-dl-table-wrap">
+            <div className="vy-dl-table-wrap" tabIndex={0}>
               <table className="vy-dl-table">
                 <thead>
                   <tr>
@@ -395,7 +395,7 @@ export default function AdminCommercialPage() {
                 )}
                 {diag.note === "memberRelative" && <p className="vy-dl-hint">{t("adminCommercial:diagnostics.memberRelative")}</p>}
                 {diag.score && (
-                  <div className="vy-dl-table-wrap">
+                  <div className="vy-dl-table-wrap" tabIndex={0}>
                     <table className="vy-dl-table" style={{ minWidth: 0 }}>
                       <thead>
                         <tr>
@@ -439,7 +439,7 @@ export default function AdminCommercialPage() {
             </div>
             {auditRows.length === 0 && <p className="vy-dl-hint">{t("adminCommercial:audit.empty")}</p>}
             {auditRows.length > 0 && (
-              <div className="vy-dl-table-wrap">
+              <div className="vy-dl-table-wrap" tabIndex={0}>
                 <table className="vy-dl-table">
                   <thead>
                     <tr>

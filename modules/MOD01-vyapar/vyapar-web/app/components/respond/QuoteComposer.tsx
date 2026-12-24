@@ -17,7 +17,7 @@ import AcceptancePrompt, { acceptanceKind, type LegalKind } from "@/app/componen
 import { formatRupees, rupeesToPaise } from "@/lib/money";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { FieldBlock, MoneyInput, MultiChips, OptionChips, Segmented } from "@/app/components/composer/fields";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import { withBasePath } from "@/lib/base-path";
 import Icon from "@/app/components/Icon";
 
@@ -139,10 +139,9 @@ export default function QuoteComposer({ opportunity, onSent }: { opportunity: Op
           )}
         </div>
       )}
-      <button type="button" className="vy-btn vy-btn-primary vy-submit" aria-describedby={!ready ? "why-quote" : undefined} disabled={!ready || sending} onClick={send}>
+      <GoButton type="button" className="vy-btn vy-btn-primary vy-submit" why={(!ready) && (t("common:disabled.quote"))} disabled={sending} onClick={send}>
         {sending ? t("hiring:apply.sending") : mode === "request_quote" ? t("hiring:quote.sendQuote") : t("hiring:quote.sendQuestion")}
-      </button>
-      <DisabledReason id={"why-quote"} show={!ready}>{t("common:disabled.quote")}</DisabledReason>
+      </GoButton>
       <p className="vy-field-hint vy-icon-line"><Icon name="lock" size={14} /> {t("hiring:apply.privacy")}</p>
     </div>
   );

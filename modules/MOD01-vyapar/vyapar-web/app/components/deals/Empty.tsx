@@ -12,11 +12,14 @@ export default function DealsEmpty({
   body,
   action,
   tone = "brand",
+  as: Title = "h2",
 }: {
   icon: ReactNode;
   title: string;
   body?: string;
   action?: ReactNode;
+  /** "h1" when the empty state is the whole page. */
+  as?: "h1" | "h2" | "h3";
   tone?: "brand" | "teal" | "green" | "neutral";
 }) {
   return (
@@ -24,7 +27,7 @@ export default function DealsEmpty({
       <span className={`vy-dl-tile vy-dl-tile-lg${tone === "neutral" ? "" : ` vy-dl-tile-${tone}`}`} aria-hidden="true">
         {icon}
       </span>
-      <h3 style={{ color: "var(--text-primary)" }}>{title}</h3>
+      <Title className="vy-empty-title">{title}</Title>
       {body && <p>{body}</p>}
       {action}
     </div>

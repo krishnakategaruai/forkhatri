@@ -593,6 +593,24 @@ export interface ActivityItem {
   title: string;
   group: string;
   status: string | null;
+  /** Type and skills of the post behind the row: they pick its icon. */
+  type: string | null;
+  skills: string[];
+  kind_of_listing: "business" | "professional" | null;
+  at: string | null;
+  /** Own posts only. */
+  applicants: number | null;
+  new_applicants: number | null;
+}
+
+/** What waits for the member's answer (the Activity tab's badge). */
+export interface ActivityWaiting {
+  applicants: number;
+  requests: number;
+  reviews: number;
+  contracts: number;
+  partnerships: number;
+  total: number;
 }
 
 export interface ActivityResponse {
@@ -604,6 +622,7 @@ export interface ActivityResponse {
   responded: ActivityItem[];
   to_review: ActivityItem[];
   partnerships: ActivityItem[];
+  waiting: ActivityWaiting;
 }
 
 // ---- notifications ----------------------------------------------------------------------

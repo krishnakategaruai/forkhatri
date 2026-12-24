@@ -33,6 +33,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ApiError, type Me, type Opportunity, type OpportunitySuggestion, type PostingTip } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
+import GoButton from "@/app/components/GoButton";
 import Screen from "@/app/components/Screen";
 import ProfileSetup from "@/app/components/ProfileSetup";
 import { useTaxonomyAliases, useTaxonomyTree } from "@/app/hooks/hiring";
@@ -686,9 +687,9 @@ function Composer() {
               <PostCreditsNote />
               <div className="vy-desktop-only">
                 <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
-                  <button type="button" className="vy-btn vy-btn-primary vy-submit" disabled={publishing || applying !== null || mustCheck.length > 0} onClick={publish}>
+                  <GoButton className="vy-btn vy-btn-primary vy-submit" why={mustCheck.length > 0 && t("hiring:composer.confirmToPublish")} disabled={publishing || applying !== null} onClick={publish}>
                     {publishing ? t("hiring:composer.publishing") : t("hiring:composer.publish")}
-                  </button>
+                  </GoButton>
                   <button type="button" className="vy-btn vy-btn-secondary" onClick={() => setStage("form")}>
                     {t("hiring:composer.editDetails")}
                   </button>
@@ -719,9 +720,9 @@ function Composer() {
                 {saving ? t("common:state.saving") : t("hiring:composer.continueToCheck")}
               </button>
             ) : (
-              <button type="button" className="vy-btn vy-btn-primary" disabled={publishing || applying !== null || mustCheck.length > 0} onClick={publish}>
+              <GoButton className="vy-btn vy-btn-primary" why={mustCheck.length > 0 && t("hiring:composer.confirmToPublish")} disabled={publishing || applying !== null} onClick={publish}>
                 {publishing ? t("hiring:composer.publishing") : t("hiring:composer.publish")}
-              </button>
+              </GoButton>
             )}
           </div>
         </div>

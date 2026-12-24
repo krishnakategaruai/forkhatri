@@ -19,7 +19,7 @@ import { api, apiFetch, ApiError } from "@/lib/api";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import ComposerPreview, { PreviewCard } from "@/app/post/_components/ComposerPreview";
 import "@/app/styles/deals-2026.css";
 import { withBasePath } from "@/lib/base-path";
@@ -222,10 +222,9 @@ function ComposeInner() {
                     </div>
                   )}
                   <div className="vy-dl-page" style={{ gap: "var(--space-2)" }}>
-                    <button className="vy-btn vy-btn-primary" aria-describedby={blocker ? "pn-why" : undefined} disabled={!valid || sending} onClick={send}>
+                    <GoButton className="vy-btn vy-btn-primary" why={(!!blocker && !sending) && (blocker)} disabled={sending} onClick={send}>
                       {sending ? t("common:state.saving") : t("partnerships:compose.send")}
-                    </button>
-                    <DisabledReason id="pn-why" show={!!blocker && !sending}>{blocker}</DisabledReason>
+                    </GoButton>
                     <p className="vy-dl-safety">
                       <Lock size={13} strokeWidth={2} aria-hidden="true" />
                       <span>{t("partnerships:compose.contactNote")}</span>

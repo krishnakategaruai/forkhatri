@@ -624,10 +624,10 @@ def run_discover_checks(api: "Api", created: dict, owner_loop_query) -> None:
           r.status_code == 200 and all(i["type"] == "employment" and i.get("structured") and ((i["structured"].get("salary_max_paise") or i["structured"].get("salary_min_paise") or 0) >= 2000000) for i in r.json()["items"]),
           r.text[:300])
 
-    r = api.call(SUNITA, "GET", "/v1/opportunities/feed/rows")
+    r = api.call(RAVI, "GET", "/v1/opportunities/feed/rows")  # an electrician always has posts that fit in the seeds
     rows = r.json().get("rows", []) if r.status_code == 200 else []
     check("rows: themed rows with titles and See-all filters", r.status_code == 200 and rows and all(x["title_key"] and isinstance(x["see_all"], dict) for x in rows), r.text[:300])
-    check("rows: never the viewer's own posts", all(i["poster_id"] != SUNITA for x in rows for i in x["items"]), "")
+    check("rows: never the viewer's own posts", all(i["poster_id"] != RAVI for x in rows for i in x["items"]), "")
     r = api.call(SUNITA, "GET", "/v1/opportunities/feed")
     check("feed sections: never the viewer's own posts", r.status_code == 200 and all(i.get("poster_id") != SUNITA for sec in r.json()["sections"] for i in sec["items"]), "")
 
@@ -937,7 +937,7 @@ async def main() -> int:
     created["started"] = await owner.fetchval("SELECT now()")
     snap = await snapshot(owner)
     proc = subprocess.Popen(
-        [str(SERVICE_DIR / ".venv" / "Scripts" / "python.exe"), "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"],
+        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"],
         cwd=str(SERVICE_DIR), stdout=subprocess.DEVNULL, stderr=open(SERVICE_DIR / "scripts" / "check_backend_b.server.log", "w"),
         # This check is not about post credits (FR78 has its own); a development member with none left must still be able to publish.
         env={**os.environ, "POST_CREDITS_ENABLED": "false"},
@@ -960,8 +960,9 @@ async def main() -> int:
                 # clear it inside this rolled-back transaction only.
                 await app_conn.execute("DELETE FROM vyapar_platform.rate_limit_counter WHERE rate_limit_key = $1", f"notify:{member_id}:day")
             else:
-                await app_conn.execute(
-                    "SELECT vyapar_platform.check_and_increment($1, 86400, 0)", f"notify:{member_id}:day")
+                for _ in range(get_settings().rate_limit_notify_strong_match_per_day):
+                    await app_conn.execute(
+                        "SELECT vyapar_platform.check_and_increment($1, 86400, 0)", f"notify:{member_id}:day")
             members = await app_conn.fetch(
                 "SELECT id, capabilities, help_with, locality, lat, lng, radius_km, language FROM vyapar_identity.members WHERE id = $1", member_id)
             n = await _saved_search_alerts(app_conn, {m["id"]: m for m in members}, {}, get_settings())
@@ -1057,7 +1058,10 @@ async def main() -> int:
         await owner.close()
         # The venv python.exe is a launcher with a child interpreter: stop this
         # run's own process tree (and nothing else) by its root PID.
-        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+        else:
+            proc.terminate()
         try:
             proc.wait(10)
         except subprocess.TimeoutExpired:

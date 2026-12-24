@@ -247,7 +247,7 @@ export default function AdminOpsPage() {
             {staleQueue.length === 0 && <p className="vy-dl-hint">{t("adminOps:staleQueue.empty")}</p>}
             {staleQueue.length > 0 && (
               <>
-                <div className="vy-dl-table-wrap">
+                <div className="vy-dl-table-wrap" tabIndex={0}>
                   <table className="vy-dl-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
@@ -292,7 +292,7 @@ export default function AdminOpsPage() {
             </h2>
             <span className="vy-dl-sec-hint">{t("adminOps:taxonomy.hint")}</span>
           </div>
-          <div className="vy-dl-table-wrap">
+          <div className="vy-dl-table-wrap" tabIndex={0}>
             <table className="vy-dl-table">
               <thead>
                 <tr>

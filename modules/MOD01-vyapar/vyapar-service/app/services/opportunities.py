@@ -116,6 +116,9 @@ class ScreeningQuestion(BaseModel):
     text: str = Field(min_length=3, max_length=300)
 
 
+MAX_AMOUNT_PAISE = 10_00_00_000_00  # rupees 10 crore; the form shows the same limit
+
+
 class OpportunityStructured(BaseModel):
     """Type-specific fields. On input, only the fields for the opportunity's
     own type are accepted (a salary on a freelance project is a 422,
@@ -151,6 +154,18 @@ class OpportunityStructured(BaseModel):
     urgency: Urgency | None = None
 
 
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def _check_deadline(deadline: datetime | None, lang: str) -> None:
+    """Today is fine; a day that has already passed in India is a typo."""
+    if deadline is None:
+        return
+    day = (deadline.astimezone(INDIA) if deadline.tzinfo else deadline).date()
+    if day < datetime.now(INDIA).date():
+        raise ApiError(422, "opportunities.error.deadlineInPast", lang, error_code="deadline_in_past")
+
+
 def _col(row: asyncpg.Record, name: str) -> Any:
     """Column value, or None when a narrower SELECT did not include it."""
     try:
@@ -179,6 +194,10 @@ def _normalize_structured(struct: OpportunityStructured, type_: str, lang: str) 
     per-type rule, shared by create and patch."""
     allowed = STRUCTURED_FIELDS_BY_TYPE.get(type_, frozenset())
     data = struct.model_dump()
+    # Checked here and not on the model, which also reads old rows back.
+    for name, v in data.items():
+        if name.endswith("_paise") and v is not None and not (0 < v <= MAX_AMOUNT_PAISE):
+            raise ApiError(422, "opportunities.error.amountInvalid", lang, extra={"field": name}, error_code="amount_invalid")
     for name in ALL_STRUCTURED_FIELDS - allowed:
         if data.get(name) not in (None, [], {}):
             raise ApiError(
@@ -802,6 +821,7 @@ async def create_opportunity(
         compensation=body.compensation or compensation, columns=columns, candidate_pays=body.candidate_pays,
     )
     _check_precall(body.allow_precall, type_, lang)
+    _check_deadline(body.deadline, lang)
 
     row = await conn.fetchrow(
         f"""INSERT INTO vyapar_opportunities.opportunities
@@ -1062,6 +1082,9 @@ async def update_opportunity(
         columns=columns, candidate_pays=body.candidate_pays,
     )
     _check_precall(body.allow_precall, new_type, lang)
+    # An old post sent back with its own old date is not a new mistake.
+    if body.deadline and (current["deadline"] is None or body.deadline.date() != current["deadline"].date()):
+        _check_deadline(body.deadline, lang)
     # A type change to one where pre-accept calling does not apply switches it
     # off rather than refusing the edit (the switch has no meaning there).
     allow_precall = body.allow_precall if body.allow_precall is not None else current["allow_precall"]

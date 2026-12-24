@@ -224,7 +224,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
               title={t("explore:scope.noneForYou")}
               body={t("explore:scope.noneForYouBody")}
               action={
-                <button type="button" className="vy-btn vy-btn-secondary" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
+                <button type="button" className="vy-btn vy-btn-primary" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
                   {t("explore:scope.seeAll")}
                 </button>
               }

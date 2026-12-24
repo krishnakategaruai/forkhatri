@@ -17,7 +17,7 @@ import { ApiError, type Reputation as SdkReputation } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 // [FE2] Indian date order ("31 Aug 2026"), never the US "8/31/2026"
 import { formatDate } from "@/lib/format";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 // [IMP38] The wire type now lives in lib/sdk; kept here as an alias-compatible
 // interface so existing imports of `Reputation` from this file keep working.
@@ -169,10 +169,9 @@ export function ReviewList({ listingId }: { listingId: string }) {
                 ))}
               </div>
               <div className="vy-row">
-                <button className="vy-btn vy-btn-primary" aria-describedby={!reason ? "why-dispute-review" : undefined} disabled={!reason || busy} onClick={() => sendDispute(r.id)}>
+                <GoButton className="vy-btn vy-btn-primary" why={(!reason) && (t("common:disabled.chooseReason"))} disabled={busy} onClick={() => sendDispute(r.id)}>
                   {t("reviews:disputeSubmit")}
-                </button>
-                <DisabledReason id={"why-dispute-review"} show={!reason}>{t("common:disabled.chooseReason")}</DisabledReason>
+                </GoButton>
                 <button className="vy-btn vy-btn-ghost" onClick={() => { setDisputing(null); setReason(null); }}>
                   {t("common:action.cancel")}
                 </button>

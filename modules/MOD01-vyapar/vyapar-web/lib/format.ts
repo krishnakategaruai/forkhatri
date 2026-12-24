@@ -44,19 +44,24 @@ function toDate(value: string | Date): Date {
   return new Date(value);
 }
 
+/** A moment is shown as its day in India, whatever the device clock says (a plan
+ *  that renews at midnight on 1 Jan must not read "31 Dec"). A date without a
+ *  time has no zone. */
+const zone = (value: string | Date) => (typeof value === "string" && value.includes("T") ? { timeZone: "Asia/Kolkata" } : {});
+
 /** "28 Sep 2026" */
 export function formatDate(value: string | Date, language: string): string {
-  return new Intl.DateTimeFormat(locale(language), { day: "numeric", month: "short", year: "numeric" }).format(toDate(value));
+  return new Intl.DateTimeFormat(locale(language), { ...zone(value), day: "numeric", month: "short", year: "numeric" }).format(toDate(value));
 }
 
 /** "28 Sep" — for dates in the current year where the year is noise. */
 export function formatDayMonth(value: string | Date, language: string): string {
-  return new Intl.DateTimeFormat(locale(language), { day: "numeric", month: "short" }).format(toDate(value));
+  return new Intl.DateTimeFormat(locale(language), { ...zone(value), day: "numeric", month: "short" }).format(toDate(value));
 }
 
 /** "September 2026" — month and year, Indian locale. */
 export function formatMonthYear(value: string | Date, language: string): string {
-  return new Intl.DateTimeFormat(locale(language), { month: "long", year: "numeric" }).format(toDate(value));
+  return new Intl.DateTimeFormat(locale(language), { ...zone(value), month: "long", year: "numeric" }).format(toDate(value));
 }
 
 /** "28 Sep 2026, 2:05 pm" — always India time, whatever the device clock's zone. */

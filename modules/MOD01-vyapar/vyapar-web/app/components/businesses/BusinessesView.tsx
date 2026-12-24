@@ -271,6 +271,8 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
       {loading && !response ? (
         <SkeletonCards />
       ) : results.length > 0 || sponsored.length > 0 ? (
+        <>
+        <h2 className="vy-visually-hidden">{t("common:nav.businesses")}</h2>
         <div className="vy-dgrid2" data-loading={loading ? "" : undefined}>
           {sponsored.map((r) => (
             <ProfileCard key={`s-${r.listing.id}`} result={r} sponsored />
@@ -279,6 +281,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
             <ProfileCard key={r.listing.id} result={r} />
           ))}
         </div>
+        </>
       ) : response ? (
         <div className="vy-empty">
           <span className="vy-empty-mark" aria-hidden="true">

@@ -31,7 +31,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "@/lib/api";
 import Screen from "@/app/components/Screen";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import SkillPicker from "@/app/components/taxonomy/SkillPicker";
 import { SkeletonGrid } from "@/app/components/States";
 import ComposerPreview, { PreviewCard } from "@/app/post/_components/ComposerPreview";
@@ -463,14 +463,14 @@ function NewListingInner() {
             <div className="vy-acct-actionbar">
               <div className="vy-acct-actionbar-row">
                 {!last ? (
-                  <button
+                  <GoButton
                     className="vy-btn vy-btn-primary"
-                    aria-describedby={step === "who" && blockedReason ? "np-reason" : undefined}
-                    disabled={step === "who" && !requiredOk}
+                    why={(step === "who" && !!blockedReason && !saving) && (blockedReason)}
+                    
                     onClick={() => setStepIndex(stepIndex + 1)}
                   >
                     {t("common:action.continue")}
-                  </button>
+                  </GoButton>
                 ) : (
                   <button className="vy-btn vy-btn-primary" disabled={!requiredOk || saving} onClick={submit}>
                     {saving ? t("common:state.saving") : t("listings:new.saveProfile")}
@@ -482,9 +482,6 @@ function NewListingInner() {
                   </button>
                 )}
               </div>
-              <DisabledReason id="np-reason" show={step === "who" && !!blockedReason && !saving}>
-                {blockedReason}
-              </DisabledReason>
             </div>
           </div>
         </div>

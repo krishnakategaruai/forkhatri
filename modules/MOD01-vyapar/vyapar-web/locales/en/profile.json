@@ -5,12 +5,12 @@
   "backToForKhatri": "Back to ForKhatri",
   "myListings": "My profiles",
   "enquiries": "Requests",
-  "moderationOutcomes": "Moderation outcomes",
+  "moderationOutcomes": "Decisions about my posts",
   "operatorTools": "Operator tools",
   "verificationQueue": "Verification queue",
   "moderationQueue": "Moderation queue",
   "myBoosts": "Promotions",
-  "workspaces": "Business Workspace",
+  "workspaces": "Team workspace",
   "pendingInvites": "Team invitations",
   "accept": "Accept",
   "decline": "Decline",
@@ -23,7 +23,7 @@
     "desc": {
       "myListings": "Your business and work profiles, drafts and verification.",
       "enquiries": "Everything you sent and received, in one inbox.",
-      "moderationOutcomes": "Decisions on your posts and how to appeal.",
+      "moderationOutcomes": "If a post was limited, why, and how to appeal",
       "myBoosts": "Paid promotions, how they did, and receipts.",
       "privacy": "Who sees what, your data, and your choices.",
       "workspace": "Plan, team and campaigns for this business.",
@@ -35,7 +35,7 @@
     "saved": "Saved",
     "shortcuts": "Your places on Vyapar",
     "sections": {
-      "work": "Your work",
+      "work": "Business",
       "settings": "Settings",
       "support": "Support"
     },

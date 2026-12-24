@@ -26,7 +26,7 @@ import { BadgeCheck, Hourglass, Landmark, Plus, RefreshCw, Trash2, TriangleAlert
 import { ApiError, type CouncilBadge, type Credential, type CredentialType } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import { FieldSelect } from "@/app/components/ui/FieldSelect";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 function statusVisual(status: string) {
   if (status === "verified") return { icon: BadgeCheck, tone: "verified" as const };
@@ -217,16 +217,13 @@ function AddCredentialForm({ types, onAdded, onCancel }: { types: CredentialType
         </p>
       )}
       <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
-        <button type="button" className="vy-btn vy-btn-primary" disabled={!ready || busy} aria-describedby={!ready ? "vy-cred-why" : undefined} onClick={save}>
+        <GoButton type="button" className="vy-btn vy-btn-primary" disabled={busy} why={(!ready && !busy) && (!def ? t("verification:council.form.whyType") : !council ? t("verification:council.form.whyCouncil") : t("verification:council.form.whyNumber"))} onClick={save}>
           {busy ? t("common:state.saving") : t("verification:council.form.save")}
-        </button>
+        </GoButton>
         <button type="button" className="vy-btn vy-btn-ghost" disabled={busy} onClick={onCancel}>
           {t("common:action.cancel")}
         </button>
       </div>
-      <DisabledReason id="vy-cred-why" show={!ready && !busy}>
-        {!def ? t("verification:council.form.whyType") : !council ? t("verification:council.form.whyCouncil") : t("verification:council.form.whyNumber")}
-      </DisabledReason>
     </div>
   );
 }

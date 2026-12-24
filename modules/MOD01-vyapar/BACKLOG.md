@@ -61,3 +61,12 @@ This file lists what is still open after the Upwork + WorkIndia competitive buil
 
 ## Supply (added 2026-12-09, from FUNCTION-CHALLENGES V-3)
 - **S1. First supply for the empty screens.** Fewer than ten live posts and few opted-in workers make "For you" and "Need someone now" look empty. This is a people task, not a code task: ask each Samaj chapter to bring its first 30 to 50 businesses and workers (with "Let people call me" switched on for those who agree), and to post the first week of real needs. Measure: a live post for each of the ten commonest trades within 5 km in the launch city.
+
+## Clear and alive (24 Dec 2026)
+
+Done: Activity opens with "Needs you" and the tab carries the count; every screen belongs to one tab; Post is one tap; posts and business pages have a trade-coloured top with the action above the small print; suggested posts and profiles are icon rows that say why; settings say "Not saved yet" and "Saved", and ask before unsaved changes are lost; a form's main button is never grey, tapping it says what is missing (`GoButton.tsx`); amounts (more than 0, up to 10 crore), dates that have passed, experience (0 to 60 years) and service distance (1 to 500 km) are checked on the server as well.
+
+- **Translations.** New texts are English only, as the owner decided: other languages show English for them until every app is finished. `check-i18n` lists the missing keys.
+- An enquiry thread and a promotion page still move a little while loading (contact and payment blocks arrive last).
+- Admin forms still use the grey button with a reason (`DisabledReason.tsx`).
+- Not tried on a real phone or in Safari.

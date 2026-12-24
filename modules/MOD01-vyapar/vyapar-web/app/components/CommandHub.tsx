@@ -25,13 +25,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Compass, Store, Plus, Activity, CircleUserRound, type LucideIcon } from "lucide-react";
 import { useHost } from "@/app/host/HostProvider";
+import { useWaiting } from "@/app/hooks/waiting";
 
 type Dest = { href: string; labelKey: string; icon: LucideIcon };
 
 const DESTINATIONS: Dest[] = [
   { href: "/", labelKey: "nav.discover", icon: Compass },
   { href: "/businesses", labelKey: "nav.businesses", icon: Store },
-  { href: "/post", labelKey: "nav.post", icon: Plus },
+  { href: "/opportunities/new", labelKey: "nav.post", icon: Plus },
   { href: "/activity", labelKey: "nav.activity", icon: Activity },
   { href: "/profile", labelKey: "nav.profile", icon: CircleUserRound },
 ];
@@ -43,13 +44,42 @@ function tabDirection(pathname: string, href: string): "vy-tab-right" | "vy-tab-
   return from === -1 || to >= from ? "vy-tab-right" : "vy-tab-left";
 }
 
+// Every screen belongs to one tab, so the bar always says where you are.
+const HOME_OF: Record<string, string[]> = {
+  "/": ["/opportunities", "/outcomes", "/help-now"],
+  "/businesses": ["/listings", "/partnerships/new"],
+  "/opportunities/new": ["/post"],
+  "/activity": ["/enquiries", "/contracts", "/partnerships", "/paid-on-time", "/payments"],
+  "/profile": ["/credits", "/promotions", "/boost", "/campaigns", "/workspace", "/privacy", "/moderation", "/listings/new", "/admin"],
+};
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(base + "/");
+
+/** The tab a screen belongs to: the longest matching path wins. */
+function tabOf(pathname: string): string | null {
+  // Who applied to your own post is work in progress, not browsing.
+  if (/^\/opportunities\/[^/]+\/applicants/.test(pathname)) return "/activity";
+  let best: string | null = pathname === "/" ? "/" : null, length = 0;
+  for (const [tab, more] of Object.entries(HOME_OF))
+    for (const base of tab === "/" ? more : [tab, ...more])
+      if (under(pathname, base) && base.length > length) [best, length] = [tab, base.length];
+  return best;
+}
+
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+  return tabOf(pathname) === href;
 }
 
 export default function CommandHub() {
   const { t } = useTranslation("common");
   const pathname = usePathname();
+  const waiting = useWaiting()?.total ?? 0;
+  const badge = (href: string) =>
+    href === "/activity" && waiting > 0 ? (
+      <span className="vy-nav-count" key={waiting}>
+        <span aria-hidden="true">{waiting > 9 ? "9+" : waiting}</span>
+        <span className="vy-visually-hidden">{t("nav.waiting", { count: waiting })}</span>
+      </span>
+    ) : null;
   const reduce = useReducedMotion();
   // [Motion 2026-12] The highlight stretches like a drop while it travels to
   // the tab you tapped, then pulls back to its width. Not on first paint:
@@ -95,6 +125,7 @@ export default function CommandHub() {
                 <I size={20} strokeWidth={active ? 2.1 : 1.75} />
               </span>
               {t(d.labelKey)}
+              {badge(d.href)}
             </Link>
           );
         })}
@@ -149,8 +180,9 @@ export default function CommandHub() {
                     }
                   />
                 )}
-                <span className="vy-hub-icon" aria-hidden="true">
+                <span className="vy-hub-icon">
                   <I size={isPost ? 24 : 22} strokeWidth={isPost ? 2.25 : active ? 2.1 : 1.75} />
+                  {badge(d.href)}
                 </span>
                 {/* [Critique N4] short per-language nav words, always shown (also
                     when condensed), wrapping to two lines — never clipped. */}

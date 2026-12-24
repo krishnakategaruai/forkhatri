@@ -9,9 +9,8 @@
 // server-side), and renders nothing when there is nothing to recommend, so
 // a caller never has to handle an empty state.
 //
-// Every card says WHY it is shown: the skills that matched come first with
-// a check, the profile's other skills follow, so a person never has to
-// trust an unexplained list.
+// Every row says WHY it is shown: the skills that matched, with a check, so
+// a person never has to trust an unexplained list.
 // Traces to: FR16, FR19, FR28, UX09
 //
 // [IMP38 — Refactor C] Split in two: <ProfileRecommendationsView> renders
@@ -20,18 +19,18 @@
 // with any loader (`load`, e.g. () => sdk.listings.similar(id)) or, for
 // older call sites, a raw API path (`source`).
 import { useTranslation } from "react-i18next";
+import { Store, UserRound } from "lucide-react";
 import type { ProfileCardData } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import { useProfileRecommendations } from "@/app/hooks/opportunities";
 import { useRoutes } from "@/app/host/HostProvider";
-import LivingCard from "@/app/components/LivingCard";
+import RecoRow from "@/app/components/RecoRow";
 import { useReputationText } from "@/app/components/Reputation";
 import { BadgeList } from "@/app/components/trust/Badges";
-import Icon from "@/app/components/Icon";
 
 export type { ProfileCardData };
 
-const MAX_CHIPS = 4;
+const MAX_SKILLS = 4;
 
 export function ProfileRecommendationsView({ cards, title, help }: { cards: ProfileCardData[]; title: string; help?: string }) {
   const { t } = useTranslation(["discover"]);
@@ -46,44 +45,25 @@ export function ProfileRecommendationsView({ cards, title, help }: { cards: Prof
         <h2 className="vy-section-title">{title}</h2>
         {help && <p className="vy-muted" style={{ fontSize: 14 }}>{help}</p>}
       </div>
-      <div className="vy-grid">
+      <div className="vy-card vy-act-list">
         {cards.map((c, i) => {
           // [Trust pack §4] a council that forbids advertising: no reputation or badges on the card
           const quiet = !!c.profession?.restricted;
-          const chips = [...c.matched_labels.map((l) => ({ l, match: true })), ...c.other_labels.map((l) => ({ l, match: false }))].slice(0, MAX_CHIPS);
-          const facts = [
-            t(`discover:profiles.kind.${c.kind}` as "profiles.kind.business"),
-            c.locality,
-            c.experience_years ? t("discover:profiles.experience", { count: c.experience_years }) : null,
-            c.availability === "now" ? t("discover:profiles.availableNow") : null,
-          ].filter(Boolean);
           return (
-            <LivingCard
+            <RecoRow
               key={c.id}
               index={i}
               href={routes.listing(c.id)}
               morphName={`listing-${c.id}`}
+              icon={c.kind === "business" ? Store : UserRound}
+              family={c.kind === "business" ? "indigo" : "teal"}
               title={c.name}
-              subtitle={c.headline ?? facts.join(" · ")}
-              verified={c.verified}
-              verificationLabel={t("discover:businesses.verifiedLabel")}
-              meta={[c.headline ? facts.join(" · ") : null, quiet ? null : reputationText(c.reputation) || null].filter(Boolean).join(" · ")}
+              verified={c.verified && t("discover:businesses.verifiedLabel")}
+              facts={[c.headline, c.locality, c.experience_years ? t("discover:profiles.experience", { count: c.experience_years }) : null, c.availability === "now" && t("discover:profiles.availableNow"), !quiet && reputationText(c.reputation)]}
+              why={c.matched_labels.length ? c.matched_labels.slice(0, MAX_SKILLS).join(", ") : null}
             >
-              {chips.length > 0 && (
-                <div className="vy-row" style={{ flexWrap: "wrap", gap: 6 }}>
-                  {chips.map(({ l, match }) =>
-                    match ? (
-                      <span key={l} className="vy-chip vy-chip-match">
-                        <Icon name="check" size={14} strokeWidth={2.25} /> {l}
-                      </span>
-                    ) : (
-                      <span key={l} className="vy-chip">{l}</span>
-                    ),
-                  )}
-                </div>
-              )}
-              {!quiet && <BadgeList badges={c.badges} compact max={3} />}
-            </LivingCard>
+              {!quiet && <BadgeList badges={c.badges?.filter((b) => b.key !== "verified_business" || !c.verified)} compact max={3} />}
+            </RecoRow>
           );
         })}
       </div>

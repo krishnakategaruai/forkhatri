@@ -24,7 +24,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Bookmark, FileText, Globe, Inbox, LayoutGrid, LifeBuoy, Lock, MapPin, Phone, ShieldAlert, ShieldCheck, Sparkles, Ticket, Undo2, Wrench } from "lucide-react";
+import { Globe, LayoutGrid, LifeBuoy, Lock, MapPin, Phone, ShieldAlert, ShieldCheck, Sparkles, Ticket, Undo2, Wrench } from "lucide-react";
 import type { EnquirySummary, Listing, WorkspaceInvite as Invite, WorkspaceRow } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import Screen from "@/app/components/Screen";
@@ -116,9 +116,6 @@ export default function ProfilePage() {
   const languageName = t(`common:language.${langCode}` as "common:language.en", { defaultValue: langCode });
 
   const work: Shortcut[] = [
-    { href: "/enquiries/mine", label: t("profile:enquiries"), hint: t("profile:hub.desc.enquiries"), icon: Inbox, tint: "brand", count: stats?.openEnquiries },
-    { href: "/contracts", label: t("contracts:nav.title"), hint: t("contracts:nav.desc"), icon: FileText, tint: "indigo" },
-    { href: "/activity", label: t("profile:hub.saved"), hint: t("profile:hub.desc.saved"), icon: Bookmark, tint: "teal", count: stats?.saved },
     // [V-1, owner 2026-12-09] One card for posts, plan and promotions; the promotions
     // list is reached from inside it. (Trust pack §4: a profession whose council
     // forbids advertising sees no promotions there.)
@@ -168,7 +165,7 @@ export default function ProfilePage() {
   const statCells = stats
     ? [
         { href: "/enquiries/mine", n: stats.openEnquiries, label: t("profile:hub.statOpenEnquiries") },
-        { href: "/activity", n: stats.saved, label: t("profile:hub.statSaved") },
+        { href: "/activity#saved", n: stats.saved, label: t("profile:hub.statSaved") },
         ...(recommends != null ? [{ href: me?.work ? `/listings/${me.work.id}` : "/profile", n: recommends, label: t("profile:hub.statRecommends") }] : []),
       ]
     : [];

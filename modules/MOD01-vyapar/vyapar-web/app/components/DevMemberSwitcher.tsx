@@ -72,7 +72,6 @@ export default function DevMemberSwitcher() {
         type="button"
         className="vy-avatar-btn"
         onClick={() => setOpen((v) => !v)}
-        aria-label={t("devTools.switcherLabel")}
         aria-expanded={open}
         title={currentMember?.display_name ?? current}
       >
@@ -80,7 +79,8 @@ export default function DevMemberSwitcher() {
           {initials(currentMember?.display_name ?? (sessionMode ? "" : current))}
           {!sessionMode && <span className="vy-avatar-dev"><FlaskConical size={10} strokeWidth={2.25} /></span>}
         </span>
-        <span className="vy-avatar-name">{(currentMember?.display_name ?? (sessionMode ? "" : current)).split(" ")[0]}</span>
+        <span className="vy-avatar-name" aria-hidden="true">{(currentMember?.display_name ?? (sessionMode ? "" : current)).split(" ")[0]}</span>
+        <span className="vy-visually-hidden">{currentMember?.display_name}, {t("devTools.switcherLabel")}</span>
       </button>
       <AnimatePresence>
         {open && (

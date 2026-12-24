@@ -96,7 +96,7 @@ body:has(.vy-start-shell) .vy-hub-float {
 }
 
 /* Choosing a goal: the tick pops in so the choice is confirmed. */
-.vy-acct-fr-option[aria-pressed="true"] .vy-acct-fr-check svg {
+.vy-acct-fr-option:is([aria-pressed="true"], [data-on]) .vy-acct-fr-check svg {
   animation: vy-tick-pop 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 @keyframes vy-tick-pop {
@@ -226,7 +226,7 @@ body:has(.vy-start-shell) .vy-hub-float {
 @media (prefers-reduced-motion: reduce) {
   .vy-skeleton::after,
   .vy-acct-steps-bar > span[data-done]::after,
-  .vy-acct-fr-option[aria-pressed="true"] .vy-acct-fr-check svg,
+  .vy-acct-fr-option:is([aria-pressed="true"], [data-on]) .vy-acct-fr-check svg,
   .vy-sent-mark {
     animation: none;
   }

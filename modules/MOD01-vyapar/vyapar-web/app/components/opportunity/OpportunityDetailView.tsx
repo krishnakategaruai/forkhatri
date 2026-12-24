@@ -31,7 +31,8 @@ import NotInterestedSheet from "@/app/components/reco/NotInterestedSheet";
 import { structuredFacts, type T as LabelT } from "@/app/components/composer/labels";
 import { formatDayMonth, formatMonthYear } from "@/lib/format";
 import { payLines } from "@/app/components/discover/DiscoverCard";
-import { Info, ThumbsDown, ThumbsUp } from "lucide-react";
+import { BadgeIndianRupee, Building2, CalendarClock, CircleCheck, Clock, GraduationCap, Info, Languages, MapPin, ThumbsDown, ThumbsUp, TrendingUp, Users, type LucideIcon } from "lucide-react";
+import { cardVisual } from "@/app/components/discover/trades";
 import SaveMark from "@/app/components/SaveMark";
 // [Trust pack] paid on time, close the loop, restrictions
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
@@ -39,6 +40,7 @@ import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trus
 import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import { withBasePath } from "@/lib/base-path";
+import { monogram } from "@/lib/monogram";
 import Icon from "@/app/components/Icon";
 
 /** [Design language 2026-09-29, glossary] A yearly "₹9–14 LPA" reads as
@@ -101,6 +103,15 @@ export interface OpportunityDetailViewProps extends OpportunityDetailActions {
   applicantsSlot?: React.ReactNode;
 }
 
+const FACT_ICON: Record<string, LucideIcon> = {
+  pay: BadgeIndianRupee, salary: BadgeIndianRupee, budget: BadgeIndianRupee, rate: BadgeIndianRupee, timing: CalendarClock, duration: CalendarClock,
+  shift: Clock, hours: Clock, mode: Building2, location: MapPin, openings: Users, education: GraduationCap, qualification: GraduationCap, english: Languages, level: TrendingUp,
+};
+function FactIcon({ name }: { name: string }) {
+  const I = FACT_ICON[name] ?? CircleCheck;
+  return <I size={15} strokeWidth={2} aria-hidden="true" />;
+}
+
 export default function OpportunityDetailView(props: OpportunityDetailViewProps) {
   const { opportunity: opp, similar, why, busy, notice } = props;
   const id = opp.id;
@@ -147,6 +158,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
     ...structuredFacts(t as LabelT, opp.type, opp.structured, i18n.language),
   ].filter((f) => f.value);
 
+  const visual = cardVisual(opp.required_capabilities, opp.type);
   const matchCount = opp.capability_match ? opp.capability_match.filter(Boolean).length : 0;
   const replyHabit = opp.poster?.reply_rate
     ? [
@@ -174,7 +186,10 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
     <>
       {/* Header: what kind of thing, how long it stays open, then the title
           and a byline that carries trust — who posted it and from where. */}
+      <header className={`vy-pagehero vy-trade-${visual.family}`}>
+        <visual.icon className="vy-pagehero-mark" strokeWidth={1.2} aria-hidden="true" />
       <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
+        <span className="vy-pagehero-tile" aria-hidden="true"><visual.icon size={24} strokeWidth={1.9} /></span>
         {/* [FE1] One word per type everywhere a person sees it: Job / Freelance project / Local service. */}
         <span className="vy-chip">{t(`hiring:kinds.${opp.type}`, { defaultValue: t(`opportunities:type.${opp.type}` as "type.employment") })}</span>
         {opp.state !== "active" && <span className="vy-chip">{t(`opportunities:detail.state.${opp.state}` as "detail.state.active")}</span>}
@@ -192,9 +207,6 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
         {/* Long titles step down (normal width, smaller) so they stay at about three lines on a phone. */}
         <h1 data-length={opp.title.length > 70 ? "very-long" : opp.title.length > 32 ? "long" : undefined}>{opp.title}</h1>
       </Morph>
-
-      {/* [Trust pack §3] the poster sees why their post is restricted, and can appeal */}
-      {opp.is_poster && opp.restriction && <RestrictionCard item={opp.restriction} compact />}
 
       {!opp.is_poster && (
         <div className="vy-byline">
@@ -228,6 +240,10 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
           )}
         </div>
       )}
+      </header>
+
+      {/* [Trust pack §3] the poster sees why their post is restricted, and can appeal */}
+      {opp.is_poster && opp.restriction && <RestrictionCard item={opp.restriction} compact />}
 
       <div className="vy-detail">
         {/* Reading column, part 1 — the at-a-glance facts come first so a
@@ -237,7 +253,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
             <div className="vy-facts">
               {facts.map((f) => (
                 <div key={f.key} className={f.wide ? "vy-fact vy-fact-wide" : "vy-fact"}>
-                  <span className="vy-fact-label">{f.label}</span>
+                  <span className="vy-fact-label"><FactIcon name={f.key} />{f.label}</span>
                   {f.key === "pay" && typeof f.value === "string" ? (
                     <PayFact label={f.value} />
                   ) : (
@@ -250,7 +266,6 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
             <p className="vy-muted">{t("opportunities:detail.noDetailsYet")}</p>
           )}
           {notice && <p className="vy-error">{notice}</p>}
-          {!opp.is_poster && <SeekerProtectionNotice protection={opp.seeker_protection} objectId={id} />}
         </div>
 
         {/* Action column: sticky beside the whole read on desktop; on a
@@ -413,6 +428,8 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
             </div>
           )}
 
+          {/* After the Apply button, so on a phone the button is not pushed under the tab bar. */}
+          {!opp.is_poster && <SeekerProtectionNotice protection={opp.seeker_protection} objectId={id} />}
           {hasFitSection && (
             <section className="vy-card vy-stack" style={{ gap: 12 }}>
               <h2 className="vy-card-title">{t(opp.is_poster ? "opportunities:detail.lookingForYours" : "opportunities:detail.lookingFor")}</h2>
@@ -476,7 +493,10 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
           {!opp.is_poster && opp.poster && (
             <section className="vy-card vy-stack" style={{ gap: 8 }}>
               <h2 className="vy-card-title">{t("opportunities:detail.aboutPoster")}</h2>
-              <p style={{ fontWeight: 600 }}>{opp.poster.name ?? opp.submitter_name}</p>
+              <p className="vy-person">
+                <span className="vy-acct-monogram" aria-hidden="true">{monogram(opp.poster.name ?? opp.submitter_name ?? "")}</span>
+                <strong>{opp.poster.name ?? opp.submitter_name}</strong>
+              </p>
               <PaidOnTimeLine value={opp.poster_paid_on_time} />
               <BadgeList badges={opp.poster_badges} />
               {opp.poster.verified_listing_id && opp.poster.verified_listing_name && (
@@ -508,7 +528,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
           {!opp.is_poster && similar.length > 0 && (
             <section className="vy-stack" style={{ gap: 12 }}>
               <h2 className="vy-section-title">{t("opportunities:detail.similarTitle")}</h2>
-              <div className="vy-grid">
+              <div className="vy-card vy-act-list">
                 {similar.map((s, i) => (
                   <OpportunityCard key={s.id} item={s} variant="similar" index={i} />
                 ))}

@@ -1220,7 +1220,7 @@ body:has(.vy-acct-actionbar) .vy-shell {
   border-radius: var(--radius-md);
 }
 
-.vy-acct-fr-option[aria-pressed="true"] {
+.vy-acct-fr-option:is([aria-pressed="true"], [data-on]) {
   background: var(--selected-bg);
   border-color: var(--selected-border);
   box-shadow: inset 0 0 0 1px var(--selected-border);
@@ -1242,7 +1242,7 @@ body:has(.vy-acct-actionbar) .vy-shell {
   color: transparent;
 }
 
-.vy-acct-fr-option[aria-pressed="true"] .vy-acct-fr-check {
+.vy-acct-fr-option:is([aria-pressed="true"], [data-on]) .vy-acct-fr-check {
   background: var(--selected-solid-bg);
   border-color: var(--selected-solid-bg);
   color: var(--selected-solid-fg);

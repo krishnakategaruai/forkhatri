@@ -2,11 +2,11 @@
   "title": "Activity",
   "empty": "Nothing here yet — saved and posted items will show up as you use Vyapar.",
   "groupSaved": "Saved",
-  "groupPosted": "Posted",
+  "groupPosted": "My posts",
   "groupRecentlyViewed": "Recently viewed",
   "groupShared": "Shared",
   "groupCompleted": "Completed",
-  "groupResponded": "Responded",
+  "groupResponded": "You asked or applied",
   "groupToReview": "To review",
   "groupPartnerships": "Business partnerships",
   "untitled": "Interaction",
@@ -17,7 +17,8 @@
       "active_unverified": "Active",
       "active_verified": "Active, verified",
       "suspended": "Suspended",
-      "archived": "Archived"
+      "archived": "Archived",
+      "pending_review": "Under review"
     },
     "opportunity": {
       "draft": "Draft",
@@ -50,12 +51,50 @@
     }
   },
   "emptyBody": "Things you save, post, respond to or complete will collect here.",
-  "purpose": "What you saved, posted, responded to and finished.",
+  "purpose": "Everything you have going on, in one place.",
   "all": "All",
   "kind": {
     "listing": "Profile",
     "opportunity": "Post",
     "enquiry": "Request",
     "partnership": "Business partnership"
+  },
+  "applied_one": "{{count}} applied",
+  "applied_other": "{{count}} applied",
+  "nobodyYet": "No one yet",
+  "seeAll": "See all {{count}}",
+  "showFewer": "Show fewer",
+  "startLine": "Find work or post what you need. It will show up here, so you never lose track of it.",
+  "startFind": "Find work",
+  "startPost": "Post what you need",
+  "needs": {
+    "title": "Needs you",
+    "none": "You're all caught up. Nothing is waiting for you.",
+    "applicants_one": "{{count}} person applied",
+    "applicants_other": "{{count}} people applied",
+    "requests_one": "{{count}} new request",
+    "requests_other": "{{count}} new requests",
+    "contracts_one": "{{count}} contract to check",
+    "contracts_other": "{{count}} contracts to check",
+    "partnerships_one": "{{count}} partnership request",
+    "partnerships_other": "{{count}} partnership requests",
+    "review": "How was {{name}}?",
+    "seeThem": "See who",
+    "answer": "Answer",
+    "open": "Open",
+    "write": "Review"
+  },
+  "place": {
+    "label": "Your places",
+    "posts": "My posts",
+    "postsLine": "Open and past posts",
+    "postsNone": "Post your first one",
+    "requests": "Requests",
+    "requestsLine": "Sent and received",
+    "contracts": "Contracts",
+    "contractsLine": "Agreed work and payments",
+    "saved": "Saved",
+    "savedLine": "Kept for later",
+    "savedNone": "Tap the star to keep one"
   }
 }

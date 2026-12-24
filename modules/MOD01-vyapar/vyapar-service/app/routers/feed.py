@@ -151,6 +151,14 @@ async def why_this(
     return await svc.get_opportunity_why(conn, ctx, opportunity_id=opportunity_id)
 
 
+@router.get("/v1/activity/waiting", response_model=activity_svc.ActivityWaiting, operation_id="getActivityWaiting", summary="Count what waits for the member's answer")
+async def get_activity_waiting(
+    ctx: AuthzContext = Depends(resolve_authz_context),
+    conn: asyncpg.Connection = Depends(get_conn, scope="function"),
+) -> activity_svc.ActivityWaiting:
+    return await activity_svc.get_waiting(conn, ctx)
+
+
 @router.get("/v1/activity", response_model=ActivityResponse, operation_id="getActivity", summary="Get the member's activity (saved, applied, posted, received)")
 async def get_activity(
     ctx: AuthzContext = Depends(resolve_authz_context),

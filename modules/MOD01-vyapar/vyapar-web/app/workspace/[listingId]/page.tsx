@@ -28,7 +28,7 @@ import { formatPaise } from "@/lib/money";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import { formatDate } from "@/lib/format";
 import { promotionTone } from "@/app/promotions/tone";
 import "@/app/styles/deals-2026.css";
@@ -361,10 +361,9 @@ export default function WorkspacePage({ params }: { params: Promise<{ listingId:
                   ) : (
                     <p className="vy-dl-hint">{t("workspace:plan.choosePrompt")}</p>
                   )}
-                  <button className="vy-btn vy-btn-primary" aria-describedby={!plan ? "ws-plan-why" : undefined} disabled={!plan || busy} onClick={buyPlan}>
+                  <GoButton className="vy-btn vy-btn-primary" why={(!plan && !busy) && (t("workspace:plan.choosePrompt"))} disabled={busy} onClick={buyPlan}>
                     {plan ? t("commercial:disclosure.confirmPay", { amount: money(plan.total_paise) }) : t("commercial:disclosure.confirmPayPlain")}
-                  </button>
-                  <DisabledReason id="ws-plan-why" show={!plan && !busy}>{t("workspace:plan.choosePrompt")}</DisabledReason>
+                  </GoButton>
                 </div>
               </div>
             </div>
@@ -521,12 +520,11 @@ export default function WorkspacePage({ params }: { params: Promise<{ listingId:
                   </div>
                   <p className="vy-dl-fine">{t("workspace:campaigns.disclosure")}</p>
                   <div className="vy-dl-actions">
-                    <button className="vy-btn vy-btn-primary" aria-describedby={campaignBlocker ? "ws-camp-why" : undefined} disabled={busy || !!campaignBlocker} onClick={createCampaign}>
+                    <GoButton className="vy-btn vy-btn-primary" why={(!!campaignBlocker && !busy) && (campaignBlocker)} disabled={busy} onClick={createCampaign}>
                       {t("workspace:campaigns.createAndPay")}
-                    </button>
+                    </GoButton>
                     <button className="vy-btn vy-btn-ghost" disabled={busy} onClick={() => setNewCampaign(false)}>{t("common:action.cancel")}</button>
                   </div>
-                  <DisabledReason id="ws-camp-why" show={!!campaignBlocker && !busy}>{campaignBlocker}</DisabledReason>
                 </div>
               )}
             </section>

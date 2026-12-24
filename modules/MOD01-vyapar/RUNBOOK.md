@@ -18,6 +18,7 @@
 
 ## Checks and tests
 `vyapar-service/scripts/check_*.py` (admin_console, ai, backend_b, contracts, profile, structured_hiring, taste, trust_pack, voice_interview) run against a live API; `eval_recommendations.py`; web `scripts/check-contrast.mjs`, `scripts/check-i18n-keys.py`; repo `scripts/check_locale_parity.py`. Test sign-in: `platform/identity-service/.venv/Scripts/python platform/identity-service/scripts/dev_session.py <persona> --storage-state <file>`.
+- Activity counts (who applied, what waits, nobody else's numbers): `scripts/check_activity.py`. It rolls everything back.
 
 ## Common failures
 | Symptom | Cause | Fix |

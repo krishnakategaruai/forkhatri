@@ -152,6 +152,11 @@ async def main(api_base: str) -> int:
         check(job["structured"]["requires_assets"] == ["smartphone"] and job["structured"]["budget_type"] is None, "structured fields normalised; other types' fields null")
         st, res = api.call("POST", f"/v1/opportunities/{job_id}/publish", EMPLOYER)
         check(st == 422 and code(res) == "salary_required", "publish refused without a salary range")
+        for silly in (0, 10_00_00_001_00):
+            st, res = api.call("PATCH", f"/v1/opportunities/{job_id}", EMPLOYER, {"structured": {"salary_min_paise": silly}})
+            check(st == 422 and code(res) == "amount_invalid", f"pay of {silly} paise is refused")
+        st, res = api.call("PATCH", f"/v1/opportunities/{job_id}", EMPLOYER, {"deadline": "2020-01-01T00:00:00Z"})
+        check(st == 422 and code(res) == "deadline_in_past", "a last date in the past is refused")
         st, res = api.call("PATCH", f"/v1/opportunities/{job_id}", EMPLOYER, {"structured": {"salary_min_paise": 2400000, "salary_max_paise": 1800000}})
         check(st == 422 and code(res) == "salary_range_invalid", "salary min above max refused")
         st, job = api.call("PATCH", f"/v1/opportunities/{job_id}", EMPLOYER, {"structured": {

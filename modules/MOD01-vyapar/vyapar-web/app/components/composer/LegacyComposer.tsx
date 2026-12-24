@@ -17,7 +17,7 @@ import FileUpload from "@/app/components/FileUpload";
 import SkillPicker from "@/app/components/taxonomy/SkillPicker";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { MAIN_KINDS, OTHER_KINDS, type PostKind } from "./draft";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 
 export default function LegacyComposer({
   mode,
@@ -126,15 +126,14 @@ export default function LegacyComposer({
       </div>
 
       {error && <p className="vy-error" role="alert">{error}</p>}
-      <button
+      <GoButton
         type="button"
         className="vy-btn vy-btn-primary vy-submit"
-        aria-describedby={(!rawInput.trim() || (mode === "upload" && !imageUrl) || (segment === "public" && !sourceName.trim())) ? "why-legacy" : undefined} disabled={saving || !rawInput.trim() || (mode === "upload" && !imageUrl) || (segment === "public" && !sourceName.trim())}
+        why={((!rawInput.trim() || (mode === "upload" && !imageUrl) || (segment === "public" && !sourceName.trim()))) && (t("common:disabled.composerInput"))} disabled={saving}
         onClick={submit}
       >
         {saving ? t("common:state.saving") : t("common:action.continue")}
-      </button>
-      <DisabledReason id={"why-legacy"} show={(!rawInput.trim() || (mode === "upload" && !imageUrl) || (segment === "public" && !sourceName.trim()))}>{t("common:disabled.composerInput")}</DisabledReason>
+      </GoButton>
     </div>
   );
 }

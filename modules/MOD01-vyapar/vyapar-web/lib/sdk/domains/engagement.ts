@@ -1,7 +1,7 @@
 // [IMP38 — Refactor C] Enquiries, activity, reviews, partnerships, reports,
 // notifications — everything a member does with another member.
 import { seg, type VyaparClient } from "../client";
-import type { ActivityResponse, EnquiryDetail, EnquiryRole, EnquirySummary, Notification, Page, PageParams } from "../types";
+import type { ActivityResponse, ActivityWaiting, EnquiryDetail, EnquiryRole, EnquirySummary, Notification, Page, PageParams } from "../types";
 
 export function enquiriesApi(c: VyaparClient) {
   const base = (id: string) => `/v1/enquiries/${seg(id)}`;
@@ -32,6 +32,8 @@ export function activityApi(c: VyaparClient) {
   return {
     /** getActivity — the caller's grouped Saved / Responded / Posted … items */
     get: () => c.get<ActivityResponse>("/v1/activity"),
+    /** getActivityWaiting */
+    waiting: () => c.get<ActivityWaiting>("/v1/activity/waiting"),
   };
 }
 

@@ -23,10 +23,24 @@ export interface TaxonomyTree {
   categories: TaxonomyCategory[];
 }
 
+// The list of trades changes a few times a year and four parts of one page ask
+// for it: they share one request per language for ten minutes.
+const trees = new Map<string, { at: number; tree: Promise<TaxonomyTree> }>();
+
 export function taxonomyApi(c: VyaparClient) {
   return {
     /** getTaxonomyTree */
-    tree: () => c.get<TaxonomyTree>("/v1/taxonomy/tree"),
+    tree: () => {
+      const load = () => c.get<TaxonomyTree>("/v1/taxonomy/tree");
+      if (typeof window === "undefined") return load();
+      const key = `${c.baseUrl} ${c.language}`;
+      const hit = trees.get(key);
+      if (hit && Date.now() - hit.at < 600_000) return hit.tree;
+      const tree = load();
+      trees.set(key, { at: Date.now(), tree });
+      tree.catch(() => trees.delete(key));
+      return tree;
+    },
   };
 }
 

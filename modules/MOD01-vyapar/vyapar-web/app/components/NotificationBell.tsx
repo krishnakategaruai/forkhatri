@@ -73,7 +73,7 @@ export default function NotificationBell() {
     <div ref={ref} className="vy-menu-anchor">
       {/* [Design language 2026-09-29] an icon button in the top bar (bell
           left of the avatar), with the unread count as a small badge. */}
-      <button type="button" className="vy-iconbtn" onClick={openPanel} aria-label={t("bellLabel")} aria-expanded={open} title={t("bellLabel")}>
+      <button type="button" className="vy-iconbtn" onClick={openPanel} aria-label={unread > 0 ? `${t("bellLabel")}, ${unread > 99 ? "99+" : unread}` : t("bellLabel")} aria-expanded={open} title={t("bellLabel")}>
         <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
         {unread > 0 && <span className="vy-iconbtn-badge">{unread > 99 ? "99+" : unread}</span>}
       </button>

@@ -58,6 +58,11 @@ export function buildQuery(query?: Query): string {
 export class VyaparClient {
   private readonly config: VyaparClientConfig;
 
+  /** The language requests are sent in now. */
+  get language(): string {
+    return this.config.language?.() ?? "";
+  }
+
   constructor(config: VyaparClientConfig) {
     this.config = config;
   }

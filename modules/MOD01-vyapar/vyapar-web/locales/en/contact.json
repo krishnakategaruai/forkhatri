@@ -34,7 +34,7 @@
     "callsToggle": "Let people call me",
     "whatsappToggle": "Let people message me on WhatsApp",
     "days": "Days",
-    "everyDayHint": "Leave all days off to take calls every day.",
+    "everyDayHint": "Tap a day to stop calls on it.",
     "hours": "Hours",
     "anyTime": "Any time",
     "setHours": "Only between",

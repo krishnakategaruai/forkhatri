@@ -91,6 +91,7 @@ export default function AppTopBar() {
       <form
         className="vy-topsearch"
         role="search"
+        aria-label={t("shell.openSearch")}
         onSubmit={(e) => {
           e.preventDefault();
           goSearch(q);

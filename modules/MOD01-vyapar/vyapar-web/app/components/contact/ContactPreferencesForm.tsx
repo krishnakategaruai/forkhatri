@@ -2,7 +2,7 @@
 
 // [FE2 — imp-backend-b §1, research §4] One compact form for "when can the
 // people I accept reach me": calls on/off, WhatsApp on/off, days (seven
-// chips, none = every day), hours (any time, or a from/to pair of hour
+// chips, all on = every day), hours (any time, or a from/to pair of hour
 // pickers — no typing), calls per day (a stepper with "No limit"), and who
 // may call. A live sentence under it says exactly what callers will
 // experience ("People you accepted can call you Mon–Sat, 10 am–6 pm, up to
@@ -10,7 +10,9 @@
 //
 // Presentational: the value in, onChange out. The account screen and the
 // per-listing override on the listing owner view both use it.
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import SwitchRow from "@/app/components/account/SwitchRow";
 import type { ContactPreferences, Weekday } from "@/lib/sdk";
 import { formatClock } from "@/lib/format";
 import { WEEKDAYS, dayShort, describeDays, describeHours } from "./callWindow";
@@ -65,14 +67,17 @@ export default function ContactPreferencesForm({
   disabled?: boolean;
 }) {
   const { t, i18n } = useTranslation(["contact"]);
+  const id = useId();
   const set = (patch: Partial<ContactPrefsValue>) => onChange({ ...value, ...patch });
   const hasHours = !!(value.call_hours_start && value.call_hours_end);
   const capIndex = value.max_calls_per_day == null ? CAP_STEPS.length : CAP_STEPS.findIndex((n) => n >= (value.max_calls_per_day ?? 0));
 
   function toggleDay(day: Weekday) {
-    const has = value.call_days.includes(day);
-    const next = has ? value.call_days.filter((d) => d !== day) : [...value.call_days, day];
-    set({ call_days: WEEKDAYS.filter((d) => next.includes(d)) });
+    // Stored as "none chosen = every day"; shown as every day chosen. The last
+    // day cannot be taken away: "Let people call me" is the switch for that.
+    const now = value.call_days.length ? value.call_days : WEEKDAYS;
+    const next = WEEKDAYS.filter((d) => (d === day ? !now.includes(d) : now.includes(d)));
+    if (next.length) set({ call_days: next.length === WEEKDAYS.length ? [] : next });
   }
 
   function stepCap(dir: -1 | 1) {
@@ -82,10 +87,7 @@ export default function ContactPreferencesForm({
 
   return (
     <fieldset className="vy-stack" style={{ gap: 20, border: "none", padding: 0, margin: 0 }} disabled={disabled}>
-      <label className="vy-toggle-row">
-        <span>{t("contact:prefs.callsToggle")}</span>
-        <input type="checkbox" checked={value.call_ok} onChange={(e) => set({ call_ok: e.target.checked })} />
-      </label>
+      <SwitchRow id={`${id}-calls`} label={t("contact:prefs.callsToggle")} checked={value.call_ok} onChange={(v) => set({ call_ok: v })} />
 
       {value.call_ok && (
         <>
@@ -93,7 +95,7 @@ export default function ContactPreferencesForm({
             <span className="vy-label">{t("contact:prefs.days")}</span>
             <div className="vy-day-chips" role="group" aria-label={t("contact:prefs.days")}>
               {WEEKDAYS.map((d) => (
-                <button key={d} type="button" className="vy-chip" aria-pressed={value.call_days.includes(d)} onClick={() => toggleDay(d)}>
+                <button key={d} type="button" className="vy-chip" aria-pressed={!value.call_days.length || value.call_days.includes(d)} onClick={() => toggleDay(d)}>
                   {dayShort(d, i18n.language)}
                 </button>
               ))}
@@ -175,10 +177,7 @@ export default function ContactPreferencesForm({
         </>
       )}
 
-      <label className="vy-toggle-row">
-        <span>{t("contact:prefs.whatsappToggle")}</span>
-        <input type="checkbox" checked={value.whatsapp_ok} onChange={(e) => set({ whatsapp_ok: e.target.checked })} />
-      </label>
+      <SwitchRow id={`${id}-wa`} label={t("contact:prefs.whatsappToggle")} checked={value.whatsapp_ok} onChange={(v) => set({ whatsapp_ok: v })} />
     </fieldset>
   );
 }

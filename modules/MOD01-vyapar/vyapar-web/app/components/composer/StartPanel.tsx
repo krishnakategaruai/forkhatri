@@ -1,17 +1,19 @@
 "use client";
 
-// [FE1 — 2026-09-28] The composer's first screen: one box, "Describe what
-// you need", with a mic and a "Read from a photo" option; nothing else
-// above the fold (research §1). Typing stays optional — "Fill in myself"
-// opens the empty form — and the earlier share/upload modes stay one tap
-// away. Presentational: the page runs the AI calls.
-import { useRef } from "react";
+// The composer's first screen. [24 Dec 2026] One box, one button right under
+// it, then four other ways in as equal tiles (talk, photo, paste, form). They
+// used to be five buttons of different weights above and below the box, with
+// the main one grey and off the screen. Presentational: the page runs the AI
+// calls.
+import { useRef, useState } from "react";
+import { Bike, Briefcase, Calculator, Camera, ClipboardPaste, Laptop, Mic, Sparkles, SquarePen, Wrench, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import { MAIN_KINDS, type PostKind } from "./draft";
-import DisabledReason from "@/app/components/DisabledReason";
-// [Voice interview 2026-09-30] "Talk instead": the guided voice conversation
-import VoiceEntry from "@/app/components/voice/VoiceEntry";
+
+const KIND_ICON: Partial<Record<PostKind, LucideIcon>> = { employment: Briefcase, freelance: Laptop, local_service: Wrench };
+/** What each example is about: a rider, an accountant, a plumber. */
+const EXAMPLE_ICON: Partial<Record<PostKind, LucideIcon>> = { employment: Bike, freelance: Calculator, local_service: Wrench };
 
 export interface StartPanelProps {
   text: string;
@@ -37,7 +39,23 @@ export interface StartPanelProps {
 
 export default function StartPanel(p: StartPanelProps) {
   const { t } = useTranslation("hiring");
-  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Pressing the button with nothing written goes to the box and says so,
+  // instead of sitting there grey.
+  const [asked, setAsked] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const empty = !p.text.trim();
+  const write = () => {
+    if (!empty) return p.onDraft(p.spoken ? "voice" : "text");
+    setAsked(true);
+    boxRef.current?.querySelector("textarea")?.focus();
+  };
+  const ways: { key: string; icon: LucideIcon; tint: string; title: string; body: string; run: () => void }[] = [
+    { key: "talk", icon: Mic, tint: "indigo", title: t("composer.wayTalk"), body: t("composer.wayTalkBody"), run: p.onTalk },
+    { key: "photo", icon: Camera, tint: "amber", title: t("composer.wayPhoto"), body: t("composer.wayPhotoBody"), run: () => document.getElementById("vy-photo-file")?.click() },
+    { key: "paste", icon: ClipboardPaste, tint: "green", title: t("composer.wayPaste"), body: t("composer.wayPasteBody"), run: () => p.onLegacy("share") },
+    { key: "form", icon: SquarePen, tint: "plum", title: t("composer.wayForm"), body: t("composer.wayFormBody"), run: p.onManual },
+  ];
 
   return (
     <div className="vy-describe">
@@ -46,19 +64,19 @@ export default function StartPanel(p: StartPanelProps) {
         <p>{t("composer.startSubtitle")}</p>
       </div>
 
-      <div className="vy-options" role="group" aria-label={t("fields.type")}>
-        {MAIN_KINDS.map((k) => (
-          <button key={k} type="button" className="vy-chip" aria-pressed={p.kind === k} onClick={() => p.onKind(p.kind === k ? null : k)}>
-            {t(`kinds.${k}`)}
-          </button>
-        ))}
+      <div className="vy-kinds" role="group" aria-label={t("fields.type")}>
+        {MAIN_KINDS.map((k) => {
+          const Icon = KIND_ICON[k] ?? Briefcase;
+          return (
+            <button key={k} type="button" aria-pressed={p.kind === k} onClick={() => p.onKind(p.kind === k ? null : k)}>
+              <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+              {t(`kinds.${k}`)}
+            </button>
+          );
+        })}
       </div>
 
-      {/* [Voice interview] Talking is offered first and prominently; the box
-          below stays the normal way to type it all at once. */}
-      <VoiceEntry variant="post" onStart={p.onTalk} />
-
-      <div className="vy-field">
+      <div className="vy-field" ref={boxRef}>
         <label className="vy-label" htmlFor="vy-describe">{t("composer.describeLabel")}</label>
         <VoiceInput
           fieldLabel={t("composer.describeLabel")}
@@ -73,25 +91,16 @@ export default function StartPanel(p: StartPanelProps) {
             rows={5}
             maxLength={6000}
             value={p.text}
+            aria-invalid={asked && empty ? true : undefined}
+            aria-describedby="vy-describe-hint"
             onChange={(e) => p.onText(e.target.value)}
             placeholder={t(`composer.describePlaceholder.${p.kind ?? "any"}`)}
           />
         </VoiceInput>
-        <span className="vy-field-hint">{t("composer.describeHint")}</span>
+        <span id="vy-describe-hint" className={asked && empty ? "vy-error" : "vy-field-hint"} role={asked && empty ? "alert" : undefined}>
+          {asked && empty ? t("composer.emptyBox") : t("composer.describeHint")}
+        </span>
       </div>
-
-      {!p.text.trim() && (
-        <div className="vy-stack" style={{ gap: 6 }}>
-          <span className="vy-field-hint">{t("composer.tryExample")}</span>
-          <div className="vy-options">
-            {(p.kind ? [p.kind] : MAIN_KINDS).map((k) => (
-              <button key={k} type="button" className="vy-chip vy-example" onClick={() => p.onText(t(`composer.examples.${k}`))}>
-                {t(`composer.examples.${k}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {p.attachedImage && (
         <div className="vy-card vy-card-nested vy-row" style={{ gap: 12, padding: 12, alignItems: "flex-start" }}>
@@ -109,7 +118,7 @@ export default function StartPanel(p: StartPanelProps) {
         </div>
       )}
 
-      {p.busy && (
+      {p.busy ? (
         <div className="vy-stack" style={{ gap: 8 }} aria-busy="true" role="status">
           <span className="vy-voice-status">
             <span className="vy-voice-dot" aria-hidden="true" /> {p.busy === "photo" ? t("composer.readingPhoto") : t("composer.drafting")}
@@ -117,19 +126,42 @@ export default function StartPanel(p: StartPanelProps) {
           <div className="vy-skeleton" style={{ height: 14, width: "70%" }} />
           <div className="vy-skeleton" style={{ height: 14, width: "45%" }} />
         </div>
+      ) : (
+        <button type="button" className="vy-btn vy-btn-primary vy-describe-go" onClick={write}>
+          <Sparkles size={18} strokeWidth={2} aria-hidden="true" />
+          {t("composer.draftIt")}
+        </button>
       )}
       {p.error && <p className="vy-error" role="alert">{p.error}</p>}
 
-      <div className="vy-describe-actions">
-        <button type="button" className="vy-btn vy-btn-primary" aria-describedby={!p.text.trim() ? "why-draft" : undefined} disabled={!p.text.trim() || p.busy !== null} onClick={() => p.onDraft(p.spoken ? "voice" : "text")}>
-          {t("composer.draftIt")}
-        </button>
-        <DisabledReason id={"why-draft"} show={!p.text.trim()}>{t("common:disabled.describeFirst")}</DisabledReason>
-        <button type="button" className="vy-btn vy-btn-secondary" disabled={p.busy !== null} onClick={() => fileRef.current?.click()}>
-          {t("composer.usePhoto")}
-        </button>
+      {empty && (
+        <div className="vy-examples">
+          <span className="vy-field-hint">{t("composer.tryExample")}</span>
+          {(p.kind ? [p.kind] : MAIN_KINDS).map((k) => {
+            const Icon = EXAMPLE_ICON[k] ?? Briefcase;
+            return (
+              <button key={k} type="button" onClick={() => p.onText(t(`composer.examples.${k}`))}>
+                <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
+                <span>{t(`composer.examples.${k}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <section className="vy-ways" aria-labelledby="other-ways">
+        <h2 id="other-ways">{t("composer.otherWays")}</h2>
+        <div>
+          {ways.map(({ key, icon: Icon, tint, title, body, run }) => (
+            <button key={key} type="button" disabled={p.busy !== null} onClick={run}>
+              <span className={`vy-trade-tile vy-trade-${tint}`} aria-hidden="true"><Icon size={22} strokeWidth={1.9} /></span>
+              <strong>{title}</strong>
+              <small>{body}</small>
+            </button>
+          ))}
+        </div>
         <input
-          ref={fileRef}
+          id="vy-photo-file"
           type="file"
           accept="image/*,.pdf"
           hidden
@@ -139,20 +171,7 @@ export default function StartPanel(p: StartPanelProps) {
             if (f) p.onPhoto(f);
           }}
         />
-        <button type="button" className="vy-btn vy-btn-ghost" disabled={p.busy !== null} onClick={p.onManual}>
-          {t("composer.fillMyself")}
-        </button>
-      </div>
-
-      <div className="vy-stack" style={{ gap: 8, marginTop: 8 }}>
-        <span className="vy-eyebrow">{t("composer.otherWays")}</span>
-        <div className="vy-describe-alt">
-          <button type="button" className="vy-alt-mode" onClick={() => p.onLegacy("share")}>
-            <strong>{t("composer.altShare")}</strong>
-            <span>{t("composer.altShareDesc")}</span>
-          </button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import "@/app/styles/deals-2026.css";
 import { withBasePath } from "@/lib/base-path";
 
@@ -327,10 +327,9 @@ export default function BoostPage({ params }: { params: Promise<{ kind: string; 
               {notice && (
                 <p className={busy ? "vy-dl-hint" : "vy-error"} role={busy ? "status" : "alert"}>{notice}</p>
               )}
-              <button className="vy-btn vy-btn-primary" aria-describedby={!product ? "boost-why" : undefined} disabled={!product || busy} onClick={confirm}>
+              <GoButton className="vy-btn vy-btn-primary" why={(!product && !busy) && (t("commercial:boost.chooseDuration"))} disabled={busy} onClick={confirm}>
                 {product ? (due > 0 ? t("commercial:disclosure.confirmPay", { amount: money(due) }) : product.id === INCLUDED ? t("commercial:offer.confirmIncluded") : t("commercial:disclosure.confirmCredit")) : t("commercial:disclosure.confirmPayPlain")}
-              </button>
-              <DisabledReason id="boost-why" show={!product && !busy}>{t("commercial:boost.chooseDuration")}</DisabledReason>
+              </GoButton>
               <button className="vy-btn vy-btn-ghost" onClick={() => router.back()}>{t("common:action.cancel")}</button>
             </section>
           </div>

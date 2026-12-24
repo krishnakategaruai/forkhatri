@@ -57,7 +57,7 @@ export default function LanguageSwitcher() {
         type="button"
         className="vy-iconbtn vy-iconbtn-text"
         onClick={() => setOpen((v) => !v)}
-        aria-label={t("display.title")}
+        aria-label={`${SHORT[i18n.language] ?? i18n.language.toUpperCase()}, ${t("display.title")}`}
         aria-expanded={open}
         aria-haspopup="dialog"
         title={t("display.title")}

@@ -101,7 +101,7 @@ export default function HireMenu() {
                   <strong>{t("explore:scope.helpNow")}</strong>
                   <span>{t("explore:scope.helpNowDesc")}</span>
                 </Link>
-                <Link href="/post" className="vy-mega-item" onClick={() => setOpen(null)}>
+                <Link href="/opportunities/new" className="vy-mega-item" onClick={() => setOpen(null)}>
                   <strong>{t("explore:menu.post")}</strong>
                   <span>{t("explore:menu.postDesc")}</span>
                 </Link>

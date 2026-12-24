@@ -14,6 +14,8 @@
 // Text, classes and motion are exactly what those call sites rendered.
 import { useTranslation } from "react-i18next";
 import LivingCard from "@/app/components/LivingCard";
+import RecoRow from "@/app/components/RecoRow";
+import { cardVisual } from "@/app/components/discover/trades";
 import { useRoutes } from "@/app/host/HostProvider";
 import { freshnessLabel, postedLabel, signalLabel } from "./labels";
 import type { Badge } from "@/lib/sdk";
@@ -26,6 +28,8 @@ export interface OpportunityCardItem {
   location: string | null;
   compensation: string | null;
   submitter_name: string | null;
+  type?: string;
+  required_capabilities?: string[];
   posted_days_ago: number | null;
   source_segment?: string;
   relevance_reason?: string | null;
@@ -58,22 +62,18 @@ export default function OpportunityCard({
   const action = t(`opportunities:actionLabel.${item.type_action_label}` as "actionLabel.apply");
 
   if (variant === "similar") {
+    const visual = cardVisual(item.required_capabilities, item.type ?? "");
     return (
-      <LivingCard
-        index={index}
+      <RecoRow
+        index={index ?? 0}
         href={href}
         morphName={`opportunity-${item.id}`}
+        icon={visual.icon}
+        family={visual.family}
         title={item.title}
-        subtitle={subtitle}
-        submitterName={item.submitter_name ?? undefined}
-        meta={[
-          item.viewer_matched_labels && item.viewer_matched_labels.length > 0
-            ? t("opportunities:detail.matchesYourSkill", { skills: item.viewer_matched_labels.join(", ") })
-            : action,
-          postedLabel(t, item.posted_days_ago),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+        highlight={item.compensation}
+        facts={[item.location, postedLabel(t, item.posted_days_ago)]}
+        why={item.viewer_matched_labels?.length ? t("opportunities:detail.matchesYourSkill", { skills: item.viewer_matched_labels.join(", ") }) : null}
       />
     );
   }

@@ -75,7 +75,7 @@ export default function AccountProfileCard({ profile, href }: { profile: Profile
   const showState = status ? true : !(verified && profile.state === "active_verified");
 
   return (
-    <Link href={href} transitionTypes={["vy-forward"]} className="vy-card vy-acct-pcard" aria-label={profile.name}>
+    <Link href={href} transitionTypes={["vy-forward"]} className="vy-card vy-acct-pcard">
       <div className="vy-acct-pcard-top">
         <KindTile kind={profile.kind} />
         <span className="vy-acct-pcard-kind">{business ? t("profile:profiles.businessTitle") : t("profile:profiles.professionalTitle")}</span>

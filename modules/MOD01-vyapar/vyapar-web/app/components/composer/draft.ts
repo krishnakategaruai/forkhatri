@@ -373,6 +373,8 @@ export function toTipsDraft(d: ComposerDraft): AiDraftInput {
 
 // ---- client-side checks (inline errors before a round trip) -----------------------
 
+const MAX_AMOUNT_PAISE = 10_00_00_000_00; // ₹10 crore, as on the server
+
 export type FieldErrors = Partial<Record<FieldCode, string>>;
 
 /** Error keys (hiring:composer.error.*) for what is missing or contradictory. */
@@ -396,6 +398,13 @@ export function validate(d: ComposerDraft): Partial<Record<FieldCode, string>> {
   }
   // [Trust pack §2] mirrors 422 pay_basis_required: a budget, or how it is paid.
   if (d.type === "local_service" && rupeesToPaise(d.localBudget) === null && !d.compensation.trim()) e.budget = "payBasisRequired";
+  // A typo in money or a date is caught here, not after publishing.
+  const odd = (...values: string[]) => values.some((v) => { const p = rupeesToPaise(v); return p !== null && (p <= 0 || p > MAX_AMOUNT_PAISE); });
+  if (d.type === "employment" && odd(d.salaryMin, d.salaryMax)) e.salary = "amountOdd";
+  if ((d.type === "freelance" && odd(d.budgetMin, d.budgetMax)) || (d.type === "local_service" && odd(d.localBudget))) e.budget = "amountOdd";
+  const today = new Date().toLocaleDateString("en-CA");
+  if (d.deadline && d.deadline < today) e.deadline = "datePast";
+  if (d.type === "local_service" && d.preferredDate && d.preferredDate < today) e.preferred_date = "datePast";
   if (d.segment === "public" && !d.sourceName.trim()) e.type = "sourceRequired";
   return e;
 }

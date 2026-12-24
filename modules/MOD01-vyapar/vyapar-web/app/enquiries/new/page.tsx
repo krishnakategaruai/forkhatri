@@ -27,12 +27,12 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, BadgeCheck, Briefcase, ChevronLeft, HelpCircle, IndianRupee, Lock, Store, UserRound } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Briefcase, ChevronLeft, HelpCircle, IndianRupee, Lock, SearchX, Store, UserRound } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import FileUpload from "@/app/components/FileUpload";
 import Screen from "@/app/components/Screen";
 import ProfileSetup from "@/app/components/ProfileSetup";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import { SkeletonGrid } from "@/app/components/States";
 import { useRoutes } from "@/app/host/HostProvider";
 import "@/app/styles/deals-2026.css";
@@ -62,6 +62,8 @@ function ComposeInner() {
   const opportunityId = params.get("opportunity_id");
 
   const [target, setTarget] = useState<Target | null>(null);
+  // The link is wrong, or the post or profile is gone.
+  const [gone, setGone] = useState(!listingId && !opportunityId);
   const [myListing, setMyListing] = useState<MyProfessionalListing | null>(null);
   // [V-2] Coming from "Invite to apply": a person offering their work is not asked
   // for a quote; the form starts on "Ask a question" and hides the quote choice.
@@ -98,7 +100,7 @@ function ComposeInner() {
           setMyListing(mine.find((x) => x.kind === "professional") ?? null);
         }
       }
-    })().catch(() => setTarget(null));
+    })().catch(() => setGone(true));
   }, [listingId, opportunityId]);
 
   // The one action word this compose step resolves down to, purely for
@@ -184,6 +186,17 @@ function ComposeInner() {
     }
   }
 
+  if (gone && !target)
+    return (
+      <Screen>
+        <div className="vy-empty">
+          <span className="vy-empty-mark" aria-hidden="true"><SearchX size={26} strokeWidth={1.8} /></span>
+          <h1 className="vy-card-title">{t("common:state.goneTitle")}</h1>
+          <p>{t("common:state.goneBody")}</p>
+          <Link className="vy-btn vy-btn-primary" href="/">{t("common:nav.discover")}</Link>
+        </div>
+      </Screen>
+    );
   if (!target) {
     return (
       <Screen width="wide">
@@ -395,12 +408,9 @@ function ComposeInner() {
               )}
 
               <div className="vy-dl-page" style={{ gap: "var(--space-2)" }}>
-                <button className="vy-btn vy-btn-primary" aria-describedby={tooShort ? "compose-why" : undefined} disabled={!readyToSend || sending} onClick={send}>
+                <GoButton className="vy-btn vy-btn-primary" why={(tooShort) && (actionLabel === "enquire" && subChoice === null && !message.trim() ? t("enquiries:compose.chooseFirst") : t("enquiries:compose.messageTooShort"))} disabled={sending} onClick={send}>
                   {sending ? t("common:state.saving") : t("enquiries:compose.send")}
-                </button>
-                <DisabledReason id="compose-why" show={tooShort}>
-                  {actionLabel === "enquire" && subChoice === null && !message.trim() ? t("enquiries:compose.chooseFirst") : t("enquiries:compose.messageTooShort")}
-                </DisabledReason>
+                </GoButton>
                 <p className="vy-dl-safety">
                   <Lock size={13} strokeWidth={2} aria-hidden="true" />
                   <span>{t("enquiries:compose.privacyLine")}</span>

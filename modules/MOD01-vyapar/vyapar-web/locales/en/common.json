@@ -18,7 +18,9 @@
       "post": "Post",
       "activity": "Activity",
       "profile": "Profile"
-    }
+    },
+    "waiting_one": "{{count}} thing needs you",
+    "waiting_other": "{{count}} things need you"
   },
   "action": {
     "save": "Save",
@@ -49,7 +51,9 @@
     "actionFailed": "Action failed",
     "pageMissing": "This page is not here",
     "pageMissingBody": "The link may be old, or the post was taken down.",
-    "backToDiscover": "Back to Discover"
+    "backToDiscover": "Back to Discover",
+    "goneTitle": "This is no longer here",
+    "goneBody": "The post or profile was closed or removed. There is more to look at on Discover."
   },
   "language": {
     "en": "English",
@@ -126,5 +130,11 @@
     "hired": "Hired",
     "verified": "Verified",
     "paid": "Paid"
+  },
+  "save": {
+    "notSaved": "Not saved yet",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "leave": "You have changes that are not saved. Leave without saving?"
   }
 }

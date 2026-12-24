@@ -164,7 +164,7 @@ export default function VoiceInput({ onConfirm, children, fieldLabel, compact = 
                 type="button"
                 className="vy-voice-lang"
                 onClick={cycleLang}
-                aria-label={t("voice.switchLanguage", { language: t(`voice.langName.${lang}`) })}
+                aria-label={`${t(`voice.langShort.${lang}`)}, ${t("voice.switchLanguage", { language: t(`voice.langName.${lang}`) })}`}
                 title={t("voice.switchLanguage", { language: t(`voice.langName.${lang}`) })}
               >
                 {t(`voice.langShort.${lang}`)}

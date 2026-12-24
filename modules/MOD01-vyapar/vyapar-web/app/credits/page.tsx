@@ -102,7 +102,7 @@ export default function CreditsPage() {
             </div>
           )}
           <section className="vy-card vy-acct-card" style={{ gap: 10 }}>
-            <h2 className="vy-card-title" role="status">{d.enabled ? <RollingNumber text={t("commercial:credits.left", { count: shownLeft })} /> : t("commercial:credits.off")}</h2>
+            <h2 className="vy-card-title">{d.enabled ? <RollingNumber text={t("commercial:credits.left", { count: shownLeft })} /> : t("commercial:credits.off")}</h2>
             {d.enabled &&
               d.sources.map((s) => (
                 <p key={s.source} className="vy-muted">

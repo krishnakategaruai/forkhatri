@@ -32,7 +32,7 @@ import type { FirstRunState, StartGoal, StartInput, StartOut } from "@/lib/sdk";
 import { ApiError } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import Screen from "@/app/components/Screen";
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import Steps from "@/app/components/account/Steps";
 import LocalityField from "@/app/components/account/LocalityField";
 import TradeTiles from "@/app/components/start/TradeTiles";
@@ -51,6 +51,7 @@ const GOALS: { id: StartGoal; icon: LucideIcon }[] = [
   { id: "hire", icon: Briefcase },
   { id: "get_customers", icon: Store },
 ];
+const GOAL_TINT: Partial<Record<StartGoal, string>> = { find_work: "teal", hire: "amber", get_customers: "plum" };
 const LEGAL: LegalKind[] = ["privacy", "terms"];
 
 interface LegalDoc {
@@ -232,8 +233,8 @@ function StartInner() {
                 const on = goal === g.id;
                 const Icon = g.icon;
                 return (
-                  <button key={g.id} type="button" role="radio" aria-checked={on} className="vy-card vy-acct-fr-option vy-start-goal" aria-pressed={on} onClick={() => setGoal(g.id)}>
-                    <span className="vy-acct-tile" data-tint={on ? "brand" : undefined} aria-hidden="true">
+                  <button key={g.id} type="button" role="radio" aria-checked={on} className="vy-card vy-acct-fr-option vy-start-goal" data-on={on ? "" : undefined} onClick={() => setGoal(g.id)}>
+                    <span className="vy-acct-tile" data-tint={GOAL_TINT[g.id] ?? "brand"} aria-hidden="true">
                       <Icon size={20} strokeWidth={1.9} />
                     </span>
                     <strong>
@@ -285,10 +286,9 @@ function StartInner() {
 
             {error && <p className="vy-error" role="alert">{error}</p>}
             <div className="vy-start-actions">
-              <button className="vy-btn vy-btn-primary" aria-describedby="start-reason-goal" disabled={!goal || !dobOk || saving} onClick={continueFromGoal}>
+              <GoButton className="vy-btn vy-btn-primary" why={(!!goalReason && !saving) && (goalReason ?? "")} disabled={saving} onClick={continueFromGoal}>
                 {saving ? t("common:state.saving") : pendingLegal.length ? t("firstRun:start.consent.agreeContinue") : t("common:action.continue")}
-              </button>
-              <DisabledReason id="start-reason-goal" show={!!goalReason && !saving}>{goalReason ?? ""}</DisabledReason>
+              </GoButton>
               {/* [Owner round 2026-12-20] "Look around first": browse Discover
                   before answering. For this browser session only; the start
                   is offered again on the next visit, and every action that
@@ -317,10 +317,9 @@ function StartInner() {
               </div>
             )}
             <div className="vy-start-actions">
-              <button className="vy-btn vy-btn-primary" aria-describedby="start-reason-trades" disabled={!!tradesReason || saving} onClick={() => setScreen("where")}>
+              <GoButton className="vy-btn vy-btn-primary" why={(!!tradesReason) && (tradesReason ?? "")} disabled={saving} onClick={() => setScreen("where")}>
                 {t("common:action.continue")}
-              </button>
-              <DisabledReason id="start-reason-trades" show={!!tradesReason}>{tradesReason ?? ""}</DisabledReason>
+              </GoButton>
               <button type="button" className="vy-acct-quiet" style={{ alignSelf: "flex-start" }} onClick={() => setScreen("goal")}>
                 ← {t("common:action.back")}
               </button>
@@ -345,10 +344,9 @@ function StartInner() {
             />
             {error && <p className="vy-error" role="alert">{error}</p>}
             <div className="vy-start-actions">
-              <button className="vy-btn vy-btn-primary" aria-describedby="start-reason-where" disabled={!!whereReason || saving} onClick={() => void submit()}>
+              <GoButton className="vy-btn vy-btn-primary" why={(!!whereReason && !saving) && (whereReason ?? "")} disabled={saving} onClick={() => void submit()}>
                 {saving ? t("common:state.saving") : goal === "get_customers" ? t("firstRun:start.where.ctaSell") : t("firstRun:start.where.ctaWork")}
-              </button>
-              <DisabledReason id="start-reason-where" show={!!whereReason && !saving}>{whereReason ?? ""}</DisabledReason>
+              </GoButton>
               <button type="button" className="vy-acct-quiet" style={{ alignSelf: "flex-start" }} disabled={saving} onClick={() => setScreen("trades")}>
                 ← {t("common:action.back")}
               </button>

@@ -3,6 +3,7 @@ uvicorn[standard]>=0.53
 asyncpg>=0.31
 pydantic-settings>=2.15
 python-dotenv>=1.0
+python-multipart>=0.0.20
 cryptography>=50.0
 anthropic>=1.8
 # ForKhatri shared integrations (payments, messaging, delivery); used when PAYMENT_GATEWAY=shared:<adapter>

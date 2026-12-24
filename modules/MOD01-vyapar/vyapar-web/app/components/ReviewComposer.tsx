@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch, api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format"; // [FE2] Indian date order
-import DisabledReason from "@/app/components/DisabledReason";
+import GoButton from "@/app/components/GoButton";
 import Icon from "@/app/components/Icon";
 
 interface InviteStatus {
@@ -138,10 +138,9 @@ export default function ReviewComposer({
       </label>
       <p className="vy-muted" style={{ fontSize: 13 }}>{t("reviews:composer.identityNote")}</p>
       {error && <p className="vy-error">{error}</p>}
-      <button className="vy-btn vy-btn-primary" aria-describedby={(recommend === null || !commentValid) ? "why-review" : undefined} disabled={recommend === null || !commentValid || busy} onClick={submit}>
+      <GoButton className="vy-btn vy-btn-primary" why={((recommend === null || !commentValid)) && (t("common:disabled.review"))} disabled={busy} onClick={submit}>
         {t("reviews:composer.submit")}
-      </button>
-      <DisabledReason id={"why-review"} show={(recommend === null || !commentValid)}>{t("common:disabled.review")}</DisabledReason>
+      </GoButton>
     </div>
   );
 }

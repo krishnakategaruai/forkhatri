@@ -107,14 +107,16 @@
       "closed": "Post closed",
       "expired": "Post expired",
       "removed": "Post removed"
-    }
+    },
+    "contactYours": "Your details that they can see"
   },
   "channel": {
     "phone": "Phone",
     "mobile": "Phone",
     "whatsapp": "WhatsApp",
     "email": "Email",
-    "website": "Website"
+    "website": "Website",
+    "address": "Address"
   },
   "mine": {
     "title": "Requests",

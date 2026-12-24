@@ -95,6 +95,14 @@ function initial(name: string | null | undefined): string {
   return monogram(s);
 }
 
+/** A phone number, an email or a website is something to tap. */
+function contactHref(c: { channel: string; value: string }): string | undefined {
+  if (c.channel === "phone" || c.channel === "mobile") return `tel:${c.value.replace(/[^\d+]/g, "")}`;
+  if (c.channel === "email") return `mailto:${c.value}`;
+  if (c.channel === "website" && /^https?:\/\//.test(c.value)) return c.value;
+  return undefined;
+}
+
 export default function EnquiryThread({
   id,
   onChanged,
@@ -350,10 +358,11 @@ export default function EnquiryThread({
             fallback={
               enquiry.disclosed_contacts.length > 0 && (
                 <div className="vy-dl-panel">
-                  <span className="vy-label">{t("enquiries:detail.contactRevealed")}</span>
+                  <span className="vy-label">{enquiry.sender_id === viewerId ? t("enquiries:detail.contactRevealed") : t("enquiries:detail.contactYours")}</span>
                   {enquiry.disclosed_contacts.map((c) => (
                     <p key={c.channel}>
-                      <span className="vy-dl-hint">{t(`enquiries:channel.${c.channel}` as "channel.phone", { defaultValue: c.channel })}</span> · {c.value}
+                      <span className="vy-dl-hint">{t(`enquiries:channel.${c.channel}` as "channel.phone", { defaultValue: c.channel })}</span>{" "}
+                      {contactHref(c) ? <a className="vy-tap-link" href={contactHref(c)}>{c.value}</a> : c.value}
                     </p>
                   ))}
                   <p className="vy-dl-safety">

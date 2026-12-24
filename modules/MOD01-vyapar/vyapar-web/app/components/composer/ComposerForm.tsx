@@ -874,7 +874,7 @@ export default function ComposerForm(props: ComposerFormProps) {
               {renderControl("work_mode")}
             </FieldBlock>
           )}
-          <FieldBlock code="deadline" label={t("hiring:fields.deadline")}>
+          <FieldBlock code="deadline" label={t("hiring:fields.deadline")} error={errors.deadline ?? null}>
             {renderControl("deadline")}
           </FieldBlock>
           <FieldBlock code="segment" label={t("hiring:fields.segment")} error={errors.type ?? null}>

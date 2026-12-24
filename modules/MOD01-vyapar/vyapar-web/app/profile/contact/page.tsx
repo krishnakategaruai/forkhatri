@@ -10,10 +10,9 @@
 // one card; Save is the one brand button.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check } from "lucide-react";
 import Screen from "@/app/components/Screen";
 import { SkeletonGrid } from "@/app/components/States";
-import DisabledReason from "@/app/components/DisabledReason";
+import SaveLine from "@/app/components/SaveLine";
 import PageHeader from "@/app/components/account/PageHeader";
 import ContactPreferencesForm, { ContactPreview, toValue, type ContactPrefsValue } from "@/app/components/contact/ContactPreferencesForm";
 import DirectCallsSwitch from "@/app/components/direct/DirectCallsSwitch";
@@ -67,18 +66,7 @@ export default function ContactPreferencesPage() {
               <ContactPreview value={value} />
             </div>
             {error && <p className="vy-error" role="alert">{error}</p>}
-            <div className="vy-row" style={{ gap: 12, flexWrap: "wrap" }}>
-              <button className="vy-btn vy-btn-primary" aria-describedby={!dirty && !saved ? "why-contact" : undefined} disabled={!dirty || saving} onClick={save}>
-                {saving ? t("contact:prefs.saving") : t("contact:prefs.save")}
-              </button>
-              {saved && !dirty && (
-                <span className="vy-acct-trust" role="status">
-                  <Check size={16} strokeWidth={2.25} aria-hidden="true" />
-                  {t("contact:prefs.saved")}
-                </span>
-              )}
-            </div>
-            <DisabledReason id="why-contact" show={!dirty && !saved}>{t("common:disabled.noChanges")}</DisabledReason>
+            <SaveLine dirty={dirty} saving={saving} saved={saved} onSave={save} />
           </div>
           <aside className="vy-prefs-aside vy-desktop-only">
             <ContactPreview value={value} />

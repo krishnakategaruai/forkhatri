@@ -100,8 +100,9 @@ INSERT INTO taxonomy_terms (kind, slug, name_en, name_hi, name_te, icon) VALUES
 ('capability','delivery',          'Delivery & logistics',         'डिलीवरी',               'డెలివరీ', NULL),
 ('capability','tailoring',         'Tailoring',                    'सिलाई',                 'కుట్టుపని', NULL),
 ('capability','printing',          'Printing',                     'प्रिंटिंग',              'ప్రింటింగ్', NULL),
-('capability','handicraft',        'Handicraft',                   'हस्तशिल्प',              'హస్తకళ', NULL);
-INSERT INTO taxonomy_terms (kind, slug, name_en, status) VALUES ('capability','pooja-samagri-supply','pooja samagri supply','unmapped');
+('capability','handicraft',        'Handicraft',                   'हस्तशिल्प',              'హస్తకళ', NULL)
+ON CONFLICT (kind, slug) DO NOTHING;
+INSERT INTO taxonomy_terms (kind, slug, name_en, status) VALUES ('capability','pooja-samagri-supply','pooja samagri supply','unmapped') ON CONFLICT (kind, slug) DO NOTHING;
 
 -- [018] Two-level taxonomy: parents, plain-language descriptions and the
 -- blue-collar roles. The data lives once, in the migration (an idempotent
@@ -382,3 +383,8 @@ INSERT INTO audit_events (actor_id, object_kind, object_id, action, reason_code,
 
 -- [026] One profile per member: consolidate the seeded listings, recreate the index.
 \ir migrations/026-one-profile-per-member.sql
+
+-- [035/036] On a fresh database the migrations run before these products exist,
+-- so the plan's posts and boost are set here too.
+UPDATE vyapar_commercial.products SET credits = 10 WHERE kind = 'workspace' AND credits IS NULL;
+UPDATE vyapar_commercial.products SET included_boosts = 1 WHERE kind = 'workspace' AND included_boosts IS NULL;
