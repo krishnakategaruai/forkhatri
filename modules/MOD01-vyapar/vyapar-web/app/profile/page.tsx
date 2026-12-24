@@ -7,7 +7,7 @@
 //
 // [Owner, 2026-09-29/30] Rebuilt in the 2026 language, around ONE profile
 // ("each user will get one profile"):
-//   1. identity header — monogram, name, locality and language, all from
+//   1. identity header — photo or initial, name, locality and language, all from
 //      what ForKhatri and first run already know (never re-asked), with
 //      three useful counts: open requests, saved, recommendations;
 //   2. "Your work profile" — the one profile (skills, headline, one trust or
@@ -31,13 +31,13 @@ import Screen from "@/app/components/Screen";
 import ShortcutList, { type Shortcut, type ShortcutGroup } from "@/app/components/account/ShortcutList";
 import AccountProfileCard, { AddProfileCard } from "@/app/components/account/AccountProfileCard";
 import { useMyProfile } from "@/app/components/account/useMyProfile";
-import { NoPromotionNote } from "@/app/components/trust/Profession";
+import { NoPromotionNote, photoBlocked } from "@/app/components/trust/Profession";
 // [IMP38 — Refactor C] The way back to the host platform ("Back to
 // ForKhatri" and its URL) comes from the host adapter; standalone has none.
 import { useHost, useRoutes } from "@/app/host/HostProvider";
 import { formatDate } from "@/lib/format"; // [FE2] Indian date order
 import "@/app/styles/account-2026.css";
-import { monogram } from "@/lib/monogram";
+import PhotoPicker from "@/app/components/account/PhotoPicker";
 
 // [FR34] a team invitation is an account-level decision, so it waits here
 
@@ -176,9 +176,7 @@ export default function ProfilePage() {
       <div className="vy-acct-two">
         <div className="vy-acct-two-main">
           <section className="vy-card vy-acct-identity" aria-label={t("profile:title")}>
-            <span className="vy-acct-monogram" aria-hidden="true">
-              {monogram(name)}
-            </span>
+            <PhotoPicker name={name} photo={me?.photo ?? null} canEdit={!!me?.work && !photoBlocked(me.profession)} onChanged={profile.refresh} />
             <div className="vy-acct-identity-text">
               <h1>{name}</h1>
               <p className="vy-acct-meta">

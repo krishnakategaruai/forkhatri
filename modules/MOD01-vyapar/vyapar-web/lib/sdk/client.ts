@@ -111,7 +111,8 @@ export class VyaparClient {
       keepalive: options.keepalive,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
-    const isJson = res.headers.get("content-type")?.includes("application/json");
+    // A 204 has no body, whatever its headers say.
+    const isJson = res.status !== 204 && res.headers.get("content-type")?.includes("application/json");
     const body = isJson ? await res.json() : await res.text();
     if (!res.ok) throw toApiError(res.status, body, res.headers.get("X-Vyapar-Error-Code"));
     return body as T;

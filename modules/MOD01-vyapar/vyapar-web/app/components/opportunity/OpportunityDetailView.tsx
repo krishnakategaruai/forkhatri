@@ -39,9 +39,9 @@ import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trust/CloseLoop";
 import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
-import Scene, { sceneFor } from "@/app/components/art/Scene";
+import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
 import { withBasePath } from "@/lib/base-path";
-import { monogram } from "@/lib/monogram";
+import Face from "@/app/components/Face";
 import Icon from "@/app/components/Icon";
 
 /** [Design language 2026-09-29, glossary] A yearly "₹9–14 LPA" reads as
@@ -188,9 +188,8 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
       {/* Header: what kind of thing, how long it stays open, then the title
           and a byline that carries trust — who posted it and from where. */}
       <header className={`vy-pagehero vy-trade-${visual.family}`}>
-        <Scene name={sceneFor(opp.required_capabilities, railCategory, opp.type)} className="vy-pagehero-art" />
+        <Scene name={pictureFor(id, sceneFor(opp.required_capabilities, railCategory, opp.type), opp.title)} className="vy-pagehero-art" />
       <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
-        <span className="vy-pagehero-tile" aria-hidden="true"><visual.icon size={24} strokeWidth={1.9} /></span>
         {/* [FE1] One word per type everywhere a person sees it: Job / Freelance project / Local service. */}
         <span className="vy-chip">{t(`hiring:kinds.${opp.type}`, { defaultValue: t(`opportunities:type.${opp.type}` as "type.employment") })}</span>
         {opp.state !== "active" && <span className="vy-chip">{t(`opportunities:detail.state.${opp.state}` as "detail.state.active")}</span>}
@@ -495,7 +494,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
             <section className="vy-card vy-stack" style={{ gap: 8 }}>
               <h2 className="vy-card-title">{t("opportunities:detail.aboutPoster")}</h2>
               <p className="vy-person">
-                <span className="vy-acct-monogram" aria-hidden="true">{monogram(opp.poster.name ?? opp.submitter_name ?? "")}</span>
+                <Face name={opp.poster.name ?? opp.submitter_name} photo={opp.poster.photo_url} />
                 <strong>{opp.poster.name ?? opp.submitter_name}</strong>
               </p>
               <PaidOnTimeLine value={opp.poster_paid_on_time} />

@@ -69,6 +69,7 @@ export default function OpportunityCard({
         href={href}
         morphName={`opportunity-${item.id}`}
         icon={visual.icon}
+        art={visual.art}
         family={visual.family}
         title={item.title}
         highlight={item.compensation}

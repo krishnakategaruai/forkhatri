@@ -6,14 +6,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BadgeCheck, Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { TradeArt } from "@/app/components/art/Scene";
+import type { IconArt } from "@/app/components/discover/trades";
 import { Reveal } from "@/app/components/Motion";
 import { Morph } from "@/app/components/Screen";
 
-export default function RecoRow({ href, index, morphName, icon: Icon, family, title, verified, facts, highlight, why, children }: {
+export default function RecoRow({ href, index, morphName, icon: Icon, art, family, title, verified, facts, highlight, why, children }: {
   href: string;
   index: number;
   morphName: string;
   icon: LucideIcon;
+  art?: IconArt;
   family: string;
   title: string;
   /** The verified label, when verified. */
@@ -27,7 +30,7 @@ export default function RecoRow({ href, index, morphName, icon: Icon, family, ti
   return (
     <Reveal index={index} className="vy-reco-cell">
       <Link href={href} className="vy-act-row vy-reco-row" transitionTypes={["vy-forward"]}>
-        <span className={`vy-trade-tile vy-trade-${family}`} aria-hidden="true"><Icon size={22} strokeWidth={1.9} /></span>
+        <span className={`vy-trade-tile vy-trade-${family}`} aria-hidden="true">{art ? <TradeArt name={art} /> : <Icon size={22} strokeWidth={1.9} />}</span>
         <span className="vy-act-text">
           <Morph name={morphName}><strong>{title}</strong></Morph>
           {highlight && <span className="vy-reco-pay">{highlight}</span>}

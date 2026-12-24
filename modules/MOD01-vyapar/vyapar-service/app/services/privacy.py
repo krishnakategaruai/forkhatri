@@ -242,7 +242,7 @@ async def update_privacy_settings(conn: asyncpg.Connection, ctx: AuthzContext, l
 # ---------------------------------------------------------------------------
 async def request_data_export(conn: asyncpg.Connection, ctx: AuthzContext) -> DataExportOut:
     member = await conn.fetchrow("SELECT * FROM vyapar_identity.members WHERE id = $1", ctx.member_id)
-    listings = await conn.fetch("SELECT id, name, kind, state, created_at FROM vyapar_listings.listings WHERE owner_id = $1", ctx.member_id)
+    listings = await conn.fetch("SELECT id, name, kind, state, image_url, created_at FROM vyapar_listings.listings WHERE owner_id = $1", ctx.member_id)
     opportunities = await conn.fetch("SELECT id, title, type, state, created_at FROM vyapar_opportunities.opportunities WHERE poster_id = $1", ctx.member_id)
     enquiries = await conn.fetch("SELECT id, action_type, state, created_at FROM vyapar_enquiries.enquiries WHERE sender_id = $1", ctx.member_id)
     reviews = await conn.fetch("SELECT id, recommend, tags, comment, created_at FROM vyapar_reviews.reviews WHERE author_id = $1", ctx.member_id)

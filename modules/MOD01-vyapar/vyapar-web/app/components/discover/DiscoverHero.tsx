@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Search, X, Briefcase, Store } from "lucide-react";
+import { Search, SlidersHorizontal, X, Briefcase, Store } from "lucide-react";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import LocationChip from "./LocationChip";
 import Street from "@/app/components/art/Street";
@@ -32,6 +32,8 @@ export default function DiscoverHero({
   defaultRadiusKm,
   onRadius,
   personal = true,
+  filtersOpen,
+  onFilters,
 }: {
   /** [Critique N2] "picked for you" only when the home really has rows built from the viewer's skills. */
   personal?: boolean;
@@ -42,6 +44,9 @@ export default function DiscoverHero({
   radiusKm: number | null;
   defaultRadiusKm: number | null;
   onRadius: (km: number | null) => void;
+  /** Phone: shows or hides the filter row. No handler: the row is already in use and stays. */
+  filtersOpen: boolean;
+  onFilters?: () => void;
 }) {
   const { t } = useTranslation(["explore", "discover", "common"]);
   const [text, setText] = useState(query);
@@ -129,6 +134,7 @@ export default function DiscoverHero({
         </Link>
       </div>
 
+      <div className="vy-hero-find">
       <form
         ref={pill}
         className="vy-hero-search"
@@ -183,6 +189,12 @@ export default function DiscoverHero({
           <span className="vy-hero-go-label">{t("explore:hero.search")}</span>
         </button>
       </form>
+      {onFilters && (
+        <button type="button" className="vy-hero-filter" aria-expanded={filtersOpen} aria-controls="vy-home-filters" aria-label={t("explore:fbar.label")} onClick={onFilters}>
+          <SlidersHorizontal size={20} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+      </div>
     </section>
   );
 }

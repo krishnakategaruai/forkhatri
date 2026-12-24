@@ -19,11 +19,12 @@ import type { ActivityItem, ActivityResponse } from "@/lib/sdk";
 import { agoText } from "@/lib/ago";
 import { useRoutes } from "@/app/host/HostProvider";
 import type { VyaparRoutes } from "@/app/host/types";
-import { cardVisual, type Family } from "@/app/components/discover/trades";
+import { TradeArt } from "@/app/components/art/Scene";
+import { cardVisual, type Family, type IconArt } from "@/app/components/discover/trades";
 import { Reveal } from "@/app/components/Motion";
 import RollingNumber from "@/app/components/RollingNumber";
 
-type Visual = { icon: LucideIcon; family: Family };
+type Visual = { icon: LucideIcon; art?: IconArt; family: Family };
 type ListKey = "posted" | "responded" | "saved" | "partnerships" | "recently_viewed" | "shared" | "completed";
 
 const SHOW = 4;
@@ -59,10 +60,10 @@ const tone = (status: string | null) =>
     : ["open", "awaiting_response", "pending", "pending_review", "submitted"].includes(status ?? "") ? "wait"
       : ["suspended", "restricted", "removed"].includes(status ?? "") ? "stop" : "over";
 
-function Tile({ icon: Icon, family }: Visual) {
+function Tile({ icon: Icon, art, family }: Visual) {
   return (
     <span className={`vy-trade-tile vy-trade-${family}`} aria-hidden="true">
-      <Icon size={22} strokeWidth={1.9} />
+      {art ? <TradeArt name={art} /> : <Icon size={22} strokeWidth={1.9} />}
     </span>
   );
 }

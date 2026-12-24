@@ -89,3 +89,47 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 .vy-contact-wait { display: grid; align-content: start; gap: 14px; min-height: 284px; }
 .vy-contact-wait > .vy-skeleton { display: block; }
 @media (min-width: 900px) { .vy-contact-wait { min-height: 264px; } }
+
+/* ---- The small object of a trade, in its tile ------------------------------- */
+.vy-trade-art { display: block; width: 90%; height: 90%; object-fit: contain; transition: transform 220ms var(--ease-out); }
+.vy-row-icon .vy-trade-art { width: 26px; height: 26px; }
+.vy-trade-all .vy-trade-art { width: 78%; height: 78%; }
+.vy-tile .vy-trade-tile { width: 56px; height: 56px; border-radius: 17px; }
+@media (hover: hover) { :is(.vy-trade, .vy-tile):hover .vy-trade-art { transform: translateY(-2px) scale(1.08); } }
+.vy-trade[aria-pressed="true"] .vy-trade-art { transform: scale(1.06); }
+:root[data-theme="dark"] .vy-trade-tile:has(.vy-trade-art) { background: color-mix(in srgb, currentColor 24%, var(--surface-raised)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vy-trade-tile:has(.vy-trade-art) { background: color-mix(in srgb, currentColor 24%, var(--surface-raised)); } }
+
+/* ---- Home on a phone: greeting, search, trades, first job --------------------
+   Posts | Businesses is in the bar below, and the filter row waits behind its
+   button until it is asked for or in use. */
+.vy-hero-find { display: contents; }
+.vy-hero-filter { display: none; }
+.vy-seeall-posts { justify-self: center; align-self: center; }
+@media (max-width: 899px) {
+  .vy-hero-tabs { display: none; }
+  .vy-hero-find { display: flex; gap: 8px; align-items: center; }
+  .vy-hero-find > .vy-hero-search { flex: 1; min-width: 0; }
+  .vy-hero-filter { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border: 1px solid var(--border-control); border-radius: 50%; background: var(--surface-raised); color: var(--text-primary); }
+  .vy-hero-filter[aria-expanded="true"] { background: var(--selected-bg); border-color: currentColor; }
+  .vy-fbar[data-tucked] { display: none; }
+  .vy-discover2 .vy-trade-lg { width: 60px; height: 60px; border-radius: 19px; }
+  .vy-discover2 { gap: 14px; }
+}
+
+/* ---- A person's own photo ---------------------------------------------------- */
+.vy-face { display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--secondary-soft); }
+.vy-face.vy-face-lg { width: 104px; height: 104px; border-radius: 28px; box-shadow: 0 0 0 3px var(--surface-raised); }
+.vy-face.vy-face-lead { position: absolute; inset: 0 auto 0 0; width: 128px; height: 100%; border-radius: 0; }
+.vy-ocard-top.vy-artband[data-photo] { height: 128px; }
+.vy-artband[data-photo] .vy-scene { left: 134px; width: 120px; height: 82px; }
+.vy-photo-btn { position: relative; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.vy-photo-btn[aria-busy="true"] { opacity: 0.6; }
+.vy-photo-cam { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface-raised); background: var(--brand); color: var(--on-brand); }
+.vy-acct-identity:has(.vy-photo-btn) .vy-acct-identity-text { grid-column: 2; grid-row: 1; }
+.vy-photo-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: var(--type-sm); }
+.vy-photo-tools .vy-link-btn { min-height: 44px; }
+.vy-pagehero.vy-acct-detail-head:has(.vy-face-lg) { grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; }
+.vy-pagehero.vy-acct-detail-head:has(.vy-face-lg) h1 { align-self: center; overflow-wrap: anywhere; }
+.vy-pagehero.vy-acct-detail-head:has(.vy-face-lg) .vy-acct-detail-badges { grid-column: 1 / -1; }
+.vy-biz-head.vy-streethead { align-content: start; justify-content: flex-start; }

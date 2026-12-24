@@ -36,6 +36,7 @@ from app.taxonomy_cache import labels_for
 from app.geo import resolve_place
 from app.reputation import badges_for_member, reputation_for_listings
 from app.profile_cards import ProfileCard, recommend_profiles
+from app.services.photos import photo_url
 from app.services.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page, paginate
 from app.services import profession_rules
 
@@ -207,6 +208,8 @@ class ListingOut(BaseModel):
     packages: list[dict] = []
     # [Backend A, 2026-09-30 — one profile per member] `name` is the person;
     # a business is an optional section of the same profile.
+    # the member's own photo (app/services/photos.py), never a stock picture
+    photo_url: str | None = None
     has_business: bool = False
     business_name: str | None = None
     business_headline: str | None = None
@@ -334,6 +337,7 @@ def _row_to_out(
         verification_state=row["verification_state"],
         owner_id=row["owner_id"],
         is_owner=is_owner,
+        photo_url=photo_url(_opt(row, "image_url")),
         has_business=bool(_opt(row, "business_name")),
         business_name=_opt(row, "business_name"),
         business_headline=_opt(row, "business_headline"),

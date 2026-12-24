@@ -29,6 +29,7 @@ export default function DiscoverFilterBar({
   place,
   defaultRadiusKm,
   lead,
+  tucked = false,
 }: {
   filters: FeedFilterValues;
   onChange: (next: FeedFilterValues) => void;
@@ -37,6 +38,8 @@ export default function DiscoverFilterBar({
   /** [Discover first screen 2026-12-21] Shown first in the same scrolling
       row (the For you / All posts switch), so it doesn't take its own line. */
   lead?: ReactNode;
+  /** [24 Dec 2026] On a phone the row waits behind the filter button until it is used. */
+  tucked?: boolean;
 }) {
   const { t, i18n } = useTranslation(["explore"]);
   const { categories, labelOf } = useTaxonomy();
@@ -54,7 +57,7 @@ export default function DiscoverFilterBar({
   const radius = f.radius_km ?? null;
 
   return (
-    <div className="vy-fbar" role="group" aria-label={t("fbar.label")}>
+    <div id="vy-home-filters" className="vy-fbar" data-tucked={tucked ? "" : undefined} role="group" aria-label={t("fbar.label")}>
       <div className="vy-fbar-row">
         {lead}
         <FilterDropdown

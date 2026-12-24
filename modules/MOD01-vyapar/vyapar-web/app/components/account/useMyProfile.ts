@@ -33,6 +33,8 @@ export interface MyProfile {
   lat: number | null;
   lng: number | null;
   phone: string | null;
+  /** The member's own photo, as others see it. */
+  photo: string | null;
   /** Skill slugs captured at first run, used to prefill the work profile. */
   skills: string[];
   workMode: "on_site" | "remote" | "both" | null;
@@ -135,6 +137,7 @@ export function useMyProfile() {
         lat: (pre.lat as number) ?? fr?.lat ?? null,
         lng: (pre.lng as number) ?? fr?.lng ?? null,
         phone: (pre.phone as string) || (p?.primary_phone as string) || null,
+        photo: (p?.photo_url as string) || null,
         skills: Array.isArray(p?.capabilities) ? (p?.capabilities as string[]) : (fr?.capabilities ?? []),
         workMode: mode(p?.service_mode) ?? mode(fr?.work_mode),
         work,

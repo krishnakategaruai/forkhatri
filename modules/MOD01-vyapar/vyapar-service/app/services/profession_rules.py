@@ -198,7 +198,7 @@ class ProfessionOut(BaseModel):
 # ListingOut fields a council-restricted profile never shows to others, unless
 # the rule lists them as permitted.
 FILTERABLE_FIELDS = ("headline", "description", "business_headline", "business_description", "rates",
-                     "evidence_links", "intent_state", "availability")
+                     "evidence_links", "intent_state", "availability", "photo_url")
 
 
 def profession_out(verdict: Verdict, lang: str, *, hidden: list[str] | None = None) -> ProfessionOut | None:

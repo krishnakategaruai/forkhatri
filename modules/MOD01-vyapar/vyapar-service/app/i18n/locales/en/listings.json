@@ -28,6 +28,8 @@
     "otpExpired": "Code expired — request a new one",
     "otpLockedNow": "Too many failed attempts — locked for 15 minutes",
     "otpIncorrect": "Incorrect code ({attempts}/5 attempts)",
+    "photoTooLarge": "This photo is too large. Choose a smaller one.",
+    "photoType": "This file is not a photo Vyapar can open. Choose a JPG or PNG.",
     "profileRequired": "Set up a business or work profile first — either one is enough.",
     "duplicatePackageTier": "Each tier (basic, standard, premium) can appear only once.",
     "tooManyPackages": "A profile can offer at most {max} packages.",

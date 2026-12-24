@@ -36,6 +36,8 @@ from app.services.privacy import require_accepted
 from app.impressions import boosted_ids, log_events
 from app.taxonomy_cache import labels_for
 from app.profile_cards import ProfileCard, recommend_profiles
+from app.services.photos import photo_url
+from app.services.profession_rules import hidden_fields_for, verdict_for_row
 from app.services.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page, paginate
 
 
@@ -720,6 +722,7 @@ class PosterSummary(BaseModel):
     only facts Vyapar itself can vouch for — never a self-reported claim."""
 
     name: str | None
+    photo_url: str | None = None  # the poster's own photo, from their public profile
     member_since: str | None
     active_opportunities: int
     verified_listing_id: str | None
@@ -913,6 +916,10 @@ async def get_opportunity(
             verified_listing_id=str(summary["verified_listing_id"]) if summary["verified_listing_id"] else None,
             verified_listing_name=summary["verified_listing_name"],
         )
+        profile = await conn.fetchrow(
+            "SELECT * FROM vyapar_listings.listings WHERE owner_id = $1 AND state IN ('active_unverified', 'active_verified') AND discoverable", row["poster_id"])
+        if profile and "photo_url" not in hidden_fields_for(verdict_for_row(profile)):
+            out.poster.photo_url = photo_url(profile["image_url"])
         habit = await conn.fetchrow("SELECT * FROM vyapar_enquiries.poster_reply_habit($1)", row["poster_id"])
         if habit:
             out.poster.reply_rate = habit["reply_rate"]

@@ -84,6 +84,9 @@ export function eventsApi(c: VyaparClient) {
 export function uploadsApi(c: VyaparClient) {
   return {
     upload: (file: File) => c.upload<{ url: string; size: number }>("/v1/uploads", file),
+    /** The photo on the member's own profile. */
+    setPhoto: (file: File) => c.upload<{ photo_url: string }>("/v1/me/profile/photo", file),
+    removePhoto: () => c.delete<unknown>("/v1/me/profile/photo"),
     resolveUrl: (url: string) => c.resolveUrl(url),
   };
 }

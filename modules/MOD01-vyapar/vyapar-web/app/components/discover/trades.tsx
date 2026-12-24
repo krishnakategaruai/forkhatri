@@ -21,111 +21,118 @@ import {
   CookingPot, Droplets, ShoppingBasket,
 } from "lucide-react";
 
+export type IconArt =
+  | "ac" | "bagshop" | "basket" | "bricks" | "cake" | "calc" | "camera" | "cap" | "car" | "case" | "clean" | "cog" | "coins" | "draw" | "drop" | "film"
+  | "flame" | "flask" | "gift" | "grid" | "hammer" | "hat" | "headset" | "helmet" | "house" | "laptop" | "leaf" | "lipstick" | "loud" | "medkit" | "palette"
+  | "parcel" | "pen" | "plug" | "pot" | "printer" | "roller" | "scales" | "scissors" | "shield" | "shirt" | "shop" | "tap" | "truck";
+
 export type Family = "amber" | "sky" | "green" | "indigo" | "plum" | "teal";
 
-interface Visual {
+export interface Visual {
   icon: LucideIcon;
+  /** Its small 3D object (public/art/i-<art>.webp), for tiles of 40px and up. */
+  art: IconArt;
   family: Family;
 }
 
 /** Category slug → icon and family. */
 const CATEGORY: Record<string, Visual> = {
-  accounting_tax: { icon: Calculator, family: "indigo" },
-  automotive: { icon: Car, family: "amber" },
-  beauty_personal_care: { icon: Sparkles, family: "teal" },
-  design_architecture: { icon: DraftingCompass, family: "plum" },
-  logistics: { icon: Truck, family: "sky" },
-  education: { icon: GraduationCap, family: "teal" },
-  events: { icon: PartyPopper, family: "teal" },
-  food_catering: { icon: UtensilsCrossed, family: "green" },
-  handicraft: { icon: Palette, family: "amber" },
-  health_wellness: { icon: Leaf, family: "teal" },
-  healthcare: { icon: Stethoscope, family: "green" },
-  home_repair: { icon: Wrench, family: "amber" },
-  hospitality_housekeeping: { icon: ConciergeBell, family: "green" },
-  legal: { icon: Gavel, family: "indigo" },
-  manufacturing_labour: { icon: HardHat, family: "amber" },
-  marketing: { icon: Megaphone, family: "plum" },
-  office_admin: { icon: Briefcase, family: "indigo" },
-  media_photo: { icon: Camera, family: "plum" },
-  printing: { icon: Printer, family: "amber" },
-  sales_telecalling: { icon: Headset, family: "indigo" },
-  software_it: { icon: CodeXml, family: "plum" },
-  textiles_retail: { icon: Shirt, family: "teal" },
+  accounting_tax: { icon: Calculator, art: "calc", family: "indigo" },
+  automotive: { icon: Car, art: "car", family: "amber" },
+  beauty_personal_care: { icon: Sparkles, art: "lipstick", family: "teal" },
+  design_architecture: { icon: DraftingCompass, art: "draw", family: "plum" },
+  logistics: { icon: Truck, art: "truck", family: "sky" },
+  education: { icon: GraduationCap, art: "cap", family: "teal" },
+  events: { icon: PartyPopper, art: "gift", family: "teal" },
+  food_catering: { icon: UtensilsCrossed, art: "pot", family: "green" },
+  handicraft: { icon: Palette, art: "palette", family: "amber" },
+  health_wellness: { icon: Leaf, art: "leaf", family: "teal" },
+  healthcare: { icon: Stethoscope, art: "medkit", family: "green" },
+  home_repair: { icon: Wrench, art: "cog", family: "amber" },
+  hospitality_housekeeping: { icon: ConciergeBell, art: "clean", family: "green" },
+  legal: { icon: Gavel, art: "scales", family: "indigo" },
+  manufacturing_labour: { icon: HardHat, art: "helmet", family: "amber" },
+  marketing: { icon: Megaphone, art: "loud", family: "plum" },
+  office_admin: { icon: Briefcase, art: "case", family: "indigo" },
+  media_photo: { icon: Camera, art: "camera", family: "plum" },
+  printing: { icon: Printer, art: "printer", family: "amber" },
+  sales_telecalling: { icon: Headset, art: "headset", family: "indigo" },
+  software_it: { icon: CodeXml, art: "laptop", family: "plum" },
+  textiles_retail: { icon: Shirt, art: "shirt", family: "teal" },
 };
 
-/** Specialty slug → [icon, category]. The family always comes from the category. */
-const SPECIALTY: Record<string, [LucideIcon, string]> = {
-  accountant: [Calculator, "accounting_tax"],
-  accounting: [Sigma, "accounting_tax"],
-  gst_filing: [Receipt, "accounting_tax"],
-  tax: [IndianRupee, "accounting_tax"],
-  car_repair: [CarFront, "automotive"],
-  mechanic: [Cog, "automotive"],
-  beautician: [Sparkles, "beauty_personal_care"],
-  architecture: [DraftingCompass, "design_architecture"],
-  interior_design: [House, "design_architecture"],
-  delivery: [Package, "logistics"],
-  driver: [Car, "logistics"],
-  packer: [Boxes, "logistics"],
-  mathematics: [Sigma, "education"],
-  teacher: [Presentation, "education"],
-  tutoring: [BookOpen, "education"],
-  events: [PartyPopper, "events"],
-  bakery: [Cake, "food_catering"],
-  catering: [UtensilsCrossed, "food_catering"],
-  cakes: [Cake, "food_catering"],
+/** Specialty slug → [icon, category, small object]. The family always comes from the category. */
+const SPECIALTY: Record<string, [LucideIcon, string, IconArt]> = {
+  accountant: [Calculator, "accounting_tax", "calc"],
+  accounting: [Sigma, "accounting_tax", "calc"],
+  gst_filing: [Receipt, "accounting_tax", "coins"],
+  tax: [IndianRupee, "accounting_tax", "coins"],
+  car_repair: [CarFront, "automotive", "car"],
+  mechanic: [Cog, "automotive", "cog"],
+  beautician: [Sparkles, "beauty_personal_care", "lipstick"],
+  architecture: [DraftingCompass, "design_architecture", "draw"],
+  interior_design: [House, "design_architecture", "house"],
+  delivery: [Package, "logistics", "parcel"],
+  driver: [Car, "logistics", "car"],
+  packer: [Boxes, "logistics", "parcel"],
+  mathematics: [Sigma, "education", "calc"],
+  teacher: [Presentation, "education", "cap"],
+  tutoring: [BookOpen, "education", "cap"],
+  events: [PartyPopper, "events", "gift"],
+  bakery: [Cake, "food_catering", "cake"],
+  catering: [UtensilsCrossed, "food_catering", "pot"],
+  cakes: [Cake, "food_catering", "cake"],
   // [Start flow 2026-10, migration 032] trades real people named in the audit
-  home_food: [CookingPot, "food_catering"],
-  kirana_store: [Store, "textiles_retail"],
-  borewell_motor: [Droplets, "home_repair"],
-  shop_helper: [ShoppingBasket, "sales_telecalling"],
-  handicraft: [Palette, "handicraft"],
-  yoga: [Flower2, "health_wellness"],
-  lab_technician: [FlaskConical, "healthcare"],
-  nurse: [Syringe, "healthcare"],
-  ac_technician: [AirVent, "home_repair"],
-  carpenter: [Hammer, "home_repair"],
-  electrical: [Plug, "home_repair"],
-  mason: [BrickWall, "home_repair"],
-  painter: [PaintRoller, "home_repair"],
-  plumbing: [Wrench, "home_repair"],
-  tile_fitter: [Grid3x3, "home_repair"],
-  cook: [ChefHat, "hospitality_housekeeping"],
-  maid: [SprayCan, "hospitality_housekeeping"],
-  gardener: [Sprout, "hospitality_housekeeping"],
-  housekeeping: [Brush, "hospitality_housekeeping"],
-  security_guard: [Shield, "hospitality_housekeeping"],
-  legal: [Scale, "legal"],
-  property_law: [Landmark, "legal"],
-  labourer: [Construction, "manufacturing_labour"],
-  machine_operator: [Cog, "manufacturing_labour"],
-  welder: [Flame, "manufacturing_labour"],
-  content_writing: [Newspaper, "marketing"],
-  digital_marketer: [Megaphone, "marketing"],
-  social_media: [Layers, "marketing"],
-  data_entry: [Keyboard, "office_admin"],
-  office_assistant: [Briefcase, "office_admin"],
-  receptionist: [UserRound, "office_admin"],
-  graphic_designer: [PenTool, "media_photo"],
-  photography: [Aperture, "media_photo"],
-  video_editing: [Clapperboard, "media_photo"],
-  printing: [Printer, "printing"],
-  counter_sales: [Store, "sales_telecalling"],
-  field_sales: [ShoppingBag, "sales_telecalling"],
-  sales: [ShoppingBag, "sales_telecalling"],
-  telecaller: [PhoneCall, "sales_telecalling"],
-  product_management: [Layers, "software_it"],
-  python: [CodeXml, "software_it"],
-  react: [CodeXml, "software_it"],
-  software: [CodeXml, "software_it"],
-  startup: [Rocket, "software_it"],
-  tailoring: [Scissors, "textiles_retail"],
-  textiles: [Shirt, "textiles_retail"],
-  wholesale: [Box, "textiles_retail"],
+  home_food: [CookingPot, "food_catering", "pot"],
+  kirana_store: [Store, "textiles_retail", "shop"],
+  borewell_motor: [Droplets, "home_repair", "drop"],
+  shop_helper: [ShoppingBasket, "sales_telecalling", "basket"],
+  handicraft: [Palette, "handicraft", "palette"],
+  yoga: [Flower2, "health_wellness", "leaf"],
+  lab_technician: [FlaskConical, "healthcare", "flask"],
+  nurse: [Syringe, "healthcare", "medkit"],
+  ac_technician: [AirVent, "home_repair", "ac"],
+  carpenter: [Hammer, "home_repair", "hammer"],
+  electrical: [Plug, "home_repair", "plug"],
+  mason: [BrickWall, "home_repair", "bricks"],
+  painter: [PaintRoller, "home_repair", "roller"],
+  plumbing: [Wrench, "home_repair", "tap"],
+  tile_fitter: [Grid3x3, "home_repair", "bricks"],
+  cook: [ChefHat, "hospitality_housekeeping", "hat"],
+  maid: [SprayCan, "hospitality_housekeeping", "clean"],
+  gardener: [Sprout, "hospitality_housekeeping", "leaf"],
+  housekeeping: [Brush, "hospitality_housekeeping", "clean"],
+  security_guard: [Shield, "hospitality_housekeeping", "shield"],
+  legal: [Scale, "legal", "scales"],
+  property_law: [Landmark, "legal", "house"],
+  labourer: [Construction, "manufacturing_labour", "helmet"],
+  machine_operator: [Cog, "manufacturing_labour", "cog"],
+  welder: [Flame, "manufacturing_labour", "flame"],
+  content_writing: [Newspaper, "marketing", "pen"],
+  digital_marketer: [Megaphone, "marketing", "loud"],
+  social_media: [Layers, "marketing", "loud"],
+  data_entry: [Keyboard, "office_admin", "laptop"],
+  office_assistant: [Briefcase, "office_admin", "case"],
+  receptionist: [UserRound, "office_admin", "headset"],
+  graphic_designer: [PenTool, "media_photo", "pen"],
+  photography: [Aperture, "media_photo", "camera"],
+  video_editing: [Clapperboard, "media_photo", "film"],
+  printing: [Printer, "printing", "printer"],
+  counter_sales: [Store, "sales_telecalling", "shop"],
+  field_sales: [ShoppingBag, "sales_telecalling", "bagshop"],
+  sales: [ShoppingBag, "sales_telecalling", "bagshop"],
+  telecaller: [PhoneCall, "sales_telecalling", "headset"],
+  product_management: [Layers, "software_it", "grid"],
+  python: [CodeXml, "software_it", "laptop"],
+  react: [CodeXml, "software_it", "laptop"],
+  software: [CodeXml, "software_it", "laptop"],
+  startup: [Rocket, "software_it", "laptop"],
+  tailoring: [Scissors, "textiles_retail", "scissors"],
+  textiles: [Shirt, "textiles_retail", "shirt"],
+  wholesale: [Box, "textiles_retail", "parcel"],
 };
 
-const FALLBACK: Visual = { icon: Briefcase, family: "indigo" };
+const FALLBACK: Visual = { icon: Briefcase, art: "case", family: "indigo" };
 
 export function categoryVisual(slug: string | null | undefined): Visual {
   return (slug && CATEGORY[slug]) || FALLBACK;
@@ -134,16 +141,16 @@ export function categoryVisual(slug: string | null | undefined): Visual {
 export function specialtyVisual(slug: string | null | undefined): Visual {
   const hit = slug ? SPECIALTY[slug] : undefined;
   if (!hit) return FALLBACK;
-  return { icon: hit[0], family: categoryVisual(hit[1]).family };
+  return { icon: hit[0], art: hit[2], family: categoryVisual(hit[1]).family };
 }
 
 /** The visual for a card: its first known skill, else a type-based default. */
 export function cardVisual(skills: readonly string[] | undefined, type: string): Visual {
   for (const s of skills ?? []) if (SPECIALTY[s]) return specialtyVisual(s);
-  if (type === "freelance") return { icon: CodeXml, family: "plum" };
-  if (type === "training") return { icon: GraduationCap, family: "teal" };
-  if (type === "community") return { icon: Zap, family: "teal" };
-  if (type === "local_service") return { icon: Wrench, family: "amber" };
+  if (type === "freelance") return { icon: CodeXml, art: "laptop", family: "plum" };
+  if (type === "training") return { icon: GraduationCap, art: "cap", family: "teal" };
+  if (type === "community") return { icon: Zap, art: "gift", family: "teal" };
+  if (type === "local_service") return { icon: Wrench, art: "cog", family: "amber" };
   return FALLBACK;
 }
 
@@ -155,7 +162,7 @@ export function cardVisual(skills: readonly string[] | undefined, type: string):
  */
 export interface RailTrade {
   key: string;
-  icon: LucideIcon;
+  art: IconArt;
   family: Family;
   /** A specialty slug, or `cat:<category slug>` for the whole category. */
   target: string;
@@ -163,7 +170,7 @@ export interface RailTrade {
 
 const t = (key: string, target: string): RailTrade => {
   const v = target.startsWith("cat:") ? categoryVisual(target.slice(4)) : specialtyVisual(target);
-  return { key, icon: v.icon, family: v.family, target };
+  return { key, art: v.art, family: v.family, target };
 };
 
 /** The taxonomy category a rail target belongs to. */

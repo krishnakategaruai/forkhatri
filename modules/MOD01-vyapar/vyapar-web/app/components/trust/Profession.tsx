@@ -36,6 +36,11 @@ export function reviewsBlocked(p: ProfessionVerdict | null | undefined): boolean
   return !!p && p.restricted && !p.allow_public_reviews;
 }
 
+/** The council's list of allowed profile details has no photo (advocates). */
+export function photoBlocked(p: ProfessionVerdict | null | undefined): boolean {
+  return !!p?.hidden_fields?.includes("photo_url");
+}
+
 /** Prices and packages are hidden for this profile. */
 export function pricesBlocked(p: ProfessionVerdict | null | undefined): boolean {
   return !!p && p.restricted && !p.allow_public_prices;

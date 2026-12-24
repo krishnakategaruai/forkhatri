@@ -167,7 +167,12 @@ async def badges_for_members(conn: asyncpg.Connection, member_ids: Sequence[str]
             previous = {b["key"]: b["earned_at"] for b in stale.get(r["member_id"], []) if "key" in b}
             keys = compute_badge_keys(dict(r), now)
             fresh_items = [{"key": k, "earned_at": previous.get(k) or now.isoformat()} for k in keys]
-            await conn.execute("SELECT vyapar_identity.store_badges($1, $2::jsonb)", r["member_id"], json.dumps(fresh_items))
+            # This is only a cache. If another request is refreshing the same person,
+            # leave it to them: waiting in a different order from theirs is a deadlock.
+            await conn.execute(
+                "SELECT CASE WHEN pg_try_advisory_xact_lock(hashtextextended('badges:' || $1::text, 0)) THEN vyapar_identity.store_badges($1::text, $2::jsonb) END",
+                r["member_id"], json.dumps(fresh_items),
+            )
             out[r["member_id"]] = [badge_out(b["key"], b["earned_at"], lang) for b in fresh_items]
     # [Trust pack] no "Reliable", "Top recommended" … on an advocate or architect
     from app.services.profession_rules import restricted_members

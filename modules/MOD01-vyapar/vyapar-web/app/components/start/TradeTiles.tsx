@@ -16,6 +16,7 @@ import type { StartGoal, TradeTile } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import SkillPicker from "@/app/components/taxonomy/SkillPicker";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
+import { TradeArt } from "@/app/components/art/Scene";
 import { specialtyVisual } from "@/app/components/discover/trades";
 import { useTaxonomyAliases, useTaxonomyTree } from "@/app/hooks/hiring";
 
@@ -106,12 +107,11 @@ export default function TradeTiles({ goal, selected, onChange, others, onOthers,
         <div className="vy-tiles" role="group" aria-label={t("firstRun:start.trades.groupLabel")}>
           {[...shown, ...extra].map((tile) => {
             const v = specialtyVisual(tile.slug);
-            const Icon = v.icon;
             const on = selected.includes(tile.slug);
             return (
               <button key={tile.slug} type="button" className="vy-tile" aria-pressed={on} disabled={!on && atMax} onClick={() => toggle(tile.slug)}>
                 <span className={`vy-trade-tile vy-trade-${v.family}`} aria-hidden="true">
-                  <Icon size={22} strokeWidth={1.8} />
+                  <TradeArt name={v.art} />
                 </span>
                 <span className="vy-tile-label">{tile.label}</span>
               </button>

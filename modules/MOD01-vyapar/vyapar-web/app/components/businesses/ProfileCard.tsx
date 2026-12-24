@@ -26,9 +26,10 @@ import { useRoutes } from "@/app/host/HostProvider";
 import { Morph } from "@/app/components/Screen";
 import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
 import { cardVisual, categoryVisual, railCategory } from "@/app/components/discover/trades";
-import Scene, { sceneFor } from "@/app/components/art/Scene";
+import Face from "@/app/components/Face";
+import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
 // [Trust pack] profession rules, council registrations, paid on time
-import { restrictedProfession } from "@/app/components/trust/Profession";
+import { photoBlocked, restrictedProfession } from "@/app/components/trust/Profession";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 
 const TRUST_ORDER = ["verified_business", "verified_professional", "verified", "id_verified", "top_rated", "rising"];
@@ -41,7 +42,9 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const grow = useCardGrow(growName("biz", l.id), growSlot);
   const fromSkills = cardVisual(l.capabilities, "");
   const visual = l.capabilities.length ? fromSkills : categoryVisual(l.categories[0]);
-  const scene = sceneFor(l.capabilities.length ? l.capabilities : l.categories, railCategory, l.kind);
+  const scene = pictureFor(l.id, sceneFor(l.capabilities.length ? l.capabilities : l.categories, railCategory, l.kind));
+  // [24 Dec 2026] a member's own photo leads the card; the work stands beside it.
+  const photo = !photoBlocked(l.profession) && l.photo_url ? l.photo_url : null;
   const what = (l.capability_labels.length ? l.capability_labels : l.category_labels).join(", ");
   const place = [
     l.locality,
@@ -79,7 +82,8 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   return (
     <CardGrow name={grow.name}>
     <article className="vy-card vy-ocard vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
-      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`}>
+      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`} data-photo={photo ? "" : undefined}>
+        {photo && <Face name={l.name} photo={photo} className="vy-face-lead" />}
         <Scene name={scene} />
         <span className="vy-ocard-tags">
           {sponsored && !profession && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}

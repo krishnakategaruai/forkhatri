@@ -161,6 +161,7 @@ export interface LocateResult {
 
 export interface PosterSummary {
   name: string | null;
+  photo_url?: string | null;
   member_since: string | null;
   active_opportunities: number;
   verified_listing_id: string | null;
@@ -412,6 +413,8 @@ export interface ListingContact {
 }
 
 export interface Listing {
+  /** The member's own photo; null when they have none. */
+  photo_url?: string | null;
   id: string;
   kind: string;
   name: string;
@@ -456,6 +459,8 @@ export interface Listing {
 }
 
 export interface SearchListing {
+  /** The member's own photo; null when they have none. */
+  photo_url?: string | null;
   id: string;
   name: string;
   locality: string;

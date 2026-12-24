@@ -16,10 +16,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, ChevronLeft, ChevronRight, LayoutGrid, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { TaxonomyTree } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import { useResource } from "@/app/hooks/useResource";
+import { TradeArt } from "@/app/components/art/Scene";
 import { categoryVisual, orderedRail, type RailTrade } from "./trades";
 
 function sameSet(a: readonly string[], b: readonly string[]) {
@@ -71,7 +72,7 @@ export default function TradeRail({
     onSkills(sameSet(skills, list) ? [] : list);
   };
 
-  const tile = (key: string, label: string, Icon: RailTrade["icon"], family: string, list: string[] | null) => {
+  const tile = (key: string, label: string, art: RailTrade["art"], family: string, list: string[] | null) => {
     const on = !!list && skills.length > 0 && sameSet(skills, list);
     return (
       <motion.button
@@ -87,7 +88,7 @@ export default function TradeRail({
         transition={{ type: "spring", stiffness: 500, damping: 26 }}
       >
         <span className={`vy-trade-tile vy-trade-lg vy-trade-${family}`} aria-hidden="true">
-          <Icon size={26} strokeWidth={1.8} />
+          <TradeArt name={art} />
           {on && (
             <span className="vy-trade-check">
               <Check size={12} strokeWidth={3} />
@@ -108,11 +109,11 @@ export default function TradeRail({
       <div ref={lane} className="vy-trades" role="group" aria-label={t("explore:trades.label")}>
         <button type="button" className="vy-trade" onClick={() => categories.length > 0 && setAllOpen(true)} aria-haspopup="dialog">
           <span className="vy-trade-tile vy-trade-lg vy-trade-all" aria-hidden="true">
-            <LayoutGrid size={24} strokeWidth={1.8} />
+            <TradeArt name="grid" />
           </span>
           <span className="vy-trade-label">{t("explore:trades.all")}</span>
         </button>
-        {orderedRail(viewerCategories).map((r) => tile(r.key, t(`explore:trades.${r.key}`), r.icon, r.family, targetSkills(r.target)))}
+        {orderedRail(viewerCategories).map((r) => tile(r.key, t(`explore:trades.${r.key}`), r.art, r.family, targetSkills(r.target)))}
       </div>
       <button type="button" className="vy-row2-arrow vy-trades-arrow vy-trades-next" aria-label={t("explore:rows.next")} hidden={edges.end} onClick={() => page(1)}>
         <ChevronRight size={18} strokeWidth={2.25} aria-hidden="true" />
@@ -177,13 +178,12 @@ function AllTrades({
           <div className="vy-alltrades">
             {categories.map((c) => {
               const v = categoryVisual(c.slug);
-              const I = v.icon;
               const list = (c.children ?? []).map((x) => x.slug);
               const on = skills.length > 0 && sameSet(skills, list);
               return (
                 <button key={c.slug} type="button" className="vy-trade vy-trade-grid" aria-pressed={on} onClick={() => onPick(list)}>
                   <span className={`vy-trade-tile vy-trade-lg vy-trade-${v.family}`} aria-hidden="true">
-                    <I size={26} strokeWidth={1.8} />
+                    <TradeArt name={v.art} />
                   </span>
                   <span className="vy-trade-label">{c.label}</span>
                 </button>

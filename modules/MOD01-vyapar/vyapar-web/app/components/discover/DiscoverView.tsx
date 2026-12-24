@@ -21,12 +21,13 @@
 //             drawer on desktop, FE2's sections inside.
 //   States    card-shaped skeletons, an empty state that offers to widen,
 //             and an error state with Try again.
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Sparkles, UserPlus, WifiOff } from "lucide-react";
 import type { FeedFacets, FeedFilterValues, FeedRow, OpportunityCard } from "@/lib/sdk";
 import DiscoverHero from "./DiscoverHero";
-import Scene from "@/app/components/art/Scene";
+import Scene, { sceneFor, spreadPictures } from "@/app/components/art/Scene";
+import { railCategory } from "./trades";
 import TradeRail from "./TradeRail";
 import DiscoverFilterBar from "./DiscoverFilterBar";
 import FeedRows from "./FeedRows";
@@ -155,6 +156,8 @@ function SparseNudge({ skills, onSkills, onPost }: { skills: boolean; onSkills: 
 export default function DiscoverView(p: DiscoverViewProps) {
   const { t } = useTranslation(["discover", "explore"]);
   const f = p.filters;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  if (p.items) spreadPictures(p.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(x.required_capabilities, railCategory, x.type) })));
 
   const failed = p.failed ? (
     <StateBlock
@@ -180,6 +183,8 @@ export default function DiscoverView(p: DiscoverViewProps) {
         radiusKm={f.radius_km ?? null}
         defaultRadiusKm={p.defaultRadiusKm}
         onRadius={(km) => p.onFiltersChange({ ...f, radius_km: km })}
+        filtersOpen={filtersOpen}
+        onFilters={p.curated ? () => setFiltersOpen((v) => !v) : undefined}
       />
 
       <TradeRail skills={f.skills ?? []} viewerCategories={p.viewerCategories} onSkills={(skills) => p.onFiltersChange({ ...f, skills })} />
@@ -189,6 +194,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
         onChange={p.onFiltersChange}
         place={p.place}
         defaultRadiusKm={p.defaultRadiusKm}
+        tucked={p.curated && !filtersOpen}
         lead={
           // A search or a chosen trade is already an explicit choice.
           !f.q && !f.skills?.length ? (
@@ -235,6 +241,9 @@ export default function DiscoverView(p: DiscoverViewProps) {
         ) : (
           <>
             <FeedRows rows={p.rows} onSeeAll={p.onSeeAllRow} />
+            <button type="button" className="vy-btn vy-btn-secondary vy-seeall-posts" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
+              {t("explore:scope.seeAll")}
+            </button>
             {/* [Discover first screen 2026-12-21] Below the first cards, not above them. */}
             {p.inFeed && <div className="vy-stack vy-discover-aside" style={{ gap: 10 }}>{p.inFeed}</div>}
             <HelpNowLink row />

@@ -15,6 +15,7 @@ Every shop sign says only what the shop is ("Tailor", "Chai"). No made-up busine
 - `post.py <dir>` does the haze, glow and colour, and writes PNG frames.
 - `row.py out=<dir> sky=morning|day|evening|night w=1680 h=420 spp=40` renders the street over the greeting (`public/art/street-<sky>.webp`) from the shops and people in `lane.py`.
 - `things.py out=<dir> [only=tap,bulb] spp=48` renders the objects (`public/art/<name>.webp`), one function each, on a clear background with their own shadow. Set `FONT` to a bold font file. A new kind of work: add a function here and its name to `SceneName` in `Scene.tsx`.
+  A function marked `@icon` is a small square object for a trade tile (`public/art/i-<name>.webp`); it is fitted to its square by itself. Its name goes in `IconArt` in `trades.tsx`.
 - `toweb.py`, run in `FILM_DIR`, softens the shadow edges of the objects (`th/*.png`) and writes them and the street as webp.
 - `FILM_DIR` is a working folder; `ROCKETBOX` is a checkout of the people.
 

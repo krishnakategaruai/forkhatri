@@ -23,6 +23,8 @@ import FilterDropdown, { ChoiceList } from "@/app/components/filters/FilterDropd
 import TradePicker, { tradeValue, useTaxonomy } from "@/app/components/filters/TradePicker";
 import ProfileCard from "./ProfileCard";
 import Street from "@/app/components/art/Street";
+import { sceneFor, spreadPictures } from "@/app/components/art/Scene";
+import { railCategory } from "@/app/components/discover/trades";
 import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
 import HelpNowLink from "@/app/components/direct/HelpNowLink";
 import { useRoutes } from "@/app/host/HostProvider";
@@ -105,6 +107,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
   // Your own profile is not something you are looking for: it goes last.
   const results = [...(response?.results ?? [])].sort((a, b) => Number(!!a.listing.is_owner) - Number(!!b.listing.is_owner));
   const sponsored = response?.sponsored ?? [];
+  spreadPictures([...sponsored, ...results].map(({ listing: l }) => ({ id: l.id, base: sceneFor(l.capabilities.length ? l.capabilities : l.categories, railCategory, l.kind) })));
 
   return (
     <div className="vy-biz">

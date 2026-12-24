@@ -80,3 +80,14 @@ The owner asked for more than colour layers, and for a start screen with "a pers
 - Every kind of work has its own object (`Scene.tsx`, `public/art`). A new skill or category needs a line in `Scene.tsx`; without one it uses its category's object.
 - Signs and sample businesses have generic names only ("Home bakery", not an invented brand): seeds, `seed_marketplace.py` and migration 037. A database that already holds the samples needs 037 run once.
 - Objects land once when they appear and lift a little under a mouse. Nothing loops for ever.
+
+## Calmer Home, small 3D icons, real photos (24 Dec 2026)
+
+Asked whether Vyapar looks world class, the honest answer was "mostly, not yet". Four of the gaps are closed here.
+
+- Home on a phone is greeting, search, trades, first job. Posts | Businesses is only in the bar at the bottom, and the filter row opens from the button beside the search (it stays open while a filter or "All posts" is in use). "See all posts" ends the page. Wide screens are unchanged.
+- Every trade tile shows a small 3D object (`TradeArt`, `public/art/i-*.webp`, `art` in `trades.tsx`) in place of a line icon. Line icons stay below 40 px and in menus.
+- Trades that fill a list have two to four pictures (`MORE` in `Scene.tsx`). A title that names one gets it ("leaking kitchen sink"), neighbours in a list never match when the trade has a second picture, and a post keeps its picture on its own page.
+- A member can add, change or remove their own photo on "You" (`PhotoPicker.tsx`, `app/services/photos.py`, migration 038). It leads their card, their profile and the "about the poster" box. It is cropped and shrunk on the phone, which also drops where it was taken, and is kept in the database because the hosted site has no lasting disk. Seeded stock pictures are never shown as a member's photo. Advocates get none: their council's list of allowed details has no photo.
+- Not built: using the ForKhatri account photo (owner, 24 Dec 2026). The account has no photo today; `003-member-basic-identity-only.sql` left photos to each module. It needs a photo on the account first, then a "Use my ForKhatri photo" choice here.
+- Fixed on the way: a delete with an empty reply was reported as "Action failed", and two people loading the feed at the same moment could deadlock on the badge refresh (`app/reputation.py`).

@@ -60,5 +60,15 @@
     "workSectionHint": "What people who hire see: your skills, area and how you work.",
     "businessSection": "My business",
     "businessSectionHint": "Optional. Add it if you run a shop, firm or service business."
+  },
+  "photo": {
+    "add": "Add your photo",
+    "change": "Change photo",
+    "remove": "Remove",
+    "saving": "Saving…",
+    "saved": "Saved. People now see your photo on your profile.",
+    "removed": "Your photo is removed.",
+    "notPhoto": "This file could not be opened as a photo. Choose a JPG or PNG.",
+    "alt": "Photo of {{name}}"
   }
 }

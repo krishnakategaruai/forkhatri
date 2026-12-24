@@ -29,13 +29,14 @@ import { useRoutes } from "@/app/host/HostProvider";
 import { KindTile } from "@/app/components/account/AccountProfileCard";
 import SwitchRow from "@/app/components/account/SwitchRow";
 // [Trust pack] profession rules, council registrations, paid on time, restrictions
-import { NoPromotionNote, ProfessionInfo, ProfessionOwnerNote, pricesBlocked, promotionBlocked, restrictedProfession, reviewsBlocked } from "@/app/components/trust/Profession";
+import { NoPromotionNote, ProfessionInfo, ProfessionOwnerNote, pricesBlocked, promotionBlocked, photoBlocked, restrictedProfession, reviewsBlocked } from "@/app/components/trust/Profession";
 import { CouncilBadges } from "@/app/components/trust/Council";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import "@/app/styles/account-2026.css";
 import { railCategory } from "@/app/components/discover/trades";
-import Scene, { sceneFor } from "@/app/components/art/Scene";
+import Face from "@/app/components/Face";
+import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
 import { withBasePath } from "@/lib/base-path";
 import SaveMark from "@/app/components/SaveMark";
 
@@ -132,8 +133,8 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
   return (
     <>
       <header className={`vy-acct-detail-head vy-pagehero vy-trade-${business ? "indigo" : "teal"}`}>
-        <Scene name={sceneFor(listing.capabilities, railCategory, listing.kind)} className="vy-pagehero-art" />
-        <KindTile kind={listing.kind} size={48} />
+        <Scene name={pictureFor(id, sceneFor(listing.capabilities, railCategory, listing.kind))} className="vy-pagehero-art" />
+        {listing.photo_url && !photoBlocked(listing.profession) ? <Face name={listing.name} photo={listing.photo_url} className="vy-face-lg" /> : <KindTile kind={listing.kind} size={48} />}
         {/* [IMP33] Shared-element target: the card the person tapped on
             Businesses morphs into this heading. */}
         <Morph name={`listing-${id}`}>

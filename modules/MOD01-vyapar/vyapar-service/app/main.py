@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
 from app.db import close_pool, get_pool, init_pool
 from app.taxonomy_cache import refresh_taxonomy_cache
-from app.routers import admin_commercial, admin_ops, campaigns, commercial, dev, discovery, enquiries, events, feed, first_run, listings, member_settings, notifications, opportunities, partnerships, payments, privacy, reviews, taxonomy, trust_safety, uploads, verification, workspace
+from app.routers import admin_commercial, admin_ops, campaigns, commercial, dev, discovery, enquiries, events, feed, first_run, listings, member_settings, notifications, opportunities, partnerships, payments, photos, privacy, reviews, taxonomy, trust_safety, uploads, verification, workspace
 from app.routers.commercial import run_commercial_lifecycle_pass
 from app.routers.privacy import run_preference_detection_pass
 from app.outbox import run_outbox_dispatch_pass
@@ -118,6 +118,7 @@ app.add_middleware(
 )
 
 app.include_router(uploads.router)
+app.include_router(photos.router)
 # [FR11/FR22, one real upload implementation] served back statically — dev
 # environment has no object-storage vendor, same honest gap already
 # declared for verification-document images.

@@ -21,6 +21,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import DealsEmpty from "@/app/components/deals/Empty";
 import { useResource } from "@/app/hooks/useResource";
 import { OUTCOMES, outcomeBySlug, postHref } from "@/app/components/explore/outcomes";
+import { TradeArt } from "@/app/components/art/Scene";
 import { categoryVisual, specialtyVisual } from "@/app/components/discover/trades";
 import "@/app/styles/deals-2026.css";
 
@@ -71,7 +72,6 @@ export default function OutcomePage({ params }: { params: Promise<{ slug: string
   const results = profiles.data?.results ?? null;
   const others = OUTCOMES.filter((o) => o.slug !== slug);
   const Hero = categoryVisual(outcome.category);
-  const HeroIcon = Hero.icon;
 
   return (
     <Screen width="wide">
@@ -80,7 +80,7 @@ export default function OutcomePage({ params }: { params: Promise<{ slug: string
           <div className="vy-detail-main">
             <div className="vy-dl-head">
               <span className={`vy-trade-tile vy-trade-${Hero.family}`} style={{ width: 56, height: 56, borderRadius: "var(--radius-tile)" }} aria-hidden="true">
-                <HeroIcon size={28} strokeWidth={1.75} />
+                <TradeArt name={Hero.art} />
               </span>
               <span className="vy-eyebrow">{t("explore:outcome.eyebrow")}</span>
               <h1>{t(`explore:outcome.${slug}.title`)}</h1>
@@ -96,11 +96,10 @@ export default function OutcomePage({ params }: { params: Promise<{ slug: string
                 <div className="vy-dl-list">
                   {specialties.map((s) => {
                     const v = specialtyVisual(s.slug);
-                    const Icon = v.icon;
                     return (
                       <Link key={s.slug} className="vy-dl-row" href={`/businesses?category=${outcome.category}&skills=${s.slug}`}>
                         <span className={`vy-trade-tile vy-trade-${v.family}`} aria-hidden="true">
-                          <Icon size={22} strokeWidth={1.9} />
+                          <TradeArt name={v.art} />
                         </span>
                         <span className="vy-dl-row-body">
                           <span className="vy-dl-row-title">{s.label}</span>

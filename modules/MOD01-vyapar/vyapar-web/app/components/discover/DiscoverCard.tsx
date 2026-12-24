@@ -26,7 +26,7 @@ import { formatRupees } from "@/lib/format";
 import { useRoutes } from "@/app/host/HostProvider";
 import { freshnessLabel, signalLabel } from "@/app/components/opportunity/labels";
 import { cardVisual, railCategory } from "./trades";
-import Scene, { sceneFor } from "@/app/components/art/Scene";
+import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
 import CardMenu from "@/app/components/reco/CardMenu";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
 
@@ -89,7 +89,7 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
   const grow = useCardGrow(growName("opp", item.id), slot);
   const hidden = useHiddenPosts();
   const visual = cardVisual(item.required_capabilities, item.type);
-  const scene = sceneFor(item.required_capabilities, railCategory, item.type);
+  const scene = pictureFor(item.id, sceneFor(item.required_capabilities, railCategory, item.type), item.title);
   const rawPay = item.compensation_label || item.compensation;
   const pay = rawPay ? payLines(rawPay, i18n.language) : null;
   // Server labels first ("Madhapur · In your area"), else the older fields.

@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import type { FeedRow } from "@/lib/sdk";
 import DiscoverCard from "./DiscoverCard";
-import { categoryVisual } from "./trades";
+import { categoryVisual, railCategory, type IconArt } from "./trades";
+import { sceneFor, spreadPictures, TradeArt } from "@/app/components/art/Scene";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
 
 const ROW_ICON: Record<string, LucideIcon> = {
@@ -35,10 +36,10 @@ const ROW_ICON: Record<string, LucideIcon> = {
   taste_saved: Bookmark,
 };
 
-function rowVisual(key: string): { icon: LucideIcon; family: string } {
+function rowVisual(key: string): { icon: LucideIcon; art?: IconArt; family: string } {
   if (key.startsWith("category:")) {
     const v = categoryVisual(key.slice(9));
-    return { icon: v.icon, family: v.family };
+    return v;
   }
   if (key.startsWith("taste_applied:")) return { icon: History, family: "neutral" };
   return { icon: ROW_ICON[key] ?? Sparkles, family: "neutral" };
@@ -74,7 +75,7 @@ function Row({ row, onSeeAll, index }: { row: FeedRow; onSeeAll: (row: FeedRow) 
       <div className="vy-row2-head">
         <h2 id={titleId} className="vy-row-title2">
           <span className={`vy-row-icon vy-trade-${v.family}`} aria-hidden="true">
-            <I size={18} strokeWidth={2} />
+            {v.art ? <TradeArt name={v.art} /> : <I size={18} strokeWidth={2} />}
           </span>
           <span>{row.title || t(`explore:rows.${row.title_key}`, row.title_params)}</span>
         </h2>
@@ -120,6 +121,7 @@ export default function FeedRows({ rows, onSeeAll }: { rows: FeedRow[]; onSeeAll
   const visible = rows
     .map((r) => (r.items.some((x) => hidden.has(x.id)) ? { ...r, items: r.items.filter((x) => !hidden.has(x.id)) } : r))
     .filter((r) => r.items.length > 0);
+  for (const r of visible) spreadPictures(r.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(x.required_capabilities, railCategory, x.type) })));
   return (
     <div className="vy-rows2">
       {visible.map((r, i) => (

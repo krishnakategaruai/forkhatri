@@ -17,6 +17,7 @@ import { SkeletonGrid } from "@/app/components/States";
 import PageHeader from "@/app/components/account/PageHeader";
 import LocalityField from "@/app/components/account/LocalityField";
 import AcceptancePrompt, { acceptanceKind, type LegalKind } from "@/app/components/respond/AcceptancePrompt";
+import { TradeArt } from "@/app/components/art/Scene";
 import { specialtyVisual } from "@/app/components/discover/trades";
 import { useTaxonomyTree } from "@/app/hooks/hiring";
 import { errorText } from "@/app/hooks/trade";
@@ -85,11 +86,10 @@ export default function HelpNowPage() {
         <div className="vy-tiles" role="group" aria-label={t("contact:direct.who")}>
           {quick.map((slug) => {
             const v = specialtyVisual(slug);
-            const Tile = v.icon;
             return (
               <button key={slug} type="button" className="vy-tile" aria-pressed={skill === slug} onClick={() => setSkill(slug)}>
                 <span className={`vy-trade-tile vy-trade-${v.family}`} aria-hidden="true">
-                  <Tile size={22} strokeWidth={1.8} />
+                  <TradeArt name={v.art} />
                 </span>
                 <span className="vy-tile-label">{labels.get(slug)}</span>
               </button>
