@@ -107,3 +107,15 @@ Closed: pay without attendance, repeatable refunds and payouts, late payments, a
 | T19 | **Client history for consultants** | Show "3rd consultation with you" and links to earlier recaps on the consultant's card, as Practo shows a patient's past visits. |
 | T20 | **Day view for consultants** | A one-day agenda with free gaps between consultations (Calendly's timeline, Zocdoc's calendar), next to the weekly availability editor. |
 | T21 | **Countdown on the home page** | Show the next consultation's card (with Join when the room opens) on the Counsel home page, not only under Bookings. |
+
+## Before the real launch (product owner, 24 Dec 2026)
+
+The hosted site stays a demonstration with test data while Counsel is developed further. It goes live properly once these are done:
+
+- [ ] Real payments, refunds and payouts (B1), with a daily check against the gateway (T22)
+- [ ] SMS and WhatsApp messages (B2)
+- [ ] Google sign-in. This belongs to the shared ForKhatri sign-in, not to Counsel
+- [ ] Security review, and test mode off on the hosted site (`FK_QA=false`)
+- [ ] Legal review: privacy, refund and cancellation terms, and the regulated-area notices (D2)
+- [ ] A clean production database, with migrations applied as part of every deployment. Today migrations 013 and 014 must be run by hand before pull request 1 is merged
+- [ ] Tests on real phones and in Safari; Hindi, Telugu, Marathi and Kannada wording read by native speakers
