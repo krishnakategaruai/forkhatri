@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 import { api, type Card } from "@/lib/api";
 import { money, dateShort, timeShort } from "@/lib/format";
 import { Avatar, Stars, VerifiedLine, useToast } from "@/components/ui";
+import { AreaIcon, areaHue } from "@/components/AreaIcon";
 import { BadgeRow } from "@/components/Badges";
 import { useIdentity } from "@/lib/identity";
 import { useState } from "react";
@@ -43,9 +44,10 @@ export function ProviderCard({ c }: { c: Card }) {
   };
 
   return (
-    <Link href={`/p/${c.id}`} className="pcard fade-in">
+    <Link href={`/p/${c.id}`} className={`pcard fade-in ${areaHue(primary?.id)}`}>
+      <span className="pcard-art" aria-hidden><AreaIcon id={primary?.id ?? ""} size={92} /></span>
       <div className="pcard-head">
-        <Avatar name={c.name} url={c.photo_url} size={60} />
+        <Avatar name={c.name} url={c.photo_url} size={68} />
         <div className="pcard-who">
           <div className="name">{c.name}</div>
           {primary && <div className="tiny muted">{primary.name}{primary.years ? `, ${t("card.years", { n: primary.years })}` : ""}</div>}

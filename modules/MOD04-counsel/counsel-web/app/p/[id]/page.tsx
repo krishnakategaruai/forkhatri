@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Bookmark, Clock, ExternalLink, Flag, Languages, MapPin, MessageCircle, ShieldCheck, Video } from "lucide-react";
 import { api, type Profile } from "@/lib/api";
 import { money, dateLong, timeZoneLabel } from "@/lib/format";
+import { areaHue } from "@/components/AreaIcon";
 import { Avatar, Dialog, Pending, Stars, VerifiedTags, useAct, useAsync, useToast } from "@/components/ui";
 import { BadgeChip } from "@/components/Badges";
 import { replyLabel } from "@/components/ProviderCard";
@@ -45,7 +46,7 @@ export default function ProviderPage() {
     <div className="wrap page two-col">
       <div className="stack-lg">
         {p.status !== "approved" && <div className="tag tag-warn">{t(`provider.status.${p.status}`)}</div>}
-        <header className="profile-head">
+        <header className={`profile-head ${areaHue(primary?.id)}`}>
           <Avatar name={p.name} url={p.photo_url} size={112} />
           <div className="stack" style={{ gap: 8 }}>
             {primary && <span className="eyebrow">{primary.name}</span>}

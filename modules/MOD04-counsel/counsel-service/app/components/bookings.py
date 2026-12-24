@@ -188,6 +188,53 @@ async def _refund(conn, b: dict, percent: int, note: str) -> int:
     return amount
 
 
+def _seeker_refund_percent(b: dict) -> int:
+    """What cancelling now returns to the client. A booking that was moved never returns more
+    than it would have at the moment of the move."""
+    percent = money.refund_percent_for_seeker_cancel(b["cancellation_policy"], b["starts_at"])
+    return percent if b["refund_cap_percent"] is None else min(percent, b["refund_cap_percent"])
+
+
+async def movable_service(conn, b: dict, actor_id: UUID) -> dict:
+    """The service to look for a new time in, once this person may move this booking: the client,
+    once, until the room opens. The booking keeps the length it was sold with."""
+    if participant(b, actor_id) != "seeker":
+        raise forbidden("Only the client can move a booking.")
+    if b["status"] != "confirmed" or datetime.now(timezone.utc) >= b["starts_at"] - ROOM_OPENS:
+        raise DomainError("not_movable", "This booking can no longer be moved.", 409)
+    if b["moved_at"]:
+        raise DomainError("already_moved", "A booking can be moved once.", 409)
+    service = dict(await conn.fetchrow("SELECT * FROM service WHERE id=$1", b["service_id"]))
+    await ensure_bookable(conn, service, actor_id, prepaid=True)
+    # A move is planned: it never lands on "available now".
+    return {**service, "duration_min": b["duration_min"], "instant_allowed": False}
+
+
+async def reschedule(conn, *, booking_id: UUID, actor_id: UUID, starts_at: datetime) -> dict:
+    """Moves a paid booking to another free time. Nothing is charged and nothing is refunded."""
+    from app.components import availability
+    b = await get(conn, booking_id, lock=True)
+    service = await movable_service(conn, b, actor_id)
+    if starts_at == b["starts_at"]:
+        raise DomainError("same_time", "That is the time you already have.", 422)
+    if not await availability.is_free(conn, b["provider_id"], service, starts_at, moving=booking_id):
+        raise DomainError("slot_unavailable", "That time is not available.", 409)
+    try:
+        # Reminders start again for the new time.
+        await conn.execute(
+            "UPDATE booking SET starts_at=$2, ends_at=$3, moved_at=now(), moved_from=starts_at, refund_cap_percent=$4, "
+            "reminded_24h_at=NULL, reminded_15m_at=NULL, updated_at=now() WHERE id=$1",
+            booking_id, starts_at, starts_at + timedelta(minutes=b["duration_min"]), _seeker_refund_percent(b))
+    except asyncpg.ExclusionViolationError:
+        raise DomainError("slot_taken", "That time was just taken. Pick another slot.", 409) from None
+    await conn.execute("INSERT INTO message (booking_id, sender_id, kind, body) VALUES ($1, NULL, 'system', 'rescheduled')", booking_id)
+    await notifications.notify(conn, b["provider_id"], "booking.rescheduled",
+                               {"title": b["service_title"], "starts_at": starts_at.isoformat(), "from": b["starts_at"].isoformat()}, booking_id)
+    await audit.record(conn, actor_id, "booking.rescheduled", "booking", booking_id,
+                       {"from": b["starts_at"].isoformat(), "to": starts_at.isoformat(), "refund_cap_percent": _seeker_refund_percent(b)})
+    return await get(conn, booking_id)
+
+
 async def cancel(conn, *, booking_id: UUID, actor_id: UUID, reason: str) -> dict:
     b = await get(conn, booking_id, lock=True)
     role = participant(b, actor_id)
@@ -198,7 +245,7 @@ async def cancel(conn, *, booking_id: UUID, actor_id: UUID, reason: str) -> dict
         percent = 0
         new_status = "expired"
     elif role == "seeker":
-        percent = money.refund_percent_for_seeker_cancel(policy, b["starts_at"])
+        percent = _seeker_refund_percent(b)
         new_status = "cancelled_by_seeker"
     else:
         percent = int(policy.get("provider_cancel_refund_percent", 100))

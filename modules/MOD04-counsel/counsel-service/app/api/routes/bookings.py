@@ -3,7 +3,7 @@ reviews, disputes and reports."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID
 
@@ -122,9 +122,11 @@ async def timeline(booking_id: UUID, actor: Actor = Depends(current_actor)):
     elif b["created_at"] <= b["starts_at"]:  # sample rows loaded after the fact carry no booking moment
         add("booked_package" if b["purchase_id"] else "booked", b["created_at"], side(b["seeker_id"]))
     for a in await db.fetch("SELECT actor_id, action, detail, at FROM audit_log WHERE target_kind='booking' AND target_id=$1 "
-                            "AND action IN ('payment.succeeded','booking.no_show') ORDER BY at", str(booking_id)):
+                            "AND action IN ('payment.succeeded','booking.no_show','booking.rescheduled') ORDER BY at", str(booking_id)):
         if a["action"] == "payment.succeeded":
             add("paid", a["at"], side(a["actor_id"]), amount_minor=b["gross_minor"])
+        elif a["action"] == "booking.rescheduled":
+            add("rescheduled", a["at"], side(a["actor_id"]))
         else:
             add(b["status"] if b["status"].startswith("no_show") else "no_show", a["at"], side(a["actor_id"]))
     add("reminder_day", b.get("reminded_24h_at"))
@@ -178,6 +180,30 @@ async def cancel(booking_id: UUID, body: Reason, actor: Actor = Depends(current_
         b = await bookings.cancel(conn, booking_id=booking_id, actor_id=actor.member_id, reason=body.reason)
     await workspace.broadcast(booking_id, {"type": "booking", "status": b["status"]})
     return {"status": b["status"], "refund_minor": b["refund_minor"]}
+
+
+@router.get("/bookings/{booking_id}/slots")
+async def move_slots(booking_id: UUID, actor: Actor = Depends(current_actor)):
+    """The times this booking can be moved to in the next 30 days."""
+    b = await bookings.get(db, booking_id)
+    async with db.tx() as conn:
+        service = await bookings.movable_service(conn, b, actor.member_id)
+        found = await availability.slots(conn, b["provider_id"], service, datetime.now(timezone.utc).date(), 30, moving=booking_id)
+    return {"slots": [s for s in found if s != b["starts_at"]]}
+
+
+class MoveIn(BaseModel):
+    starts_at: datetime
+
+
+@router.post("/bookings/{booking_id}/reschedule", dependencies=[limits.member("book", 12, 600)])
+async def reschedule(booking_id: UUID, body: MoveIn, actor: Actor = Depends(current_actor)):
+    if body.starts_at.tzinfo is None:
+        raise DomainError("timezone_required", "Send the start time with a time zone.", 422)
+    async with db.tx() as conn:
+        b = await bookings.reschedule(conn, booking_id=booking_id, actor_id=actor.member_id, starts_at=body.starts_at)
+    await workspace.broadcast(booking_id, {"type": "booking", "status": b["status"]})
+    return {"status": b["status"], "starts_at": b["starts_at"]}
 
 
 @router.post("/bookings/{booking_id}/complete")

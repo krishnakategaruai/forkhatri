@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorCode, errorText } from "@/lib/errors";
 import { Check, Clock, Video } from "lucide-react";
 import { api, type Booking, type ServiceDetail } from "@/lib/api";
-import { dateLong, dayKey, localTimeZone, money, timeShort, timeZoneLabel } from "@/lib/format";
-import { Avatar, Pending, Skeleton, useAsync, useNow, useToast } from "@/components/ui";
+import { dateLong, localTimeZone, money, timeShort, timeZoneLabel } from "@/lib/format";
+import { Avatar, Pending, Skeleton, useAsync, useToast } from "@/components/ui";
 import { useIdentity } from "@/lib/identity";
+import { SlotPicker } from "@/components/SlotPicker";
 import { AskQuestion, PackageOffer, type Purchase } from "@/components/Offers";
 import { entranceSignInUrl } from "@/lib/platform";
 
@@ -26,7 +27,6 @@ function BookPage() {
   const { me, ready } = useIdentity();
   const { data: s, error: loadError, reload } = useAsync(() => api<ServiceDetail>(`/services/${serviceId}`), [serviceId]);
   const { data: slots, error: slotsError, reload: reloadSlots } = useAsync(() => api<{ slots: string[] }>(`/services/${serviceId}/slots?days=30`).then((r) => r.slots), [serviceId]);
-  const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [brief, setBrief] = useState("");
   const [agree, setAgree] = useState(false);
@@ -34,7 +34,6 @@ function BookPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const tz = localTimeZone();
-  const now = useNow(15000);
   const [propose, setPropose] = useState(false);
   const [pDate, setPDate] = useState("");
   const [pTime, setPTime] = useState("");
@@ -49,13 +48,6 @@ function BookPage() {
   const [pkgChoice, setPkgChoice] = useState<"auto" | "single">("auto");
   const chosenPkg = usePkg ?? (pkgChoice === "auto" ? activePkg?.id ?? null : null);
   const pkg = mine.find((p) => p.id === chosenPkg);
-
-  const days = useMemo(() => {
-    const m = new Map<string, string[]>();
-    for (const iso of slots ?? []) { const k = dayKey(iso); m.set(k, [...(m.get(k) ?? []), iso]); }
-    return [...m.entries()];
-  }, [slots]);
-  useEffect(() => { if (!day && days[0]) setDay(days[0][0]); }, [days, day]);
 
   if (!s) return <div className="wrap page"><Pending error={loadError} onRetry={() => void reload()} h={120} n={3} /></div>;
   const q = s.quote;
@@ -107,29 +99,10 @@ function BookPage() {
 
         {step === 1 && (
           <section className="stack step-in">
-            {!slots ? <Pending error={slotsError} onRetry={() => void reloadSlots()} h={60} n={2} /> : days.length === 0 ? (
+            {!slots ? <Pending error={slotsError} onRetry={() => void reloadSlots()} h={60} n={2} /> : slots.length === 0 ? (
               <div className="card card-pad muted">{t("book.no_slots")}</div>
             ) : (
-              <>
-                <div className="slot-days" role="tablist">
-                  {days.map(([k, list]) => {
-                    const d = new Date(list[0]);
-                    return (
-                      <button key={k} role="tab" aria-selected={day === k} className={`slot-day ${day === k ? "on" : ""}`} onClick={() => { setDay(k); setSlot(null); }}>
-                        <div className="tiny">{new Intl.DateTimeFormat(lang === "en" ? "en-IN" : `${lang}-IN`, { weekday: "short" }).format(d)}</div>
-                        <div className="d">{d.getDate()}</div>
-                        <div className="tiny">{new Intl.DateTimeFormat(lang === "en" ? "en-IN" : `${lang}-IN`, { month: "short" }).format(d)}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="tiny muted">{t("book.times_in", { tz: timeZoneLabel(lang) })}</p>
-                <div className="slots" key={day}>
-                  {(days.find(([k]) => k === day)?.[1] ?? []).map((iso) => (
-                    <button key={iso} className={`slot ${slot === iso ? "on" : ""} ${s.available_now && new Date(iso).getTime() - now < 10 * 60000 ? "slot-now" : ""}`} onClick={() => setSlot(iso)} aria-pressed={slot === iso}>{s.available_now && new Date(iso).getTime() - now < 10 * 60000 ? t("offers.now") : timeShort(iso, lang)}</button>
-                  ))}
-                </div>
-              </>
+              <SlotPicker slots={slots} value={slot} onChange={setSlot} availableNow={s.available_now} />
             )}
             {s.allow_custom_time && (
               <div className="card card-pad stack" style={{ gap: 10 }}>
@@ -208,6 +181,7 @@ function BookPage() {
                     {tier.min_hours_before > 0 ? t("policy.tier", { h: tier.min_hours_before, pct: tier.refund_percent }) : t("policy.tier_last", { pct: tier.refund_percent })}
                   </li>
                 ))}
+                <li>{t("policy.move")}</li>
                 <li>{t("policy.provider_cancels", { pct: policy.provider_cancel_refund_percent })}</li>
                 <li>{t("policy.no_show", { pct: policy.seeker_no_show_refund_percent })}</li>
               </ul>

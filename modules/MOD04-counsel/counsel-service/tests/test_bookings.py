@@ -92,6 +92,66 @@ async def test_cancelling_twice_at_once_refunds_once(as_member):
     assert await refunds(b) == [(await row(b))["gross_minor"]]
 
 
+# --- Moving instead of cancelling ---
+
+async def _slot(client, b, n=-1):
+    return (await client("GET", f"/bookings/{b}/slots"))["slots"][n]
+
+
+async def test_a_late_move_is_free_and_happens_once(as_member):
+    b = await make_booking(starts=2 * H)
+    asha, before = as_member(ASHA), await row(b)
+    await db.execute("UPDATE booking SET reminded_24h_at=now() WHERE id=$1", UUID(b))
+    slot = await _slot(asha, b)
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": slot})
+    after = await row(b)
+    assert after["starts_at"].isoformat().replace("+00:00", "Z") == slot.replace("+00:00", "Z")
+    assert after["ends_at"] - after["starts_at"] == before["ends_at"] - before["starts_at"]
+    assert (after["status"], after["refund_minor"], after["moved_from"], after["reminded_24h_at"]) == ("confirmed", 0, before["starts_at"], None)
+    assert await db.fetchval("SELECT count(*) FROM notification WHERE booking_id=$1 AND kind='booking.rescheduled' AND member_id=$2", UUID(b), UUID(MEERA)) == 1
+    assert "rescheduled" in [e["kind"] for e in (await asha("GET", f"/bookings/{b}/timeline"))["events"]]
+    await asha("GET", f"/bookings/{b}/slots", code="already_moved")
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": slot}, code="already_moved")
+
+
+@pytest.mark.parametrize("ahead,percent", [(48 * H, 100), (10 * H, 50), (2 * H, 0)])
+async def test_moving_first_does_not_escape_the_late_charge(as_member, ahead, percent):
+    b = await make_booking(starts=ahead)
+    asha = as_member(ASHA)
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": await _slot(asha, b)})
+    r = await asha("POST", f"/bookings/{b}/cancel", {"reason": "x"})
+    assert r["refund_minor"] == (await row(b))["gross_minor"] * percent // 100
+
+
+async def test_consultant_cancelling_a_moved_booking_still_refunds_it_all(as_member):
+    b = await make_booking(starts=2 * H)
+    asha = as_member(ASHA)
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": await _slot(asha, b)})
+    assert (await as_member(MEERA)("POST", f"/bookings/{b}/cancel", {"reason": "ill"}))["refund_minor"] == (await row(b))["gross_minor"]
+
+
+async def test_who_may_move_what_and_when(as_member):
+    b = await make_booking(starts=48 * H)
+    asha = as_member(ASHA)
+    slot = await _slot(asha, b)
+    await as_member(MEERA)("POST", f"/bookings/{b}/reschedule", {"starts_at": slot}, code="forbidden")
+    await as_member(NEWBIE)("GET", f"/bookings/{b}/slots", code="forbidden")
+    now_at = (await row(b))["starts_at"].isoformat()
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": now_at}, code="same_time")
+    await asha("POST", f"/bookings/{b}/reschedule", {"starts_at": "2020-01-01T10:00:00Z"}, code="slot_unavailable")
+    for starts, status in ((10 * M, "confirmed"), (-H, "in_progress"), (48 * H, "pending_payment")):
+        x = await make_booking(starts=starts, status=status)
+        await asha("POST", f"/bookings/{x}/reschedule", {"starts_at": slot}, code="not_movable")
+
+
+async def test_two_moves_at_once_leave_one(as_member):
+    b = await make_booking(starts=48 * H)
+    asha = as_member(ASHA)
+    slots = (await asha("GET", f"/bookings/{b}/slots"))["slots"]
+    rs = await asyncio.gather(*(asha.http.post(f"/bookings/{b}/reschedule", json={"starts_at": s}) for s in (slots[0], slots[-1])))
+    assert sorted(r.status_code for r in rs) == [200, 409]
+
+
 # --- Did it happen? ---
 
 async def test_consultant_cannot_be_paid_for_a_call_nobody_joined(as_member):

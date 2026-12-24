@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CalendarPlus, Check, Clock, Mic, NotebookText, Paperclip, Send, Star, Video } from "lucide-react";
+import { AlertTriangle, CalendarClock, CalendarPlus, Check, Clock, Mic, NotebookText, Paperclip, Send, Star, Video } from "lucide-react";
 import { API_BASE, api, type Booking, type Message, type TimelineEvent } from "@/lib/api";
 import { PackageOffer } from "@/components/Offers";
 import { useRouter } from "next/navigation";
 import { errorText } from "@/lib/errors";
 import { dateLong, timeShort, money, relative, span, timeRangeZone } from "@/lib/format";
-import { canJoin as roomOpen, earningMinor, refundPercentNow } from "@/lib/booking";
+import { canJoin as roomOpen, canMove, earningMinor, refundPercentNow } from "@/lib/booking";
+import { Confetti } from "@/components/Confetti";
+import { SlotPicker } from "@/components/SlotPicker";
 import { DateBadge } from "@/components/BookingCard";
 import { Avatar, Dialog, Pending, Skeleton, StarInput, Stars, StatusTag, useAsync, useNow, useToast } from "@/components/ui";
 
@@ -36,6 +38,10 @@ function Detail() {
   const [msgs, setMsgs] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [cancel, setCancel] = useState(false);
+  const [move, setMove] = useState(false);
+  const [moveSlots, setMoveSlots] = useState<string[] | null>(null);
+  const [moveError, setMoveError] = useState<unknown>(null);
+  const [moveTo, setMoveTo] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [review, setReview] = useState(() => sp.get("review") === "1");
   const [dispute, setDispute] = useState(false);
@@ -76,8 +82,11 @@ function Detail() {
   const canComplete = live && now >= new Date(b.starts_at).getTime();
   const refundPct = refundPercentNow(b, now);
   const refundNow = Math.round(b.gross_minor * refundPct / 100);
+  const movable = canMove(b, now);
+  // What a client loses by cancelling a paid booking now. A follow-up session has no price of its own here.
+  const charge = b.role === "seeker" && b.status === "confirmed" && !b.purchase_id ? b.gross_minor - refundNow : 0;
   const startsIn = new Date(b.starts_at).getTime() - now;
-  const currentTier = b.role === "seeker" ? [...tiers].sort((x, y) => y.min_hours_before - x.min_hours_before).find((tier) => startsIn / 3600000 >= tier.min_hours_before) : undefined;
+  const currentTier = b.role === "seeker" && (b.refund_cap_percent ?? 100) === 100 ? [...tiers].sort((x, y) => y.min_hours_before - x.min_hours_before).find((tier) => startsIn / 3600000 >= tier.min_hours_before) : undefined;
   const voice = !(b.formats ?? []).includes("video") && (b.formats ?? []).includes("audio");
   const who = (w: "you" | "other" | null) => (w === "other" ? other : "");
 
@@ -85,6 +94,19 @@ function Detail() {
     if (!text.trim()) return;
     const body = text.trim(); setText("");
     try { const m = await api<Message>(`/bookings/${id}/messages`, { body: { body } }); setMsgs((s) => mergeMessages(s, [m])); } catch (e) { setText(body); toast(errorText(t, e)); }
+  };
+  const loadMoveSlots = async () => {
+    setMoveSlots(null); setMoveError(null); setMoveTo(null);
+    try { setMoveSlots((await api<{ slots: string[] }>(`/bookings/${id}/slots`)).slots); } catch (e) { setMoveError(e); }
+  };
+  const openMove = () => { setCancel(false); setMove(true); void loadMoveSlots(); };
+  const confirmMove = async () => {
+    if (!moveTo) return;
+    setBusy(true);
+    try {
+      await api(`/bookings/${id}/reschedule`, { body: { starts_at: moveTo } });
+      setMove(false); toast(t("booking.moved_toast", { name: other })); await reload();
+    } catch (e) { toast(errorText(t, e)); void loadMoveSlots(); } finally { setBusy(false); }
   };
   const act = async (fn: () => Promise<unknown>, ok: string) => {
     setBusy(true);
@@ -94,7 +116,7 @@ function Detail() {
   return (
     <div className="wrap page two-col booking">
       <div className="stack-lg">
-        {sp.get("new") && <div className="booked b-top" role="status"><span className="booked-tick"><Check size={20} strokeWidth={2.4} aria-hidden /></span><div><div className="strong">{t("booking.confirmed_title")}</div><div className="small muted">{t("booking.confirmed_body")}</div></div></div>}
+        {sp.get("new") && <div className="booked b-top" role="status"><Confetti /><span className="booked-tick"><Check size={20} strokeWidth={2.4} aria-hidden /></span><div><div className="strong">{t("booking.confirmed_title")}</div><div className="small muted">{t("booking.confirmed_body")}</div></div></div>}
         <header className="card bhead b-top">
           <DateBadge iso={b.starts_at} muted={!live && b.status !== "pending_payment"} />
           <div className="stack" style={{ gap: 8, minWidth: 0 }}>
@@ -214,12 +236,15 @@ function Detail() {
           <span className="eyebrow">{t("book.cancellation")}</span>
           <ul className="tiny muted" style={{ margin: 0, paddingLeft: 16 }}>
             {tiers.map((tier) => <li key={tier.min_hours_before} className={b.status === "confirmed" && currentTier === tier ? "strong" : undefined} style={b.status === "confirmed" && currentTier === tier ? { color: "var(--ink)" } : undefined}>{tier.min_hours_before > 0 ? t("policy.tier", { h: tier.min_hours_before, pct: tier.refund_percent }) : t("policy.tier_last", { pct: tier.refund_percent })}</li>)}
+            {b.role === "seeker" && !b.moved_at && <li>{t("policy.move")}</li>}
           </ul>
+          {b.role === "seeker" && b.moved_at && <p className="tiny muted">{(b.refund_cap_percent ?? 100) < 100 ? t("booking.moved_note", { pct: b.refund_cap_percent }) : t("booking.moved_once")}</p>}
         </div>
         <div className="card card-pad stack b-actions">
           {live && now < new Date(b.ends_at).getTime() && <a className="btn btn-secondary btn-block" href={`${API_BASE}/bookings/${b.id}/calendar.ics`}><CalendarPlus size={16} />{t("offers.add_calendar")}</a>}
           {canComplete && <button className={`btn btn-block ${now > new Date(b.ends_at).getTime() && !b.dispute ? "btn-primary" : "btn-secondary"}`} disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"))}>{t("booking.mark_complete")}</button>}
           {canNoShow && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/no-show`, { method: "POST" }), t("booking.no_show_toast"))}><AlertTriangle size={15} />{t("booking.report_no_show")}</button>}
+          {movable && <button className="btn btn-secondary btn-block" onClick={openMove}><CalendarClock size={16} />{t("booking.move")}</button>}
           {canCancel && (
             <div className="stack" style={{ gap: 4 }}>
               <button className="btn btn-danger btn-block" onClick={() => setCancel(true)}>{t("booking.cancel")}</button>
@@ -232,11 +257,32 @@ function Detail() {
       </aside>
 
       <Dialog open={cancel} onClose={() => setCancel(false)} title={t("booking.cancel_title")}>
-        <p className="small">{b.status === "confirmed" ? t("booking.cancel_refund", { pct: refundPct, amount: money(Math.round(b.gross_minor * refundPct / 100), b.currency, lang) }) : t("booking.cancel_unpaid")}</p>
+        {charge > 0 && (
+          <div className="charge">
+            <span className="strong">{t("booking.cancel_charge", { amount: money(charge, b.currency, lang) })}</span>
+            <span className="small">{t("booking.cancel_charge_body", { name: other })}</span>
+            {movable && <button className="btn btn-primary btn-sm" onClick={openMove}><CalendarClock size={15} />{t("booking.cancel_move")}</button>}
+          </div>
+        )}
+        <p className="small">{b.status !== "confirmed" ? t("booking.cancel_unpaid")
+          : b.role === "provider" ? t("booking.cancel_provider", { name: other, pct: refundPct, amount: money(refundNow, b.currency, lang) })
+            : b.purchase_id ? t(refundPct >= 100 ? "booking.cancel_pkg_back" : "booking.cancel_pkg_lost")
+              : t("booking.cancel_refund", { pct: refundPct, amount: money(refundNow, b.currency, lang) })}</p>
         <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("booking.cancel_reason")} style={{ minHeight: 80 }} />
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button className="btn btn-ghost" onClick={() => setCancel(false)}>{t("common.keep")}</button>
           <button className="btn btn-danger" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/cancel`, { body: { reason } }), t("booking.cancelled_toast")).then(() => setCancel(false))}>{t("booking.cancel_confirm")}</button>
+        </div>
+      </Dialog>
+
+      <Dialog open={move} onClose={() => setMove(false)} title={t("booking.move")}>
+        <p className="small muted">{t("booking.move_body")}</p>
+        {!moveSlots ? <Pending error={moveError} onRetry={() => void loadMoveSlots()} h={60} n={2} /> : !moveSlots.length ? <p className="small">{t("booking.move_none")}</p> : <SlotPicker slots={moveSlots} value={moveTo} onChange={setMoveTo} />}
+        {moveTo && <p className="move-to"><CalendarClock size={16} aria-hidden /><span><s>{dateLong(b.starts_at, lang)}, {timeShort(b.starts_at, lang)}</s><b>{dateLong(moveTo, lang)}, {timeShort(moveTo, lang)}</b></span></p>}
+        {refundPct < 100 && !b.purchase_id && <p className="tiny muted">{t("booking.move_cap", { pct: refundPct })}</p>}
+        <div className="row" style={{ justifyContent: "flex-end" }}>
+          <button className="btn btn-ghost" onClick={() => setMove(false)}>{t("common.keep")}</button>
+          <button className="btn btn-primary" disabled={busy || !moveTo} onClick={() => void confirmMove()}>{t("booking.move_confirm")}</button>
         </div>
       </Dialog>
 

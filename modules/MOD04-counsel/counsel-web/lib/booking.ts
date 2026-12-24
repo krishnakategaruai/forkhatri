@@ -19,11 +19,18 @@ export function refundPercentNow(b: Booking, now: number): number {
   if (b.role === "provider") return b.cancellation_policy?.provider_cancel_refund_percent ?? 100;
   const hoursLeft = (new Date(b.starts_at).getTime() - now) / 3600000;
   const tiers = [...(b.cancellation_policy?.seeker ?? [])].sort((a, c) => c.min_hours_before - a.min_hours_before);
-  return tiers.find((tier) => hoursLeft >= tier.min_hours_before)?.refund_percent ?? 0;
+  // A moved booking never returns more than it would have when it was moved.
+  return Math.min(tiers.find((tier) => hoursLeft >= tier.min_hours_before)?.refund_percent ?? 0, b.refund_cap_percent ?? 100);
+}
+
+/** The client may move a paid booking once, until the room opens. */
+export function canMove(b: Booking, now: number): boolean {
+  return b.role === "seeker" && b.status === "confirmed" && !b.moved_at && now < new Date(b.starts_at).getTime() - ROOM_OPENS_MIN * MIN;
 }
 
 /** When the full refund ends for the seeker (null when it has already ended or the policy has no full tier). */
 export function fullRefundUntil(b: Booking, now: number): Date | null {
+  if ((b.refund_cap_percent ?? 100) < 100) return null;
   const full = (b.cancellation_policy?.seeker ?? []).filter((t) => t.refund_percent >= 100).sort((a, c) => a.min_hours_before - c.min_hours_before)[0];
   if (!full) return null;
   const until = new Date(new Date(b.starts_at).getTime() - full.min_hours_before * 3600000);

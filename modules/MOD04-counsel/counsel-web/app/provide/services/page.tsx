@@ -6,7 +6,7 @@ import { errorCode, errorText } from "@/lib/errors";
 import { CalendarPlus, Clock, Plus, Video } from "lucide-react";
 import { api, ApiError, type Expertise, type Service } from "@/lib/api";
 import { money } from "@/lib/format";
-import { AreaIcon } from "@/components/AreaIcon";
+import { AreaIcon, areaHue } from "@/components/AreaIcon";
 import { Dialog, Empty, Pending, useAct, useToast } from "@/components/ui";
 
 const FORMATS = ["video", "audio", "screen", "files"];
@@ -87,7 +87,7 @@ export default function ServicesPage() {
       {!list.length ? <Empty title={t("services.empty")} body={t("services.empty_body")} /> : (
         <div className="grid grid-2">
           {list.map((s) => (
-            <article key={s.id} className={`card svc fade-in${s.status === "active" ? "" : " paused"}`}>
+            <article key={s.id} className={`card svc fade-in ${areaHue(s.area_id)}${s.status === "active" ? "" : " paused"}`}>
               <div className="svc-head"><span className="tile-icon"><AreaIcon id={s.area_id} /></span><div className="grow"><h3>{s.title}</h3><div className="tiny muted">{s.area_name}</div></div><span className={`tag ${s.status === "active" ? "tag-ok" : "tag-warn"}`}>{t(`services.status.${s.status}`)}</span></div>
               <div className="bcard-meta small">
                 <span className="m"><Clock size={14} aria-hidden />{t("service.minutes", { n: s.duration_min })}</span>

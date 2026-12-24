@@ -284,7 +284,8 @@
     "no_show": "If you do not turn up: {{pct}}% refund",
     "provider_cancels_label": "Consultant cancels",
     "seeker_no_show_label": "Seeker no-show",
-    "provider_no_show_label": "Consultant no-show"
+    "provider_no_show_label": "Consultant no-show",
+    "move": "Need another time? Move it once, free, until 15 minutes before."
   },
   "disclaimer": {
     "legal": "This is a consultation with an independent advocate, not legal representation by ForKhatri. Court filings and representation need a separate engagement.",
@@ -409,7 +410,21 @@
     "payout": "Payout",
     "cancel_now_refund": "If you cancel now: {{amount}} back ({{pct}}%)",
     "cancel_now_none": "If you cancel now, nothing is refunded",
-    "review_how": "Tap the stars for each one. Your review is public."
+    "review_how": "Tap the stars for each one. Your review is public.",
+    "move": "Move to another time",
+    "move_body": "Free, once. What you paid moves with it.",
+    "move_confirm": "Move it here",
+    "moved_toast": "Moved. {{name}} has been told.",
+    "move_none": "No other free times in the next 30 days.",
+    "move_cap": "If you cancel after moving, you get back at most {{pct}}%, the same as cancelling now.",
+    "cancel_charge": "Cancelling now costs you {{amount}}",
+    "cancel_charge_body": "{{name}} kept this time for you, so this part is not returned.",
+    "cancel_move": "Move it instead, free",
+    "moved_note": "You have moved this booking once. Cancelling returns at most {{pct}}%.",
+    "moved_once": "You have moved this booking once, so it cannot be moved again.",
+    "cancel_pkg_back": "The session goes back to your follow-up.",
+    "cancel_pkg_lost": "Cancelling now uses up this session.",
+    "cancel_provider": "{{name}} gets {{pct}}% back ({{amount}})."
   },
   "dispute": {
     "open": "Under review",
@@ -428,7 +443,8 @@
     "no_show_seeker": "Recorded: seeker did not attend",
     "no_show_provider": "Recorded: consultant did not attend",
     "expired": "Checkout expired",
-    "recap_ready": "Recap ready — see the booking page"
+    "recap_ready": "Recap ready — see the booking page",
+    "rescheduled": "The client moved this booking to a new time"
   },
   "room": {
     "workspace": "Consultation room",
@@ -740,7 +756,8 @@
     "payment.late_refunded": "Your payment for {{title}} arrived after the time was released. Refunded: {{refund}}",
     "booking.attendance_review": "Did {{title}} take place? Open the booking to tell us",
     "payout.paid": "{{amount}} has been paid out to you",
-    "payout.failed": "Your payout of {{amount}} did not go through. Check where you get paid and request it again"
+    "payout.failed": "Your payout of {{amount}} did not go through. Check where you get paid and request it again",
+    "booking.rescheduled": "{{title}} was moved to {{when}}"
   },
   "report": {
     "report": "Report",
@@ -911,7 +928,10 @@
     "not_approved": "Only approved consultants can go online.",
     "not_open": "This question is no longer open.",
     "consent_required": "Both of you must allow recording first.",
-    "recording_not_allowed": "Recording is not available for this consultation."
+    "recording_not_allowed": "Recording is not available for this consultation.",
+    "not_movable": "This booking can no longer be moved.",
+    "already_moved": "A booking can be moved once.",
+    "same_time": "That is the time you already have."
   },
   "requests": {
     "to_you": "Time requests for you",
@@ -1235,7 +1255,9 @@
     "dispute_opened_other": "{{name}} opened a dispute",
     "dispute_decided": "Dispute decided: {{status}}",
     "payout": "{{amount}} paid out to you",
-    "attendance_review": "ForKhatri is checking whether it took place"
+    "attendance_review": "ForKhatri is checking whether it took place",
+    "rescheduled_you": "You moved it to another time",
+    "rescheduled_other": "{{name}} moved it to another time"
   },
   "load": {
     "failed_title": "This did not load",

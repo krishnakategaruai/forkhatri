@@ -100,13 +100,9 @@ Closed: pay without attendance, repeatable refunds and payouts, late payments, a
 |---|---|---|
 | T22 | **Outbox and reconciliation for payments** | Gateway calls still run inside the database transaction. Stable keys make a retry safe, but a daily comparison with the gateway is needed before real money (B1). |
 | T23 | **Shared rate limits** | Limits are counted per server process. With several instances they need a shared store. |
-| D7 | **Late cancellations pay the consultant** | The part a late client does not get back is now payable to the consultant, as the screens already said ("You earned"). Before, nobody received it. Confirm this is the intended rule. |
-
-## Bookings ideas not built yet
-
-| # | Item | Notes |
+| D7 | **Late cancellations are charged** | Decided 24 Dec 2026 by the product owner: cancelling late without rescheduling costs the client. The charge is the part the cancellation rules do not return, and it goes to the consultant who held the time. Moving the booking instead is free (T17). |
 |---|---|---|
-| T17 | **Reschedule** | Calendly, Zocdoc and Intro let people move a booking. Counsel can only cancel and book again (or propose a time). A reschedule would move a confirmed booking to another free slot under the cancellation rules (free 24 hours or more before), keeping the payment. Needs a decision on how late a move is allowed (see D1). |
+| T17 | **Reschedule** (done 24 Dec 2026) | The client can move a confirmed booking once, free, to another free slot, until the room opens (15 minutes before). The payment moves with it. After a move, cancelling never returns more than it would have at the moment of the move (`refund_cap_percent`), so moving is not a way around the late charge. Consultants cannot move a booking. Still to confirm: the 15 minute limit and the one move. |
 | T18 | **Unread message counts on cards** | Done 2026-12-24: `message_read` keeps each person's last read message; cards show "2 new messages". |
 | T19 | **Client history for consultants** | Show "3rd consultation with you" and links to earlier recaps on the consultant's card, as Practo shows a patient's past visits. |
 | T20 | **Day view for consultants** | A one-day agenda with free gaps between consultations (Calendly's timeline, Zocdoc's calendar), next to the weekly availability editor. |
