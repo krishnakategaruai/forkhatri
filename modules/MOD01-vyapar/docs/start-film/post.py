@@ -19,7 +19,7 @@ def grade(a,d,F):
   a=a+bl*np.array([1.05,.92,.8]);a=aces(a*1.30)**(1/2.2)
   l=a.mean(-1,keepdims=True);a=l+(a-l)*1.10;a=a+(1-l)**3*np.array([-.012,.0,.022])
   y,x=np.mgrid[0:h,0:w];v=((x/w-.5)**2*1.1+(y/h-.5)**2)*1.0;a=a*(1-.42*np.clip(v-.08,0,1)[...,None]*1.6)
-  a=a+np.random.default_rng(F).normal(0,.008,(h,w,1));return (np.clip(a,0,1)*255+.5).astype(np.uint8)
+  a=a+np.random.default_rng(F).normal(0,.003,(h,w,1));return (np.clip(a,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__':
   D=sys.argv[1];os.makedirs(D+'/png',exist_ok=True)
   for p in sorted(glob.glob(D+'/*.exr')):
