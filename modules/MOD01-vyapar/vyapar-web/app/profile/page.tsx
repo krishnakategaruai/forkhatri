@@ -55,7 +55,8 @@ export default function ProfilePage() {
   const me = profile.data;
   const [invites, setInvites] = useState<Invite[]>([]);
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[]>([]);
-  const [stats, setStats] = useState<HubStats | null>(null);
+  // null while loading; false when a count failed (then the row is left out)
+  const [stats, setStats] = useState<HubStats | null | false>(null);
   const [recommends, setRecommends] = useState<number | null>(null);
   // [Trust pack §3] Settings shows "Restrictions" only while something is restricted.
   const [restricted, setRestricted] = useState(0);
@@ -83,7 +84,7 @@ export default function ProfilePage() {
         const open = (rows: EnquirySummary[]) => rows.filter((e) => OPEN_ENQUIRY_STATES.includes(e.state)).length;
         setStats({ openEnquiries: open(sent) + open(received), saved: activity.saved.length, recommends: null });
       })
-      .catch(() => setStats(null));
+      .catch(() => setStats(false));
     sdk.trustPack
       .myRestrictions()
       .then((rows) => setRestricted(rows.length))
@@ -181,6 +182,7 @@ export default function ProfilePage() {
             <div className="vy-acct-identity-text">
               <h1>{name}</h1>
               <p className="vy-acct-meta">
+                {!me && !profile.error && <span className="vy-skeleton" style={{ width: 96, height: 18 }} aria-hidden="true" />}
                 {me?.locality && (
                   <span>
                     <MapPin size={14} strokeWidth={2} aria-hidden="true" />
@@ -193,6 +195,11 @@ export default function ProfilePage() {
                 </span>
               </p>
             </div>
+            {stats === null && (
+              <div className="vy-acct-stats" aria-hidden="true" style={{ gridTemplateColumns: "1fr" }}>
+                <span className="vy-skeleton" style={{ height: 55, borderRadius: 14 }} />
+              </div>
+            )}
             {statCells.length > 0 && (
               <div className="vy-acct-stats" style={{ gridTemplateColumns: `repeat(${statCells.length}, minmax(0, 1fr))` }}>
                 {statCells.map((s) => (
@@ -261,7 +268,8 @@ export default function ProfilePage() {
               </section>
             </>
           )}
-          {!me && !profile.error && <div className="vy-skeleton" style={{ height: 220, borderRadius: "var(--radius-card)" }} aria-hidden="true" />}
+          {/* the two profile sections at their usual heights, so the shortcuts below stay put */}
+          {!me && !profile.error && [352, 164].map((h) => <div key={h} className="vy-skeleton" style={{ height: h, borderRadius: "var(--radius-card)" }} aria-hidden="true" />)}
         </div>
 
         <aside className="vy-acct-two-side">
