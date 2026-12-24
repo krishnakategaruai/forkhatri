@@ -23,9 +23,10 @@
 //             and an error state with Try again.
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, SearchX, Sparkles, UserPlus, WifiOff } from "lucide-react";
+import { Plus, Sparkles, UserPlus, WifiOff } from "lucide-react";
 import type { FeedFacets, FeedFilterValues, FeedRow, OpportunityCard } from "@/lib/sdk";
 import DiscoverHero from "./DiscoverHero";
+import Scene from "@/app/components/art/Scene";
 import TradeRail from "./TradeRail";
 import DiscoverFilterBar from "./DiscoverFilterBar";
 import FeedRows from "./FeedRows";
@@ -109,7 +110,7 @@ function RowsSkeleton() {
 function StateBlock({ icon, title, body, action }: { icon: React.ReactNode; title: string; body: string; action?: React.ReactNode }) {
   return (
     <div className="vy-empty">
-      <span className="vy-empty-mark" aria-hidden="true">{icon}</span>
+      {icon}
       <h2 className="vy-card-title">{title}</h2>
       <p>{body}</p>
       {action}
@@ -157,7 +158,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
 
   const failed = p.failed ? (
     <StateBlock
-      icon={<WifiOff size={26} strokeWidth={1.8} />}
+      icon={<span className="vy-empty-mark" aria-hidden="true"><WifiOff size={26} strokeWidth={1.8} /></span>}
       title={t("explore:state.errorTitle")}
       body={t("explore:state.errorBody")}
       action={
@@ -220,7 +221,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
         ) : p.rows.length === 0 ? (
           <>
             <StateBlock
-              icon={<SearchX size={26} strokeWidth={1.8} />}
+              icon={<Scene name="shut" className="vy-empty-art" />}
               title={t("explore:scope.noneForYou")}
               body={t("explore:scope.noneForYouBody")}
               action={
@@ -249,7 +250,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
             <SkeletonCards count={8} />
           ) : p.items.length === 0 ? (
             <StateBlock
-              icon={<SearchX size={26} strokeWidth={1.8} />}
+              icon={<Scene name="shut" className="vy-empty-art" />}
               title={t("explore:filters.noResults")}
               body={t("explore:filters.noResultsBody")}
               action={

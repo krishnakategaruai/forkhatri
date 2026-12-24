@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { Search, X, Briefcase, Store } from "lucide-react";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import LocationChip from "./LocationChip";
+import Street from "@/app/components/art/Street";
 
 export default function DiscoverHero({
   firstName,
@@ -94,7 +95,8 @@ export default function DiscoverHero({
 
   return (
     <section className="vy-hero" aria-labelledby="vy-hero-title">
-      <div className="vy-hero-head">
+      <div className="vy-hero-head vy-streethead">
+        <Street />
         {firstName !== null ? (
           <h1 id="vy-hero-title" className="vy-hero-title">
             {t("discover:home.greeting", { name: firstName })}

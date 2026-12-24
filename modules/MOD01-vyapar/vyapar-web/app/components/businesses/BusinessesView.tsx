@@ -22,6 +22,7 @@ import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import FilterDropdown, { ChoiceList } from "@/app/components/filters/FilterDropdown";
 import TradePicker, { tradeValue, useTaxonomy } from "@/app/components/filters/TradePicker";
 import ProfileCard from "./ProfileCard";
+import Street from "@/app/components/art/Street";
 import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
 import HelpNowLink from "@/app/components/direct/HelpNowLink";
 import { useRoutes } from "@/app/host/HostProvider";
@@ -108,7 +109,8 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
   return (
     <div className="vy-biz">
       <section className="vy-hero vy-biz-hero" aria-labelledby="vy-biz-title">
-        <div className="vy-biz-head">
+        <div className="vy-biz-head vy-streethead">
+          <Street />
           <h1 id="vy-biz-title" className="vy-biz-title">
             {t("discover:businesses.title")}
           </h1>

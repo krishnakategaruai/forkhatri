@@ -1,0 +1,166 @@
+/* ======================================================================
+   Drawings (24 Dec 2026): app/components/art and the welcome story.
+   One palette for all of them; a scene never uses a colour of its own.
+   Moving parts play once or a few times and rest: nothing loops for ever.
+   ====================================================================== */
+:root {
+  --art-ink: #1d2433; --art-paper: #fffaf0; --art-marigold: #f5b431; --art-marigold-deep: #d9921a; --art-brick: #e2674a; --art-neel: #3f5bd8; --art-leaf: #4fa36b;
+  --art-sky: #bfe0f4; --art-wood: #b98454; --art-metal: #cfd6df; --art-skin: #b57a50; --art-denim: #4a5f8f; --art-denim-deep: #37486f;
+  --art-wall1: #f9dfb4; --art-wall2: #d8e6f5; --art-wall3: #f3d3cb;
+  --sky-a: #dcedf8; --sky-far: #c3d9ea; --sky-sun: #f8c95a; --sky-road: #d8cfbf; --sky-window: #cfe6f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --art-ink: #0c1019; --art-paper: #e9e2d2; --art-marigold: #e0a22c; --art-marigold-deep: #b97c17; --art-brick: #cd5f45; --art-neel: #6f86f0; --art-leaf: #4c9767; --art-sky: #87b2cc; --art-wood: #a07148; --art-metal: #a7b0bd;
+    --art-wall1: #6d5a3d; --art-wall2: #3f5270; --art-wall3: #6b4644;
+  }
+}
+:root[data-theme="dark"] {
+  --art-ink: #0c1019; --art-paper: #e9e2d2; --art-marigold: #e0a22c; --art-marigold-deep: #b97c17; --art-brick: #cd5f45; --art-neel: #6f86f0; --art-leaf: #4c9767; --art-sky: #87b2cc; --art-wood: #a07148; --art-metal: #a7b0bd;
+  --art-wall1: #6d5a3d; --art-wall2: #3f5270; --art-wall3: #6b4644;
+}
+.vy-scene { display: block; overflow: visible; }
+.vy-scene *, .vy-street *, .vy-wl * { transform-box: fill-box; }
+
+/* ---- Cards: the work is a picture ---------------------------------------- */
+.vy-ocard-top.vy-artband { position: relative; align-items: flex-start; justify-content: flex-end; height: 86px; margin: -16px -16px 4px; padding: 10px; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; overflow: hidden; }
+.vy-artband .vy-scene { position: absolute; left: 14px; bottom: -7px; width: 124px; height: 85px; }
+.vy-artband .vy-ocard-action { background: var(--surface-raised); border-color: transparent; }
+@media (min-width: 900px) { .vy-ocard-top.vy-artband { height: 116px; margin: -18px -18px 6px; } .vy-artband .vy-scene { width: 162px; height: 111px; } }
+
+/* At night the drawings stand in a lit window, so their dark lines stay visible. */
+:root[data-theme="dark"] :is(.vy-artband, .vy-goal-art) { background: color-mix(in srgb, currentColor 42%, var(--surface-raised)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.vy-artband, .vy-goal-art) { background: color-mix(in srgb, currentColor 42%, var(--surface-raised)); } }
+
+/* ---- A post or a business: the scene stands beside its name ---------------- */
+.vy-pagehero { padding-bottom: 112px; }
+.vy-pagehero > .vy-pagehero-art { position: absolute; right: 10px; bottom: -8px; width: 172px; height: 118px; animation: vy-mark 520ms var(--ease-out) backwards; }
+@media (min-width: 900px) { .vy-pagehero { padding-bottom: 28px; padding-right: 330px; min-height: 212px; } .vy-pagehero > .vy-pagehero-art { right: 32px; bottom: -13px; width: 280px; height: 192px; } }
+
+/* ---- The bazaar street over the greeting ----------------------------------- */
+.vy-streethead { position: relative; isolation: isolate; overflow: hidden; height: 122px; padding: 12px 16px; border-radius: 24px; }
+.vy-street { position: absolute; inset: 0; z-index: -1; background: var(--sky-a); transition: background-color 600ms linear; }
+.vy-street > .st-row { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 80px; }
+.vy-street .st-far, .vy-wl .st-far { fill: var(--sky-far); }
+.vy-street .st-road, .vy-wl .st-road { fill: var(--sky-road); }
+.vy-street .st-window, .vy-wl .st-window { fill: var(--sky-window); }
+.st-sun { position: absolute; right: 26px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--sky-sun); animation: st-rise 900ms var(--ease-out) backwards; }
+.st-birds { position: absolute; right: 74px; top: 30px; width: 46px; opacity: 0.5; animation: st-birds 5s var(--ease-out) backwards; }
+.st-stars { display: none; }
+.vy-street[data-sky="morning"] { --sky-a: #fbe6cf; --sky-far: #f0cdb0; --sky-sun: #f39a58; }
+.vy-street[data-sky="morning"] .st-sun { top: 34px; }
+.vy-street[data-sky="evening"] { --sky-a: #f9d3b0; --sky-far: #dfa793; --sky-sun: #ee7d4d; --sky-window: #ffdf8a; }
+.vy-street[data-sky="evening"] .st-sun { top: 40px; }
+.vy-street[data-sky="night"] { --sky-a: #26315c; --sky-far: #34416f; --sky-sun: #f4ecd2; --sky-road: #4a4f6b; --sky-window: #ffd873; }
+.vy-street[data-sky="night"] .st-birds { display: none; }
+.vy-street[data-sky="night"] .st-stars { display: block; position: absolute; inset: 0 0 60%; background-image: radial-gradient(#fff 1px, #0000 1.4px), radial-gradient(#fff 0.8px, #0000 1.2px); background-size: 74px 46px, 52px 38px; background-position: 8px 6px, 34px 24px; opacity: 0.7; }
+.vy-streethead:has([data-sky="night"]) :is(h1, p) { color: #fff; }
+.st-lamp { transform-origin: center; }
+:is([data-sky="evening"], [data-sky="night"]) .st-lamp { filter: drop-shadow(0 0 6px #ffd873); }
+.st-scooter { animation: st-ride 4.6s cubic-bezier(0.4, 0, 0.7, 1) 500ms both; }
+.st-walker { animation: st-walk 5s linear both; }
+@keyframes st-ride { from { transform: translateX(-60px); } to { transform: translateX(960px); } }
+@keyframes st-walk { from { transform: translateX(270px); } to { transform: translateX(368px); } }
+@keyframes st-rise { from { transform: translateY(26px); opacity: 0; } }
+@keyframes st-birds { from { transform: translate(-60px, 10px); opacity: 0; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vy-street { --sky-a: #1f2949; --sky-far: #2c3860; --sky-sun: #f4ecd2; --sky-road: #3a3f58; --sky-window: #e9bd58; } }
+:root[data-theme="dark"] .vy-street { --sky-a: #1f2949; --sky-far: #2c3860; --sky-sun: #f4ecd2; --sky-road: #3a3f58; --sky-window: #e9bd58; }
+@media (max-width: 899px) { .vy-streethead > p { display: none; } .vy-street .st-birds { display: none; } .vy-street .st-sun, .vy-street[data-sky] .st-sun { top: 48px; right: 60px; } }
+@media (min-width: 900px) { .vy-streethead { height: 232px; padding: 24px 28px; } .vy-street > .st-row { height: 150px; } .st-sun { width: 48px; height: 48px; right: 60px; top: 24px; } .st-birds { right: 160px; top: 26px; width: 64px; } }
+
+/* ---- Other places a drawing stands ------------------------------------------ */
+.vy-empty-art { width: 138px; height: 95px; }
+.vy-act-clear .vy-scene { width: 76px; height: 52px; flex-shrink: 0; }
+.vy-start-goal.vy-acct-fr-option { grid-template-columns: 84px minmax(0, 1fr) 22px; }
+.vy-acct-tile.vy-goal-art { width: 84px; height: 62px; border-radius: 16px; overflow: hidden; }
+.vy-goal-art .vy-scene { width: 80px; height: 55px; margin-top: 6px; }
+
+/* ---- Moving parts of a scene: a short life when it appears, then rest ---------- */
+.a-steam path { animation: a-steam 1.8s ease-in-out 3; }
+.a-drop { animation: a-drop 1.1s ease-in 4; }
+.a-swing { transform-box: view-box !important; transform-origin: 70px 0; animation: a-swing 1.4s ease-in-out 3; }
+.a-twinkle { transform-origin: center; animation: a-twinkle 900ms ease-in-out 4 alternate; }
+.a-roll, .a-saw { animation: a-roll 1s ease-in-out 3; }
+.a-saw { animation-name: a-saw; }
+.a-spin { transform-origin: center; animation: a-spin 700ms linear 4; }
+.a-ride { animation: a-ridein 900ms var(--ease-out) backwards; }
+.a-dash { animation: a-dash 700ms ease-out 3 both; }
+.a-flame { transform-origin: 50% 100%; animation: a-flame 420ms ease-in-out 8 alternate; }
+.a-sway { transform-origin: 50% 100%; animation: a-sway 2.4s ease-in-out 2; }
+.a-sway2, .a-snip, .a-tilt, .a-ring { transform-origin: center; animation: a-ring 260ms ease-in-out 6 alternate; }
+.a-tilt { animation: a-tilt 1.2s ease-in-out 2; }
+.a-drop-in { animation: a-dropin 520ms var(--ease-out) 240ms backwards; }
+.a-bubble { animation: a-bubble 2.2s ease-out 2; }
+.a-flash { transform-origin: center; animation: a-flash 600ms ease-out 400ms 2 both; }
+.a-needle { animation: a-needle 160ms linear 14 alternate; }
+.a-write path, path.a-write, .a-type path, .a-beat { stroke-dasharray: 130; animation: a-write 1.3s ease-out backwards; }
+.a-type path:nth-child(2) { animation-delay: 160ms; } .a-type path:nth-child(3) { animation-delay: 320ms; } .a-type path:nth-child(4) { animation-delay: 480ms; }
+.a-shutter { transform-origin: 50% 0; animation: a-shutter 620ms var(--ease-out) backwards; }
+.a-lights circle:nth-child(odd) { animation: a-twinkle 700ms ease-in-out 5 alternate; }
+@keyframes a-steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } 100% { opacity: 0.55; transform: translateY(-4px); } }
+@keyframes a-drop { 0% { opacity: 0; transform: translateY(-4px); } 25% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0.2; } }
+@keyframes a-swing { 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+@keyframes a-twinkle { from { opacity: 0.35; } }
+@keyframes a-roll { 50% { transform: translateY(24px); } }
+@keyframes a-saw { 50% { transform: translate(-12px, 5px); } }
+@keyframes a-spin { to { transform: rotate(360deg); } }
+@keyframes a-ridein { from { transform: translateX(-46px); } }
+@keyframes a-dash { from { transform: translateX(14px); opacity: 0; } }
+@keyframes a-flame { to { transform: scaleY(1.22); } }
+@keyframes a-sway { 30% { transform: rotate(2.4deg); } 70% { transform: rotate(-2.4deg); } }
+@keyframes a-ring { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes a-tilt { 30% { transform: rotate(5deg); } 65% { transform: rotate(-4deg); } }
+@keyframes a-dropin { from { transform: translateY(-26px); opacity: 0; } }
+@keyframes a-bubble { from { transform: translateY(16px); opacity: 0; } }
+@keyframes a-flash { from { transform: scale(0.2); opacity: 0; } 40% { transform: scale(1.35); } }
+@keyframes a-needle { to { transform: translateY(5px); } }
+@keyframes a-write { from { stroke-dashoffset: 130; } }
+@keyframes a-shutter { from { transform: scaleY(0.1); } }
+
+/* ---- The walk ------------------------------------------------------------------ */
+.wk-leg, .wk-arm { transform-origin: 50% 4%; animation: wk-swing 420ms ease-in-out var(--wk-steps, 12) alternate; animation-delay: var(--wl-shown, 0ms); }
+.wk-leg.wk-back, .wk-arm.wk-front { animation-name: wk-swing-back; }
+.wk-body { animation: wk-bob 210ms ease-in-out calc(var(--wk-steps, 12) * 2) alternate; animation-delay: var(--wl-shown, 0ms); }
+@keyframes wk-swing { from { transform: rotate(-23deg); } to { transform: rotate(23deg); } }
+@keyframes wk-swing-back { from { transform: rotate(23deg); } to { transform: rotate(-23deg); } }
+@keyframes wk-bob { to { transform: translateY(-2.4px); } }
+
+/* ---- Welcome: 0-2.7 s walk past the shops, 2.7 the board, 3.75-4.2 the lift ---- */
+.vy-wl { display: none; }
+html[data-vy-welcome] .vy-wl { position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden; background: #fbe6cf; --sky-far: #f0cdb0; --sky-road: #d8b893; --wk-steps: 6; cursor: pointer; animation: wl-lift 450ms cubic-bezier(0.7, 0, 0.3, 1) calc(3750ms + var(--wl-shown, 0ms)) forwards; }
+.wl-words { position: absolute; left: 0; right: 0; top: 17%; display: grid; justify-items: center; color: #1d2433; text-align: center; }
+.wl-words b { font-family: var(--font-anek-wide), var(--font-anek-latin), sans-serif; font-size: clamp(2.6rem, 12vw, 4.6rem); font-weight: 700; line-height: 1.1; animation: wl-in 420ms var(--ease-out) calc(80ms + var(--wl-shown, 0ms)) backwards; }
+.wl-line { grid-area: 2 / 1; margin-top: 10px; font-size: clamp(1.15rem, 4.8vw, 1.6rem); font-weight: 600; }
+.wl-line1 { animation: wl-in 380ms var(--ease-out) calc(420ms + var(--wl-shown, 0ms)) backwards, wl-out 220ms linear calc(2480ms + var(--wl-shown, 0ms)) forwards; }
+.wl-line2 { animation: wl-in 380ms var(--ease-out) calc(2700ms + var(--wl-shown, 0ms)) backwards; }
+.wl-sun { position: absolute; left: 50%; top: 44%; width: min(46vw, 260px); aspect-ratio: 1; margin-left: calc(min(46vw, 260px) / -2); border-radius: 50%; background: #f7b35d; animation: wl-sun 3s var(--ease-out) var(--wl-shown, 0ms) backwards; }
+/* The street is six times as wide as it is high; --h is its height. */
+.wl-ground { --h: clamp(250px, 40vh, 400px); position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) + 11vh); background: linear-gradient(#d8b893, #d8b893) bottom / 100% calc(11vh + 2px) no-repeat; }
+.wl-shops { overflow: visible; position: absolute; left: 0; top: 0; height: var(--h); width: calc(var(--h) * 6); max-width: none; transform: translateX(calc(50vw - var(--h) * 4.98)); animation: wl-pan 2700ms linear var(--wl-shown, 0ms) backwards; }
+.wl-walker { position: absolute; left: calc(50vw - var(--h) * 0.3); top: calc(var(--h) * 0.43); height: calc(var(--h) * 0.52); width: auto; }
+.wl-tick { transform-origin: center; animation: wl-pop 420ms cubic-bezier(0.3, 1.7, 0.5, 1) calc(2850ms + var(--wl-shown, 0ms)) backwards; }
+.wl-toran { overflow: visible; position: absolute; left: 0; top: 0; width: 100%; height: clamp(70px, 12vh, 110px); }
+.wl-toran g { transform-box: view-box !important; animation: wl-toran 1.5s ease-in-out var(--wl-shown, 0ms) 3 alternate; }
+.wl-birds { position: absolute; left: 14%; top: 41%; width: 74px; opacity: 0.55; animation: wl-birds 4s linear var(--wl-shown, 0ms) both; }
+.wl-hop { position: absolute; inset: 0; animation: wl-hop 460ms var(--ease-out) calc(2880ms + var(--wl-shown, 0ms)); }
+.wl-skip { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #1d2433; font-size: 0.9rem; font-weight: 600; }
+@keyframes wl-pan { from { transform: translateX(min(0px, calc(50vw - var(--h) * 1.4))); } }
+@keyframes wl-toran { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes wl-birds { from { transform: translate(-30px, 20px); } to { transform: translate(150px, -30px); } }
+@keyframes wl-hop { 45% { transform: translateY(-14px); } }
+@keyframes wl-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes wl-out { to { opacity: 0; } }
+@keyframes wl-sun { from { transform: translateY(24vh); } }
+@keyframes wl-pop { from { transform: scale(0); } }
+@keyframes wl-lift { to { transform: translateY(-101%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-scene *, .vy-scene, .vy-street *, .vy-wl *, .vy-pagehero > .vy-pagehero-art { animation: none !important; }
+  .st-scooter, .wl-line1 { display: none; }
+  .st-walker { transform: translateX(368px); }
+  html[data-vy-welcome] .vy-wl { animation: wl-out 200ms linear 3900ms forwards; }
+}
+
+/* The street took room above; the trades below give some back, so the first
+   card's title and pay are on the first screen of a small phone. */
+@media (max-width: 899px) { .vy-discover2 .vy-trade { width: auto; min-width: 68px; flex-basis: auto; } .vy-discover2 .vy-trade-label { display: block; white-space: nowrap; } .vy-discover2 { gap: 8px; } }

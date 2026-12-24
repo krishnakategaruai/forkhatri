@@ -70,3 +70,11 @@ Done: Activity opens with "Needs you" and the tab carries the count; every scree
 - An enquiry thread and a promotion page still move a little while loading (contact and payment blocks arrive last).
 - Admin forms still use the grey button with a reason (`DisabledReason.tsx`).
 - Not tried on a real phone or in Safari.
+
+## Drawings and the walk down the bazaar (24 Dec 2026)
+
+The owner asked for more than colour layers, and for a start screen with "a person walking on street of shops to find job". Vyapar now has its own drawings (`app/components/art`, colours in `app/styles/art-2026-12.css`): one scene per kind of work on every card and page top, a bazaar street over the greeting that follows the hour in India, and the welcome story (`WelcomeStreet.tsx`, `lib/welcome.ts`), which replaces the shutter of 20 Dec.
+
+- The welcome plays once per device, about four seconds, on the home and first-run screens only; a tap or a key skips it. `?intro=1` plays it again. Automated browsers skip it unless they use `?intro=1`.
+- A new skill or category needs a line in `Scene.tsx`; without one it uses its category's scene.
+- Moving parts play once or a few times and rest. Reduced motion shows still pictures.

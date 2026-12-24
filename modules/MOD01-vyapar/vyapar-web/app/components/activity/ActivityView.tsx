@@ -12,8 +12,9 @@
 // Data in, nothing out: every row is a link built from the host's routes.
 import { useState } from "react";
 import Link from "next/link";
+import Scene from "@/app/components/art/Scene";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bookmark, Briefcase, Check, ChevronRight, FileText, Handshake, Inbox, Plus, Star, Store, UserRound, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bookmark, Briefcase, ChevronRight, FileText, Handshake, Inbox, Plus, Star, Store, UserRound, Users, type LucideIcon } from "lucide-react";
 import type { ActivityItem, ActivityResponse } from "@/lib/sdk";
 import { agoText } from "@/lib/ago";
 import { useRoutes } from "@/app/host/HostProvider";
@@ -85,7 +86,7 @@ function NeedsYou({ data }: { data: ActivityResponse }) {
   if (rows.length === 0)
     return (
       <p className="vy-act-clear">
-        <span aria-hidden="true"><Check size={18} strokeWidth={2.6} /></span>
+        <Scene name="chai" />
         {t("needs.none")}
       </p>
     );

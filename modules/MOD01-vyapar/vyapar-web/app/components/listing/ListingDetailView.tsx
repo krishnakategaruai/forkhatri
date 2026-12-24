@@ -17,7 +17,7 @@
 // "Looking for work / Open to work / Just looking"). Data flow unchanged.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, MapPin, Store, UserRound } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import type { Listing, ListingContact } from "@/lib/sdk";
 import { VerificationBadge, TrustContextSheet } from "@/app/components/Verification";
 import { ReputationLine } from "@/app/components/Reputation";
@@ -34,6 +34,8 @@ import { CouncilBadges } from "@/app/components/trust/Council";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import "@/app/styles/account-2026.css";
+import { railCategory } from "@/app/components/discover/trades";
+import Scene, { sceneFor } from "@/app/components/art/Scene";
 import { withBasePath } from "@/lib/base-path";
 import SaveMark from "@/app/components/SaveMark";
 
@@ -107,7 +109,6 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
   // [Critique agent finding, fixed here — UX07 Trust context sheet]
   const [showTrustSheet, setShowTrustSheet] = useState(false);
   const business = listing.kind === "business";
-  const HeroMark = business ? Store : UserRound;
   // Live is the normal state and the badges say what is checked; readers only
   // need a word when a profile is not live. Its owner always sees the state.
   const showState = listing.is_owner || !listing.state.startsWith("active");
@@ -131,7 +132,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
   return (
     <>
       <header className={`vy-acct-detail-head vy-pagehero vy-trade-${business ? "indigo" : "teal"}`}>
-        <HeroMark className="vy-pagehero-mark" strokeWidth={1.2} aria-hidden="true" />
+        <Scene name={sceneFor(listing.capabilities, railCategory, listing.kind)} className="vy-pagehero-art" />
         <KindTile kind={listing.kind} size={48} />
         {/* [IMP33] Shared-element target: the card the person tapped on
             Businesses morphs into this heading. */}

@@ -25,7 +25,8 @@ import type { SearchResult } from "@/lib/sdk";
 import { useRoutes } from "@/app/host/HostProvider";
 import { Morph } from "@/app/components/Screen";
 import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
-import { cardVisual, categoryVisual } from "@/app/components/discover/trades";
+import { cardVisual, categoryVisual, railCategory } from "@/app/components/discover/trades";
+import Scene, { sceneFor } from "@/app/components/art/Scene";
 // [Trust pack] profession rules, council registrations, paid on time
 import { restrictedProfession } from "@/app/components/trust/Profession";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
@@ -40,7 +41,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const grow = useCardGrow(growName("biz", l.id), growSlot);
   const fromSkills = cardVisual(l.capabilities, "");
   const visual = l.capabilities.length ? fromSkills : categoryVisual(l.categories[0]);
-  const Icon = visual.icon;
+  const scene = sceneFor(l.capabilities.length ? l.capabilities : l.categories, railCategory, l.kind);
   const what = (l.capability_labels.length ? l.capability_labels : l.category_labels).join(", ");
   const place = [
     l.locality,
@@ -78,10 +79,8 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   return (
     <CardGrow name={grow.name}>
     <article className="vy-card vy-ocard vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
-      <div className="vy-ocard-top">
-        <span className={`vy-trade-tile vy-trade-${visual.family}`} aria-hidden="true">
-          <Icon size={22} strokeWidth={1.9} />
-        </span>
+      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`}>
+        <Scene name={scene} />
         <span className="vy-ocard-tags">
           {sponsored && !profession && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
           {own && <span className="vy-badge vy-badge-own">{t("explore:biz.yourProfile")}</span>}

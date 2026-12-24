@@ -21,13 +21,14 @@
 // whole start (decision 7): the profile interview's answers are saved by the
 // same call and the person lands on results, never back in a form.
 // Traces to: FR44, FR53, FR04, FR01, TR044
-import WelcomeShutter from "@/app/components/start/WelcomeShutter";
+import Scene from "@/app/components/art/Scene";
+import type { SceneName } from "@/app/components/art/scenes";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startBrowsing } from "@/app/components/start/browseMode";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Briefcase, Check, Search, Store, type LucideIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import type { FirstRunState, StartGoal, StartInput, StartOut } from "@/lib/sdk";
 import { ApiError } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
@@ -46,12 +47,9 @@ import "@/app/styles/start-2026.css";
 type Stage = "goal" | "trades" | "where" | "under18";
 type LegalKind = "privacy" | "terms";
 
-const GOALS: { id: StartGoal; icon: LucideIcon }[] = [
-  { id: "find_work", icon: Search },
-  { id: "hire", icon: Briefcase },
-  { id: "get_customers", icon: Store },
-];
+const GOALS: { id: StartGoal }[] = [{ id: "find_work" }, { id: "hire" }, { id: "get_customers" }];
 const GOAL_TINT: Partial<Record<StartGoal, string>> = { find_work: "teal", hire: "amber", get_customers: "plum" };
+const GOAL_SCENE: Partial<Record<StartGoal, SceneName>> = { find_work: "tools", hire: "loud", get_customers: "shop" };
 const LEGAL: LegalKind[] = ["privacy", "terms"];
 
 interface LegalDoc {
@@ -231,11 +229,10 @@ function StartInner() {
             <div className="vy-start-goals" role="radiogroup" aria-label={t("firstRun:start.goal.step")}>
               {GOALS.map((g) => {
                 const on = goal === g.id;
-                const Icon = g.icon;
                 return (
                   <button key={g.id} type="button" role="radio" aria-checked={on} className="vy-card vy-acct-fr-option vy-start-goal" data-on={on ? "" : undefined} onClick={() => setGoal(g.id)}>
-                    <span className="vy-acct-tile" data-tint={GOAL_TINT[g.id] ?? "brand"} aria-hidden="true">
-                      <Icon size={20} strokeWidth={1.9} />
+                    <span className="vy-acct-tile vy-goal-art" data-tint={GOAL_TINT[g.id] ?? "brand"} aria-hidden="true">
+                      <Scene name={GOAL_SCENE[g.id] ?? "shop"} />
                     </span>
                     <strong>
                       {t(`firstRun:start.goal.options.${g.id}.title`)}
@@ -374,9 +371,6 @@ function StartInner() {
 export default function StartPage() {
   return (
     <>
-      {/* [Neel Ledger 2026-12-20] first open only; outside Suspense so it
-          plays while the screen loads (components/start/WelcomeShutter). */}
-      <WelcomeShutter />
       <Suspense fallback={null}>
         <StartInner />
       </Suspense>

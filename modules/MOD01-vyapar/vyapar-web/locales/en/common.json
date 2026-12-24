@@ -136,5 +136,10 @@
     "saving": "Saving…",
     "saved": "Saved",
     "leave": "You have changes that are not saved. Leave without saving?"
+  },
+  "welcome": {
+    "line1": "Looking for work?",
+    "line2": "Walk in. It's near you.",
+    "skip": "Tap to skip"
   }
 }

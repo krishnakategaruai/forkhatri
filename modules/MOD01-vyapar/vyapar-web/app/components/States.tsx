@@ -71,11 +71,14 @@ export function SkeletonGrid({ count = 4, grid = true }: { count?: number; grid?
 export function EmptyState({
   mark = "◌",
   as: Title = "h2",
+  art,
   title,
   body,
   action,
 }: {
   mark?: string;
+  /** A drawing in place of the mark. */
+  art?: React.ReactNode;
   /** "h1" when the empty state is the whole page. */
   as?: "h1" | "h2" | "h3";
   title: string;
@@ -84,9 +87,11 @@ export function EmptyState({
 }) {
   return (
     <div className="vy-empty">
-      <span className="vy-empty-mark" aria-hidden="true">
-        {GLYPH_ICON[mark] ? <Icon name={GLYPH_ICON[mark]} size={26} /> : mark}
-      </span>
+      {art ?? (
+        <span className="vy-empty-mark" aria-hidden="true">
+          {GLYPH_ICON[mark] ? <Icon name={GLYPH_ICON[mark]} size={26} /> : mark}
+        </span>
+      )}
       <Title className="vy-empty-title">{title}</Title>
       {body && <p>{body}</p>}
       {action}

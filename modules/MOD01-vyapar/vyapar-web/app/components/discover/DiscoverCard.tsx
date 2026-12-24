@@ -25,7 +25,8 @@ import type { OpportunityCard } from "@/lib/sdk";
 import { formatRupees } from "@/lib/format";
 import { useRoutes } from "@/app/host/HostProvider";
 import { freshnessLabel, signalLabel } from "@/app/components/opportunity/labels";
-import { cardVisual } from "./trades";
+import { cardVisual, railCategory } from "./trades";
+import Scene, { sceneFor } from "@/app/components/art/Scene";
 import CardMenu from "@/app/components/reco/CardMenu";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
 
@@ -88,7 +89,7 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
   const grow = useCardGrow(growName("opp", item.id), slot);
   const hidden = useHiddenPosts();
   const visual = cardVisual(item.required_capabilities, item.type);
-  const TradeIcon = visual.icon;
+  const scene = sceneFor(item.required_capabilities, railCategory, item.type);
   const rawPay = item.compensation_label || item.compensation;
   const pay = rawPay ? payLines(rawPay, i18n.language) : null;
   // Server labels first ("Madhapur · In your area"), else the older fields.
@@ -124,10 +125,8 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
   return (
     <CardGrow name={grow.name}>
     <Link href={routes.opportunity(item.id)} transitionTypes={["vy-forward"]} className="vy-card vy-ocard" onClick={grow.claim} {...growCardAttrs(grow.name, slot)}>
-      <div className="vy-ocard-top">
-        <span className={`vy-trade-tile vy-trade-${visual.family}`} aria-hidden="true">
-          <TradeIcon size={22} strokeWidth={1.9} />
-        </span>
+      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`}>
+        <Scene name={scene} />
         <span className="vy-ocard-tags">
           {item.sponsored && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
           <span className="vy-ocard-action">

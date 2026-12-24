@@ -32,13 +32,14 @@ import { structuredFacts, type T as LabelT } from "@/app/components/composer/lab
 import { formatDayMonth, formatMonthYear } from "@/lib/format";
 import { payLines } from "@/app/components/discover/DiscoverCard";
 import { BadgeIndianRupee, Building2, CalendarClock, CircleCheck, Clock, GraduationCap, Info, Languages, MapPin, ThumbsDown, ThumbsUp, TrendingUp, Users, type LucideIcon } from "lucide-react";
-import { cardVisual } from "@/app/components/discover/trades";
+import { cardVisual, railCategory } from "@/app/components/discover/trades";
 import SaveMark from "@/app/components/SaveMark";
 // [Trust pack] paid on time, close the loop, restrictions
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import { ApplicantsWaitingNudge, CloseConfirmSheet } from "@/app/components/trust/CloseLoop";
 import PostCreditsNote from "@/app/components/commercial/PostCreditsNote";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
+import Scene, { sceneFor } from "@/app/components/art/Scene";
 import { withBasePath } from "@/lib/base-path";
 import { monogram } from "@/lib/monogram";
 import Icon from "@/app/components/Icon";
@@ -187,7 +188,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
       {/* Header: what kind of thing, how long it stays open, then the title
           and a byline that carries trust — who posted it and from where. */}
       <header className={`vy-pagehero vy-trade-${visual.family}`}>
-        <visual.icon className="vy-pagehero-mark" strokeWidth={1.2} aria-hidden="true" />
+        <Scene name={sceneFor(opp.required_capabilities, railCategory, opp.type)} className="vy-pagehero-art" />
       <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
         <span className="vy-pagehero-tile" aria-hidden="true"><visual.icon size={24} strokeWidth={1.9} /></span>
         {/* [FE1] One word per type everywhere a person sees it: Job / Freelance project / Local service. */}

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/app/components/States";
+import Scene from "@/app/components/art/Scene";
 import Screen from "@/app/components/Screen";
 
 export default function NotFound() {
@@ -11,6 +12,7 @@ export default function NotFound() {
   return (
     <Screen>
       <EmptyState
+        art={<Scene name="shut" className="vy-empty-art" />}
         as="h1"
         title={t("common:state.pageMissing")}
         body={t("common:state.pageMissingBody")}
