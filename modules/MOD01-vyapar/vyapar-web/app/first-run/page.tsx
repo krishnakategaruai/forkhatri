@@ -22,7 +22,7 @@
 // same call and the person lands on results, never back in a form.
 // Traces to: FR44, FR53, FR04, FR01, TR044
 import Scene from "@/app/components/art/Scene";
-import type { SceneName } from "@/app/components/art/scenes";
+import type { SceneName } from "@/app/components/art/Scene";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startBrowsing } from "@/app/components/start/browseMode";

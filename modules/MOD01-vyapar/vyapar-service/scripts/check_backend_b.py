@@ -874,8 +874,8 @@ def run_owner_checks(api: "Api", created: dict, owner_loop_query) -> None:
     check("search: 'anita' finds Anita Khatri's profile (owner name)", status == 200 and any("Anita" in n or "Khatri" in n for n in names), str(names[:5]))
     status, body = search(RAHUL, q="aneeta")
     check("search: spelling-tolerant ('aneeta' -> Anita)", any("Anita" in x["listing"]["name"] or "Khatri" in x["listing"]["name"] for x in body.get("results", [])), str([x["listing"]["name"] for x in body.get("results", [])][:5]))
-    status, body = search(RAHUL, q="khatri associates")
-    check("search: business name, partial words", any("Khatri" in (x["listing"].get("business_name") or x["listing"]["name"]) for x in body.get("results", [])), "")
+    status, body = search(RAHUL, q="chartered office")
+    check("search: business name, partial words", any("Chartered" in (x["listing"].get("business_name") or x["listing"]["name"]) for x in body.get("results", [])), "")
     status, body = search(RAHUL, q="ameerpet")
     check("search: a place becomes a distance filter around it",
           status == 200 and (body.get("place") or {}).get("name") == "Ameerpet" and body["results"]

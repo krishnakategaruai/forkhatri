@@ -4,11 +4,11 @@
   constraint:    the database refuses a second live profile for a member;
                  POST /v1/listings answers 409 profile_exists with the id.
   consolidation: Meena (3 listings before migration 026) has one profile,
-                 "Meena Sahni" with the business section "Meena's Oven", the
+                 "Meena Sahni" with the business section "Home bakery", the
                  verification, contacts and history of the verified listing,
                  the skills of all three; the two others are archived as
                  merged; her listing list shows one; search finds her by the
-                 business name; the card title reads "Meena Sahni · Meena's Oven".
+                 business name; the card title reads "Meena Sahni · Home bakery".
   identity:      a new member arriving from ForKhatri (identity synced through
                  the same ensure_member() the session provider calls) gets
                  name, phone and language prefilled and is asked only for the
@@ -127,8 +127,8 @@ async def main(api_base: str) -> int:
         st, me = api.call("GET", "/v1/me/profile", MEENA)
         p = me.get("profile") or {}
         check(st == 200 and me["exists"] and p.get("id") == meena_id, "getMyProfile returns her one profile")
-        check(p.get("name") == "Meena Sahni" and p.get("has_business") and p.get("business_name") == "Meena's Oven"
-              and p.get("card_title") == "Meena Sahni · Meena's Oven", f"person plus business section ({p.get('card_title')})")
+        check(p.get("name") == "Meena Sahni" and p.get("has_business") and p.get("business_name") == "Home bakery"
+              and p.get("card_title") == "Meena Sahni · Home bakery", f"person plus business section ({p.get('card_title')})")
         check(p.get("verification_state") == "verified" and p.get("state") == "active_verified", "the verified listing survived, with its verification")
         check({"bakery", "cakes", "tutoring"} <= set(p.get("capabilities", [])) and p.get("headline") == "Weekend baking workshops for beginners",
               f"skills and the person's headline folded in from the professional listing ({p.get('capabilities')})")
@@ -142,24 +142,24 @@ async def main(api_base: str) -> int:
                     + (SELECT count(*) FROM vyapar_reviews.reviews r JOIN vyapar_listings.listings l ON l.id = r.subject_listing_id WHERE l.state_reason LIKE 'merged_into:%')
                     + (SELECT count(*) FROM vyapar_listings.listing_packages k JOIN vyapar_listings.listings l ON l.id = k.listing_id WHERE l.state_reason LIKE 'merged_into:%')""")
         check(dangling == 0, "no enquiry, review or package still points at a merged listing")
-        st, found = api.call("GET", "/v1/listings/search?q=Oven", OTHER)
+        st, found = api.call("GET", "/v1/listings/search?q=Bakery", OTHER)
         hit = next((r["listing"] for r in found.get("results", []) if r["listing"]["id"] == meena_id), None)
-        check(hit is not None and hit["card_title"] == "Meena Sahni · Meena's Oven", "search finds her by the business name; the card reads person · business")
+        check(hit is not None and hit["card_title"] == "Meena Sahni · Home bakery", "search finds her by the business name; the card reads person · business")
         st, detail = api.call("GET", f"/v1/listings/{meena_id}", OTHER)
-        check(st == 200 and detail["has_business"] and detail["business_name"] == "Meena's Oven", "listing detail keeps working with the same id")
+        check(st == 200 and detail["has_business"] and detail["business_name"] == "Home bakery", "listing detail keeps working with the same id")
 
         # ------------------------------------------------------------ workspaces + verification per section
         print("\n== Workspaces and verification after consolidation ==")
         st, ws = api.call("GET", "/v1/workspace/mine", MEENA)
-        check(st == 200 and [(w["listing_id"], w["listing_name"]) for w in ws] == [(meena_id, "Meena's Oven")],
+        check(st == 200 and [(w["listing_id"], w["listing_name"]) for w in ws] == [(meena_id, "Home bakery")],
               f"Meena has one workspace, named after her business ({[w['listing_name'] for w in ws]})")
         merged_id = await db.fetchval("SELECT id::text FROM vyapar_listings.listings WHERE owner_id = $1 AND name = 'Meena Sahni — Baking classes'", MEENA)
         st, res = api.call("GET", f"/v1/workspace/{merged_id}", MEENA)
         check(st == 404 and res["error"]["details"].get("merged_into") == meena_id, "a merged listing has no workspace; the answer points at the profile")
         st, ws = api.call("GET", "/v1/workspace/mine", "m_vikram")
-        check(st == 200 and [w["listing_name"] for w in ws] == ["Sethi Textiles"], f"a suspended listing is not a second workspace ({[w['listing_name'] for w in ws]})")
+        check(st == 200 and [w["listing_name"] for w in ws] == ["Wholesale textile shop"], f"a suspended listing is not a second workspace ({[w['listing_name'] for w in ws]})")
         st, ws = api.call("GET", "/v1/workspace/mine", "m_priya")
-        check(st == 200 and len(ws) == 2 and {w["role"] for w in ws} == {"owner", "operator"} and "Nanda Labs" in [w["listing_name"] for w in ws],
+        check(st == 200 and len(ws) == 2 and {w["role"] for w in ws} == {"owner", "operator"} and "Software studio" in [w["listing_name"] for w in ws],
               f"a member keeps the workspaces they were invited to ({[(w['listing_name'], w['role']) for w in ws]})")
         dupes = await db.fetchval(
             """SELECT count(*) FROM (SELECT listing_id FROM vyapar_commercial.entitlements WHERE state IN ('awaiting_payment','active','paused')

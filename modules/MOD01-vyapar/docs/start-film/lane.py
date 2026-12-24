@@ -1,7 +1,7 @@
 import bpy,sys,math,random,os,json
 from mathutils import Vector as V,Matrix,Quaternion as Q,Euler
 A=dict(a.split('=') for a in sys.argv[1:] if '=' in a)
-W,H=int(A.get('w',360)),int(A.get('h',780));SPP=int(A.get('spp',24));OUT=A.get('out','out');FR=A.get('frames','0,60,110');WIDE=W>H
+W,H=int(A.get('w',360)),int(A.get('h',780));SPP=int(A.get('spp',24));OUT=A.get('out','out');FR=A.get("frames","2");WIDE=W>H
 FPS=24;T=5.0;NF=int(T*FPS)
 D=os.environ['FILM_DIR']+'/';R=os.environ['ROCKETBOX']+'/Assets/'
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;C=sc.collection;rnd=random.Random(7)
@@ -328,7 +328,7 @@ def person(av,fn,loc,face,speed=None,phase=0,bag=False,sc_=1.0,rate=1.0,gaze=Non
   for o in new:
     if o.type!='MESH':continue
     for sl in o.material_slots:
-      base=sl.material.name.split('.')[0];pre=base.rsplit('_',1)[0];part=base.rsplit('_',1)[1];f=[x for x in os.listdir(tx) if x.endswith('_%s_color.tga'%part)]
+      base=sl.material.name.split('.')[0];pre=base.rsplit('_',1)[0];part=base.rsplit('_',1)[1];f=[x for x in os.listdir(tx) if '_%s_color'%part in x and x.endswith('.tga')]
       if not f:continue
       m=mat('P'+av+part,(1,1,1),.62,img=tx+f[0]);t=m.node_tree;b=t.nodes['Principled BSDF'];img=[x for x in t.nodes if x.type=='TEX_IMAGE'][0]
       nf=f[0].replace('color','normal')
@@ -423,7 +423,7 @@ if A.get('people','1')=='1':
   person('Business_Female_01',S_+'f_gestic_talk_neutral_01.max.fbx',(1.10,8.75,0),-math.pi*.72,phase=12,gaze=keys((1.4,.1,0),(2.1,-.5,0),(3,-.8,0)))
   person('Male_Adult_15',S_+'m_gestic_talk_neutral_01.max.fbx',(1.34,7.85,0),math.pi*.72,phase=20)
   person('Chef_Female_01',S_+'f_idle_neutral_01.max.fbx',(-2.95,10.0,.18),-.15,phase=30,gaze=keys((1.2,-.7,0),(2.6,.2,0)))
-  person('Male_Adult_02',S_+'m_idle_neutral_03.max.fbx',(3.15,6.15,.18),math.pi*1.0,phase=60,gaze=keys((.6,.3,0),(1.6,0,0)))
+  person('Male_Adult_02',S_+'m_idle_neutral_03.max.fbx',(3.05,7.35,.18),math.pi*1.12,phase=60,gaze=keys((.6,.3,0),(1.6,0,0)))
   person('Delivery_Male_01',S_+'m_idle_waiting_01.max.fbx',(1.42,10.55,0),math.pi*.95,phase=40)
   person('Male_Adult_20',S_+'m_wave_01.max.fbx',(-.70,EY+2.0,.13),-UP+.12,phase=0,wave=2.55)
 # ------------------------------------------------ sky after sunset

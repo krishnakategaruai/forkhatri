@@ -71,10 +71,12 @@ Done: Activity opens with "Needs you" and the tab carries the count; every scree
 - Admin forms still use the grey button with a reason (`DisabledReason.tsx`).
 - Not tried on a real phone or in Safari.
 
-## Drawings and the walk down the bazaar (24 Dec 2026)
+## The start film and the 3D pictures (24 Dec 2026)
 
-The owner asked for more than colour layers, and for a start screen with "a person walking on street of shops to find job". Vyapar now has its own drawings (`app/components/art`, colours in `app/styles/art-2026-12.css`): one scene per kind of work on every card and page top, a bazaar street over the greeting that follows the hour in India, and the welcome story (`WelcomeStreet.tsx`, `lib/welcome.ts`), which replaces the shutter of 20 Dec.
+The owner asked for more than colour layers, and for a start screen with "a person walking on street of shops to find job". A first version drawn as flat cartoons was rejected ("output is so cheap"). Vyapar now has a five-second 3D film and matching 3D pictures, all from one scene kit (`docs/start-film`).
 
-- The welcome plays once per device, about four seconds, on the home and first-run screens only; a tap or a key skips it. `?intro=1` plays it again. Automated browsers skip it unless they use `?intro=1`.
-- A new skill or category needs a line in `Scene.tsx`; without one it uses its category's scene.
-- Moving parts play once or a few times and rest. Reduced motion shows still pictures.
+- The film (`WelcomeFilm.tsx`, `lib/welcome.ts`, `public/start`) plays once per device when Vyapar opens, on the home and first-run screens only; a tap or a key skips it. `?intro=1` plays it again. Reduced motion, data saver, 2G and a slow start get a still picture. Automated browsers skip it unless they use `?intro=1`.
+- The street over the greeting (`Street.tsx`) follows the hour in India: morning, day, evening, night. The dark theme always has the night.
+- Every kind of work has its own object (`Scene.tsx`, `public/art`). A new skill or category needs a line in `Scene.tsx`; without one it uses its category's object.
+- Signs and sample businesses have generic names only ("Home bakery", not an invented brand): seeds, `seed_marketplace.py` and migration 037. A database that already holds the samples needs 037 run once.
+- Objects land once when they appear and lift a little under a mouse. Nothing loops for ever.

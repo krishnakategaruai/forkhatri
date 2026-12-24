@@ -1,6 +1,12 @@
-// One drawing from scenes.tsx, sized by its box. Decoration: the words beside it
-// always say the same thing, so it is hidden from screen readers.
-import { SCENES, type SceneName } from "./scenes";
+// One lit 3D object for a kind of work (public/art/<name>.webp, no background, so
+// it stands on any tint), sized by its box. Decoration: the words beside it always
+// say the same thing, so it is hidden from screen readers.
+// Made by docs/start-film/things.py; a new name needs a picture from there.
+import { BASE_PATH } from "@/lib/base-path";
+
+export type SceneName =
+  | "auto" | "board" | "build" | "bulb" | "cake" | "camera" | "chai" | "clean" | "clinic" | "cool" | "gate" | "laptop" | "ledger" | "loud" | "mirror"
+  | "paint" | "parcels" | "party" | "phone" | "plan" | "plant" | "pot" | "scales" | "scooter" | "sewing" | "shop" | "shut" | "tap" | "tools" | "wood";
 
 const BY_CATEGORY: Record<string, SceneName> = {
   accounting_tax: "ledger", automotive: "auto", beauty_personal_care: "mirror", design_architecture: "plan", logistics: "scooter", education: "board",
@@ -24,10 +30,6 @@ export function sceneFor(skills: readonly string[] | undefined, categoryOf: (slu
 }
 
 export default function Scene({ name, className = "" }: { name: SceneName; className?: string }) {
-  return (
-    <svg className={`vy-scene ${className}`} viewBox="0 0 160 110" fill="none" stroke="var(--art-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M2 100h156" />
-      {SCENES[name]}
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element -- fixed small pictures, already at their size
+  return <img className={`vy-scene ${className}`} src={`${BASE_PATH}/art/${name}.webp`} width={560} height={384} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />;
 }
