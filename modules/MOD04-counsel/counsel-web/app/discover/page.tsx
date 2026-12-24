@@ -8,6 +8,7 @@ import { api, type Card, type Expertise } from "@/lib/api";
 import { locate, saveNear, savedNear, usePlaces } from "@/lib/places";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/config";
 import { ProviderCard } from "@/components/ProviderCard";
+import { AreaIcon } from "@/components/AreaIcon";
 import { Empty, Pending, Skeleton, useToast } from "@/components/ui";
 
 type Understood = { filters: { areas: string[]; duration_max: number | null; max_price: number | null; keywords: string[] }; results: Card[] };
@@ -169,7 +170,7 @@ function Discover() {
       )}
 
       {!need && (
-        <div className="row" style={{ gap: 8 }}>
+        <div className="chips">
           <button className="chip" aria-pressed={v.now} onClick={() => apply({ now: !v.now })}><span className="presence" data-on="true" />{t("offers.available_now")}</button>
           <button className="chip" aria-pressed={v.soon} onClick={() => apply({ soon: !v.soon })}>{t("quick.soon", { n: SOON_HOURS })}</button>
           <button className="chip" aria-pressed={v.rating === "4"} onClick={() => apply({ rating: v.rating === "4" ? "" : "4" })}>{t("quick.rating4")}</button>
@@ -179,10 +180,10 @@ function Discover() {
         </div>
       )}
 
-      <div className="row" style={{ gap: 8 }}>
+      <div className="chips chips-area">
         <button className="chip" aria-pressed={!v.area} onClick={() => apply({ area: "" })}>{t("discover.all")}</button>
         {areas.filter((a) => a.providers > 0 || a.id === v.area).map((a) => (
-          <button key={a.id} className="chip" aria-pressed={v.area === a.id} onClick={() => apply({ area: a.id })}>{a.name}</button>
+          <button key={a.id} className="chip" aria-pressed={v.area === a.id} onClick={() => apply({ area: a.id })}><AreaIcon id={a.id} size={15} />{a.name}</button>
         ))}
       </div>
 
@@ -216,7 +217,7 @@ function Discover() {
 
       {v.near && nearName && !need && <p className="tiny muted">{t("near.honest", { city: nearName })}</p>}
 
-      <div className="between">
+      <div className="between results-head">
         <h2>{need ? t("discover.for_need") : areaName ?? t("discover.people")}</h2>
         {results && <span className="small muted">{t("discover.count", { n: results.length })}</span>}
       </div>

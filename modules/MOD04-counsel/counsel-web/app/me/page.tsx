@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Bookmark, BriefcaseBusiness, ChevronRight, LayoutGrid, UserRound } from "lucide-react";
 import { errorText } from "@/lib/errors";
 import { Avatar, Dialog, useToast } from "@/components/ui";
 import { API_BASE, api } from "@/lib/api";
@@ -33,21 +34,18 @@ export default function MePage() {
   if (!me) return null;
   return (
     <div className="wrap page stack" style={{ maxWidth: 640 }}>
-      <div className="row" style={{ gap: 16 }}><Avatar name={me.display_name} size={64} /><div><h1 style={{ fontSize: "1.8rem" }}>{me.display_name}</h1><p className="tiny muted">{t("me.account_note")}</p></div></div>
+      <div className="me-head"><Avatar name={me.display_name} size={64} /><div><h1 style={{ fontSize: "1.8rem" }}>{me.display_name}</h1><p className="tiny muted">{t("me.account_note")}</p></div></div>
       <section className="card card-pad stack">
         <span className="eyebrow">{t("me.language")}</span>
         <div className="row">{SUPPORTED_LANGUAGES.map((l) => <button key={l} className="chip" aria-pressed={i18n.language === l} onClick={() => chooseLanguage(l as Language)}>{LANGUAGE_NATIVE[l]}</button>)}</div>
         <span className="eyebrow" style={{ marginTop: 8 }}>{t("me.appearance")}</span>
         <div className="row">{["auto", "light", "dark"].map((v) => <button key={v} className="chip" aria-pressed={theme === v} onClick={() => applyTheme(v)}>{t(`me.theme_${v}`)}</button>)}</div>
       </section>
-      <section className="card card-pad stack">
-        <Link href="/provide" className="between"><span>{me.provider_status ? t("me.provider_dashboard") : t("me.become_provider")}</span><span className="muted">→</span></Link>
-        <div className="divider" />
-        <Link href="/saved" className="between"><span>{t("nav.saved")}</span><span className="muted">→</span></Link>
-        <div className="divider" />
-        <a href={`${FORKHATRI_ENTRANCE_URL}/account`} className="between"><span>{t("me.forkhatri_account")}</span><span className="muted">→</span></a>
-        <div className="divider" />
-        <a href={FORKHATRI_ENTRANCE_URL} className="between"><span>{t("me.back_to_hub")}</span><span className="muted">→</span></a>
+      <section className="card menu">
+        <Link href="/provide"><BriefcaseBusiness size={18} strokeWidth={1.6} aria-hidden /><span>{me.provider_status ? t("me.provider_dashboard") : t("me.become_provider")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>
+        <Link href="/saved"><Bookmark size={18} strokeWidth={1.6} aria-hidden /><span>{t("nav.saved")}</span><ChevronRight size={18} className="go" aria-hidden /></Link>
+        <a href={`${FORKHATRI_ENTRANCE_URL}/account`}><UserRound size={18} strokeWidth={1.6} aria-hidden /><span>{t("me.forkhatri_account")}</span><ChevronRight size={18} className="go" aria-hidden /></a>
+        <a href={FORKHATRI_ENTRANCE_URL}><LayoutGrid size={18} strokeWidth={1.6} aria-hidden /><span>{t("me.back_to_hub")}</span><ChevronRight size={18} className="go" aria-hidden /></a>
       </section>
       <section className="card card-pad stack">
         <span className="eyebrow">{t("privacy.title")}</span>

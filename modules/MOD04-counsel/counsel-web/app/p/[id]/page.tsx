@@ -45,9 +45,9 @@ export default function ProviderPage() {
     <div className="wrap page two-col">
       <div className="stack-lg">
         {p.status !== "approved" && <div className="tag tag-warn">{t(`provider.status.${p.status}`)}</div>}
-        <header className="row" style={{ gap: 20, alignItems: "flex-start" }}>
+        <header className="profile-head">
           <Avatar name={p.name} url={p.photo_url} size={112} />
-          <div className="stack" style={{ gap: 6, flex: 1, minWidth: 220 }}>
+          <div className="stack" style={{ gap: 8 }}>
             {primary && <span className="eyebrow">{primary.name}</span>}
             <h1 style={{ fontSize: "clamp(1.7rem,3.4vw,2.4rem)" }}>{p.name}</h1>
             <p className="lede" style={{ fontSize: "1.05rem" }}>{p.headline}</p>
@@ -149,8 +149,9 @@ export default function ProviderPage() {
             <div className="list">
               {p.reviews.map((r) => (
                 <div key={r.id} className="item" style={{ alignItems: "flex-start" }}>
+                  <Avatar name={r.reviewer ?? t("review.member")} size={36} />
                   <div className="grow stack" style={{ gap: 4 }}>
-                    <div className="row"><Stars value={r.overall} /><span className="tiny muted">{r.reviewer ?? t("review.member")} · {dateLong(r.created_at, lang)}</span></div>
+                    <div className="row"><Stars value={r.overall} /><span className="tiny muted">{r.reviewer ?? t("review.member")}, {dateLong(r.created_at, lang)}</span></div>
                     {r.body && <p className="small">{r.body}</p>}
                   </div>
                 </div>
@@ -164,16 +165,16 @@ export default function ProviderPage() {
         <div className="card card-pad stack">
           <span className="eyebrow">{t("provider.at_a_glance")}</span>
           <div className="grid grid-2" style={{ gap: 10 }}>
-            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.completed}</div><div className="tiny muted">{t("rep.completed")}</div></div>
-            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.repeat_clients}</div><div className="tiny muted">{p.reputation.clients >= REPEAT_MIN_CLIENTS ? t("rep.repeat_share", { n: Math.round((100 * p.reputation.repeat_clients) / p.reputation.clients) }) : t("rep.repeat")}</div></div>
-            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.reliability_percent === null ? "—" : `${p.reputation.reliability_percent}%`}</div><div className="tiny muted">{t(p.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
-            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.verified.length}</div><div className="tiny muted">{t("rep.verified_dims")}</div></div>
+            <div><div className="glance-v">{p.reputation.completed}</div><div className="tiny muted">{t("rep.completed")}</div></div>
+            <div><div className="glance-v">{p.reputation.repeat_clients}</div><div className="tiny muted">{p.reputation.clients >= REPEAT_MIN_CLIENTS ? t("rep.repeat_share", { n: Math.round((100 * p.reputation.repeat_clients) / p.reputation.clients) }) : t("rep.repeat")}</div></div>
+            <div><div className="glance-v">{p.reputation.reliability_percent === null ? "—" : `${p.reputation.reliability_percent}%`}</div><div className="tiny muted">{t(p.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
+            <div><div className="glance-v">{p.verified.length}</div><div className="tiny muted">{t("rep.verified_dims")}</div></div>
           </div>
           {replyLabel(t, p.reply_hours) && <p className="small row" style={{ gap: 6 }}><MessageCircle size={14} className="muted" />{replyLabel(t, p.reply_hours)}</p>}
           {p.reputation.review_count > 0 && (
             <div className="stack" style={{ gap: 4 }}>
               {(["expertise", "communication", "professionalism", "punctuality"] as const).map((k) => (
-                <div key={k} className="between small"><span className="muted">{t(`review.${k}`)}</span><span className="num">{p.reputation.dimensions[k]?.toFixed(1) ?? "—"}</span></div>
+                <div key={k} className="score small"><span className="muted">{t(`review.${k}`)}</span><span className="meter light" aria-hidden><span style={{ width: `${((p.reputation.dimensions[k] ?? 0) / 5) * 100}%` }} /></span><span className="num">{p.reputation.dimensions[k]?.toFixed(1) ?? "—"}</span></div>
               ))}
             </div>
           )}
@@ -205,6 +206,13 @@ export default function ProviderPage() {
           {p.services[0] && <Link href={`/book/${p.services[0].id}`} className="btn btn-primary btn-block">{t("provider.book_cta")}</Link>}
         </div>
       </aside>
+
+      {p.services[0] && (
+        <div className="book-bar">
+          <div><span className="tiny muted">{t("card.from")} </span><span className="serif num" style={{ fontSize: "1.2rem" }}>{money(Math.min(...p.services.map((s) => s.price_minor)), p.services[0].currency, lang)}</span></div>
+          <a href="#services" className="btn btn-primary">{t("provider.book_cta")}</a>
+        </div>
+      )}
 
       <Dialog open={report} onClose={() => setReport(false)} title={t("report.title")}>
         <select className="select" value={reason} onChange={(e) => setReason(e.target.value)}>

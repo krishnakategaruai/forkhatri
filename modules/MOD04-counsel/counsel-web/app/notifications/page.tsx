@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Award, Bell, CalendarCheck, CircleAlert, Star, Wallet, type LucideIcon } from "lucide-react";
 import { api, type Notification } from "@/lib/api";
 import { dateTime, money, relative } from "@/lib/format";
 import { Empty, Pending, useAsync } from "@/components/ui";
 import { badgeLabel } from "@/components/Badges";
 import { useIdentity } from "@/lib/identity";
+
+const ICON: Record<string, LucideIcon> = { booking: CalendarCheck, review: Star, payout: Wallet, payment: Wallet, badge: Award, dispute: CircleAlert };
 
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation();
@@ -25,9 +28,10 @@ export default function NotificationsPage() {
     <div className="wrap page stack" style={{ maxWidth: 760 }}>
       <h1 style={{ fontSize: "clamp(1.7rem,3vw,2.3rem)" }}>{t("nav.notifications")}</h1>
       {!data ? <Pending error={error} onRetry={() => void load()} h={60} n={4} /> : !data.length ? <Empty title={t("notif.empty")} /> : (
-        <div className="card list" style={{ padding: "0 18px" }}>
+        <div className="card list notes">
           {data.map((n) => {
-            const inner = <><div className="grow small" style={{ fontWeight: n.read_at ? 400 : 600 }}>{text(n)}</div><div className="tiny muted">{relative(n.created_at, lang)}</div></>;
+            const Icon = ICON[n.kind.split(".")[0]] ?? Bell;
+            const inner = <><span className="tile-icon sm" data-new={!n.read_at}><Icon size={16} strokeWidth={1.7} aria-hidden /></span><div className="grow small" style={{ fontWeight: n.read_at ? 400 : 600 }}>{text(n)}</div><div className="tiny muted">{relative(n.created_at, lang)}</div></>;
             return n.booking_id ? <Link key={n.id} href={`/bookings/${n.booking_id}`} className="item">{inner}</Link> : <div key={n.id} className="item">{inner}</div>;
           })}
         </div>

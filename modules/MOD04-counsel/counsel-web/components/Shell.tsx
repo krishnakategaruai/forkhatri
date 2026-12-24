@@ -77,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             const Icon = n.icon;
             return (
               <Link key={n.href} href={n.href} aria-current={current(n.href, n.exact) ? "page" : undefined}>
-                <Icon size={22} strokeWidth={1.6} />
+                <span className="bb-icon"><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
                 <span>{n.label}</span>
               </Link>
             );

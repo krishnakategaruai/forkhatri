@@ -101,12 +101,12 @@ function BookPage() {
     <div className="wrap page two-col">
       <div className="stack-lg">
         <div className="stack" style={{ gap: 6 }}>
-          <div className="steps"><b>{t("book.step_time")}</b><span>→</span><span className={step === 2 ? "strong" : ""}>{pkg ? t("offers.step_confirm_pkg") : t("book.step_confirm")}</span></div>
+          <div className="steps"><span data-on="true">{t("book.step_time")}</span><i aria-hidden data-on={step === 2} /><span data-on={step === 2} aria-current={step === 2 ? "step" : undefined}>{pkg ? t("offers.step_confirm_pkg") : t("book.step_confirm")}</span></div>
           <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.2rem)" }}>{step === 1 ? t("book.pick_time") : t("book.review_confirm")}</h1>
         </div>
 
         {step === 1 && (
-          <section className="stack">
+          <section className="stack step-in">
             {!slots ? <Pending error={slotsError} onRetry={() => void reloadSlots()} h={60} n={2} /> : days.length === 0 ? (
               <div className="card card-pad muted">{t("book.no_slots")}</div>
             ) : (
@@ -124,7 +124,7 @@ function BookPage() {
                   })}
                 </div>
                 <p className="tiny muted">{t("book.times_in", { tz: timeZoneLabel(lang) })}</p>
-                <div className="slots">
+                <div className="slots" key={day}>
                   {(days.find(([k]) => k === day)?.[1] ?? []).map((iso) => (
                     <button key={iso} className={`slot ${slot === iso ? "on" : ""} ${s.available_now && new Date(iso).getTime() - now < 10 * 60000 ? "slot-now" : ""}`} onClick={() => setSlot(iso)} aria-pressed={slot === iso}>{s.available_now && new Date(iso).getTime() - now < 10 * 60000 ? t("offers.now") : timeShort(iso, lang)}</button>
                   ))}
@@ -178,7 +178,7 @@ function BookPage() {
         )}
 
         {step === 2 && slot && (
-          <section className="stack">
+          <section className="stack step-in">
             <div className="card card-pad stack">
               {[
                 [t("book.who"), s.provider_name],

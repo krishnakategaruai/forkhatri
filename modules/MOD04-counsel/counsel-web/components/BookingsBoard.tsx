@@ -85,7 +85,7 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
       </div>
 
       {tab === "upcoming" ? (
-        <div className="stack-lg">
+        <div key="upcoming" className="stack-lg step-in">
           <Group title={t("bookings.needs_action")} count={action.length} tone="action">{action.map(card)}</Group>
           {extra}
           <Group title={t("bookings.today")} count={today.length}>{today.map(card)}</Group>
@@ -97,7 +97,7 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
           )}
         </div>
       ) : (
-        <div className="stack-lg">
+        <div key="past" className="stack-lg step-in">
           {done.length > 0 && (
             <div className="row" style={{ gap: 8 }} role="group" aria-label={t("bookings.past")}>
               {(["all", "completed", "cancelled"] as const).map((f) => (

@@ -20,16 +20,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={show}>
       {children}
-      {msg && <div className="toast fade-in" role="status">{msg}</div>}
+      {msg && <div key={msg} className="toast" role="status">{msg}</div>}
     </ToastCtx.Provider>
   );
 }
 export const useToast = () => useContext(ToastCtx);
 
 /* ---------- Avatar ---------- */
+/** A quiet tint per person, the same every time, so people without a photo are still easy to tell apart. */
+const TONES = 5;
+export function toneOf(name: string): number {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return h % TONES;
+}
 export function Avatar({ name, url, size = 48 }: { name: string; url?: string | null; size?: number }) {
   return (
-    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden>
+    <span className="avatar" data-tone={toneOf(name)} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden>
       {url ? <img src={mediaUrl(url) ?? ""} alt="" /> : initials(name)}
     </span>
   );
@@ -79,6 +86,18 @@ export function VerifiedTags({ dims, max = 3 }: { dims: string[]; max?: number }
       ))}
       {dims.length > max && <span className="tag">+{dims.length - max}</span>}
     </span>
+  );
+}
+
+/** The same checks as one quiet line, for cards where a row of pills would shout over the person. */
+export function VerifiedLine({ dims, max = 3 }: { dims: string[]; max?: number }) {
+  const { t } = useTranslation();
+  if (!dims.length) return null;
+  return (
+    <p className="vline">
+      <ShieldCheck size={14} strokeWidth={2} aria-hidden />
+      <span>{dims.slice(0, max).map((d) => t(`verify.${d}`)).join(", ")}{dims.length > max && ` +${dims.length - max}`}</span>
+    </p>
   );
 }
 

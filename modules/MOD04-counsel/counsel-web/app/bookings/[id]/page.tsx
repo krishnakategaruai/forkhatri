@@ -140,7 +140,7 @@ function Detail() {
             <button className="btn btn-primary" onClick={() => setReview(true)}><Star size={16} />{t("booking.write_review")}</button>
           </div>
         )}
-        {b.status === "completed" && <Link href={`/room/${b.id}`} className="link small">{t("booking.open_workspace")}</Link>}
+        {b.status === "completed" && <div><Link href={`/room/${b.id}`} className="btn btn-secondary btn-sm">{t("booking.open_workspace")}</Link></div>}
 
         {b.brief && <section className="stack" style={{ gap: 6 }}><span className="eyebrow">{b.role === "provider" ? t("booking.brief_provider") : t("booking.brief")}</span><p style={{ whiteSpace: "pre-wrap", color: "var(--ink-2)" }}>{b.brief}</p></section>}
 
