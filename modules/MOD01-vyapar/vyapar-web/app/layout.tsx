@@ -52,7 +52,7 @@ import "./styles/clear-2026-12.css";
 import "./styles/art-2026-12.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
-import WelcomeStreet from "./components/start/WelcomeStreet";
+import WelcomeFilm from "./components/start/WelcomeFilm";
 import AppTopBar from "./components/nav/AppTopBar";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE, isSupported } from "@/lib/i18n/languages";
@@ -119,7 +119,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* [Recommendations] the one Undo toast for card feedback, on every screen */}
           <RecoToast />
           {/* First open on this device: a walk down the bazaar (lib/welcome.ts). */}
-          <WelcomeStreet />
+          <WelcomeFilm />
         </I18nProvider>
         </HostProvider>
       </body>

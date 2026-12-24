@@ -138,8 +138,10 @@
     "leave": "You have changes that are not saved. Leave without saving?"
   },
   "welcome": {
-    "line1": "Looking for work?",
-    "line2": "Walk in. It's near you.",
+    "jobs": "Jobs",
+    "freelance": "Freelance",
+    "contracts": "Contracts",
+    "here": "Your next work is here",
     "skip": "Tap to skip"
   }
 }
