@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { api, type Card, type Expertise } from "@/lib/api";
 import { ProviderCard } from "@/components/ProviderCard";
-import { Skeleton, useAsync } from "@/components/ui";
+import { Pending, Skeleton, useAsync } from "@/components/ui";
 import { useIdentity } from "@/lib/identity";
 
 type Home = { featured: Card[]; recent: Card[]; areas: Expertise[] };
@@ -19,7 +19,7 @@ export default function HomePage() {
   const [q, setQ] = useState("");
   const [feePct, setFeePct] = useState<number | string>("");
   useEffect(() => { api<{ percent: number }>("/provide/fee").then((r) => setFeePct(r.percent)).catch(() => {}); }, []);
-  const { data, loading } = useAsync(() => api<Home>("/home"), []);
+  const { data, error, reload } = useAsync(() => api<Home>("/home"), []);
 
   const go = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +61,7 @@ export default function HomePage() {
           <h2>{t("home.areas")}</h2>
           <Link href="/discover" className="link small">{t("home.all_areas")}</Link>
         </div>
-        {loading ? <Skeleton h={70} n={2} /> : (
+        {!data ? <Pending error={error} onRetry={() => void reload()} h={70} n={2} /> : (
           <div className="areas">
             {data?.areas.map((a) => (
               <Link key={a.id} href={`/discover?area=${a.id}`} className="area">
@@ -85,7 +85,7 @@ export default function HomePage() {
           <h2>{t("home.trusted")}</h2>
           <Link href="/discover" className="link small">{t("home.see_all")}</Link>
         </div>
-        {loading ? <Skeleton h={150} n={3} /> : <div className="grid grid-2">{data?.featured.map((c) => <ProviderCard key={c.id} c={c} />)}</div>}
+        {!data ? (error ? null : <Skeleton h={150} n={3} />) : <div className="grid grid-2">{data?.featured.map((c) => <ProviderCard key={c.id} c={c} />)}</div>}
       </section>
 
       <section className="card card-pad between">

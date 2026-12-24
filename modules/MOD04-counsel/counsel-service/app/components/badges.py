@@ -157,4 +157,4 @@ async def for_display(conn, provider_id: UUID) -> list[dict]:
 
 
 # Order for the one or two badges shown on a card: the most telling first.
-CARD_PRIORITY = ("highly_rated", "repeat_trust", "consultations", "reliable", "on_time", "verified_professional", "hours", "clients", "tenure")
+CARD_PRIORITY = ("highly_rated", "repeat_trust", "consultations", "reliable", "on_time", "hours", "clients", "tenure")

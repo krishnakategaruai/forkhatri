@@ -1,6 +1,6 @@
 # Counsel backlog
 
-Last updated: 1 Oct 2026.
+Last updated: 24 Dec 2026.
 
 This file lists what is still open after the Counsel build of 30 Sep 2026, which followed the Counsel product definition and a review of eight competitors. Everything else in that build is done and was checked on screen. Each item says what already exists on our side and what would unblock it.
 
@@ -92,12 +92,22 @@ The owner asked for "better bookings, proper cards with them", for the person wh
 | **Time requests, follow-ups, questions** | Shown as the same cards (day badge, time zone, the reason given, Accept/Decline or Withdraw); follow-ups show sessions used as a bar. |
 | **API** | `GET /bookings` takes `role=any|seeker|provider` and returns `provider_photo` and `has_recap`; new `GET /bookings/{id}/timeline`. No migration was needed. |
 
+## Trust and money pass (24 Dec 2026)
+
+Closed: pay without attendance, repeatable refunds and payouts, late payments, asynchronous payouts, bookings with suspended consultants, reviewer names, whole-word search, unread counts, rate limits, error screens instead of endless loading, and the first automated tests. Details in 01 section "gaps" and 08 section 11.
+
+| # | Open item | Notes |
+|---|---|---|
+| T22 | **Outbox and reconciliation for payments** | Gateway calls still run inside the database transaction. Stable keys make a retry safe, but a daily comparison with the gateway is needed before real money (B1). |
+| T23 | **Shared rate limits** | Limits are counted per server process. With several instances they need a shared store. |
+| D7 | **Late cancellations pay the consultant** | The part a late client does not get back is now payable to the consultant, as the screens already said ("You earned"). Before, nobody received it. Confirm this is the intended rule. |
+
 ## Bookings ideas not built yet
 
 | # | Item | Notes |
 |---|---|---|
 | T17 | **Reschedule** | Calendly, Zocdoc and Intro let people move a booking. Counsel can only cancel and book again (or propose a time). A reschedule would move a confirmed booking to another free slot under the cancellation rules (free 24 hours or more before), keeping the payment. Needs a decision on how late a move is allowed (see D1). |
-| T18 | **Unread message counts on cards** | `GET /bookings` returns `unread: 0`. Counting chat messages since each person last opened the booking needs a per-member "last read" mark. |
+| T18 | **Unread message counts on cards** | Done 2026-12-24: `message_read` keeps each person's last read message; cards show "2 new messages". |
 | T19 | **Client history for consultants** | Show "3rd consultation with you" and links to earlier recaps on the consultant's card, as Practo shows a patient's past visits. |
 | T20 | **Day view for consultants** | A one-day agenda with free gaps between consultations (Calendly's timeline, Zocdoc's calendar), next to the weekly availability editor. |
 | T21 | **Countdown on the home page** | Show the next consultation's card (with Join when the room opens) on the Counsel home page, not only under Bookings. |

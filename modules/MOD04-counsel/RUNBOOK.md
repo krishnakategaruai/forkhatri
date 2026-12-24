@@ -15,7 +15,9 @@ All modules: from repo root `npm run dev` (runs `scripts/dev.mjs`: platform iden
 - Jobs: API log lines `expired N abandoned checkouts`, `deliveries: ...`; warnings `housekeeping: <error>` mean the loop hit an error (it continues).
 
 ## 3. Database
-Initialise or upgrade: `bash counsel-service/db/init.sh` (idempotent, reads `.env`; set `SEED_DB=true` for sample data; ends by printing the table count, expected 40). Read-only checks: `psql -h localhost -p 5433 -U counsel_app -d counsel` then `\dt counsel.*`. Do not run seeds on a shared database.
+Initialise or upgrade: `bash counsel-service/db/init.sh` (idempotent, reads `.env`; set `SEED_DB=true` for sample data; ends by printing the table count, expected 41). Read-only checks: `psql -h localhost -p 5433 -U counsel_app -d counsel` then `\dt counsel.*`. Do not run seeds on a shared database.
+
+Tests: in `counsel-service`, `pip install -r requirements-dev.txt`, then `python -m pytest`. They need PostgreSQL and the roles `init.sh` creates, build a separate `counsel_test` database from the migrations and seeds, and drop it afterwards. The development database is not touched.
 
 ## 4. Backups and restore
 No backup job exists. Back up two things together: the `counsel` database (`pg_dump -h localhost -p 5433 -U counsel_owner counsel`) and the `STORAGE_ROOT` directory (default `counsel-service/.local-files`), plus keep `FILE_ENCRYPTION_KEY` and `PAYOUT_ENCRYPTION_KEY` safe: without them encrypted files and payout details cannot be read. Restore: recreate DB and roles via `init.sh`, `psql` the dump, restore the directory. Unverified: restore has never been rehearsed.
@@ -34,6 +36,8 @@ No backup job exists. Back up two things together: the `counsel` database (`pg_d
 | Notifications queued but not sent | no contact lookup; rows marked skipped | expected until B2 |
 | `slot_taken` on valid slot | overlap with buffer or another pending hold | wait for expiry |
 | Web 404 for photos | API `/media/photos` not reachable via `NEXT_PUBLIC_API_BASE` | fix env |
+| Payout stays "On its way" | no `payout.succeeded` / `payout.failed` event arrived | check the gateway and `POST /payments/events`; a failed event returns the money to "Payable" |
+| Many disputes "Opened by Counsel" | bookings ended with no clear join record | decide them in Admin, Disputes; the room record is shown there |
 | CORS error | origin not in `CORS_ALLOWED_ORIGINS` | add origin |
 
 ## 6. Safe operations

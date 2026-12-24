@@ -14,11 +14,15 @@ Question: a written question at the consultant's question price.
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from app.components import audit, money, notifications
-from app.errors import DomainError, forbidden, not_found
+from app.errors import DomainError, not_found
+
+
+log = logging.getLogger("counsel.purchases")
 
 
 async def _ledger(conn, purchase_id: UUID, kind: str, amount: int, currency: str, note: str | None = None) -> None:
@@ -27,8 +31,8 @@ async def _ledger(conn, purchase_id: UUID, kind: str, amount: int, currency: str
 
 
 async def _create(conn, *, kind: str, buyer_id: UUID, service: dict, price_minor: int, package: dict | None = None) -> dict:
-    if service["provider_id"] == buyer_id:
-        raise DomainError("own_service", "You cannot buy your own service.")
+    from app.components.bookings import ensure_bookable
+    await ensure_bookable(conn, service, buyer_id)
     q = await money.quote(conn, price_minor, service["currency"])
     pay = money.provider()
     row = await conn.fetchrow(
@@ -65,10 +69,20 @@ async def buy_package(conn, *, buyer_id: UUID, package_id: UUID) -> dict:
 
 
 async def pay(conn, *, purchase_id: UUID, actor_id: UUID, proof: dict) -> dict:
-    p = await conn.fetchrow("SELECT * FROM purchase WHERE id=$1", purchase_id)
+    """A payment that arrives after the checkout was closed is refunded in full; the purchase
+    then comes back as `cancelled`, and the caller must not say it was bought."""
+    p = await conn.fetchrow("SELECT * FROM purchase WHERE id=$1 FOR UPDATE", purchase_id)
     if not p or p["buyer_id"] != actor_id:
         raise not_found("purchase")
     p = dict(p)
+    if p["status"] == "cancelled" and p["refund_minor"] == 0:
+        if await money.provider().verify_payment(p["external_ref"], proof):
+            await _ledger(conn, p["id"], "gross", p["gross_minor"], p["currency"], "paid after the checkout closed")
+            await _refund_all(conn, p, "paid after the checkout closed", "cancelled")
+            title = await conn.fetchval("SELECT title FROM service WHERE id=$1", p["service_id"])
+            await notifications.notify(conn, p["buyer_id"], "payment.late_refunded", {"title": title, "refund_minor": p["gross_minor"]})
+            await audit.record(conn, actor_id, "payment.late_refunded", "purchase", p["id"], {"amount_minor": p["gross_minor"]})
+        return p
     if p["status"] != "pending_payment":
         return p
     await _mark_paid(conn, p, proof)
@@ -83,6 +97,12 @@ async def pay(conn, *, purchase_id: UUID, actor_id: UUID, proof: dict) -> dict:
         await notifications.notify(conn, p["provider_id"], "question.new", {"title": q["title"], "due": q["due_at"].isoformat()})
     await audit.record(conn, actor_id, f"{p['kind']}.paid", "purchase", purchase_id, {"amount_minor": p["gross_minor"]})
     return dict(await conn.fetchrow("SELECT * FROM purchase WHERE id=$1", purchase_id))
+
+
+async def _refund_all(conn, p: dict, reason: str, status: str = "refunded") -> None:
+    await money.provider().refund(p["external_ref"], p["gross_minor"], f"{p['id']}-0")
+    await _ledger(conn, p["id"], "refund", -p["gross_minor"], p["currency"], reason)
+    await conn.execute("UPDATE purchase SET status=$2, refund_minor=gross_minor, updated_at=now() WHERE id=$1", p["id"], status)
 
 
 def session_share(p: dict) -> dict:
@@ -117,9 +137,10 @@ async def refund_unused(conn, purchase_id: UUID, reason: str, actor_id: UUID | N
     if booked:
         raise DomainError("sessions_booked", "Cancel the booked sessions first.", 409)
     unused = p["sessions_total"] - p["sessions_used"]
-    amount = session_share(p)["gross_minor"] * unused
+    # What the used sessions did not cost, so an indivisible price never keeps a few paise back.
+    amount = min(p["gross_minor"] - session_share(p)["gross_minor"] * p["sessions_used"], p["gross_minor"] - p["refund_minor"]) if unused > 0 else 0
     if amount > 0:
-        await money.provider().refund(p["external_ref"], amount)
+        await money.provider().refund(p["external_ref"], amount, f"{purchase_id}-{p['refund_minor']}")
         await _ledger(conn, purchase_id, "refund", -amount, p["currency"], reason)
     await conn.execute("UPDATE purchase SET refund_minor=refund_minor+$2, status=$3, updated_at=now() WHERE id=$1", purchase_id, amount,
                        "refunded" if p["sessions_used"] == 0 else "expired" if reason == "expired" else "cancelled")
@@ -136,8 +157,6 @@ async def ask(conn, *, buyer_id: UUID, service_id: UUID, body: str) -> dict:
         raise not_found("service")
     if not svc["question_price_minor"]:
         raise DomainError("questions_off", "This consultant does not take written questions.", 409)
-    if await conn.fetchval("SELECT 1 FROM block WHERE (member_id=$1 AND blocked_id=$2) OR (member_id=$2 AND blocked_id=$1)", buyer_id, svc["provider_id"]):
-        raise forbidden("This consultant is not available to you.")
     open_count = await conn.fetchval("SELECT count(*) FROM purchase WHERE buyer_id=$1 AND provider_id=$2 AND kind='question' AND status IN ('pending_payment','active')",
                                      buyer_id, svc["provider_id"])
     if open_count >= 2:
@@ -163,14 +182,27 @@ async def answer(conn, *, purchase_id: UUID, provider_id: UUID, text: str) -> No
 
 
 async def expire(conn) -> None:
-    """Unanswered questions past due are refunded in full; packages past expiry refund unused sessions."""
-    for r in await conn.fetch("SELECT p.* FROM purchase p JOIN question q ON q.purchase_id=p.id WHERE p.kind='question' AND p.status='active' AND q.due_at < now()"):
-        await money.provider().refund(r["external_ref"], r["gross_minor"])
-        await _ledger(conn, r["id"], "refund", -r["gross_minor"], r["currency"], "unanswered")
-        await conn.execute("UPDATE purchase SET status='refunded', refund_minor=gross_minor, updated_at=now() WHERE id=$1", r["id"])
-        await notifications.notify(conn, r["buyer_id"], "question.refunded", {"refund_minor": r["gross_minor"]})
-    for r in await conn.fetch("SELECT id FROM purchase WHERE kind='package' AND status='active' AND expires_at < now()"):
-        if not await conn.fetchval("SELECT 1 FROM booking WHERE purchase_id=$1 AND status IN ('confirmed','in_progress')", r["id"]):
-            await refund_unused(conn, r["id"], "expired")
+    """Unanswered questions past due are refunded in full; packages past expiry refund unused
+    sessions. Each one stands alone: a refund the gateway refuses is tried again next time and
+    never holds up the others."""
+    due = await conn.fetch("SELECT p.id FROM purchase p JOIN question q ON q.purchase_id=p.id WHERE p.kind='question' AND p.status='active' AND q.due_at < now() LIMIT 100")
+    for r in due:
+        try:
+            async with conn.transaction():
+                p = await conn.fetchrow("SELECT * FROM purchase WHERE id=$1 AND status='active' FOR UPDATE SKIP LOCKED", r["id"])
+                if p:
+                    await _refund_all(conn, dict(p), "unanswered")
+                    await notifications.notify(conn, p["buyer_id"], "question.refunded", {"refund_minor": p["gross_minor"]})
+        except Exception:
+            log.exception("question refund %s", r["id"])
+    old = await conn.fetch("SELECT id FROM purchase p WHERE kind='package' AND status='active' AND expires_at < now() "
+                           "AND NOT EXISTS (SELECT 1 FROM booking b WHERE b.purchase_id=p.id AND b.status IN ('confirmed','in_progress')) LIMIT 100")
+    for r in old:
+        try:
+            async with conn.transaction():
+                if await conn.fetchval("SELECT 1 FROM purchase WHERE id=$1 AND status='active' FOR UPDATE SKIP LOCKED", r["id"]):
+                    await refund_unused(conn, r["id"], "expired")
+        except Exception:
+            log.exception("package refund %s", r["id"])
     # Abandoned checkouts.
     await conn.execute("UPDATE purchase SET status='cancelled', updated_at=now() WHERE status='pending_payment' AND created_at < now() - interval '30 minutes'")

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorCode, errorText } from "@/lib/errors";
 import { Check, Clock, Video } from "lucide-react";
-import { api, ApiError, type Booking, type ServiceDetail } from "@/lib/api";
+import { api, type Booking, type ServiceDetail } from "@/lib/api";
 import { dateLong, dayKey, localTimeZone, money, timeShort, timeZoneLabel } from "@/lib/format";
-import { Avatar, Skeleton, useAsync, useNow, useToast } from "@/components/ui";
+import { Avatar, Pending, Skeleton, useAsync, useNow, useToast } from "@/components/ui";
 import { useIdentity } from "@/lib/identity";
 import { AskQuestion, PackageOffer, type Purchase } from "@/components/Offers";
 import { entranceSignInUrl } from "@/lib/platform";
@@ -23,8 +24,8 @@ function BookPage() {
   const router = useRouter();
   const toast = useToast();
   const { me, ready } = useIdentity();
-  const { data: s, loading } = useAsync(() => api<ServiceDetail>(`/services/${serviceId}`), [serviceId]);
-  const [slots, setSlots] = useState<string[] | null>(null);
+  const { data: s, error: loadError, reload } = useAsync(() => api<ServiceDetail>(`/services/${serviceId}`), [serviceId]);
+  const { data: slots, error: slotsError, reload: reloadSlots } = useAsync(() => api<{ slots: string[] }>(`/services/${serviceId}/slots?days=30`).then((r) => r.slots), [serviceId]);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [brief, setBrief] = useState("");
@@ -49,7 +50,6 @@ function BookPage() {
   const chosenPkg = usePkg ?? (pkgChoice === "auto" ? activePkg?.id ?? null : null);
   const pkg = mine.find((p) => p.id === chosenPkg);
 
-  useEffect(() => { void api<{ slots: string[] }>(`/services/${serviceId}/slots?days=30`).then((r) => setSlots(r.slots)); }, [serviceId]);
   const days = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const iso of slots ?? []) { const k = dayKey(iso); m.set(k, [...(m.get(k) ?? []), iso]); }
@@ -57,7 +57,7 @@ function BookPage() {
   }, [slots]);
   useEffect(() => { if (!day && days[0]) setDay(days[0][0]); }, [days, day]);
 
-  if (loading || !s) return <div className="wrap page"><Skeleton h={120} n={3} /></div>;
+  if (!s) return <div className="wrap page"><Pending error={loadError} onRetry={() => void reload()} h={120} n={3} /></div>;
   const q = s.quote;
   const policy = s.cancellation_policy;
 
@@ -68,8 +68,7 @@ function BookPage() {
       await api(`/services/${s.id}/time-requests`, { body: { starts_at: startsAt, brief, note: pNote, timezone: tz } });
       setProposed(true);
     } catch (e) {
-      const err = e as ApiError;
-      setError(t(`errors.${err.code}`, { defaultValue: err.message }));
+      setError(errorText(t, e));
     } finally { setBusy(false); }
   };
 
@@ -90,11 +89,10 @@ function BookPage() {
       toast(t("book.confirmed_toast"));
       router.replace(`/bookings/${paid.id}?new=1`);
     } catch (e) {
-      const err = e as ApiError;
-      setError(t(`errors.${err.code}`, { defaultValue: err.message }));
-      if (err.code === "slot_taken" || err.code === "slot_unavailable") {
+      setError(errorText(t, e));
+      if (["slot_taken", "slot_unavailable", "hold_expired"].includes(errorCode(e) ?? "")) {
         setSlot(null); setStep(1);
-        void api<{ slots: string[] }>(`/services/${serviceId}/slots?days=30`).then((r) => setSlots(r.slots));
+        void reloadSlots();
       }
     } finally { setBusy(false); }
   };
@@ -109,7 +107,7 @@ function BookPage() {
 
         {step === 1 && (
           <section className="stack">
-            {!slots ? <Skeleton h={60} n={2} /> : days.length === 0 ? (
+            {!slots ? <Pending error={slotsError} onRetry={() => void reloadSlots()} h={60} n={2} /> : days.length === 0 ? (
               <div className="card card-pad muted">{t("book.no_slots")}</div>
             ) : (
               <>

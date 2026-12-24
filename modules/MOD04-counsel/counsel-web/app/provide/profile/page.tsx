@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "@/lib/errors";
 import { Camera, FileCheck, Paperclip, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { API_BASE, api, type Evidence, type Expertise } from "@/lib/api";
-import { Avatar, Dialog, Skeleton, useToast } from "@/components/ui";
+import { Avatar, Dialog, Pending, useAct, useToast } from "@/components/ui";
 import { usePlaces } from "@/lib/places";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/config";
 
@@ -38,39 +39,42 @@ export default function ProfileSetup() {
     setAreas(a); setP(mine);
     if (mine) setForm({ headline: mine.headline, intro: mine.intro, city: mine.city ?? "", country: mine.country, timezone: mine.timezone, languages: mine.languages, links: mine.links ?? {}, photo_url: mine.photo_url ?? "", expertise: mine.expertise.map((e) => ({ id: e.id, years: e.years, primary: e.primary })) });
   };
-  useEffect(() => { void load(); }, []);
+  const [error, setError] = useState<unknown>(null);
+  const reload = () => { setError(null); void load().catch(setError); };
+  useEffect(reload, []);
+  const act = useAct();
 
   const save = async () => {
     setSaving(true);
     try {
-      await api("/provide/profile", { method: "PUT", body: { ...form, photo_url: form.photo_url || null, city: form.city || null } });
+      await api("/provide/profile", { method: "PUT", body: { ...form, city: form.city || null } });
       toast(t("common.saved")); await load();
-    } catch (e) { toast((e as Error).message); } finally { setSaving(false); }
+    } catch (e) { toast(errorText(t, e)); } finally { setSaving(false); }
   };
-  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await load(); } catch (e) { toast((e as Error).message); } };
+  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await load(); } catch (e) { toast(errorText(t, e)); } };
   const toggleArea = (id: string) => setForm((f) => {
     const has = f.expertise.some((e) => e.id === id);
     const next = has ? f.expertise.filter((e) => e.id !== id) : [...f.expertise, { id, years: 0, primary: f.expertise.length === 0 }];
     if (!next.some((e) => e.primary) && next[0]) next[0].primary = true;
     return { ...f, expertise: next };
   });
-  const addEvidence = async () => {
+  const addEvidence = () => act(async () => {
     await api("/provide/evidence", { body: { ...ev, year_from: ev.year_from ? Number(ev.year_from) : null, year_to: ev.year_to ? Number(ev.year_to) : null, issuer: ev.issuer || null, reference_no: ev.reference_no || null } });
-    setEvOpen(false); setEv({ kind: "experience", title: "", issuer: "", year_from: "", year_to: "", reference_no: "" }); toast(t("common.saved")); await load();
-  };
+    setEvOpen(false); setEv({ kind: "experience", title: "", issuer: "", year_from: "", year_to: "", reference_no: "" }); await load();
+  }, t("common.saved"));
   const uploadPhoto = async (file: File) => {
     const form = new FormData(); form.append("file", file);
     try { const r = await api<{ photo_url: string }>("/provide/photo", { form }); setForm((f) => ({ ...f, photo_url: r.photo_url })); toast(t("common.saved")); }
-    catch (e) { toast((e as Error).message); }
+    catch (e) { toast(errorText(t, e)); }
   };
   const uploadProof = async (id: string, file: File) => {
     const form = new FormData(); form.append("file", file);
     try { await api(`/provide/evidence/${id}/document`, { form }); toast(t("profile.proof_added")); await load(); }
-    catch (e) { toast((e as Error).message); }
+    catch (e) { toast(errorText(t, e)); }
   };
-  const requestArea = async () => { await api("/provide/expertise-requests", { body: { ...req, parent_id: req.parent_id || null } }); setReqOpen(false); toast(t("provide.area_requested")); };
+  const requestArea = () => act(async () => { await api("/provide/expertise-requests", { body: { ...req, parent_id: req.parent_id || null } }); setReqOpen(false); }, t("provide.area_requested"));
 
-  if (p === undefined) return <Skeleton h={90} n={4} />;
+  if (p === undefined) return <Pending error={error} onRetry={reload} h={90} n={4} />;
 
   return (
     <div className="two-col">

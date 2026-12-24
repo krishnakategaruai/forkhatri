@@ -42,14 +42,16 @@ export type NextStep =
   | { kind: "book_again" }
   | { kind: "none" };
 
+/** Over but not closed: the consultant is asked at the end, the client once the room has shut too. */
+const toClose = (b: Booking, now: number) => isLive(b) && now > new Date(b.ends_at).getTime() && (b.role === "provider" || !canJoin(b, now));
+
 export function nextStep(b: Booking, now: number): NextStep {
   const start = new Date(b.starts_at).getTime();
   if (b.status === "pending_payment") {
     return b.role === "seeker" && b.pay_by ? { kind: "pay", until: b.pay_by } : { kind: "await_payment" };
   }
   if (isLive(b)) {
-    // After the scheduled end the consultant closes it; the room stays open a while longer.
-    if (b.role === "provider" && now > new Date(b.ends_at).getTime()) return { kind: "complete" };
+    if (toClose(b, now)) return { kind: "complete" };
     if (canJoin(b, now)) return { kind: "join", startsIn: start - now };
     return { kind: "calendar", startsIn: start - now };
   }
@@ -70,8 +72,7 @@ export function needsAction(b: Booking, now: number): boolean {
     const done = new Date(b.completed_at ?? b.ends_at).getTime();
     return now - done < REVIEW_ASK_DAYS * 86400000;
   }
-  if (isLive(b) && b.role === "provider" && now > new Date(b.ends_at).getTime()) return true;
-  return false;
+  return toClose(b, now);
 }
 
 export const sameDay = (iso: string, now: number) => new Date(iso).toDateString() === new Date(now).toDateString();

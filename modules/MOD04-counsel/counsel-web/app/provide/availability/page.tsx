@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorCode, errorText } from "@/lib/errors";
 import { Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { dateLong, timeZoneLabel } from "@/lib/format";
-import { Skeleton, useToast } from "@/components/ui";
+import { Pending, useAct, useToast } from "@/components/ui";
 
 type Rule = { weekday: number; start_time: string; end_time: string; kind: "window" | "slot" };
 type Exc = { id: string; on_date: string; start_time: string | null; end_time: string | null; available: boolean; note: string | null };
@@ -23,17 +24,21 @@ export default function AvailabilityPage() {
     const r = await api<{ rules: Rule[]; exceptions: Exc[]; timezone: string }>("/provide/availability");
     setRules(r.rules.map((x) => ({ ...x, kind: x.kind ?? "window", start_time: x.start_time.slice(0, 5), end_time: x.end_time.slice(0, 5) }))); setExc(r.exceptions); setTz(r.timezone);
   };
-  useEffect(() => { void load().catch(() => setRules([])); }, []);
+  // A failed load must not look like an empty week: saving that would erase the real hours.
+  const [error, setError] = useState<unknown>(null);
+  const reload = () => { setError(null); void load().catch((e) => (errorCode(e) === "not_a_provider" ? setRules([]) : setError(e))); };
+  useEffect(reload, []);
+  const act = useAct();
 
-  const save = async () => { try { await api("/provide/availability/rules", { method: "PUT", body: rules }); toast(t("common.saved")); } catch (e) { toast((e as Error).message); } };
+  const save = async () => { try { await api("/provide/availability/rules", { method: "PUT", body: rules }); toast(t("common.saved")); } catch (e) { toast(errorText(t, e)); } };
   const addWin = (d: number) => setRules((r) => [...(r ?? []), { weekday: d, start_time: "18:00", end_time: "20:00", kind: "window" }]);
   const addSlot = (d: number) => setRules((r) => [...(r ?? []), { weekday: d, start_time: "19:00", end_time: "19:01", kind: "slot" }]);
-  const addExc = async () => {
+  const addExc = () => act(async () => {
     await api("/provide/availability/exceptions", { body: { on_date: ne.on_date, available: ne.available, start_time: ne.start_time || null, end_time: ne.end_time || null, note: ne.note || null } });
     setNe({ on_date: "", available: false, start_time: "", end_time: "", note: "" }); await load();
-  };
+  });
 
-  if (!rules) return <Skeleton h={80} n={3} />;
+  if (!rules) return <Pending error={error} onRetry={reload} h={80} n={3} />;
   return (
     <div className="two-col">
       <div className="stack-lg">

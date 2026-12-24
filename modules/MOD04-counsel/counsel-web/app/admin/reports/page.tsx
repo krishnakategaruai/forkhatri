@@ -3,16 +3,17 @@
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
 import { dateTime } from "@/lib/format";
-import { Empty, Skeleton, useAsync } from "@/components/ui";
+import { Empty, Pending, useAct, useAsync } from "@/components/ui";
 
 type Report = { id: string; reporter_name: string; target_kind: string; target_id: string; reason: string; detail: string | null; created_at: string };
 
 export default function AdminReports() {
   const { t, i18n } = useTranslation();
-  const { data, loading, reload } = useAsync(() => api<Report[]>("/admin/reports"), []);
-  const decide = async (id: string, status: string) => { await api(`/admin/reports/${id}/decide`, { body: { status } }); await reload(); };
-  if (loading) return <Skeleton h={80} n={2} />;
-  if (!data?.length) return <Empty title={t("admin.no_reports")} />;
+  const { data, error, reload } = useAsync(() => api<Report[]>("/admin/reports"), []);
+  const act = useAct();
+  const decide = (id: string, status: string) => act(async () => { await api(`/admin/reports/${id}/decide`, { body: { status } }); await reload(); });
+  if (!data) return <Pending error={error} onRetry={() => void reload()} h={80} n={2} />;
+  if (!data.length) return <Empty title={t("admin.no_reports")} />;
   return (
     <div className="card list" style={{ padding: "0 18px" }}>
       {data.map((r) => (

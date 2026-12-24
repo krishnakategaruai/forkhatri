@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Bookmark, Clock, ExternalLink, Flag, Languages, MapPin, MessageCircle, ShieldCheck, Video } from "lucide-react";
 import { api, type Profile } from "@/lib/api";
 import { money, dateLong, timeZoneLabel } from "@/lib/format";
-import { Avatar, Dialog, Skeleton, Stars, VerifiedTags, useAsync, useToast } from "@/components/ui";
+import { Avatar, Dialog, Pending, Stars, VerifiedTags, useAct, useAsync, useToast } from "@/components/ui";
 import { BadgeChip } from "@/components/Badges";
 import { replyLabel } from "@/components/ProviderCard";
 import { useIdentity } from "@/lib/identity";
@@ -22,11 +22,12 @@ export default function ProviderPage() {
   const lang = i18n.language;
   const { me } = useIdentity();
   const toast = useToast();
-  const { data: p, loading, setData } = useAsync(() => api<Profile>(`/providers/${id}`), [id]);
+  const act = useAct();
+  const { data: p, error, reload, setData } = useAsync(() => api<Profile>(`/providers/${id}`), [id]);
   const [report, setReport] = useState(false);
   const [reason, setReason] = useState("");
 
-  if (loading || !p) return <div className="wrap page"><Skeleton h={120} n={4} /></div>;
+  if (!p) return <div className="wrap page"><Pending error={error} onRetry={() => void reload()} h={120} n={4} /></div>;
   const primary = p.expertise.find((e) => e.primary) ?? p.expertise[0];
   const groups = ["experience", "qualification", "certification", "registration", "business", "portfolio"].map((k) => ({ k, items: p.evidence.filter((e) => e.kind === k) })).filter((g) => g.items.length);
 
@@ -37,8 +38,7 @@ export default function ProviderPage() {
     try { await api(`/me/saved/${p.id}`, { method: next ? "PUT" : "DELETE" }); } catch { setData({ ...p, saved: !next }); }
   };
   const sendReport = async () => {
-    await api("/reports", { body: { target_kind: "provider", target_id: p.id, reason: reason || "other", detail: "" } });
-    setReport(false); toast(t("report.sent"));
+    if (await act(() => api("/reports", { body: { target_kind: "provider", target_id: p.id, reason: reason || "other", detail: "" } }), t("report.sent"))) setReport(false);
   };
 
   return (
@@ -166,7 +166,7 @@ export default function ProviderPage() {
           <div className="grid grid-2" style={{ gap: 10 }}>
             <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.completed}</div><div className="tiny muted">{t("rep.completed")}</div></div>
             <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.repeat_clients}</div><div className="tiny muted">{p.reputation.clients >= REPEAT_MIN_CLIENTS ? t("rep.repeat_share", { n: Math.round((100 * p.reputation.repeat_clients) / p.reputation.clients) }) : t("rep.repeat")}</div></div>
-            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.reliability_percent === null ? "—" : `${p.reputation.reliability_percent}%`}</div><div className="tiny muted">{t("rep.reliability")}</div></div>
+            <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.reputation.reliability_percent === null ? "—" : `${p.reputation.reliability_percent}%`}</div><div className="tiny muted">{t(p.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
             <div><div className="serif" style={{ fontSize: "1.4rem" }}>{p.verified.length}</div><div className="tiny muted">{t("rep.verified_dims")}</div></div>
           </div>
           {replyLabel(t, p.reply_hours) && <p className="small row" style={{ gap: 6 }}><MessageCircle size={14} className="muted" />{replyLabel(t, p.reply_hours)}</p>}

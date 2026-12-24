@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Star, ShieldCheck } from "lucide-react";
 import { initials } from "@/lib/format";
 import { mediaUrl } from "@/lib/api";
+import { errorCode, errorText } from "@/lib/errors";
 
 /* ---------- Toast ---------- */
 const ToastCtx = createContext<(msg: string) => void>(() => {});
@@ -96,6 +97,29 @@ export function Skeleton({ h = 90, n = 3 }: { h?: number; n?: number }) {
   return <div className="stack">{Array.from({ length: n }).map((_, i) => <div key={i} className="skel" style={{ height: h }} />)}</div>;
 }
 
+/** What a page shows until its data arrives: a skeleton, or why it did not arrive and a way to try again. */
+export function Pending({ error, onRetry, h, n }: { error: unknown; onRetry?: () => void; h?: number; n?: number }) {
+  const { t } = useTranslation();
+  if (!error) return <Skeleton h={h} n={n} />;
+  const gone = ["not_found", "forbidden"].includes(errorCode(error) ?? "");
+  return (
+    <div role="alert">
+      <Empty title={t(gone ? "load.gone_title" : "load.failed_title")} body={gone ? t("load.gone_body") : errorText(t, error)}
+        action={!gone && onRetry ? <button className="btn btn-primary" onClick={onRetry}>{t("common.retry")}</button> : undefined} />
+    </div>
+  );
+}
+
+/** Runs an action and says how it ended: `done` when it worked, the reason when it did not. */
+export function useAct() {
+  const { t } = useTranslation();
+  const toast = useToast();
+  return useCallback(async (fn: () => Promise<unknown>, done?: string): Promise<boolean> => {
+    try { await fn(); if (done) toast(done); return true; }
+    catch (e) { toast(errorText(t, e)); return false; }
+  }, [t, toast]);
+}
+
 /* ---------- Dialog ---------- */
 export function Dialog({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -118,17 +142,22 @@ export function Dialog({ open, onClose, children, title }: { open: boolean; onCl
 /* ---------- Async data hook ---------- */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   // The latest loader is read through a ref; `deps` decide when to load again.
   const fnRef = useRef(fn);
   useEffect(() => { fnRef.current = fn; });
   const key = JSON.stringify(deps);
+  const latest = useRef(0);
+  // Reloading keeps what is on screen; only new `deps` start again from nothing.
   const run = useCallback(async () => {
-    setLoading(true);
-    try { setData(await fnRef.current()); setError(null); } catch (e) { setError((e as Error).message); } finally { setLoading(false); }
+    const mine = ++latest.current;
+    setError(null);
+    try { const d = await fnRef.current(); if (mine === latest.current) setData(d); }
+    catch (e) { if (mine === latest.current) setError(e); }
+    finally { if (mine === latest.current) setLoading(false); }
   }, []);
-  useEffect(() => { void run(); }, [run, key]);
+  useEffect(() => { setData(null); setLoading(true); void run(); }, [run, key]);
   return { data, error, loading, reload: run, setData };
 }
 

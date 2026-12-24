@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "@/lib/errors";
 import { Avatar, Dialog, useToast } from "@/components/ui";
-import { API_BASE, api, ApiError } from "@/lib/api";
+import { API_BASE, api } from "@/lib/api";
 import { useIdentity } from "@/lib/identity";
 import { FORKHATRI_ENTRANCE_URL } from "@/lib/platform";
 import { LANGUAGE_NATIVE, SUPPORTED_LANGUAGES, type Language } from "@/lib/i18n/config";
@@ -27,7 +28,7 @@ export default function MePage() {
   const openDelete = async () => { setDel(true); setTyped(""); setBlockers((await api<{ blockers: string[] }>("/me/deletion-check")).blockers); };
   const doDelete = async () => {
     try { await api("/me/delete-account-data", { body: { confirm: typed } }); toast(t("privacy.deleted")); setDel(false); window.location.assign(FORKHATRI_ENTRANCE_URL); }
-    catch (e) { toast(t(`errors.${(e as ApiError).code}`, { defaultValue: (e as Error).message })); }
+    catch (e) { toast(errorText(t, e)); }
   };
   if (!me) return null;
   return (

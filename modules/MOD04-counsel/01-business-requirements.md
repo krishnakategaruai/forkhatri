@@ -106,17 +106,17 @@ Who runs Counsel operations (review desk, dispute desk, support, who is the grie
 |---|---|---|
 | G-01 | Fee model differs from owner definition (additional fee vs deducted) | this audit |
 | G-02 | Regulated areas live with ratings/prices/named reviews; legal opinion pending | critique C1-C3 |
-| G-03 | Provider can be paid for a call nobody joined: auto-progress and auto-complete ignore join events; no-show claims are not checked against `session_event` | C4, code `bookings.py` |
-| G-04 | Payments code not gateway-safe: random idempotency keys on refund/payout, payout recorded paid at once, gateway calls inside DB transactions, no late-capture refund | C5 |
+| G-03 | **Closed 2026-12-24** (FR-033, FR-034). Was: Provider can be paid for a call nobody joined: auto-progress and auto-complete ignore join events; no-show claims are not checked against `session_event` | C4, code `bookings.py` |
+| G-04 | **Mostly closed 2026-12-24**: stable keys, async payouts, late-payment refund. Still open: gateway calls run inside DB transactions, no outbox or reconciliation. Was: Payments code not gateway-safe: random idempotency keys on refund/payout, payout recorded paid at once, gateway calls inside DB transactions, no late-capture refund | C5 |
 | G-05 | No TURN server (only Google STUN), calls can fail on strict networks | C7, B4 |
-| G-06 | Reviewer full name shown on profiles | C10, `p/[id]` |
-| G-07 | "Verified professional" badge awarded for any one qualification/certification/registration plus identity | C11, `badges.py` |
-| G-08 | Substring search ("tax" matches "syntax"); AI keywords limited | C15 |
+| G-06 | **Closed 2026-12-24** (first name and initial, none in regulated areas). Was: Reviewer full name shown on profiles | C10, `p/[id]` |
+| G-07 | **Closed 2026-12-24** (no longer on cards; each check has its own label). Was: "Verified professional" badge awarded for any one qualification/certification/registration plus identity | C11, `badges.py` |
+| G-08 | **Closed 2026-12-24** (whole-word matching with common Indian words). Was: Substring search ("tax" matches "syntax"); AI keywords limited | C15 |
 | G-09 | Reminders only in-app until a delivery vendor exists, yet no-show forfeits the fee | C9 |
-| G-10 | No automated tests for Counsel | this audit |
+| G-10 | **Closed 2026-12-24** (`counsel-service/tests`). Was: No automated tests for Counsel | this audit |
 | G-11 | No row-level security; authorisation is in application code only | schema |
 | G-12 | `review_window_days` setting unused | code |
-| G-13 | `/understand` unauthenticated and unlimited once AI is on | master critique 11 |
+| G-13 | **Closed 2026-12-24** per process; a shared store is needed with several instances. Was: `/understand` unauthenticated and unlimited once AI is on | master critique 11 |
 | G-14 | Payment and refund idempotency/reconciliation absent | C5 |
 
 ## 13. Account deletion (added 2026-11-22)

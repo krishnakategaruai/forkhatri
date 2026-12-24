@@ -4,16 +4,16 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
 import { dateTime, money } from "@/lib/format";
-import { Empty, Skeleton, StatusTag, useAsync } from "@/components/ui";
+import { Empty, Pending, StatusTag, useAsync } from "@/components/ui";
 
 type Tx = { id: string; service_title: string; provider_name: string; seeker_name: string; starts_at: string; status: string; gross_minor: number; platform_fee_minor: number; refund_minor: number; provider_payable_minor: number; payout_status: string; currency: string };
 
 export default function AdminTransactions() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { data, loading } = useAsync(() => api<Tx[]>("/admin/transactions"), []);
-  if (loading) return <Skeleton h={60} n={4} />;
-  if (!data?.length) return <Empty title={t("earn.none")} />;
+  const { data, error, reload } = useAsync(() => api<Tx[]>("/admin/transactions"), []);
+  if (!data) return <Pending error={error} onRetry={() => void reload()} h={60} n={4} />;
+  if (!data.length) return <Empty title={t("earn.none")} />;
   return (
     <div className="card list" style={{ padding: "0 18px" }}>
       {data.map((b) => (

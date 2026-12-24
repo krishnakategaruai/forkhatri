@@ -5,13 +5,23 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CalendarPlus, Check, Clock, Mic, NotebookText, Send, Star, Video } from "lucide-react";
-import { API_BASE, api, ApiError, type Booking, type Message, type TimelineEvent } from "@/lib/api";
+import { API_BASE, api, type Booking, type Message, type TimelineEvent } from "@/lib/api";
 import { PackageOffer } from "@/components/Offers";
 import { useRouter } from "next/navigation";
+import { errorText } from "@/lib/errors";
 import { dateLong, timeShort, money, relative, span, timeRangeZone } from "@/lib/format";
 import { canJoin as roomOpen, earningMinor, refundPercentNow } from "@/lib/booking";
 import { DateBadge } from "@/components/BookingCard";
-import { Avatar, Dialog, Skeleton, StarInput, StatusTag, useAsync, useNow, useToast } from "@/components/ui";
+import { Avatar, Dialog, Pending, Skeleton, StarInput, StatusTag, useAsync, useNow, useToast } from "@/components/ui";
+
+/** Joins new messages to the ones on screen, each once and in order. */
+function mergeMessages(have: Message[], more: Message[]): Message[] {
+  const known = new Set(have.map((m) => m.id));
+  const fresh = more.filter((m) => !known.has(m.id));
+  return fresh.length ? [...have, ...fresh].sort((a, b) => a.id - b.id) : have;
+}
+
+const RATED = ["overall", "expertise", "communication", "professionalism", "punctuality"] as const;
 
 function Detail() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +30,7 @@ function Detail() {
   const lang = i18n.language;
   const toast = useToast();
   const router = useRouter();
-  const { data: b, loading, reload: reloadBooking } = useAsync(() => api<Booking>(`/bookings/${id}`), [id]);
+  const { data: b, error, reload: reloadBooking } = useAsync(() => api<Booking>(`/bookings/${id}`), [id]);
   const { data: tl, reload: reloadTimeline } = useAsync(() => api<{ events: TimelineEvent[]; currency: string }>(`/bookings/${id}/timeline`), [id]);
   const reload = async () => { await Promise.all([reloadBooking(), reloadTimeline()]); };
   const [msgs, setMsgs] = useState<Message[]>([]);
@@ -29,23 +39,34 @@ function Detail() {
   const [reason, setReason] = useState("");
   const [review, setReview] = useState(() => sp.get("review") === "1");
   const [dispute, setDispute] = useState(false);
-  const [r, setR] = useState({ overall: 5, expertise: 5, communication: 5, professionalism: 5, punctuality: 5, body: "" });
+  const [r, setR] = useState({ overall: 0, expertise: 0, communication: 0, professionalism: 0, punctuality: 0, body: "" });
   const [busy, setBusy] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const now = useNow(15000);
 
   useEffect(() => {
     let alive = true;
+    let last = 0;
+    // Only what is new, with a small overlap so a message saved a moment out of order is not missed.
+    // Fetching marks messages read, so a hidden tab waits until someone looks at it.
     const poll = async () => {
-      try { const m = await api<Message[]>(`/bookings/${id}/messages`); if (alive) setMsgs(m); } catch { /* ignore */ }
+      if (document.hidden) return;
+      try {
+        const m = await api<Message[]>(`/bookings/${id}/messages?after=${Math.max(0, last - 50)}`);
+        if (!alive || !m.length) return;
+        last = m[m.length - 1].id;
+        setMsgs((s) => mergeMessages(s, m));
+      } catch { /* the next round tries again */ }
     };
     void poll();
     const h = window.setInterval(poll, 8000);
-    return () => { alive = false; window.clearInterval(h); };
+    const seen = () => { void poll(); };
+    document.addEventListener("visibilitychange", seen);
+    return () => { alive = false; window.clearInterval(h); document.removeEventListener("visibilitychange", seen); };
   }, [id]);
   useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [msgs.length]);
 
-  if (loading || !b) return <div className="wrap page"><Skeleton h={120} n={3} /></div>;
+  if (!b) return <div className="wrap page"><Pending error={error} onRetry={() => void reload()} h={120} n={3} /></div>;
   const tiers = b.cancellation_policy?.seeker ?? [];
   const other = b.role === "seeker" ? b.provider_name : b.seeker_name;
   const live = ["confirmed", "in_progress"].includes(b.status);
@@ -63,11 +84,11 @@ function Detail() {
   const send = async () => {
     if (!text.trim()) return;
     const body = text.trim(); setText("");
-    try { const m = await api<Message>(`/bookings/${id}/messages`, { body: { body } }); setMsgs((s) => [...s, m]); } catch (e) { toast((e as Error).message); }
+    try { const m = await api<Message>(`/bookings/${id}/messages`, { body: { body } }); setMsgs((s) => mergeMessages(s, [m])); } catch (e) { setText(body); toast(errorText(t, e)); }
   };
   const act = async (fn: () => Promise<unknown>, ok: string) => {
     setBusy(true);
-    try { await fn(); toast(ok); await reload(); } catch (e) { toast(t(`errors.${(e as ApiError).code}`, { defaultValue: (e as Error).message })); } finally { setBusy(false); }
+    try { await fn(); toast(ok); await reload(); } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); }
   };
 
   return (
@@ -159,7 +180,7 @@ function Detail() {
           </section>
         )}
         {b.review && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.your_review")}</span><div className="row"><span className="stars">{"★".repeat(b.review.overall)}</span></div>{b.review.body && <p className="small">{b.review.body}</p>}</section>}
-        {b.dispute && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.dispute")}</span><div className="row"><span className="tag tag-warn">{t(`dispute.${b.dispute.status}`)}</span></div><p className="small">{b.dispute.reason}</p>{b.dispute.resolution && <p className="small muted">{b.dispute.resolution}</p>}</section>}
+        {b.dispute && <section className="card card-pad stack" style={{ gap: 6 }}><span className="eyebrow">{t("booking.dispute")}</span><div className="row"><span className="tag tag-warn">{t(`dispute.${b.dispute.status}`)}</span></div><p className="small">{b.dispute.by_counsel ? t(b.role === "seeker" ? "dispute.attendance_seeker" : "dispute.attendance_provider") : b.dispute.reason}</p>{b.dispute.resolution && <p className="small muted">{b.dispute.resolution === "confirmed_by_client" ? t("dispute.confirmed_by_client") : b.dispute.resolution}</p>}</section>}
 
         {!!tl?.events.length && (
           <section className="card card-pad stack" style={{ gap: 12 }}>
@@ -196,7 +217,7 @@ function Detail() {
           </ul>
         </div>
         <div className="card card-pad stack">
-          {live && <a className="btn btn-secondary btn-block" href={`${API_BASE}/bookings/${b.id}/calendar.ics`}><CalendarPlus size={16} />{t("offers.add_calendar")}</a>}
+          {live && now < new Date(b.ends_at).getTime() && <a className="btn btn-secondary btn-block" href={`${API_BASE}/bookings/${b.id}/calendar.ics`}><CalendarPlus size={16} />{t("offers.add_calendar")}</a>}
           {canComplete && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/complete`, { method: "POST" }), t("booking.completed_toast"))}>{t("booking.mark_complete")}</button>}
           {canNoShow && <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/no-show`, { method: "POST" }), t("booking.no_show_toast"))}><AlertTriangle size={15} />{t("booking.report_no_show")}</button>}
           {canCancel && (
@@ -205,7 +226,7 @@ function Detail() {
               {b.status === "confirmed" && !b.purchase_id && <span className="tiny muted" style={{ textAlign: "center" }}>{refundNow > 0 ? t("booking.cancel_now_refund", { amount: money(refundNow, b.currency, lang), pct: refundPct }) : t("booking.cancel_now_none")}</span>}
             </div>
           )}
-          {!b.dispute && ["completed", "no_show_seeker", "no_show_provider", "in_progress"].includes(b.status) && <button className="btn btn-ghost btn-block" onClick={() => setDispute(true)}>{t("booking.open_dispute")}</button>}
+          {(!b.dispute || (b.dispute.by_counsel && b.dispute.status === "open")) && ["completed", "no_show_seeker", "no_show_provider", "in_progress"].includes(b.status) && <button className="btn btn-ghost btn-block" onClick={() => setDispute(true)}>{t("booking.open_dispute")}</button>}
           {b.role === "seeker" && b.status === "completed" && <Link href={`/p/${b.provider_id}`} className="btn btn-ghost btn-block">{t("booking.book_again")}</Link>}
         </div>
       </aside>
@@ -220,13 +241,14 @@ function Detail() {
       </Dialog>
 
       <Dialog open={review} onClose={() => setReview(false)} title={t("booking.review_title")}>
-        {(["overall", "expertise", "communication", "professionalism", "punctuality"] as const).map((k) => (
+        <p className="small muted">{t("booking.review_how")}</p>
+        {RATED.map((k) => (
           <StarInput key={k} label={t(`review.${k}`)} value={r[k]} onChange={(v) => setR({ ...r, [k]: v })} />
         ))}
         <textarea className="textarea" value={r.body} onChange={(e) => setR({ ...r, body: e.target.value })} placeholder={t("booking.review_placeholder")} />
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button className="btn btn-ghost" onClick={() => setReview(false)}>{t("common.cancel")}</button>
-          <button className="btn btn-primary" disabled={busy} onClick={() => void act(() => api(`/bookings/${id}/review`, { body: r }), t("booking.review_thanks")).then(() => setReview(false))}>{t("booking.review_submit")}</button>
+          <button className="btn btn-primary" disabled={busy || RATED.some((k) => !r[k])} onClick={() => void act(() => api(`/bookings/${id}/review`, { body: r }), t("booking.review_thanks")).then(() => setReview(false))}>{t("booking.review_submit")}</button>
         </div>
       </Dialog>
 

@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorCode, errorText } from "@/lib/errors";
 import { Plus } from "lucide-react";
 import { api, ApiError, type Expertise, type Service } from "@/lib/api";
 import { money } from "@/lib/format";
-import { Dialog, Empty, Skeleton, useToast } from "@/components/ui";
+import { Dialog, Empty, Pending, useAct, useToast } from "@/components/ui";
 
 const FORMATS = ["video", "audio", "screen", "files"];
 const blank = { title: "", description: "", outcomes: "", area_id: "", duration_min: 45, price: "", formats: ["video"], min_notice_hours: 12, max_advance_days: 30, buffer_min: 10, recording_allowed: false, allow_custom_time: false, status: "active" };
@@ -28,7 +29,10 @@ export default function ServicesPage() {
     const [s, a, p] = await Promise.all([api<Service[]>("/provide/services"), api<Expertise[]>("/expertise"), api<{ expertise: { id: string }[] } | null>("/provide/profile")]);
     setList(s); setAreas(a); setMine(p?.expertise.map((e) => e.id) ?? []);
   };
-  useEffect(() => { void load().catch(() => setList([])); }, []);
+  const [error, setError] = useState<unknown>(null);
+  const reload = () => { setError(null); void load().catch((e) => (errorCode(e) === "not_a_provider" ? setList([]) : setError(e))); };
+  useEffect(reload, []);
+  const act = useAct();
 
   const startNew = () => { setEditing(null); setF({ ...blank, area_id: mine[0] ?? "" }); setErr(null); setOpen(true); };
   const startEdit = (s: Service) => { setEditing(s.id); setF({ title: s.title, description: s.description, outcomes: s.outcomes.join("\n"), area_id: s.area_id, duration_min: s.duration_min, price: String(s.price_minor / 100), formats: s.formats, min_notice_hours: s.min_notice_hours, max_advance_days: s.max_advance_days, buffer_min: s.buffer_min, recording_allowed: s.recording_allowed, allow_custom_time: !!s.allow_custom_time, status: s.status }); setErr(null); setOpen(true); };
@@ -41,38 +45,38 @@ export default function ServicesPage() {
     } catch (e) {
       const ae = e as ApiError;
       const missing = (ae.detail as { missing?: string[] })?.missing;
-      setErr(missing ? t("services.verification_required", { dims: missing.map((d) => t(`verify.${d}`)).join(", ") }) : ae.message);
+      setErr(missing ? t("services.verification_required", { dims: missing.map((d) => t(`verify.${d}`)).join(", ") }) : errorText(t, e));
     }
   };
   const [offers, setOffers] = useState<Service | null>(null);
   const [of, setOf] = useState({ qprice: "", qdays: 3, instant: false, pkSessions: 2, pkPrice: "", pkDays: 60 });
   const [pkgs, setPkgs] = useState<{ id: string; sessions: number; price_minor: number; valid_days: number }[]>([]);
-  const openOffers = async (s: Service) => {
+  const openOffers = (s: Service) => act(async () => {
     setOffers(s);
     const d = await api<{ question_price_minor: number | null; question_answer_days: number; instant_allowed: boolean }>(`/services/${s.id}`);
     setOf({ qprice: d.question_price_minor ? String(d.question_price_minor / 100) : "", qdays: d.question_answer_days, instant: d.instant_allowed, pkSessions: 2, pkPrice: "", pkDays: 60 });
     setPkgs(await api(`/services/${s.id}/packages`));
-  };
+  });
   const saveOffers = async () => {
     if (!offers) return;
     try {
       await api(`/provide/services/${offers.id}/offers`, { method: "PUT", body: { question_price_minor: of.qprice ? Math.round(Number(of.qprice) * 100) : null, question_answer_days: of.qdays, instant_allowed: of.instant } });
       toast(t("common.saved")); setOffers(null);
-    } catch (e) { toast((e as Error).message); }
+    } catch (e) { toast(errorText(t, e)); }
   };
   const addPkg = async () => {
     if (!offers) return;
     try {
       await api(`/provide/services/${offers.id}/packages`, { body: { sessions: of.pkSessions, price_minor: Math.round(Number(of.pkPrice) * 100), valid_days: of.pkDays } });
       setPkgs(await api(`/services/${offers.id}/packages`)); setOf({ ...of, pkPrice: "" });
-    } catch (e) { const ae = e as ApiError; toast(t(`errors.${ae.code}`, { defaultValue: ae.message })); }
+    } catch (e) { toast(errorText(t, e)); }
   };
-  const pause = async (s: Service) => {
+  const pause = (s: Service) => act(async () => {
     await api(`/provide/services/${s.id}`, { method: "PUT", body: { title: s.title, description: s.description, outcomes: s.outcomes, area_id: s.area_id, duration_min: s.duration_min, price_minor: s.price_minor, formats: s.formats, min_notice_hours: s.min_notice_hours, max_advance_days: s.max_advance_days, buffer_min: s.buffer_min, recording_allowed: s.recording_allowed, allow_custom_time: !!s.allow_custom_time, status: s.status === "active" ? "paused" : "active" } });
     await load();
-  };
+  });
 
-  if (!list) return <Skeleton h={100} n={2} />;
+  if (!list) return <Pending error={error} onRetry={reload} h={100} n={2} />;
   const areaOptions = areas.filter((a) => mine.includes(a.id));
 
   return (

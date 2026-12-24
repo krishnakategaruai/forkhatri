@@ -10,7 +10,6 @@ The hub owns no media and stores no media."""
 
 from __future__ import annotations
 
-import asyncio
 import json
 from collections import defaultdict
 from uuid import UUID
@@ -29,7 +28,6 @@ class Room:
 
 
 _rooms: dict[str, Room] = {}
-_lock = asyncio.Lock()
 
 
 def room(booking_id: UUID | str) -> Room:
@@ -37,6 +35,11 @@ def room(booking_id: UUID | str) -> Room:
     if key not in _rooms:
         _rooms[key] = Room()
     return _rooms[key]
+
+
+def peek(booking_id: UUID | str) -> Room:
+    """The room as it is now. Looking at an empty room does not keep one in memory."""
+    return _rooms.get(str(booking_id)) or Room()
 
 
 async def join(booking_id, member_id: str, ws: WebSocket) -> Room:

@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
-import { Skeleton, useAsync } from "@/components/ui";
+import { Pending, useAsync } from "@/components/ui";
 
 type Overview = { pending_providers: number; approved_providers: number; pending_expertise: number; open_reports: number; open_disputes: number; completed: number; gtv_minor: number; fee_minor: number; refunds_minor: number; cancelled: number; no_shows: number };
 
 export default function AdminHome() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { data, loading } = useAsync(() => api<Overview>("/admin/overview"), []);
-  if (loading || !data) return <Skeleton h={80} n={3} />;
+  const { data, error, reload } = useAsync(() => api<Overview>("/admin/overview"), []);
+  if (!data) return <Pending error={error} onRetry={() => void reload()} h={80} n={3} />;
   const queue = [
     { n: data.pending_providers, k: t("admin.q_providers"), href: "/admin/providers" },
     { n: data.pending_expertise, k: t("admin.q_expertise"), href: "/admin/expertise" },

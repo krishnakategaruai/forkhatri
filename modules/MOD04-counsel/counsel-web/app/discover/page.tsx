@@ -8,7 +8,7 @@ import { api, type Card, type Expertise } from "@/lib/api";
 import { locate, saveNear, savedNear, usePlaces } from "@/lib/places";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/config";
 import { ProviderCard } from "@/components/ProviderCard";
-import { Empty, Skeleton, useToast } from "@/components/ui";
+import { Empty, Pending, Skeleton, useToast } from "@/components/ui";
 
 type Understood = { filters: { areas: string[]; duration_max: number | null; max_price: number | null; keywords: string[] }; results: Card[] };
 type V = { q: string; area: string; min: string; max: string; lang: string; verified: boolean; sort: string; now: boolean; near: string; nearby: boolean; soon: boolean; rating: string };
@@ -35,12 +35,14 @@ function Discover() {
   const [results, setResults] = useState<Card[] | null>(null);
   const [understood, setUnderstood] = useState<Understood["filters"] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
   const [locating, setLocating] = useState(false);
   const places = usePlaces(i18n.language);
   const cities = places?.cities ?? [];
   const nearName = cities.find((c) => c.id === v.near)?.name;
 
-  useEffect(() => { void api<Expertise[]>("/expertise").then(setAreas); }, []);
+  useEffect(() => { void api<Expertise[]>("/expertise").then(setAreas).catch(() => {}); }, []);
 
   // A city chosen earlier on this device is used again (it only adds distances; it never hides anyone).
   useEffect(() => {
@@ -54,6 +56,7 @@ function Discover() {
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setFailed(null);
     setV(fromUrl());
     const run = async () => {
       if (need) {
@@ -83,10 +86,10 @@ function Discover() {
         setResults(r);
       }
     };
-    void run().finally(() => alive && setLoading(false));
+    void run().catch((e) => { if (alive) setFailed(e); }).finally(() => alive && setLoading(false));
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, attempt]);
 
   function apply(over: Partial<V> = {}, replace = false) {
     const s = { ...v, ...over };
@@ -219,7 +222,7 @@ function Discover() {
       </div>
       {v.sort === "rating" && !need && <p className="tiny muted" style={{ marginTop: -8 }}>{t("sort.rating_note")}</p>}
 
-      {loading ? <Skeleton h={170} n={4} /> : results && results.length ? (
+      {loading || failed ? <Pending error={failed} onRetry={() => setAttempt((n) => n + 1)} h={170} n={4} /> : results && results.length ? (
         <div className="grid grid-2">{results.map((c) => <ProviderCard key={c.id} c={c} />)}</div>
       ) : (
         <Empty title={t("discover.empty_title")} body={t("discover.empty_body")} action={<button className="btn btn-secondary" onClick={() => { set({ q: "", area: "" }); router.push(v.near ? `/discover?near=${v.near}` : "/discover"); }}>{t("discover.clear")}</button>} />

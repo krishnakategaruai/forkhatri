@@ -95,9 +95,9 @@ export type Booking = {
   provider_name: string; seeker_name: string; role: "seeker" | "provider"; reviewed?: boolean; provider_photo?: string | null;
   pay_by?: string | null; recap?: string | null; purchase_id?: string | null; service_price_minor?: number;
   follow_ups?: { id: string; sessions: number; price_minor: number; valid_days: number }[];
-  review?: { overall: number; body: string } | null; dispute?: { id: string; status: string; reason: string; resolution: string | null; refund_minor: number } | null;
+  review?: { overall: number; body: string } | null; dispute?: { id: string; status: string; reason: string; resolution: string | null; refund_minor: number; by_counsel?: boolean } | null;
   checkout?: { external_ref: string; mode: string };
-  has_recap?: boolean; payout_status?: "none" | "eligible" | "paid"; completed_at?: string | null; cancelled_at?: string | null; created_at?: string;
+  has_recap?: boolean; payout_status?: "none" | "eligible" | "processing" | "paid"; unread?: number; completed_at?: string | null; cancelled_at?: string | null; created_at?: string;
 };
 export type TimelineEvent = { kind: string; at: string; who: "you" | "other" | null; params: { amount_minor?: number; overall?: number; status?: string } };
 export type Message = { id: number; sender_id: string | null; kind: "chat" | "system" | "file"; body: string; file_id: string | null; created_at: string };

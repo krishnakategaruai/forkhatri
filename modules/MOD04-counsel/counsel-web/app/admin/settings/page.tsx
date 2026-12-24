@@ -3,17 +3,19 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Policy } from "@/lib/api";
-import { Skeleton, useToast } from "@/components/ui";
+import { Pending, useAct } from "@/components/ui";
 
 type Settings = { platform_fee_percent: number; cancellation_policy: Policy; payout_hold_hours: number; review_window_days: number; retention_recording_days: number; retention_file_days: number };
 
 export default function AdminSettings() {
   const { t } = useTranslation();
-  const toast = useToast();
+  const act = useAct();
+  const [error, setError] = useState<unknown>(null);
+  const load = () => { void api<Settings>("/admin/settings").then((r) => { setS(r); setError(null); }).catch(setError); };
   const [s, setS] = useState<Settings | null>(null);
-  useEffect(() => { void api<Settings>("/admin/settings").then(setS); }, []);
-  if (!s) return <Skeleton h={80} n={2} />;
-  const save = async (key: keyof Settings, value: unknown) => { await api(`/admin/settings/${key}`, { method: "PUT", body: { value } }); toast(t("common.saved")); };
+  useEffect(load, []);
+  if (!s) return <Pending error={error} onRetry={load} h={80} n={2} />;
+  const save = (key: keyof Settings, value: unknown) => act(() => api(`/admin/settings/${key}`, { method: "PUT", body: { value } }), t("common.saved"));
   const pol = s.cancellation_policy;
   const setTier = (i: number, k: "min_hours_before" | "refund_percent", v: number) => setS({ ...s, cancellation_policy: { ...pol, seeker: pol.seeker.map((tier, j) => (j === i ? { ...tier, [k]: v } : tier)) } });
   return (

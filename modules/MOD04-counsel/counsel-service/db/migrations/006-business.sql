@@ -76,9 +76,13 @@ ALTER TABLE booking ADD COLUMN IF NOT EXISTS recap_at timestamptz;
 GRANT SELECT, INSERT, UPDATE, DELETE ON package, purchase, question TO counsel_app;
 
 -- Sample offers on two seeded services, so the flows can be seen.
-INSERT INTO package (id, service_id, sessions, price_minor, valid_days) VALUES
+-- (Only where the seeded services exist: on a new database the seed runs after the migrations.)
+INSERT INTO package (id, service_id, sessions, price_minor, valid_days)
+SELECT v.id::uuid, v.service_id::uuid, v.sessions, v.price_minor, v.valid_days FROM (VALUES
   ('5a000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000041',3,450000,90),
-  ('5a000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000011',4,400000,120)
+  ('5a000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000011',3,400000,90)
+) AS v(id, service_id, sessions, price_minor, valid_days)
+WHERE EXISTS (SELECT 1 FROM service s WHERE s.id = v.service_id::uuid)
 ON CONFLICT (id) DO NOTHING;
 UPDATE service SET question_price_minor = 50000, question_answer_days = 2 WHERE id IN ('50000000-0000-4000-8000-000000000011','50000000-0000-4000-8000-000000000031') AND question_price_minor IS NULL;
 UPDATE service SET instant_allowed = true WHERE id IN ('50000000-0000-4000-8000-000000000011','50000000-0000-4000-8000-000000000051');

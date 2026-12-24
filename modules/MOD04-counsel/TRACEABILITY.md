@@ -1,6 +1,6 @@
 # MOD04 Counsel — Traceability matrix
 
-**Document status:** 2026-11-22, "as built". BR (01) -> FR (02) -> SCR (03) -> API (API-REFERENCE.md) -> TBL (07a) -> TC (05). Tests column: "manual" because no automated Counsel tests exist.
+**Document status:** 2026-11-22, "as built". BR (01) -> FR (02) -> SCR (03) -> API (API-REFERENCE.md) -> TBL (07a) -> TC (05). Tests column: "manual" means the scenario is checked by hand; money, attendance, access, search and erasure rules are also covered by `counsel-service/tests` (2026-12-24).
 
 | BR | FR | SCR | API | TBL | TC |
 |---|---|---|---|---|---|

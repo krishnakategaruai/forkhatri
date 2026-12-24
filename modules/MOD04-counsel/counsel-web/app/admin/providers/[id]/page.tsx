@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
 import { API_BASE, api, type Evidence, type ExpertiseTag, type Reputation } from "@/lib/api";
 import { dateTime, money } from "@/lib/format";
-import { Avatar, Skeleton, useAsync, useToast } from "@/components/ui";
+import { Avatar, Pending, useAct, useAsync } from "@/components/ui";
 
 type Detail = {
   member_id: string; display_name: string; headline: string; intro: string; city: string | null; country: string; status: string; review_note: string | null; links: Record<string, string>;
@@ -21,14 +21,14 @@ export default function AdminProviderDetail() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const toast = useToast();
-  const { data: p, loading, reload } = useAsync(() => api<Detail>(`/admin/providers/${id}`), [id]);
+  const act = useAct();
+  const { data: p, error, reload } = useAsync(() => api<Detail>(`/admin/providers/${id}`), [id]);
   const [note, setNote] = useState("");
-  if (loading || !p) return <Skeleton h={100} n={3} />;
+  if (!p) return <Pending error={error} onRetry={() => void reload()} h={100} n={3} />;
 
-  const decide = async (decision: string) => { await api(`/admin/providers/${id}/decide`, { body: { decision, note } }); toast(t("common.saved")); await reload(); };
-  const verify = async (dimension: string, verified: boolean) => { await api(`/admin/providers/${id}/verify`, { body: { dimension, verified, note: "" } }); await reload(); };
-  const evidence = async (eid: string, status: string) => { await api(`/admin/evidence/${eid}/decide`, { body: { status, note: "" } }); await reload(); };
+  const decide = (decision: string) => act(async () => { await api(`/admin/providers/${id}/decide`, { body: { decision, note } }); await reload(); }, t("common.saved"));
+  const verify = (dimension: string, verified: boolean) => act(async () => { await api(`/admin/providers/${id}/verify`, { body: { dimension, verified, note: "" } }); await reload(); });
+  const evidence = (eid: string, status: string) => act(async () => { await api(`/admin/evidence/${eid}/decide`, { body: { status, note: "" } }); await reload(); });
 
   return (
     <div className="two-col">

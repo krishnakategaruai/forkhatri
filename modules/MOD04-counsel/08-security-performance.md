@@ -24,7 +24,7 @@ Counsel stores no credentials. The browser holds the platform's HttpOnly `fk_ses
 Admin = platform scope `counsel.admin` or member id in `ADMIN_MEMBER_IDS` (dev list includes the Milavn moderator account; T7: replace by governance grant).
 
 ## 3. Authorisation design
-Handler-level checks (`participant()`, owner filters `provider_id = actor`, `_own_request`). The DB role is non-owning (cannot alter schema) but has full DML. **No row-level security** on any of the 40 tables, so a coding mistake in a handler is not backstopped (G-11). Download endpoints re-check participation (the UI is never the control).
+Handler-level checks (`participant()`, owner filters `provider_id = actor`, `_own_request`). The DB role is non-owning (cannot alter schema) but has full DML. **No row-level security** on any of the 41 tables, so a coding mistake in a handler is not backstopped (G-11). Download endpoints re-check participation (the UI is never the control).
 
 ## 4. Threat model (STRIDE, condensed)
 | Area | S | T | R | I | D | E |
@@ -59,13 +59,15 @@ None in the service (no middleware). Business limits exist: 3 pending time reque
 Status (updated 2026-11-22: identity now calls Counsel erase; the Delete column above is superseded by section 12): Counsel export and delete work; consent notice is absent (T1, master critique 2). Notices of consent for AI summarisation of notes: not built. DPDP phase dates: *unverified*. Needs lawyer.
 
 ## 9. Audit logging
-`audit_log` records: provider created/submitted/decisions, verification granted/revoked, evidence decisions and document uploaded/viewed, service created and price changes, booking created/cancelled/completed/no-show, payment succeeded, dispute opened/decided, payout paid, payout method changed, recording consented/saved, file uploaded/accessed, time request accepted, question answered, package refunded, settings changed, privacy exported/erased, retention removal, expertise request decided. Not audited: report decisions, area upserts, notes, messages, refund inside cancel is within the cancel record.
+`audit_log` records: provider created/submitted/decisions, verification granted/revoked, evidence decisions and document uploaded/viewed, service created and price changes, booking created/cancelled/completed/no-show, payment succeeded, dispute opened/decided, payout paid, payout method changed, recording consented/saved, file uploaded/accessed, time request accepted, question answered, package refunded, settings changed, privacy exported/erased, retention removal, expertise request decided. Not audited: notes, messages, refund inside cancel is within the cancel record.
 
 ## 10. Performance
 No thresholds defined. Known: N+1 card building in search; dashboard rank runs a 500-result search; housekeeping loops over all approved providers every 10 min; room hub in memory; all fine at pilot scale (tens of consultants). Poll interval 8 s for booking chat. No caching of search. To verify: run `EXPLAIN` on search under 1,000 providers.
 
 ## 11. Open findings (from critiques and this audit)
-C1-C3 regulated-profession exposure; C4 pay without attendance; C5 payments idempotency, async payouts, outbox, reconciliation; C6 fee below cost; C7 no TURN; C9 reminders; C10 reviewer names and AI consent; C11 badge wording; C13 tax and RBI; no RLS; no rate limits; `/understand` open; Next.js 16.3.5 advisory (published 2026-09-22, likely unaffected, master critique 11); no frame-blocking or CSP headers.
+C1-C3 regulated-profession exposure; C5 outbox and reconciliation (stable keys, async payouts and late refunds done); C6 fee below cost; C7 no TURN; C9 reminders; C10 AI consent; C13 tax and RBI; no RLS; rate limits are per process; Next.js 16.3.5 advisory (published 2026-09-22, likely unaffected, master critique 11); script CSP not set.
+
+**Closed 2026-12-24:** C4 pay without attendance; C10 reviewer names; C11 badge wording; rate limits on `/understand`, bookings, messages, files, reports and the room socket; frame blocking and safe headers on web and API; evidence could be pointed at another member's file (`document_url` is no longer accepted, and reads and deletes stay inside the member's own folder); suspended consultants could still be booked by link; uploaded content is checked against its type; removed files are really deleted; profile links must be http(s); report and area decisions are audited.
 
 ## 12. Account deletion: privacy and security (added 2026-11-22)
 **DPDP mapping.** Right to erasure met by immediate erase (no waiting period). Retained and why: consultations (other person's record; stand-in id, brief blanked); payments, ledger, payouts where money moved (tax and dispute law); star ratings without text; reports, disputes, audit trail (safety and security; names replaced by the stand-in id, detail cleared); one receipt. Each retained item is shown to the member in plain words. Lawyer confirmation needed; DPDP dates unverified.
@@ -76,5 +78,5 @@ C1-C3 regulated-profession exposure; C4 pay without attendance; C5 payments idem
 2. Fee model G-01 unresolved; refunds on deletion follow the snapshot.
 3. Erase for a never-seen member: unverified in Counsel.
 4. Orphan files if the process dies between commit and file removal: unverified.
-5. No automated tests (G-10): manual script only; browser UI not checked.
+5. Erasure is covered by `tests/test_trust.py` (no column in the schema still holds the member id).
 6. Kind B has no step-up re-authentication inside the module (the contract allows it; owner may want more).

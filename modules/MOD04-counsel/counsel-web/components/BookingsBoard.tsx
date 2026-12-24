@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api, type Booking } from "@/lib/api";
 import { needsAction, sameDay } from "@/lib/booking";
 import { BookingCard } from "@/components/BookingCard";
-import { Empty, Skeleton, useAsync, useNow } from "@/components/ui";
+import { Empty, Pending, useAsync, useNow } from "@/components/ui";
 
 type Who = "any" | "seeker" | "provider";
 type PastFilter = "all" | "completed" | "cancelled";
@@ -38,7 +38,7 @@ export function BookingsBoard({ role, extra, emptyAction }: { role: Who; extra?:
   const past = useAsync(() => api<Booking[]>(`/bookings?scope=past&role=${role}`), [role]);
   const reload = () => { void up.reload(); void past.reload(); };
 
-  if (up.loading && !up.data) return <Skeleton h={140} n={3} />;
+  if (!up.data || !past.data) return <Pending error={up.error ?? past.error} onRetry={reload} h={140} n={3} />;
   const all = [...(up.data ?? []), ...(past.data ?? [])];
   const both = role === "any" && all.some((b) => b.role === "provider") && all.some((b) => b.role === "seeker");
   const mine = (b: Booking) => who === "any" || b.role === who;

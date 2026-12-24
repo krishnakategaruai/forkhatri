@@ -103,6 +103,17 @@ INSERT INTO service (id, provider_id, area_id, title, description, outcomes, dur
   ('50000000-0000-4000-8000-000000000061','22222222-2222-2222-2222-222222222222','travel','Plan your first Himalayan trek','Route, fitness timeline, gear list and acclimatisation for your group.','{"A route and date","A 10-week fitness plan","A gear list"}',45,100000,'{video}',false)
 ON CONFLICT (id) DO NOTHING;
 
+-- Sample offers on seeded services (follow-ups, paid questions, instant consults, custom times).
+-- Migrations 003-008 set these on databases seeded before them; a new database gets them here.
+INSERT INTO package (id, service_id, sessions, price_minor, valid_days) VALUES
+  ('5a000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000041',2,280000,60),
+  ('5a000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000011',2,200000,90)
+ON CONFLICT (id) DO NOTHING;
+UPDATE service SET question_price_minor = 50000, question_answer_days = 2
+ WHERE id IN ('50000000-0000-4000-8000-000000000011','50000000-0000-4000-8000-000000000031') AND question_price_minor IS NULL;
+UPDATE service SET instant_allowed = true WHERE id IN ('50000000-0000-4000-8000-000000000011','50000000-0000-4000-8000-000000000051');
+UPDATE service SET allow_custom_time = true WHERE id IN ('50000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000041','50000000-0000-4000-8000-000000000051');
+
 -- Weekly availability (provider local time). Weekday 0 = Monday.
 INSERT INTO availability_rule (provider_id, weekday, start_time, end_time)
 SELECT p, d, s::time, e::time FROM (VALUES

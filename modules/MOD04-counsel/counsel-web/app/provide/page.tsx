@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { errorCode, errorText } from "@/lib/errors";
 import { Check, Circle } from "lucide-react";
 import { api, type Booking, type Expertise, type Reputation } from "@/lib/api";
 import { BookingCard } from "@/components/BookingCard";
 import { replyLabel } from "@/components/ProviderCard";
 import { timeShort, money } from "@/lib/format";
-import { Empty, Skeleton, VerifiedTags, useAsync, useNow, useToast } from "@/components/ui";
+import { Empty, Pending, VerifiedTags, useAsync, useNow, useToast } from "@/components/ui";
 import { TimeRequests } from "@/components/TimeRequests";
 import { MyPurchases } from "@/components/Offers";
 import { BadgeChip, NextMilestones, type EarnedBadge, type NextMilestone } from "@/components/Badges";
@@ -83,9 +84,9 @@ function FoundSection({ f, approved }: { f: Found; approved: boolean }) {
 function UpcomingPreview() {
   const { t } = useTranslation();
   const now = useNow(15000);
-  const { data, loading, reload } = useAsync(() => api<Booking[]>("/bookings?scope=upcoming&role=provider"), []);
-  if (loading && !data) return <Skeleton h={120} n={1} />;
-  if (!data?.length) return <Empty title={t("provide.no_upcoming")} body={t("provide.no_upcoming_body")} />;
+  const { data, error, reload } = useAsync(() => api<Booking[]>("/bookings?scope=upcoming&role=provider"), []);
+  if (!data) return <Pending error={error} onRetry={() => void reload()} h={120} n={1} />;
+  if (!data.length) return <Empty title={t("provide.no_upcoming")} body={t("provide.no_upcoming_body")} />;
   return <div className="bgrid">{data.slice(0, 3).map((b) => <BookingCard key={b.id} b={b} now={now} onChanged={() => void reload()} />)}</div>;
 }
 
@@ -94,10 +95,10 @@ export default function ProvideHome() {
   const lang = i18n.language;
   const toast = useToast();
   const now = useNow();
-  const { data, loading, error, reload } = useAsync(() => api<Dash>("/provide/dashboard"), []);
+  const { data, error, reload } = useAsync(() => api<Dash>("/provide/dashboard"), []);
 
-  if (loading) return <Skeleton h={100} n={3} />;
-  if (error || !data) {
+  if (!data && errorCode(error) !== "not_a_provider") return <Pending error={error} onRetry={() => void reload()} h={100} n={3} />;
+  if (!data) {
     return (
       <div className="card card-pad stack" style={{ maxWidth: 640 }}>
         <h2>{t("provide.start_title")}</h2>
@@ -117,8 +118,8 @@ export default function ProvideHome() {
     { ok: d.active_services > 0, label: t("provide.step_service"), href: "/provide/services" },
   ];
   const online = !!d.available_until && new Date(d.available_until).getTime() > now;
-  const goOnline = async (minutes: number) => { try { await api("/provide/available-now", { body: { minutes } }); await reload(); } catch (e) { toast((e as Error).message); } };
-  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await reload(); } catch (e) { toast((e as Error).message); } };
+  const goOnline = async (minutes: number) => { try { await api("/provide/available-now", { body: { minutes } }); await reload(); } catch (e) { toast(errorText(t, e)); } };
+  const submit = async () => { try { await api("/provide/submit", { method: "POST" }); toast(t("provide.submitted")); await reload(); } catch (e) { toast(errorText(t, e)); } };
 
   return (
     <div className="stack-lg">
@@ -194,7 +195,7 @@ export default function ProvideHome() {
           <div className="stat"><div className="v">{d.reputation.completed}</div><div className="k">{t("rep.completed")}</div></div>
           <div className="stat"><div className="v">{d.reputation.rating?.toFixed(1) ?? "—"}</div><div className="k">{t("rep.rating", { n: d.reputation.review_count })}</div></div>
           <div className="stat"><div className="v">{d.reputation.repeat_clients}</div><div className="k">{t("rep.repeat")}</div></div>
-          <div className="stat"><div className="v">{d.reputation.reliability_percent === null ? "—" : `${d.reputation.reliability_percent}%`}</div><div className="k">{t("rep.reliability")}</div></div>
+          <div className="stat"><div className="v">{d.reputation.reliability_percent === null ? "—" : `${d.reputation.reliability_percent}%`}</div><div className="k">{t(d.reputation.reliability_percent === null ? "rep.reliability_later" : "rep.reliability")}</div></div>
         </div>
       </section>
 

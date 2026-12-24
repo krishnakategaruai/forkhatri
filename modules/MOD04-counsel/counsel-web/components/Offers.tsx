@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "@/lib/errors";
 import { MessageSquareText, Package as PackageIcon } from "lucide-react";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { dateLong, money } from "@/lib/format";
 import { Avatar, Dialog, useAsync, useToast } from "@/components/ui";
 import { useIdentity } from "@/lib/identity";
@@ -16,8 +17,6 @@ export type Purchase = {
   sessions_total: number | null; sessions_used: number; expires_at: string | null; currency: string; gross_minor: number; refund_minor: number;
   question: string | null; answer: string | null; due_at: string | null; answered_at: string | null; buyer_name: string; provider_name: string; created_at: string;
 };
-
-const errText = (t: (k: string, o?: Record<string, unknown>) => string, e: unknown) => t(`errors.${(e as ApiError).code}`, { defaultValue: (e as Error).message });
 
 /** Session packages on a service (MentorCruise / Topmate style bundles). */
 export function PackageOffer({ packages, priceMinor, currency, providerName, onBought, hideTitle = false }: {
@@ -40,7 +39,7 @@ export function PackageOffer({ packages, priceMinor, currency, providerName, onB
       toast(t("offers.package_bought"));
       setPick(null);
       onBought(r.id);
-    } catch (e) { toast(errText(t, e)); } finally { setBusy(false); }
+    } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); }
   };
 
   return (
@@ -94,7 +93,7 @@ export function AskQuestion({ serviceId, priceMinor, days, currency, providerNam
       await api(`/purchases/${r.id}/pay`, { body: { proof: { mock_result: "success" } } });
       toast(t("offers.question_sent"));
       setOpen(false); setBody("");
-    } catch (e) { toast(errText(t, e)); } finally { setBusy(false); }
+    } catch (e) { toast(errorText(t, e)); } finally { setBusy(false); }
   };
   return (
     <>
@@ -128,7 +127,7 @@ export function MyPurchases({ role }: { role: "buyer" | "provider" }) {
   const questions = list.filter((p) => p.kind === "question");
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
-    try { await fn(); toast(ok); await reload(); } catch (e) { toast(errText(t, e)); }
+    try { await fn(); toast(ok); await reload(); } catch (e) { toast(errorText(t, e)); }
   };
 
   return (

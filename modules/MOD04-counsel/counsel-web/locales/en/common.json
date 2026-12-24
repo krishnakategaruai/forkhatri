@@ -181,7 +181,8 @@
     "reliability": "Reliability",
     "verified_dims": "Checks passed",
     "rating": "Rating ({{n}} reviews)",
-    "repeat_share": "Repeat clients ({{n}}% came back)"
+    "repeat_share": "Repeat clients ({{n}}% came back)",
+    "reliability_later": "Reliability, shown after 10 bookings"
   },
   "review": {
     "member": "ForKhatri member",
@@ -353,7 +354,10 @@
       "paid": "{{amount}} paid",
       "was_paid": "{{amount}} was paid",
       "refunded": "{{amount}} refunded",
-      "you_earned": "You earned {{amount}}"
+      "you_earned": "You earned {{amount}}",
+      "payout_processing": "payout on its way",
+      "unread_one": "{{count}} new message",
+      "unread_other": "{{count}} new messages"
     }
   },
   "booking": {
@@ -403,13 +407,17 @@
     "platform_fee": "ForKhatri fee",
     "payout": "Payout",
     "cancel_now_refund": "If you cancel now: {{amount}} back ({{pct}}%)",
-    "cancel_now_none": "If you cancel now, nothing is refunded"
+    "cancel_now_none": "If you cancel now, nothing is refunded",
+    "review_how": "Tap the stars for each one. Your review is public."
   },
   "dispute": {
     "open": "Under review",
     "refunded": "Refunded",
     "partially_refunded": "Partly refunded",
-    "closed": "Closed"
+    "closed": "Closed",
+    "attendance_seeker": "The room does not show whether this consultation took place. If it did, mark it as completed. If not, open a dispute and say what happened. Otherwise a ForKhatri reviewer decides.",
+    "attendance_provider": "The room does not show whether this consultation took place. If it did, ask your client to mark it as completed. If not, open a dispute and say what happened. Otherwise a ForKhatri reviewer decides.",
+    "confirmed_by_client": "The client confirmed it took place."
   },
   "system": {
     "booking_confirmed": "Booking confirmed and paid",
@@ -511,7 +519,8 @@
       "echo": "Echo",
       "other": "Something else"
     },
-    "thanks_feedback": "Thanks — this helps us improve calls."
+    "thanks_feedback": "Thanks — this helps us improve calls.",
+    "note_unsaved": "Your last note change was not saved. Keep this page open and type again to retry."
   },
   "provide": {
     "eyebrow": "Your consulting",
@@ -670,7 +679,6 @@
   },
   "earn": {
     "ready": "Ready to pay out",
-    "hold_note": "Completed consultations become payable after the hold period.",
     "request_payout": "Request payout",
     "paid_toast": "Payout of {{amount}} requested",
     "transactions": "Consultations",
@@ -680,14 +688,18 @@
     "no_payouts": "No payouts yet.",
     "last_30": "Last 30 days",
     "pending": "Awaiting payout",
-    "paid": "Paid out"
+    "paid": "Paid out",
+    "held": "{{amount}} more is still on hold",
+    "hold_note_hours": "Earnings can be paid out {{n}} hours after the consultation ends. Money in an open dispute waits for the decision.",
+    "questions": "Written questions"
   },
   "payout": {
     "none": "—",
     "eligible": "Payable",
     "paid": "Paid",
     "requested": "Requested",
-    "failed": "Failed"
+    "failed": "Failed",
+    "processing": "On its way"
   },
   "saved": {
     "title": "Saved people",
@@ -723,7 +735,11 @@
     "question.refunded": "Your question was not answered in time — refunded {{refund}}",
     "booking.recap": "The recap for {{title}} is ready",
     "booking.cancelled_deleted": "{{title}} was cancelled because the other person deleted their account. Refund: {{refund}}",
-    "purchase.closed_deleted": "A package, question or request with a member who deleted their account was closed and refunded."
+    "purchase.closed_deleted": "A package, question or request with a member who deleted their account was closed and refunded.",
+    "payment.late_refunded": "Your payment for {{title}} arrived after the time was released. Refunded: {{refund}}",
+    "booking.attendance_review": "Did {{title}} take place? Open the booking to tell us",
+    "payout.paid": "{{amount}} has been paid out to you",
+    "payout.failed": "Your payout of {{amount}} did not go through. Check where you get paid and request it again"
   },
   "report": {
     "report": "Report",
@@ -827,7 +843,12 @@
     "retention_hint": "After this many days, consultation files and recordings are deleted automatically. Notes, action items and recaps stay.",
     "retention_recordings": "Recordings",
     "retention_files": "Other files",
-    "days": "days"
+    "days": "days",
+    "attendance_reason": "Opened by Counsel: neither side closed this booking, and the room does not show whether it took place.",
+    "room_record": "Room record:",
+    "joined": "{{name}} joined",
+    "not_joined": "{{name}} did not join",
+    "together": "{{n}} min together"
   },
   "errors": {
     "slot_taken": "That time was just taken. Pick another slot.",
@@ -846,7 +867,7 @@
     "custom_time_off": "This consultant only takes the listed times.",
     "outside_window": "Pick a time within the consultant's booking window.",
     "too_many_requests": "You already have requests waiting with this consultant.",
-    "hold_expired": "The held time has lapsed. Propose another time.",
+    "hold_expired": "That time was released before the payment arrived. Anything you paid is refunded. Please pick a time again.",
     "not_pending": "This request was already answered.",
     "package_not_cheaper": "Follow-ups should cost less than booking the same sessions one by one.",
     "package_used_up": "All sessions in this package are used.",
@@ -863,7 +884,33 @@
     "follow_up_needs_first": "Follow-ups are offered after a first consultation with this consultant.",
     "file_infected": "This file looks unsafe and was not uploaded.",
     "scan_unavailable": "Files cannot be checked right now. Please try again shortly.",
-    "file_unreadable": "This file cannot be opened."
+    "file_unreadable": "This file cannot be opened.",
+    "generic": "Something went wrong. Please try again.",
+    "offline": "ForKhatri could not be reached. Check your connection and try again.",
+    "rate_limited": "Too many tries. Please wait a little and try again.",
+    "consultant_unavailable": "This consultant is not taking bookings right now.",
+    "not_started": "This consultation has not started yet.",
+    "attendance_missing": "The room does not show you both there together. Ask your client to mark it complete, or report a no-show.",
+    "other_attended": "They did join the room. If something went wrong, open a dispute instead.",
+    "not_in_room": "Join the room first, so there is a record that you were there.",
+    "not_applicable": "This can no longer be reported as a no-show.",
+    "not_completable": "This booking cannot be marked complete.",
+    "not_completed": "Reviews open after the consultation is completed.",
+    "not_disputable": "There is nothing to dispute yet.",
+    "checkout_closed": "This checkout was closed. Anything you paid is refunded.",
+    "closed": "This conversation is closed.",
+    "file_type": "That file type is not allowed, or the file is not what its name says.",
+    "file_too_large": "This file is too large.",
+    "suspended": "Your profile is suspended, so consultations stay paused.",
+    "invalid_setting": "That value is outside the allowed range.",
+    "invalid_slug": "Give the area an identifier.",
+    "invalid_window": "The end must be after the start.",
+    "incomplete": "Add a headline and at least one area of expertise first.",
+    "not_a_provider": "Set up your consultant profile first.",
+    "not_approved": "Only approved consultants can go online.",
+    "not_open": "This question is no longer open.",
+    "consent_required": "Both of you must allow recording first.",
+    "recording_not_allowed": "Recording is not available for this consultation."
   },
   "requests": {
     "to_you": "Time requests for you",
@@ -1186,6 +1233,16 @@
     "dispute_opened_you": "You opened a dispute",
     "dispute_opened_other": "{{name}} opened a dispute",
     "dispute_decided": "Dispute decided: {{status}}",
-    "payout": "{{amount}} paid out to you"
+    "payout": "{{amount}} paid out to you",
+    "attendance_review": "ForKhatri is checking whether it took place"
+  },
+  "load": {
+    "failed_title": "This did not load",
+    "gone_title": "Nothing to show here",
+    "gone_body": "It may have been removed, or it is not open to you."
+  },
+  "notif_by": {
+    "seeker": "client",
+    "provider": "consultant"
   }
 }

@@ -7,10 +7,10 @@ from datetime import date, datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import db
-from app.components import ai, availability, places, providers
+from app.components import ai, availability, limits, places, providers
 from app.errors import not_found
 from app.i18n import AREA_NAME_COLUMNS, area_name, request_language
 from app.identity import Actor, optional_actor
@@ -61,12 +61,12 @@ async def search(
 
 
 class Need(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=600)
 
 
-@router.post("/understand")
+@router.post("/understand", dependencies=[limits.anyone("understand", 20, 60)])
 async def understand(body: Need, request: Request, actor: Actor | None = Depends(optional_actor)):
-    parsed = await ai.understand(body.text[:600])
+    parsed = await ai.understand(body.text)
     async with db.pool().acquire() as conn:
         results = await providers.search(
             conn, lang=request_language(request), q=" ".join(parsed.get("keywords") or []), area=(parsed.get("areas") or [None])[0],
@@ -112,9 +112,9 @@ async def provider_profile(provider_id: UUID, request: Request, actor: Actor | N
 async def service(service_id: UUID, request: Request, actor: Actor | None = Depends(optional_actor)):
     lang = request_language(request)
     s = await db.fetchrow(
-        f"SELECT s.*, {AREA_NAME_COLUMNS}, a.regulated, m.display_name AS provider_name, p.timezone AS provider_timezone, p.photo_url "
+        f"SELECT s.*, {AREA_NAME_COLUMNS}, a.regulated, p.status AS provider_status, m.display_name AS provider_name, p.timezone AS provider_timezone, p.photo_url "
         "FROM service s JOIN expertise_area a ON a.id=s.area_id JOIN provider p ON p.member_id=s.provider_id JOIN member m ON m.member_id=p.member_id WHERE s.id=$1", service_id)
-    if not s:
+    if not s or (s["provider_status"] != "approved" and not (actor and (actor.is_admin or actor.member_id == s["provider_id"]))):
         raise not_found("service")
     d = dict(s)
     d["area_name"] = area_name(d, lang)
@@ -134,11 +134,11 @@ async def service(service_id: UUID, request: Request, actor: Actor | None = Depe
 
 
 @router.get("/services/{service_id}/slots")
-async def slots(service_id: UUID, from_date: date | None = Query(default=None, alias="from"), days: int = 14):
-    s = await db.fetchrow("SELECT * FROM service WHERE id=$1 AND status='active'", service_id)
+async def slots(service_id: UUID, from_date: date | None = Query(default=None, alias="from"), days: int = Query(default=14, ge=1, le=45)):
+    s = await db.fetchrow("SELECT s.* FROM service s JOIN provider p ON p.member_id=s.provider_id WHERE s.id=$1 AND s.status='active' AND p.status='approved'", service_id)
     if not s:
         raise not_found("service")
     start = from_date or datetime.now(timezone.utc).date()
     async with db.pool().acquire() as conn:
-        out = await availability.slots(conn, s["provider_id"], dict(s), start, min(days, 45))
+        out = await availability.slots(conn, s["provider_id"], dict(s), start, days)
     return {"slots": [d.isoformat() for d in out], "duration_min": s["duration_min"]}

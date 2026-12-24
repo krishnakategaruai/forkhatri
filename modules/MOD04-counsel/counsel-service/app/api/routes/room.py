@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
 
@@ -13,14 +14,15 @@ from fastapi import APIRouter, Depends, File, UploadFile, WebSocket, WebSocketDi
 from pydantic import BaseModel, Field
 
 from app import db, identity
-from app.components import audit, bookings, storage, workspace
+from app.components import audit, bookings, limits, storage, workspace
 from app.errors import DomainError, forbidden, not_found
 from app.identity import Actor, current_actor, ws_actor
 from app.settings import get_settings
 
 router = APIRouter(tags=["room"])
 
-OPEN_BEFORE = timedelta(minutes=15)
+MAX_SIGNAL_BYTES = 256 * 1024   # a WebRTC offer is a few KB; anything larger is not a call
+MAX_SIGNALS_PER_10S = 300
 
 
 async def _booking_for(booking_id: UUID, member_id: UUID) -> tuple[dict, str]:
@@ -34,7 +36,7 @@ async def _booking_for(booking_id: UUID, member_id: UUID) -> tuple[dict, str]:
 
 def _room_open(b: dict) -> bool:
     now = datetime.now(timezone.utc)
-    return b["status"] in ("confirmed", "in_progress") and now >= b["starts_at"] - OPEN_BEFORE and now <= b["ends_at"] + timedelta(hours=2)
+    return b["status"] in ("confirmed", "in_progress") and b["starts_at"] - bookings.ROOM_OPENS <= now <= b["ends_at"] + bookings.ROOM_CLOSES
 
 
 @router.get("/bookings/{booking_id}/room")
@@ -46,7 +48,7 @@ async def room_state(booking_id: UUID, actor: Actor = Depends(current_actor)):
     actions = db.rows(await db.fetch("SELECT id, text, owner_id, done, created_by, created_at FROM action_item WHERE booking_id=$1 ORDER BY created_at", booking_id))
     files = db.rows(await db.fetch("SELECT id, owner_id, name, mime, size_bytes, created_at, is_recording FROM file WHERE booking_id=$1 AND deleted_at IS NULL ORDER BY created_at", booking_id))
     consents = [str(r["member_id"]) for r in await db.fetch("SELECT member_id FROM recording_consent WHERE booking_id=$1", booking_id)]
-    r = workspace.room(booking_id)
+    r = workspace.peek(booking_id)
     return {
         "booking": {k: b[k] for k in ("id", "status", "starts_at", "ends_at", "service_title", "duration_min", "recording_allowed", "formats", "brief", "provider_id", "seeker_id")},
         "role": role, "me": actor.id, "names": names, "open": _room_open(b) or b["status"] == "completed",
@@ -90,7 +92,9 @@ class ActionIn(BaseModel):
 
 @router.post("/bookings/{booking_id}/actions", status_code=201)
 async def add_action(booking_id: UUID, body: ActionIn, actor: Actor = Depends(current_actor)):
-    await _booking_for(booking_id, actor.member_id)
+    b, _ = await _booking_for(booking_id, actor.member_id)
+    if body.owner_id and body.owner_id not in (b["seeker_id"], b["provider_id"]):
+        raise DomainError("not_participant", "Give it to one of the two of you.", 422)
     row = await db.fetchrow("INSERT INTO action_item (booking_id, text, owner_id, created_by) VALUES ($1,$2,$3,$4) RETURNING id, text, owner_id, done, created_by, created_at",
                             booking_id, body.text, body.owner_id, actor.member_id)
     await workspace.broadcast(booking_id, {"type": "action", "action": dict(row)})
@@ -121,16 +125,18 @@ async def delete_action(booking_id: UUID, action_id: UUID, actor: Actor = Depend
 ALLOWED_MIME = re.compile(r"^(image/(png|jpeg|webp|gif)|application/pdf|text/plain|text/csv|application/(vnd\.openxmlformats-officedocument\.[a-z.]+|msword|vnd\.ms-excel|vnd\.ms-powerpoint|zip|json))$")
 
 
-@router.post("/bookings/{booking_id}/files", status_code=201)
+@router.post("/bookings/{booking_id}/files", status_code=201, dependencies=[limits.member("upload", 30, 3600)])
 async def upload(booking_id: UUID, file: UploadFile = File(...), actor: Actor = Depends(current_actor)):
     await _booking_for(booking_id, actor.member_id)
     s = get_settings()
     mime = file.content_type or "application/octet-stream"
     if not ALLOWED_MIME.match(mime):
         raise DomainError("file_type", "That file type is not allowed.", 422)
-    data = await file.read()
+    data = await file.read(s.max_upload_mb * 1024 * 1024 + 1)
     if len(data) > s.max_upload_mb * 1024 * 1024:
         raise DomainError("file_too_large", f"Files up to {s.max_upload_mb} MB.", 422)
+    if not storage.matches_type(mime, data):
+        raise DomainError("file_type", "The file does not match its type.", 422)
     key, scanned = storage.save_private(str(booking_id), data)
     name = Path(file.filename or "file").name[:120]
     async with db.tx() as conn:
@@ -156,9 +162,10 @@ async def download(booking_id: UUID, file_id: UUID, actor: Actor = Depends(curre
 @router.delete("/bookings/{booking_id}/files/{file_id}")
 async def delete_file(booking_id: UUID, file_id: UUID, actor: Actor = Depends(current_actor)):
     await _booking_for(booking_id, actor.member_id)
-    n = await db.execute("UPDATE file SET deleted_at=now() WHERE id=$1 AND booking_id=$2 AND owner_id=$3", file_id, booking_id, actor.member_id)
-    if n.endswith("0"):
+    key = await db.fetchval("UPDATE file SET deleted_at=now() WHERE id=$1 AND booking_id=$2 AND owner_id=$3 AND deleted_at IS NULL RETURNING storage_key", file_id, booking_id, actor.member_id)
+    if not key:
         raise forbidden("Only the uploader can remove a file.")
+    storage.remove(key)   # removed means removed, not hidden
     await workspace.broadcast(booking_id, {"type": "file_removed", "id": str(file_id)})
     return {"ok": True}
 
@@ -175,9 +182,11 @@ async def upload_recording(booking_id: UUID, file: UploadFile = File(...), actor
     mime = (file.content_type or "").split(";")[0]
     if mime not in ("video/webm", "audio/webm", "video/mp4"):
         raise DomainError("file_type", "That file type is not allowed.", 422)
-    data = await file.read()
+    data = await file.read(500 * 1024 * 1024 + 1)
     if len(data) > 500 * 1024 * 1024:
         raise DomainError("file_too_large", "Recording is too large.", 422)
+    if not storage.matches_type(mime, data):
+        raise DomainError("file_type", "The file does not match its type.", 422)
     key, scanned = storage.save_private(str(booking_id), data, ".webm")
     title = re.sub(r"[^A-Za-z0-9]+", "-", b["service_title"]).strip("-")[:40] or "consultation"
     name = f"{title}-{b['starts_at'].date().isoformat()}.webm"
@@ -242,12 +251,22 @@ async def socket(ws: WebSocket, booking_id: UUID):
             await bookings.start(conn, booking_id)
     await db.execute("INSERT INTO session_event (booking_id, member_id, kind) VALUES ($1,$2,'joined')", booking_id, actor.member_id)
     await workspace.broadcast(booking_id, {"type": "presence", "present": room.members(), "recording": room.recording, "sharing": room.sharing})
+    window, count = time.monotonic(), 0
     try:
         while True:
             raw = await ws.receive_text()
+            now = time.monotonic()
+            if now - window > 10:
+                window, count = now, 0
+            count += 1
+            if count > MAX_SIGNALS_PER_10S or len(raw) > MAX_SIGNAL_BYTES:
+                await ws.close(code=1008)
+                break
             try:
                 msg = json.loads(raw)
             except json.JSONDecodeError:
+                continue
+            if not isinstance(msg, dict):
                 continue
             t = msg.get("type")
             if t in ("offer", "answer", "ice", "ready", "media"):
@@ -276,5 +295,5 @@ async def socket(ws: WebSocket, booking_id: UUID):
     finally:
         await workspace.leave(booking_id, me, ws)
         await db.execute("INSERT INTO session_event (booking_id, member_id, kind) VALUES ($1,$2,'left')", booking_id, actor.member_id)
-        r = workspace.room(booking_id)
+        r = workspace.peek(booking_id)
         await workspace.broadcast(booking_id, {"type": "presence", "present": r.members(), "recording": r.recording, "sharing": r.sharing})

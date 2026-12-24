@@ -5,12 +5,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import db, identity
-from app.components import availability, bookings, purchases
+from app.components import availability, bookings, limits, purchases
+from app.components.timezones import TimeZone
 from app.errors import DomainError, not_found
 from app.identity import Actor, current_actor
 from app.settings import get_settings
@@ -69,7 +70,7 @@ async def service_offers(service_id: UUID, body: QuestionSettings, actor: Actor 
 
 # --- Buying and using ------------------------------------------------------------------
 
-@router.post("/packages/{package_id}/buy", status_code=201)
+@router.post("/packages/{package_id}/buy", status_code=201, dependencies=[limits.member("buy", 10, 600)])
 async def buy(package_id: UUID, actor: Actor = Depends(current_actor)):
     async with db.tx() as conn:
         p = await purchases.buy_package(conn, buyer_id=actor.member_id, package_id=package_id)
@@ -84,6 +85,8 @@ class PayIn(BaseModel):
 async def pay(purchase_id: UUID, body: PayIn, actor: Actor = Depends(current_actor)):
     async with db.tx() as conn:
         p = await purchases.pay(conn, purchase_id=purchase_id, actor_id=actor.member_id, proof=body.proof)
+    if p["status"] == "cancelled":
+        raise DomainError("checkout_closed", "This checkout was closed. Anything you paid is refunded.", 409)
     return {"id": str(p["id"]), "status": p["status"]}
 
 
@@ -104,7 +107,7 @@ async def my_purchases(actor: Actor = Depends(current_actor)):
 @router.post("/purchases/{purchase_id}/cancel")
 async def cancel_package(purchase_id: UUID, actor: Actor = Depends(current_actor)):
     async with db.tx() as conn:
-        p = await conn.fetchrow("SELECT buyer_id, kind, status FROM purchase WHERE id=$1", purchase_id)
+        p = await conn.fetchrow("SELECT buyer_id, kind, status FROM purchase WHERE id=$1 FOR UPDATE", purchase_id)
         if not p or p["buyer_id"] != actor.member_id or p["kind"] != "package" or p["status"] != "active":
             raise DomainError("not_cancellable", "This package cannot be cancelled.", 409)
         amount = await purchases.refund_unused(conn, purchase_id, "cancelled_by_buyer", actor.member_id)
@@ -114,13 +117,15 @@ async def cancel_package(purchase_id: UUID, actor: Actor = Depends(current_actor
 class SessionIn(BaseModel):
     starts_at: datetime
     brief: str = Field(default="", max_length=1500)
-    timezone: str = "Asia/Kolkata"
+    timezone: TimeZone = "Asia/Kolkata"
 
 
 @router.post("/purchases/{purchase_id}/book", status_code=201)
 async def book_session(purchase_id: UUID, body: SessionIn, actor: Actor = Depends(current_actor)):
+    if body.starts_at.tzinfo is None:
+        raise DomainError("timezone_required", "Send the start time with a time zone.", 422)
     async with db.tx() as conn:
-        p = await conn.fetchrow("SELECT service_id FROM purchase WHERE id=$1", purchase_id)
+        p = await conn.fetchrow("SELECT service_id FROM purchase WHERE id=$1 AND buyer_id=$2", purchase_id, actor.member_id)
         if not p:
             raise not_found("package")
         svc = dict(await conn.fetchrow("SELECT * FROM service WHERE id=$1", p["service_id"]))
@@ -137,7 +142,7 @@ class AskIn(BaseModel):
     body: str = Field(min_length=10, max_length=3000)
 
 
-@router.post("/services/{service_id}/questions", status_code=201)
+@router.post("/services/{service_id}/questions", status_code=201, dependencies=[limits.member("question", 10, 3600)])
 async def ask(service_id: UUID, body: AskIn, actor: Actor = Depends(current_actor)):
     async with db.tx() as conn:
         p = await purchases.ask(conn, buyer_id=actor.member_id, service_id=service_id, body=body.body)
@@ -172,7 +177,7 @@ async def available_now(body: NowIn, actor: Actor = Depends(current_actor)):
 
 # --- Recap and calendar -------------------------------------------------------------------
 
-@router.post("/bookings/{booking_id}/recap")
+@router.post("/bookings/{booking_id}/recap", dependencies=[limits.member("recap", 6, 600)])
 async def recap(booking_id: UUID, actor: Actor = Depends(current_actor)):
     async with db.tx() as conn:
         b = await bookings.get(conn, booking_id)

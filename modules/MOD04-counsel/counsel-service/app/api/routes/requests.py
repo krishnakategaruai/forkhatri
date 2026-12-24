@@ -6,14 +6,14 @@ with a note. Double booking is still refused by the booking constraint."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import db, identity
-from app.components import audit, availability, bookings, notifications
+from app.components import audit, availability, bookings, limits, notifications
+from app.components.timezones import TimeZone
 from app.errors import DomainError, forbidden, not_found
 from app.identity import Actor, current_actor
 
@@ -26,10 +26,10 @@ class RequestIn(BaseModel):
     starts_at: datetime
     brief: str = Field(default="", max_length=1500)
     note: str = Field(default="", max_length=500)
-    timezone: str = "Asia/Kolkata"
+    timezone: TimeZone = "Asia/Kolkata"
 
 
-@router.post("/services/{service_id}/time-requests", status_code=201)
+@router.post("/services/{service_id}/time-requests", status_code=201, dependencies=[limits.member("time_request", 12, 3600)])
 async def propose(service_id: UUID, body: RequestIn, actor: Actor = Depends(current_actor)):
     if body.starts_at.tzinfo is None:
         raise DomainError("timezone_required", "Send the start time with a time zone.", 422)
@@ -39,8 +39,7 @@ async def propose(service_id: UUID, body: RequestIn, actor: Actor = Depends(curr
             raise not_found("service")
         if not s["allow_custom_time"]:
             raise DomainError("custom_time_off", "This consultant only takes the listed times.", 409)
-        if s["provider_id"] == actor.member_id:
-            raise DomainError("own_service", "You cannot book your own service.")
+        await bookings.ensure_bookable(conn, dict(s), actor.member_id)
         now = datetime.now(timezone.utc)
         if body.starts_at < now + timedelta(hours=s["min_notice_hours"]) or body.starts_at > now + timedelta(days=s["max_advance_days"]):
             raise DomainError("outside_window", "Pick a time within the consultant's booking window.", 422)
@@ -70,12 +69,12 @@ async def mine(actor: Actor = Depends(current_actor)):
 
 
 async def _own_request(conn, request_id: UUID, actor: Actor, role: str) -> dict:
-    r = await conn.fetchrow("SELECT * FROM time_request WHERE id=$1", request_id)
+    r = await conn.fetchrow("SELECT * FROM time_request WHERE id=$1 FOR UPDATE", request_id)
     if not r:
         raise not_found("request")
     if (role == "provider" and r["provider_id"] != actor.member_id) or (role == "seeker" and r["seeker_id"] != actor.member_id):
         raise forbidden()
-    if r["status"] != "pending":
+    if r["status"] != "pending" or (role == "provider" and r["starts_at"] < datetime.now(timezone.utc)):
         raise DomainError("not_pending", "This request was already answered.", 409)
     return dict(r)
 

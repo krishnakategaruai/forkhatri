@@ -8,10 +8,11 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app import db
-from app.components import audit, bookings, notifications, places, providers, storage
+from app.components import audit, bookings, money, places, providers, storage
+from app.components.timezones import TimeZone
 from app.errors import DomainError, not_found
 from app.i18n import AREA_NAME_COLUMNS, area_name, request_language
 from app.identity import Actor, current_actor
@@ -31,17 +32,30 @@ class ProfileIn(BaseModel):
     intro: str = Field(default="", max_length=2000)
     city: str | None = Field(default=None, max_length=80)
     country: str = "IN"
-    timezone: str = "Asia/Kolkata"
+    timezone: TimeZone = "Asia/Kolkata"
     languages: list[str] = ["en"]
     links: dict[str, str] = {}
-    photo_url: str | None = None
     expertise: list[dict] = []   # [{id, years, primary}]
+
+    @field_validator("links")
+    @classmethod
+    def web_links_only(cls, links: dict[str, str]) -> dict[str, str]:
+        out = {}
+        for k, v in list(links.items())[:10]:
+            v = v.strip()
+            if not v:
+                continue
+            if "://" not in v and not v.lower().startswith(("javascript:", "data:", "vbscript:")):
+                v = "https://" + v    # "linkedin.com/in/me" is what people type
+            if not v.lower().startswith(("https://", "http://")) or len(v) > 300:
+                raise ValueError("links must be web addresses")
+            out[k[:30]] = v
+        return out
 
 
 @router.get("/fee")
 async def platform_fee():
     """The platform fee consultants pay, as a percent. Public: shown on the home page and the services form."""
-    from app.components import money
     async with db.pool().acquire() as conn:
         return {"percent": float(await money.setting(conn, "platform_fee_percent", 10))}
 
@@ -73,12 +87,11 @@ async def put_profile(body: ProfileIn, actor: Actor = Depends(current_actor)):
         existing = await conn.fetchrow("SELECT status FROM provider WHERE member_id=$1", actor.member_id)
         await conn.execute(
             """
-            INSERT INTO provider (member_id, headline, intro, city, country, timezone, languages, links, photo_url)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-            ON CONFLICT (member_id) DO UPDATE SET headline=$2, intro=$3, city=$4, country=$5, timezone=$6, languages=$7, links=$8,
-              photo_url=coalesce($9, provider.photo_url), updated_at=now()
+            INSERT INTO provider (member_id, headline, intro, city, country, timezone, languages, links)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+            ON CONFLICT (member_id) DO UPDATE SET headline=$2, intro=$3, city=$4, country=$5, timezone=$6, languages=$7, links=$8, updated_at=now()
             """,
-            actor.member_id, body.headline, body.intro, places.label((body.city or "").strip() or None, "en"), body.country, body.timezone, body.languages, body.links, body.photo_url,
+            actor.member_id, body.headline, body.intro, places.label((body.city or "").strip() or None, "en"), body.country, body.timezone, body.languages, body.links,
         )
         await conn.execute("DELETE FROM provider_expertise WHERE provider_id=$1", actor.member_id)
         for i, e in enumerate(body.expertise[:8]):
@@ -109,15 +122,14 @@ class EvidenceIn(BaseModel):
     year_from: int | None = None
     year_to: int | None = None
     reference_no: str | None = None
-    document_url: str | None = None
 
 
 @router.post("/evidence")
 async def add_evidence(body: EvidenceIn, actor: Actor = Depends(current_actor)):
     await _own(actor)
     row = await db.fetchrow(
-        "INSERT INTO provider_evidence (provider_id, kind, title, issuer, year_from, year_to, reference_no, document_url) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *",
-        actor.member_id, body.kind, body.title, body.issuer, body.year_from, body.year_to, body.reference_no, body.document_url)
+        "INSERT INTO provider_evidence (provider_id, kind, title, issuer, year_from, year_to, reference_no) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+        actor.member_id, body.kind, body.title, body.issuer, body.year_from, body.year_to, body.reference_no)
     return dict(row)
 
 
@@ -141,7 +153,7 @@ async def upload_document(evidence_id: UUID, file: UploadFile = File(...), actor
 @router.get("/evidence/{evidence_id}/document")
 async def own_document(evidence_id: UUID, actor: Actor = Depends(current_actor)):
     ev = await db.fetchrow("SELECT document_url, document_name, document_mime, document_encrypted FROM provider_evidence WHERE id=$1 AND provider_id=$2", evidence_id, actor.member_id)
-    if not ev or not ev["document_url"]:
+    if not ev or not (ev["document_url"] or "").startswith(f"private/evidence/{actor.member_id}/"):
         raise not_found("document")
     return storage.serve(ev["document_url"], ev["document_encrypted"], ev["document_mime"], ev["document_name"])
 
@@ -212,6 +224,11 @@ async def my_services(request: Request, actor: Actor = Depends(current_actor)):
     return out
 
 
+def _may_offer(p: dict, status: str) -> None:
+    if status == "active" and p["status"] == "suspended":
+        raise DomainError("suspended", "Your profile is suspended, so services stay paused.", 409)
+
+
 async def _check_compliance(conn, provider_id: UUID, area_id: str) -> None:
     country = await conn.fetchval("SELECT country FROM provider WHERE member_id=$1", provider_id)
     rule = await conn.fetchrow("SELECT required_dimensions FROM compliance_rule WHERE area_id=$1 AND jurisdiction IN ($2,'*') ORDER BY (jurisdiction='*') LIMIT 1", area_id, country)
@@ -226,6 +243,7 @@ async def _check_compliance(conn, provider_id: UUID, area_id: str) -> None:
 @router.post("/services")
 async def create_service(body: ServiceIn, actor: Actor = Depends(current_actor)):
     p = await _own(actor)
+    _may_offer(p, body.status)
     async with db.tx() as conn:
         if body.status == "active":
             await _check_compliance(conn, actor.member_id, body.area_id)
@@ -241,6 +259,7 @@ async def create_service(body: ServiceIn, actor: Actor = Depends(current_actor))
 
 @router.put("/services/{service_id}")
 async def update_service(service_id: UUID, body: ServiceIn, actor: Actor = Depends(current_actor)):
+    _may_offer(await _own(actor), body.status)
     async with db.tx() as conn:
         old = await conn.fetchrow("SELECT * FROM service WHERE id=$1 AND provider_id=$2", service_id, actor.member_id)
         if not old:
@@ -325,11 +344,13 @@ async def dashboard(request: Request, actor: Actor = Depends(current_actor)):
             "SELECT b.id, b.service_title, b.starts_at, b.ends_at, b.status, b.brief, m.display_name AS seeker_name FROM booking b LEFT JOIN member m ON m.member_id=b.seeker_id "
             "WHERE b.provider_id=$1 AND (b.status IN ('confirmed','in_progress') OR (b.status='pending_payment' AND b.pay_by IS NOT NULL)) AND b.ends_at > now() ORDER BY b.starts_at LIMIT 10", actor.member_id))
         earnings = await conn.fetchrow(
-            """SELECT coalesce(sum(CASE WHEN status='completed' THEN provider_payable_minor - refund_minor END),0) AS earned,
-                      coalesce(sum(CASE WHEN payout_status='eligible' THEN provider_payable_minor - refund_minor END),0) AS pending_payout,
-                      coalesce(sum(CASE WHEN payout_status='paid' THEN provider_payable_minor - refund_minor END),0) AS paid_out,
-                      coalesce(sum(CASE WHEN status='completed' AND completed_at > now() - interval '30 days' THEN provider_payable_minor - refund_minor END),0) AS last_30
-               FROM booking WHERE provider_id=$1""", actor.member_id)
+            """SELECT coalesce(sum(CASE WHEN payout_status <> 'none' THEN amt END),0) AS earned,
+                      coalesce(sum(CASE WHEN payout_status IN ('eligible','processing') THEN amt END),0) AS pending_payout,
+                      coalesce(sum(CASE WHEN payout_status='paid' THEN amt END),0) AS paid_out,
+                      coalesce(sum(CASE WHEN payout_status <> 'none' AND at > now() - interval '30 days' THEN amt END),0) AS last_30
+               FROM (SELECT payout_status, greatest(provider_payable_minor - refund_minor, 0) AS amt, coalesce(completed_at, ends_at) AS at FROM booking WHERE provider_id=$1
+                     UNION ALL
+                     SELECT payout_status, provider_payable_minor, updated_at FROM purchase WHERE provider_id=$1 AND kind='question') owed""", actor.member_id)
         verified = await providers.verifications(conn, actor.member_id)
         services = await conn.fetchval("SELECT count(*) FROM service WHERE provider_id=$1 AND status='active'", actor.member_id)
         rules = await conn.fetchval("SELECT count(*) FROM availability_rule WHERE provider_id=$1", actor.member_id)
@@ -358,7 +379,15 @@ async def earnings(actor: Actor = Depends(current_actor)):
         "SELECT b.id, b.service_title, b.starts_at, b.status, b.gross_minor, b.platform_fee_minor, b.refund_minor, b.provider_payable_minor, b.payout_status, b.currency, m.display_name AS seeker_name "
         "FROM booking b LEFT JOIN member m ON m.member_id=b.seeker_id WHERE b.provider_id=$1 AND b.status NOT IN ('pending_payment','expired') ORDER BY b.starts_at DESC LIMIT 100", actor.member_id))
     payouts = db.rows(await db.fetch("SELECT * FROM payout WHERE provider_id=$1 ORDER BY created_at DESC", actor.member_id))
-    return {"bookings": rows, "payouts": payouts}
+    questions = db.rows(await db.fetch(
+        "SELECT p.id, s.title AS service_title, q.answered_at, p.gross_minor, p.platform_fee_minor, p.provider_payable_minor, p.payout_status, p.currency, m.display_name AS buyer_name "
+        "FROM purchase p JOIN question q ON q.purchase_id=p.id JOIN service s ON s.id=q.service_id LEFT JOIN member m ON m.member_id=p.buyer_id "
+        "WHERE p.provider_id=$1 AND p.kind='question' AND p.status='answered' ORDER BY q.answered_at DESC LIMIT 100", actor.member_id))
+    async with db.pool().acquire() as conn:
+        items = await bookings.payable(conn, actor.member_id)
+        hold = int(await money.setting(conn, "payout_hold_hours", 24))
+    return {"bookings": rows, "payouts": payouts, "questions": questions, "hold_hours": hold,
+            "ready_minor": sum(i["amt"] for i in items if i["ready"]), "held_minor": sum(i["amt"] for i in items if not i["ready"])}
 
 
 class PayoutMethodIn(BaseModel):
