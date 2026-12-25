@@ -133,7 +133,11 @@ async def get_match(
 
 
 class CheckPerson(BaseModel):
-    birth_date: str
+    # [Owner, 2026-12-25] Either the birth star and pada, as the family's kundli or
+    # purohit gives them (gunas and poruthams need nothing else), or birth details.
+    nakshatra: str | None = None
+    pada: int | None = None
+    birth_date: str = ""
     birth_time: str | None = None
     # exact | about_15 | about_30 | about_60 | about_120 | unknown
     accuracy: str = "exact"
@@ -158,10 +162,21 @@ async def check(body: CheckRequest, account_id: AuthenticatedAccount) -> MatchRe
     from datetime import date
 
     from app.components.places import interface as places
-    from app.components.profile.horoscope_fields import ACCURACY
+    from app.components.profile.horoscope_fields import ACCURACY, NAKSHATRAS
 
     charts = []
     for side, person in (("groom", body.groom), ("bride", body.bride)):
+        if person.nakshatra is not None:
+            if person.nakshatra not in NAKSHATRAS or person.pada not in (1, 2, 3, 4):
+                raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.nakshatra"})
+            star = {"nakshatra": NAKSHATRAS.index(person.nakshatra) + 1, "pada": person.pada}
+            try:
+                charts.append(await horoscope._call("/horoscope/calculate/star", star))
+            except horoscope.HoroscopeUnavailable as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="horoscope_unavailable"
+                ) from exc
+            continue
         try:
             date.fromisoformat(person.birth_date)
         except ValueError as exc:

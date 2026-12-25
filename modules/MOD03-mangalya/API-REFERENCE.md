@@ -330,6 +330,7 @@ Requires header `Authorization` service token (env `HOROSCOPE_SERVICE_TOKEN`, 24
 | HAPI-04 | POST | `/horoscope/calculate/chart` | stateless chart calculation (engine) |
 | HAPI-05 | POST | `/horoscope/calculate/match` | stateless match calculation |
 | HAPI-06 | POST | `/horoscope/calculate/scores` | stateless koota scores |
+| HAPI-07 | POST | `/horoscope/calculate/star` | chart from birth star and pada only (Guna Milan and Porutham; no Mangal dosha) |
 
 Mangalya-facing wrappers: `POST /horoscope/check` (API: horoscope tag, used by `/horoscope/check` screen) and `GET /horoscope/match/{other_account_id}`.
 

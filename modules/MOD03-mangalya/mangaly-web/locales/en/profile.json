@@ -725,12 +725,12 @@
     "birthTimeUnknown": "No time is saved. Rashi and nakshatra can often still be worked out from the date; the ascendant and Mangal dosha cannot.",
     "birthTimeNeeded": "Add the time of birth, or choose \"Don't know the time\".",
     "place": {
-      "placeholder": "Type the town or city, e.g. Guntur",
+      "placeholder": "Village, town or PIN code, e.g. Guntur",
       "chosen": "Place chosen",
       "repick": "Search and choose this place again from the list so it can be used for the horoscope.",
-      "none": "No match. Try the nearest town or a different spelling.",
-      "credit": "Places: GeoNames (CC BY 4.0)",
-      "help": "Born in a village? Choose the nearest town."
+      "none": "Not found by name. Type the PIN code of the village, or the nearest town.",
+      "credit": "Places: GeoNames (CC BY 4.0), India Post (GODL-India)",
+      "help": "Many villages share a name: add the district, or type the PIN code."
     }
   },
   "notes": {

@@ -9,7 +9,7 @@ import { getJson, query } from "@/lib/api";
  * "london"), pick a place; its region, country, coordinates and time zone
  * come with it from the server. No district → town → village dropdowns. */
 
-export type PlaceHit = { id: string; label: string; name: string; region: string; country: string; timezone: string };
+export type PlaceHit = { id: string; label: string; name: string; region: string; country: string; timezone: string; district?: string; pin?: string };
 export type PlaceValue = { label: string; place_id?: string };
 
 type Props = {
@@ -42,7 +42,7 @@ export default function PlaceSearch({ value, onChange, label, disabled }: Props)
     }
     const mine = ++seq.current;
     const timer = window.setTimeout(async () => {
-      const found = await getJson<PlaceHit[]>(`/profile/places/search${query({ q, limit: 8 })}`);
+      const found = await getJson<PlaceHit[]>(`/profile/places/search${query({ q, limit: 12 })}`);
       if (mine !== seq.current) return;
       setHits(found ?? []);
       setActive(0);
@@ -113,7 +113,13 @@ export default function PlaceSearch({ value, onChange, label, disabled }: Props)
               >
                 <span className="place-search__name">{hit.name}</span>
                 <span className="place-search__where">
-                  {[hit.region && hit.region !== hit.name ? hit.region : null, hit.country].filter(Boolean).join(", ")}
+                  {[
+                    hit.district && hit.district !== hit.name ? hit.district : null,
+                    hit.region && hit.region !== hit.name ? `${hit.region}${hit.pin ? ` ${hit.pin}` : ""}` : null,
+                    hit.country,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
                 </span>
               </button>
             </li>

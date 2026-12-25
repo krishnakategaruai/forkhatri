@@ -166,6 +166,9 @@ export interface CanonicalHoroscope {
   calculationWarnings: CalculationWarning[];
 }
 
+/** What a match reads: any chart, or one made from the birth star alone, which has no birth input. */
+export type MatchableChart = Omit<CanonicalHoroscope, 'input'>;
+
 // ---------------------------------------------------------- ashtakoota ----
 
 export type KootaName =

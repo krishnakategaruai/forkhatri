@@ -991,6 +991,8 @@ class PlaceResponse(BaseModel):
     region: str
     country: str
     timezone: str
+    district: str = ""
+    pin: str = ""
 
 
 @router.get("/places/search", response_model=list[PlaceResponse])
@@ -1001,8 +1003,8 @@ async def search_places(q: str, account_id: AuthenticatedAccount, limit: int = 8
     from app.components.places import interface as places
 
     return [
-        PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone)
-        for p in places.search(q[:80], limit=min(max(limit, 1), 12))
+        PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone, district=p.district, pin=p.pin)
+        for p in places.search(q[:80], limit=min(max(limit, 1), 20))
     ]
 
 

@@ -924,3 +924,13 @@ Chief Architect — [x] Approved — krishna kategaru (autonomous), 2026-09-12
 Owner, 2026-11-22 (words in `docs/ParentApp/ACCOUNT-DELETION.md`; build verification waived: "No need to check, update the documents."): a member can delete their data at once. Kind A deletes all of ForKhatri; kind B deletes one module data and the member may return later as a brand-new member. What the law or safety of others needs is kept without name, phone or free text (tombstone). Built in Mangalya as migration 067, `POST /privacy/delete-account-data`, `POST /internal/v1/members/{id}/erase`, `DeleteMyData.tsx`. Detail: `ACCOUNT-DELETION.md`.
 
 **Known deviation:** the contract says other parties see a "Deleted member" in shared chats. In Mangalya, one-to-one chats with the deleted member are removed for both sides (there is no second person to show it to); group threads keep the messages of others. Needs the owner confirmation. Open: a retained suspension does not re-block a returning member (lawyer to confirm).
+
+### DEC-V1-039 — Kundli matching can be checked against a purohit (2026-12-25)
+
+Owner: "17 gunas here, 21 outside and with the purohit", "I'm not able to add village names", "remodify the page".
+
+- **Rules unchanged.** The koota tables stay AstroSage's. Planet positions agree with Swiss Ephemeris (`horoscope-service/docs/PROVIDER-LIMITATIONS.md`). The owner's own 17 / 21 pair has not been checked: its two birth stars are needed.
+- **The star is shown and can be typed.** Every match says which star and pada it used, points out a different one in the biodata, and `/horoscope/check` accepts star and pada in place of birth details.
+- **Exceptions are shown, not scored.** Same sign with different stars (Nadi) and same sign lord (Bhakoot) stay 0; the total with them given back is written beside the score.
+- **The saved details decide.** Migration 071: a kundli left behind by changed birth details is never used.
+- **Villages.** About 162,000 from India Post's directory, found by name, sound, district or PIN code. Within India the place moves only the ascendant (Mangal dosha), never the gunas.

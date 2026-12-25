@@ -23,6 +23,7 @@ import type {
   HoroscopeMatch,
   MangalDoshaResult,
   MangalPairing,
+  MatchableChart,
   MatchingConfiguration,
   PoruthamResult,
 } from '../domain/types.ts';
@@ -135,6 +136,47 @@ export class HoroscopeEngine {
     return structuredClone(horoscope);
   }
 
+  /**
+   * A chart from the birth star alone, as a family's own kundli or purohit gives
+   * it: nakshatra and pada settle the Moon sign, and so Ashtakoota and Porutham.
+   * Nothing else is known, so Mangal Dosha is INDETERMINATE. Not cached or stored.
+   */
+  starChart(nakshatra: number, pada: number): MatchableChart {
+    if (!Number.isInteger(nakshatra) || nakshatra < 1 || nakshatra > 27) {
+      throw new HoroscopeError('INVALID_INPUT', 'nakshatra must be 1 to 27', ['nakshatra']);
+    }
+    if (!Number.isInteger(pada) || pada < 1 || pada > 4) {
+      throw new HoroscopeError('INVALID_INPUT', 'pada must be 1 to 4', ['pada']);
+    }
+    const index = (nakshatra - 1) * 4 + (pada - 1); // 0..107; nine padas to a sign
+    const rashi = Math.floor(index / 9) + 1;
+    const inSign = index % 9;
+    // The fifth pada of a sign lies across its 15°.
+    const moonSignHalf = inSign === 4 ? null : inSign < 4 ? 1 : 2;
+    const unknown = (body: CanonicalPosition['body']): CanonicalPosition => ({
+      body, siderealLongitude: null, rashi: null, nakshatra: null, pada: null, retrograde: null,
+    });
+    const moon = { ...unknown('MOON'), rashi, nakshatra, pada };
+    return {
+      calculationId: `hs_${nakshatra}_${pada}`,
+      calculationVersion: CALCULATION_VERSION,
+      provider: this.providerIdentity(),
+      rulesVersion: RULES_VERSION,
+      configuration: { ...this.configuration },
+      ascendant: unknown('ASCENDANT'),
+      moon,
+      sun: unknown('SUN'),
+      rashi,
+      nakshatra,
+      nakshatraPada: pada,
+      moonSignHalf,
+      planetaryPositions: [moon],
+      mangalInput: null,
+      mangal: indeterminateMangal(defaultMatchingConfiguration('A').mangalRuleset),
+      calculationWarnings: [],
+    };
+  }
+
   private remember(key: string, value: CanonicalHoroscope): void {
     const now = this.now();
     for (const [k, v] of this.cache) if (v.expiresAt <= now) this.cache.delete(k);
@@ -153,7 +195,7 @@ export class HoroscopeEngine {
   // ------------------------------------------------------------- match ---
 
   /** Refuses charts produced by a different pipeline, provider, rule set or configuration. */
-  assertCurrent(chart: CanonicalHoroscope): void {
+  assertCurrent(chart: MatchableChart): void {
     const provider = this.providerIdentity();
     if (
       chart.calculationVersion !== CALCULATION_VERSION ||
@@ -169,7 +211,7 @@ export class HoroscopeEngine {
     }
   }
 
-  calculateMatch(groom: CanonicalHoroscope, bride: CanonicalHoroscope): HoroscopeMatch {
+  calculateMatch(groom: MatchableChart, bride: MatchableChart): HoroscopeMatch {
     this.assertCurrent(groom);
     this.assertCurrent(bride);
     // The configuration always names the groom side; charts are passed already in that order.
@@ -212,7 +254,7 @@ export class HoroscopeEngine {
     return { matchId: `hm_${stableHash(body).slice(0, 32)}`, ...body };
   }
 
-  private ashtakoota(groom: CanonicalHoroscope, bride: CanonicalHoroscope, config: MatchingConfiguration): AshtakootaResult {
+  private ashtakoota(groom: MatchableChart, bride: MatchableChart, config: MatchingConfiguration): AshtakootaResult {
     const reasons: string[] = [];
     if (groom.rashi === null || groom.nakshatra === null) reasons.push('GROOM_MOON_NOT_DETERMINABLE');
     if (bride.rashi === null || bride.nakshatra === null) reasons.push('BRIDE_MOON_NOT_DETERMINABLE');
@@ -252,7 +294,7 @@ export class HoroscopeEngine {
   }
 
   /** South Indian 10 poruthams, counted from the bride's star to the groom's. */
-  private porutham(groom: CanonicalHoroscope, bride: CanonicalHoroscope): PoruthamResult {
+  private porutham(groom: MatchableChart, bride: MatchableChart): PoruthamResult {
     const reasons: string[] = [];
     if (groom.rashi === null || groom.nakshatra === null) reasons.push('GROOM_MOON_NOT_DETERMINABLE');
     if (bride.rashi === null || bride.nakshatra === null) reasons.push('BRIDE_MOON_NOT_DETERMINABLE');
@@ -275,7 +317,7 @@ export class HoroscopeEngine {
     };
   }
 
-  private mangal(chart: CanonicalHoroscope, config: MatchingConfiguration): MangalDoshaResult {
+  private mangal(chart: MatchableChart, config: MatchingConfiguration): MangalDoshaResult {
     if (!chart.mangalInput) return indeterminateMangal(config.mangalRuleset);
     // Mangaly's rule set (AstroSage's), on the provider's positions.
     return evaluateMangal(chart.mangalInput, config.mangalRuleset);

@@ -73,6 +73,8 @@ type Props = {
   forCandidate?: { accountId: string; name: string };
   /** Checker mode: a result already calculated (the Kundli matching page). */
   result?: Response;
+  /** Checker mode: the names typed in, shown in place of Groom and Bride. */
+  names?: { groom: string; bride: string };
   /** Inside the compatibility panel: the panel carries the title. */
   bare?: boolean;
 };
@@ -115,7 +117,7 @@ function Ring({ score, max, label }: { score: number; max: number; label: string
   );
 }
 
-export default function HoroscopeMatch({ otherAccountId, forCandidate, result, bare }: Props) {
+export default function HoroscopeMatch({ otherAccountId, forCandidate, result, names, bare }: Props) {
   const { t } = useTranslation(["horoscope", "profile"]);
   const [fetched, setData] = useState<Response | null | "error">(null);
   const data = result ?? fetched;
@@ -172,6 +174,16 @@ export default function HoroscopeMatch({ otherAccountId, forCandidate, result, b
   }
 
   const { ashtakoota, mangal, warnings } = data.match;
+  const who = (side: "groom" | "bride") => names?.[side] || t(`horoscope:${side}`);
+  // The two exceptions many purohits accept, which give the points back.
+  const excused = ashtakoota.kootas.reduce(
+    (sum, k) =>
+      (k.koota === "NADI" && k.explanation.params.sameSignOtherStar === true) ||
+      (k.koota === "BHAKOOT" && k.explanation.params.sameLord === true)
+        ? sum + k.maxScore - k.score
+        : sum,
+    0,
+  );
   const provisional = isProvisional(data.match);
   const cls = (c: string) => {
     const star = /^STAR_(\d+)$/.exec(c);
@@ -183,7 +195,7 @@ export default function HoroscopeMatch({ otherAccountId, forCandidate, result, b
 
   const preferred = data.preferred_system ?? "ashtakoota";
   const both = preferred === "both";
-  const order: ("ashtakoota" | "porutham")[] = preferred === "porutham" ? ["porutham"] : both ? ["porutham", "ashtakoota"] : ["ashtakoota"];
+  const order: ("ashtakoota" | "porutham")[] = preferred === "porutham" ? ["porutham"] : both ? (result ? ["ashtakoota", "porutham"] : ["porutham", "ashtakoota"]) : ["ashtakoota"];
   const porutham = data.match.porutham;
   const poruthamBlock = porutham ? (
     <div className="hmatch__system" key="porutham">
@@ -265,7 +277,12 @@ export default function HoroscopeMatch({ otherAccountId, forCandidate, result, b
               <p key={k.koota} className="hmatch__note">{t("horoscope:note.bhakootSameLord", { lord: cls(k.groomClass) })}</p>
             ) : null,
           )}
-          <details className="hmatch__details">
+          {excused > 0 && (
+            <p className="hmatch__excused">
+              {t("horoscope:note.withExceptions", { score: fmt((ashtakoota.totalScore ?? 0) + excused), max: ashtakoota.maxScore })}
+            </p>
+          )}
+          <details className="hmatch__details" open={!!result}>
             <summary>{t("horoscope:details")}</summary>
           <table className="hmatch__table">
             <thead>
@@ -296,15 +313,16 @@ export default function HoroscopeMatch({ otherAccountId, forCandidate, result, b
           </details>
         </>
       ) : (
-        <p className="hmatch__missing">{t("horoscope:notDeterminable")}</p>
+        // A star and pada on the middle of a sign: only the birth time says which half (Vashya).
+        <p className="hmatch__missing">{t(warnings.length ? "horoscope:notDeterminable" : "horoscope:halfUnknown")}</p>
       )}
 
     </div>
   );
 
-  const mangalCard = (who: "groom" | "bride", m: Mangal) => (
-    <div className="hmatch__mangal-side" key={who}>
-      <span className="hmatch__mangal-who">{t(`horoscope:${who}`)}</span>
+  const mangalCard = (side: "groom" | "bride", m: Mangal) => (
+    <div className="hmatch__mangal-side" key={side}>
+      <span className="hmatch__mangal-who">{who(side)}</span>
       <strong className="hmatch__mangal-status">
         {m.status === "PRESENT" && m.level ? t(`horoscope:mangal.${m.level}`) : t(`horoscope:mangal.${m.status}`)}
       </strong>
@@ -324,14 +342,14 @@ export default function HoroscopeMatch({ otherAccountId, forCandidate, result, b
     </div>
   );
 
-  const moonCard = (who: "groom" | "bride", m: MoonSide) => {
+  const moonCard = (side: "groom" | "bride", m: MoonSide) => {
     const stated = [
       m.stated_nakshatra && t(`profile:option.nakshatra.${m.stated_nakshatra}`),
       m.stated_rashi && t(`profile:option.rashi.${m.stated_rashi}`),
     ].filter(Boolean);
     return (
-      <div className="hmatch__mangal-side" key={who}>
-        <span className="hmatch__mangal-who">{t(`horoscope:${who}`)}</span>
+      <div className="hmatch__mangal-side" key={side}>
+        <span className="hmatch__mangal-who">{who(side)}</span>
         <strong className="hmatch__mangal-status">
           {m.nakshatra ? t(`profile:option.nakshatra.${NAKSHATRA_KEYS[m.nakshatra - 1]}`) : t("horoscope:warning.MOON_NOT_DETERMINABLE")}
           {m.nakshatra && m.pada ? ` · ${t("horoscope:moon.pada", { n: m.pada })}` : ""}

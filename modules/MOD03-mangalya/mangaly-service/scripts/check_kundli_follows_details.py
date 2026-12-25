@@ -15,6 +15,7 @@ import sys
 from typing import Any
 from urllib.parse import quote
 
+from app.components.profile.horoscope_fields import NAKSHATRAS
 from scripts import _check_support as support
 from scripts import check_candidate_yes as people
 
@@ -101,6 +102,20 @@ def main() -> int:
         moon = (out.get("moons") or {}).get("groom") or {}
         expect("the star the match used is given", bool(moon.get("nakshatra") and moon.get("rashi")), moon)
         expect("a different star in the biodata is pointed out", moon.get("stated_nakshatra") == "ashwini", moon)
+
+        # The same pair by birth star alone, as a purohit works, and by a village.
+        full = typed("06:15", hyderabad)
+        moons = groom.call("GET", f"/horoscope/match/{bride.id}")[1]["moons"]
+        by_star = {
+            side: {"nakshatra": NAKSHATRAS[moons[side]["nakshatra"] - 1], "pada": moons[side]["pada"]} for side in moons
+        }
+        status, out = groom.call("POST", "/horoscope/check", by_star)
+        got = (out.get("match") or {}) if status == 200 else {}
+        expect("the birth stars alone give the same gunas", got.get("ashtakoota") == full["ashtakoota"], (status, out))
+        expect("and the same poruthams", got.get("porutham") == full["porutham"], status)
+        expect("a pada that does not exist is refused", groom.call("POST", "/horoscope/check", {**by_star, "bride": {"nakshatra": "ashwini", "pada": 5}})[0] == 422)
+        village = typed("06:15", place("Vinjanampadu, Guntur"))
+        expect("a village can be used, and gives the same gunas", village["ashtakoota"] == full["ashtakoota"])
     finally:
         people.remove_people()
     print(f"\n{ok} passed, {bad} failed")
