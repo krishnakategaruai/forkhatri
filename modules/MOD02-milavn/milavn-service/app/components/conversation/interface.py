@@ -75,6 +75,7 @@ class Message:
     # [053] Every photo and file on the post (older posts: their single photo / document).
     photos: tuple = ()
     docs: tuple = ()  # ({"url", "name", "size"}, ...)
+    circle_id: UUID | None = None  # which circle's board it is on
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,20 +269,41 @@ async def request_photo_removal(session: AsyncSession, *, occurrence_id: UUID, p
 # --- Circle board -------------------------------------------------------------
 
 
+async def recent_posts(session: AsyncSession, *, viewer_member_id: UUID, limit: int = 8, days: int = 60) -> list[Message]:
+    """The newest posts from every circle the member is in, for Home. It has an end: no endless feed."""
+    rows = (
+        await session.execute(
+            text(
+                "SELECT p.id, p.member_id, p.body, p.created_at, p.photo_ref, p.doc_ref, p.doc_name, p.is_announcement, p.pinned_at, p.circle_id "
+                "FROM milavn_circle.circle_post p "
+                "JOIN milavn_circle.circle_membership m ON m.circle_id = p.circle_id AND m.member_id = :me AND m.left_at IS NULL "
+                "WHERE p.deleted_at IS NULL AND p.created_at > now() - make_interval(days => :d) "
+                "ORDER BY p.created_at DESC LIMIT :l"
+            ),
+            {"me": str(viewer_member_id), "d": days, "l": limit},
+        )
+    ).all()
+    return await _posts_from(session, rows, viewer_member_id)
+
+
 async def list_posts(session: AsyncSession, *, circle_id: UUID, viewer_member_id: UUID, limit: int = 100) -> list[Message]:
     # RLS returns nothing for non-members; the route turns "not a member" into an empty board.
     # [049] Pinned posts always come back (even when older than the newest `limit`), and first.
     rows = (
         await session.execute(
             text(
-                "SELECT id, member_id, body, created_at, photo_ref, doc_ref, doc_name, is_announcement, pinned_at FROM milavn_circle.circle_post "
+                "SELECT id, member_id, body, created_at, photo_ref, doc_ref, doc_name, is_announcement, pinned_at, circle_id FROM milavn_circle.circle_post "
                 "WHERE circle_id = :c AND deleted_at IS NULL "
                 "ORDER BY (pinned_at IS NOT NULL) DESC, created_at DESC LIMIT :l"
             ),
             {"c": str(circle_id), "l": limit},
         )
     ).all()
-    rows = sorted(rows, key=lambda r: board_order_key(r[8], r[3]))
+    return await _posts_from(session, sorted(rows, key=lambda r: board_order_key(r[8], r[3])), viewer_member_id)
+
+
+async def _posts_from(session: AsyncSession, rows: list, viewer_member_id: UUID) -> list[Message]:
+    """Post rows with their photos, files, reactions and comments, without anyone the viewer has blocked."""
     post_ids = [str(r[0]) for r in rows]
     reactions: dict[UUID, dict[str, list[str]]] = {}
     media: dict[UUID, list[tuple]] = {}
@@ -334,7 +356,7 @@ async def list_posts(session: AsyncSession, *, circle_id: UUID, viewer_member_id
                 r[0], r[1], names[r[1]].display_name, names[r[1]].avatar, r[2], r[3], r[1] == viewer_member_id,
                 photos[0] if photos else None, docs[0]["url"] if docs else None, docs[0]["name"] if docs else None,
                 bool(r[7]), r[8] is not None, reactions.get(r[0], {}), tuple(comments.get(r[0], [])),
-                tuple(photos), tuple(docs),
+                tuple(photos), tuple(docs), r[9],
             )
         )
     return out

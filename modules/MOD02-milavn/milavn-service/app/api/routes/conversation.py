@@ -177,6 +177,13 @@ async def delete_photo(occurrence_id: UUID, photo_id: UUID, session: DbSession, 
     await conversation.delete_photo(session, photo_id=photo_id, member_id=member.member_id)
 
 
+@router.get("/home/posts")
+async def home_posts(session: DbSession, member: CurrentMember) -> dict:
+    """The newest posts from the member's own circles."""
+    posts = await conversation.recent_posts(session, viewer_member_id=member.member_id)
+    return {"posts": [{**_msg(m), "circle_id": str(m.circle_id)} for m in posts], "reactions": list(conversation.POST_REACTIONS)}
+
+
 @router.get("/circles/{circle_id}/posts")
 async def list_posts(circle_id: UUID, session: DbSession, member: CurrentMember) -> dict:
     posts = await conversation.list_posts(session, circle_id=circle_id, viewer_member_id=member.member_id)

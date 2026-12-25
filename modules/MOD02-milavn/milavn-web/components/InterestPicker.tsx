@@ -29,6 +29,11 @@ export default function InterestPicker({ value, onChange }: { value: string[]; o
   const [open, setOpen] = useState<string | null>(null);
   const [own, setOwn] = useState('');
   const toggle = (tag: string) => onChange(value.includes(tag) ? value.filter((x) => x !== tag) : [...value, tag]);
+  // The choices open under the pictures, often below the screen: bring them into view.
+  const show = (key: string | null) => {
+    setOpen(key);
+    if (key) setTimeout(() => document.getElementById(`itile-${key}`)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60);
+  };
   const owns = value.filter(isOwnInterest);
   const addOwn = () => {
     const words = own.trim().replace(/\s+/g, ' ').slice(0, OTHER_MAX_CHARS);
@@ -47,7 +52,7 @@ export default function InterestPicker({ value, onChange }: { value: string[]; o
           return (
             <button
               key={key} type="button" className={`itile${picked ? ' itile--on' : ''}`}
-              aria-expanded={open === key} aria-controls={`itile-${key}`} onClick={() => setOpen(open === key ? null : key)}
+              aria-expanded={open === key} aria-controls={`itile-${key}`} onClick={() => show(open === key ? null : key)}
             >
               <span className="itile__icon" aria-hidden="true">{GROUP_ICONS[key] ?? '✦'}</span>
               <span className="itile__name">{groupLabel(t, g)}</span>

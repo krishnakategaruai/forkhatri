@@ -8,8 +8,11 @@
 import { MilavnWordmark } from '@/components/MilavnMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import MakeSheet from '@/components/MakeSheet';
 import { TABS } from '@/components/TabBar';
 import { ChevronLeft } from 'lucide-react';
 import { LayoutGrid, People } from '@/components/EmojiIcons';
@@ -19,6 +22,7 @@ import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 
 export default function SideNav() {
   const pathname = usePathname();
+  const [make, setMake] = useState(false);
   const { t } = useTranslation();
   const { identity, profile } = useIdentity();
   const activeIndex = TABS.findIndex((tab) => (tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href)));
@@ -35,7 +39,8 @@ export default function SideNav() {
         {/* The mark's M is the first letter: the two people, then "ilavn", reads Milavn. */}
         <span><MilavnWordmark height={34} animate label={t('app.name')} /><span className="caption" style={{ display: 'block', marginTop: 4 }}>{t('app.tagline')}</span></span>
       </Link>
-      <Link href="/create" className="btn btn--primary btn--glow sidenav__cta"><span aria-hidden="true">＋</span> {t('home.makeSomething')}</Link>
+      <button type="button" onClick={() => setMake(true)} className="btn btn--primary btn--glow sidenav__cta"><span aria-hidden="true">＋</span> {t('home.makeSomething')}</button>
+      {make && createPortal(<MakeSheet onClose={() => setMake(false)} />, document.body)}
       <nav className="sidenav__list">
         {TABS.map((tab, i) => {
           const active = i === activeIndex;

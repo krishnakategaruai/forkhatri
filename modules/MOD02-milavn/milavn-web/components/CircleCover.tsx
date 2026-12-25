@@ -19,8 +19,9 @@ export function coverKind(coverUrl?: string | null, faces?: Face[]): 'photo' | '
 }
 
 export default function CircleCover({
-  name, coverUrl, faces, caption, variant,
+  name, coverUrl, faces, caption, variant, emoji,
 }: {
+  emoji?: string | null; // for a tile with no photo, in place of the first letter
   name: string;
   coverUrl?: string | null;
   faces?: Face[];
@@ -43,7 +44,7 @@ export default function CircleCover({
     <div className={`${cls} ccv__type`} aria-hidden="true">
       {caption && variant !== 'tile' && <span className="ccv__caption">{caption}</span>}
       {variant !== 'tile' && <span className="ccv__rule" />}
-      <span className="ccv__name">{variant === 'tile' ? Array.from(name.trim())[0] ?? '' : name}</span>
+      <span className="ccv__name">{variant === 'tile' ? emoji ?? Array.from(name.trim())[0] ?? '' : name}</span>
     </div>
   );
 }

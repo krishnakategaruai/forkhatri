@@ -93,6 +93,7 @@ export type Circle = {
   id: string; name: string; circle_type: string; type_label: string; description: string | null;
   created_by_member_id: string; created_at: string; member_count: number; viewer_role: string | null; is_open: boolean;
   locality_city?: string | null; locality_locality?: string | null; locality_label?: string | null; near_you?: boolean;
+  topic?: string | null; // shared interest tag
   cover_url?: string | null; // organizer-uploaded cover photo
   kind_label?: string | null; women_only?: boolean; // [050] the creator's own kind label; women-only groups
   starts_on?: string | null; ends_on?: string | null;

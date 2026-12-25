@@ -1489,7 +1489,7 @@
     "nearbyNote": "Not in your city, but within about 200 km.",
     "onlineTitle": "Online",
     "onlineNote": "Join from anywhere, by phone or computer.",
-    "groupsNear": "Groups near you",
+    "groupsNear": "Circles near you",
     "startOne": "Nothing fits? Start one in a minute",
     "tpl": {
       "satsang": "Satsang",
@@ -1510,7 +1510,6 @@
     "areaSaved": "{{place}} is now your home area.",
     "requested": "Request sent",
     "showPlans": "Which plans to show",
-    "circleComing": "{{count}} coming up",
     "circleToday": "Something on today",
     "onMap": "On the map",
     "onMapHint": "Tap a photo to see the plan",
@@ -1519,7 +1518,20 @@
     "nothingToday": "Nothing on today.",
     "nothingTomorrow": "Nothing on tomorrow.",
     "forYou": "For you",
-    "nothingForYou": "Nothing matches your interests yet. Add more on your profile."
+    "nothingForYou": "Nothing matches your interests yet. Add more on your profile.",
+    "hello": "Hi {{name}}",
+    "nextPlan": "Your next plan",
+    "allPlans": "All plans",
+    "joinThis": "Come along to this",
+    "whatsOn": "What's on near {{place}}",
+    "further": "A little further, or online",
+    "moreCircles": "Circles you may like",
+    "findMore": "Find more",
+    "explore": "More ways to explore",
+    "map": "Map",
+    "listEvent": "List an event",
+    "circleComing_one": "{{count}} plan",
+    "circleComing_other": "{{count}} plans"
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",
@@ -1707,5 +1719,33 @@
     "title": "Expos to explore",
     "lead": "Big fairs with many shops and stalls in one place, listed by their organisers and checked by the Samaj.",
     "on": "Expo"
+  },
+  "make": {
+    "title": "What would you like to do?",
+    "whichCircle": "Share with which circle?",
+    "post": "Write to a circle",
+    "postHint": "Share news, a photo or a question",
+    "plan": "Plan an event",
+    "planHint": "Pick a day and place, people join",
+    "circle": "Start a circle",
+    "circleHint": "Bring people together around one interest"
+  },
+  "homePosts": {
+    "title": "From your circles",
+    "write": "Share something with your circles",
+    "announcement": "Announcement",
+    "replies_one": "{{count}} reply",
+    "replies_other": "{{count}} replies",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "caughtUp": "You're all caught up"
+  },
+  "findPeople": {
+    "title": "Find your people",
+    "pick": "Tap what you enjoy. We'll show circles that do it near you.",
+    "join": "Join one and its news and plans show up here.",
+    "none": "No open circle in {{place}} yet. Start the first one.",
+    "show": "Show my circles",
+    "start": "Start a circle"
   }
 }

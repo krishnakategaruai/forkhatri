@@ -11,16 +11,10 @@ import { useTranslation } from 'react-i18next';
 
 import JoinBurst from '@/components/JoinBurst';
 import { api, ApiError, resolveMediaUrl, type Circle } from '@/lib/api';
+import { circleEmoji } from '@/lib/circle-emoji';
 import { initials } from '@/lib/format';
 
-const EMOJI: Record<string, string> = { sports: '🏸', fitness: '🚶', devotion: '🙏', spiritual: '🙏', books: '📚', reading: '📚', food: '🍲', travel: '🧭', music: '🎶', games: '🎲', family: '👨‍👩‍👧', samaj: '🤝', community: '🤝' };
-const emojiFor = (c: Circle) => {
-  const words = `${c.kind_label ?? ''} ${c.type_label} ${c.circle_type} ${c.name}`.toLowerCase();
-  const hit = Object.keys(EMOJI).find((k) => words.includes(k));
-  return hit ? EMOJI[hit] : null;
-};
-
-export default function NearCircles({ circles, title, seeAll }: { circles: Circle[]; title: string; seeAll: string }) {
+export default function NearCircles({ circles, title, seeAll, onJoined }: { circles: Circle[]; title: string; seeAll: string; onJoined?: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [state, setState] = useState<Record<string, 'joined' | 'asked'>>({});
@@ -33,6 +27,7 @@ export default function NearCircles({ circles, title, seeAll }: { circles: Circl
       const asked = r.status === 'pending';
       setState((s) => ({ ...s, [c.id]: asked ? 'asked' : 'joined' }));
       setNote(asked ? t('join.asked') : null);
+      if (!asked && onJoined) setTimeout(onJoined, 1400); // after the little celebration
       return !asked;
     } catch (e) { setNote(e instanceof ApiError ? e.message : t('state.error')); return false; }
   };
@@ -43,7 +38,7 @@ export default function NearCircles({ circles, title, seeAll }: { circles: Circl
       <div className="ncg">
         {circles.map((c) => {
           const cover = resolveMediaUrl(c.cover_url ?? null);
-          const emo = emojiFor(c);
+          const emo = circleEmoji(c);
           const s = state[c.id];
           return (
             <div key={c.id} className="ncg__card">

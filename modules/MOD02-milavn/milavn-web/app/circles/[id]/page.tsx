@@ -191,6 +191,16 @@ export default function CircleDetailPage() {
     if (mode === 'doc') setTimeout(() => docInput.current?.click(), 0);
   };
 
+  // From Home: ?write=1 opens the writing box, #post-<id> goes to that post, once each.
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || !d?.viewer_role || !posts) return;
+    arrived.current = true;
+    const target = window.location.hash.startsWith('#post-') ? window.location.hash.slice(6) : null;
+    if (target) { setTab('posts'); setTabChosen(true); setAllFeed(true); setTimeout(() => document.getElementById(`post-${target}`)?.scrollIntoView({ block: 'center' }), 80); }
+    else if (new URLSearchParams(window.location.search).has('write')) { setTab('posts'); setTabChosen(true); setComposing(true); setTimeout(() => document.querySelector('.cx-composer')?.scrollIntoView({ block: 'center' }), 80); }
+  }, [d, posts]);
+
   const resetComposer = () => { setDraft(''); setPhotoFiles([]); setDocFiles([]); setPollMode(false); setPollOptions(['', '']); setAnnounce(false); setComposing(false); };
 
   // [053] Several photos and files per post, checked here against the circle's limits before upload
@@ -863,7 +873,7 @@ export default function CircleDetailPage() {
                           {!pollMode && (photoFiles.length > 0 || docFiles.length > 0) && (
                             <span className="cx-caption">{t('cs.limitsHint', { photos: limits.max_photos, files: limits.max_files, types: limits.file_types.map((x) => x.toUpperCase()).join(', ') })}</span>
                           )}
-                          <div className="row" style={{ gap: 6 }}>
+                          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                             {!pollMode && <button className="cx-iconbtn cx-iconbtn--sm" aria-label={t('posts.addPhoto')} onClick={() => fileInput.current?.click()}><ImageIcon size={18} strokeWidth={1.75} /></button>}
                             {!pollMode && <button className="cx-iconbtn cx-iconbtn--sm" aria-label={t('posts.addDocument')} onClick={() => docInput.current?.click()}><Paperclip size={18} strokeWidth={1.75} /></button>}
                             <button className="cx-iconbtn cx-iconbtn--sm" aria-pressed={pollMode} aria-label={t('posts.askQuestion')} onClick={() => { setPollMode((v) => !v); setAnnounce(false); setPhotoFiles([]); setDocFiles([]); }}><BarChart3 size={18} strokeWidth={1.75} /></button>
@@ -885,7 +895,7 @@ export default function CircleDetailPage() {
 
                   <div className="cx-feed">
                     {shownFeed.map((item) => item.kind === 'post' ? (
-                      <article key={`p-${item.post.id}`} className={`cx-post${item.post.is_announcement ? ' cx-post--announce' : ''}${item.post.pinned ? ' cx-post--pinned' : ''}`}>
+                      <article key={`p-${item.post.id}`} id={`post-${item.post.id}`} className={`cx-post${item.post.is_announcement ? ' cx-post--announce' : ''}${item.post.pinned ? ' cx-post--pinned' : ''}`}>
                         <Link href={`/p/${item.post.member_id}`} className="cx-post__av">{face(item.post.avatar, item.post.display_name, 'md')}</Link>
                         <div className="cx-post__main">
                           {(item.post.is_announcement || item.post.pinned) && (

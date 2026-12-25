@@ -7,7 +7,8 @@
  * Discord's "things are squircles", Luma's minimal covers. Saffron is kept for
  * the selected state only; Join on a card is a quiet secondary. Organic
  * suggestions (FR022) are real groups only and need a second person's yes. */
-
+
+
 import TopicPicker from '@/components/TopicPicker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -172,6 +173,8 @@ export default function CirclesPage() {
     setCreate(true);
     api<{ gender: string | null }>('/circles/gender/me').then((r) => setMyGender(r.gender)).catch(() => setMyGender(null));
   };
+  // From the "+" on Home.
+  useEffect(() => { if (new URLSearchParams(window.location.search).has('create')) openCreate(); }, []);
   const needsDate = DATED_TYPES.includes(type);
   const womenBlocked = womenOnly && myGender !== 'woman';
   const canCreate = !!name.trim() && (!ownKind || !!kindLabel.trim()) && (!needsDate || !!startsOn) && !womenBlocked;
