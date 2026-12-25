@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { FeedRow } from "@/lib/sdk";
 import DiscoverCard from "./DiscoverCard";
-import { categoryVisual, railCategory, type IconArt } from "./trades";
+import { categoryVisual, railCategory, workOf, type IconArt } from "./trades";
 import { sceneFor, spreadPictures, TradeArt } from "@/app/components/art/Scene";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
 
@@ -121,7 +121,7 @@ export default function FeedRows({ rows, onSeeAll }: { rows: FeedRow[]; onSeeAll
   const visible = rows
     .map((r) => (r.items.some((x) => hidden.has(x.id)) ? { ...r, items: r.items.filter((x) => !hidden.has(x.id)) } : r))
     .filter((r) => r.items.length > 0);
-  for (const r of visible) spreadPictures(r.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(x.required_capabilities, railCategory, x.type) })));
+  for (const r of visible) spreadPictures(r.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(workOf(x), railCategory, x.type) })));
   return (
     <div className="vy-rows2">
       {visible.map((r, i) => (

@@ -1,6 +1,7 @@
 {
   "home": {
     "greeting": "Namaste, {{name}}",
+    "greetingPlain": "Namaste",
     "postOpportunity": "+ Post",
     "openDirectory": "Businesses & Professionals",
     "loadingFeed": "Loading your feed…",
@@ -89,7 +90,8 @@
     "kind": {
       "business": "Business",
       "professional": "Professional"
-    }
+    },
+    "does": "Does {{skills}}"
   },
   "broaden": {
     "radius": "Widen to {{km}} km",

@@ -27,7 +27,7 @@ import { Plus, Sparkles, UserPlus, WifiOff } from "lucide-react";
 import type { FeedFacets, FeedFilterValues, FeedRow, OpportunityCard } from "@/lib/sdk";
 import DiscoverHero from "./DiscoverHero";
 import Scene, { sceneFor, spreadPictures } from "@/app/components/art/Scene";
-import { railCategory } from "./trades";
+import { railCategory, workOf } from "./trades";
 import TradeRail from "./TradeRail";
 import DiscoverFilterBar from "./DiscoverFilterBar";
 import FeedRows from "./FeedRows";
@@ -62,6 +62,8 @@ export interface DiscoverViewProps {
   lastFilterRemoved: FeedFilterValues | null;
   /** The current list failed to load and has nothing to show. */
   failed?: boolean;
+  /** Set when nobody is signed in: where to sign in, or null when the host has no such page. */
+  signIn?: { href: string | null } | null;
   onRetry?: () => void;
   /** [Start flow 2026-10] cards between the chips and the rows: the outcome line, the completion card. */
   aside?: React.ReactNode;
@@ -82,8 +84,7 @@ function SkeletonCards({ count, strip }: { count: number; strip?: boolean }) {
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className={strip ? "vy-row2-cell" : undefined} aria-hidden="true">
           <div className="vy-card vy-ocard vy-ocard-skel">
-            <div className="vy-skeleton" style={{ width: 44, height: 44, borderRadius: 14 }} />
-            <div className="vy-skeleton" style={{ height: 18, width: "85%" }} />
+            <div className="vy-skeleton" style={{ height: 20, width: "70%" }} />
             <div className="vy-skeleton" style={{ height: 22, width: "55%" }} />
             <div className="vy-skeleton" style={{ height: 14, width: "70%" }} />
           </div>
@@ -157,9 +158,16 @@ export default function DiscoverView(p: DiscoverViewProps) {
   const { t } = useTranslation(["discover", "explore"]);
   const f = p.filters;
   const [filtersOpen, setFiltersOpen] = useState(false);
-  if (p.items) spreadPictures(p.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(x.required_capabilities, railCategory, x.type) })));
+  if (p.items) spreadPictures(p.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(workOf(x), railCategory, x.type) })));
 
-  const failed = p.failed ? (
+  const failed = p.signIn ? (
+    <StateBlock
+      icon={<Scene name="shop" className="vy-empty-art" />}
+      title={t("explore:state.signInTitle")}
+      body={t("explore:state.signInBody")}
+      action={p.signIn.href ? <a className="vy-btn vy-btn-primary" href={p.signIn.href}>{t("explore:state.signIn")}</a> : null}
+    />
+  ) : p.failed ? (
     <StateBlock
       icon={<span className="vy-empty-mark" aria-hidden="true"><WifiOff size={26} strokeWidth={1.8} /></span>}
       title={t("explore:state.errorTitle")}

@@ -30,6 +30,7 @@ import asyncpg
 from pydantic import BaseModel
 
 from app.reputation import badges_for_members, reputation_for_listings
+from app.services.photos import photo_url
 from app.services.profession_rules import verdict_for_row
 from app.taste import Taste, listing_features
 from app.taxonomy_cache import labels_for
@@ -55,6 +56,8 @@ class ProfileCard(BaseModel):
     # when no council rule applies); when restricted, the card carries no
     # counts, no reputation badges and none of the hidden fields.
     profession: dict | None = None
+    photo_url: str | None = None  # their own photo, when their council allows one
+    skills: list[str] = []  # skill slugs, else category slugs: picks the picture beside the name
 
 
 async def recommend_profiles(
@@ -150,6 +153,8 @@ async def recommend_profiles(
                 other_labels=labels_for(others, lang),
                 reputation=reputation.get(str(r["id"])),
                 badges=[b.model_dump() for b in owner_badges.get(r["owner_id"], [])],
+                photo_url=photo_url(r["image_url"]),
+                skills=(caps or list(r["categories"] or []))[:3],
             )
         )
         _apply_profession(cards[-1], verdict_for_row(r), lang)
@@ -166,7 +171,7 @@ def _apply_profession(card: ProfileCard, verdict, lang: str) -> None:
         return
     hidden = hidden_fields_for(verdict)
     card.profession = profession_out(verdict, lang, hidden=hidden).model_dump()
-    for name in ("headline", "availability"):
+    for name in ("headline", "availability", "photo_url"):
         if name in hidden:
             setattr(card, name, None)
     if not verdict.allow_public_reviews:

@@ -132,6 +132,31 @@ const SPECIALTY: Record<string, [LucideIcon, string, IconArt]> = {
   wholesale: [Box, "textiles_retail", "parcel"],
 };
 
+/** What a title says when its post names no skill we know ("Chaat bhandar chef"). */
+const TITLE_SAYS: [RegExp, string][] = [
+  [/\b(che(f|ft)|cook|halwai|kitchen (helper|staff))s?\b/i, "cook"], [/\b(cater|tiffin)/i, "catering"], [/\b(baker|cake)/i, "bakery"],
+  [/\b(electrician|wiring|inverter)/i, "electrical"], [/\b(plumber|plumbing|tap leak|pipe)/i, "plumbing"], [/\b(carpenter|furniture)/i, "carpenter"],
+  [/\bpaint(er|ing)\b/i, "painter"], [/\bmason/i, "mason"], [/\bac (repair|service|technician)/i, "ac_technician"], [/\b(driver|taxi|cab)\b/i, "driver"],
+  [/\bdeliver/i, "delivery"], [/\b(packer|loading)/i, "packer"], [/\b(guard|watchman|security)/i, "security_guard"], [/\b(maid|cleaner|cleaning|housekeep)/i, "housekeeping"],
+  [/\bgarden/i, "gardener"], [/\b(tailor|stitching|blouse)/i, "tailoring"], [/\b(beautician|salon|makeup|mehendi)/i, "beautician"], [/\b(tutor|teacher|tuition|classes)/i, "tutoring"],
+  [/\b(accountant|gst|itr|tax(es)?\b|bookkeep)/i, "accounting"], [/\b(website|developer|software|app)\b/i, "software"], [/\b(photograph|videograph)/i, "photography"],
+  [/\b(receptionist|office assistant)/i, "receptionist"], [/\btelecall/i, "telecaller"], [/\b(shop|store|counter) (helper|assistant|staff|boy)|\bsales(man|person)?\b/i, "shop_helper"], [/\bnurse/i, "nurse"],
+];
+
+/** The work a post is about: its own skills, else what its title says, else nothing.
+ *  A wrong picture is worse than none, so an unknown post gets no picture. */
+export function workOf(post: { required_capabilities?: readonly string[] | null; title: string; type?: string }): string[] {
+  const known = (post.required_capabilities ?? []).filter((s) => SPECIALTY[s] || CATEGORY[s]);
+  if (known.length) return known;
+  const said = TITLE_SAYS.find(([re]) => re.test(post.title));
+  return said ? [said[1]] : [];
+}
+
+/** Training and community posts have a picture of their own kind; other work needs a known trade. */
+export function hasPicture(work: readonly string[], type: string): boolean {
+  return work.length > 0 || type === "training" || type === "community";
+}
+
 const FALLBACK: Visual = { icon: Briefcase, art: "case", family: "indigo" };
 
 export function categoryVisual(slug: string | null | undefined): Visual {

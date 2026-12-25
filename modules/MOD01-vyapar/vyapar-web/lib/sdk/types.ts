@@ -270,6 +270,8 @@ export interface OpportunityCard {
   sponsored?: boolean;
   /** [Design language 2026-09-29] skill slugs (already in the API's FeedCard); picks the card's trade icon. */
   required_capabilities?: string[];
+  /** What the poster filled in for this kind of post (shift, openings, urgency…). */
+  structured?: Partial<StructuredFields> | null;
 }
 
 export interface FeedSection {
@@ -403,6 +405,9 @@ export interface ProfileCardData {
   experience_years: number | null;
   matched_labels: string[];
   other_labels: string[];
+  photo_url?: string | null;
+  /** Skill (else category) slugs, for the picture beside the name. */
+  skills?: string[];
   reputation: Reputation | null;
   badges?: Badge[];
   profession?: ProfessionVerdict | null;

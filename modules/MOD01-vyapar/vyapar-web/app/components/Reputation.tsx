@@ -93,6 +93,23 @@ export function ReputationLine({ rep }: { rep: Reputation | null | undefined }) 
   return <p className="vy-muted" style={{ marginTop: 6 }}>{text}</p>;
 }
 
+/** The numbers a person checks first, each under its own word: "3 of 3 recommend them", "1 day usual reply". */
+export function ReputationFacts({ rep }: { rep: Reputation | null | undefined }) {
+  const { t } = useTranslation(["reviews"]);
+  if (!rep) return null;
+  const m = rep.response_minutes;
+  const days = m == null ? 0 : Math.round(m / 1440);
+  const time = m == null ? null : m < 60 ? t("reviews:minutes", { n: Math.max(1, m) }) : m < 1440 ? t("reviews:hours", { n: Math.round(m / 60) }) : days === 1 ? t("reviews:oneDay") : t("reviews:days", { n: days });
+  const share = !rep.new_on_vyapar && rep.interactions > 0 ? t("reviews:factShare", { m: rep.recommends, n: rep.interactions }) : null;
+  if (!share && !time) return <p className="vy-muted">{t("reviews:newOnVyapar")}</p>;
+  return (
+    <dl className="vy-repfacts">
+      {share && <div><dd>{share}</dd><dt>{t("reviews:factRecommend")}</dt></div>}
+      {time && <div><dd>{time}</dd><dt>{t("reviews:factReply")}</dt></div>}
+    </dl>
+  );
+}
+
 export function TagLabels({ tags, counts }: { tags: string[]; counts?: Record<string, number> }) {
   const { t } = useTranslation("reviews");
   if (tags.length === 0) return null;
@@ -122,7 +139,7 @@ function Summary({ rows }: { rows: ReviewRow[] }) {
   return (
     <div className="vy-rev-summary">
       {open.length < 3 ? (
-        <p className="vy-rev-big">{t("soFar", { count: open.length })}</p>
+        <p className="vy-muted">{t("soFar", { count: open.length })}</p>
       ) : (
         <>
           <p className="vy-rev-big"><ThumbsUp size={24} strokeWidth={2} aria-hidden="true" /> {t("bigShare", { m: yes, n: open.length })}</p>
@@ -202,22 +219,24 @@ export function ReviewList({ listingId }: { listingId: string }) {
         const Thumb = r.recommend ? ThumbsUp : ThumbsDown;
         const mine = open?.id === r.id ? open.what : null;
         return (
-          <article key={r.id} className="vy-card vy-rev-row">
+          <article key={r.id} className="vy-say" data-yes={r.recommend || undefined}>
+            <div className="vy-say-bubble">
+              <span className="vy-rev-verdict" data-yes={r.recommend || undefined}>
+                <Thumb size={16} strokeWidth={2.1} aria-hidden="true" /> {t(r.recommend ? "reviews:recommends" : "reviews:doesNotRecommend")}
+              </span>
+              {r.comment && <p>{r.comment}</p>}
+              {r.tags.length > 0 && <p className="vy-say-tags">{r.tags.map((tag) => t(`reviews:tag.${tag}` as "tag.on_time", { defaultValue: tag })).join(", ")}</p>}
+            </div>
             <header>
               <Face name={r.author_first_name} />
               <div>
                 <strong>{r.author_first_name ?? t("reviews:formerMember")}</strong>
                 <span className="vy-muted">{t("reviews:afterWork", { date: formatDate(r.created_at, i18n.language) })}</span>
               </div>
-              <span className="vy-rev-verdict" data-yes={r.recommend || undefined}>
-                <Thumb size={16} strokeWidth={2.1} aria-hidden="true" /> {t(r.recommend ? "reviews:recommends" : "reviews:doesNotRecommend")}
-              </span>
             </header>
             {r.state === "disputed" && <span className="vy-badge vy-badge-member-provided">{t("reviews:chipUnderReview")}</span>}
             {r.state === "hidden" && <span className="vy-badge vy-badge-member-provided">{t("reviews:chipHidden")}</span>}
             {r.work_title && <p className="vy-muted vy-rev-work">{r.work_title}</p>}
-            {r.comment && <p>{r.comment}</p>}
-            <TagLabels tags={r.tags} />
             {r.reply && (
               <div className="vy-rev-reply">
                 <strong><CornerDownRight size={15} strokeWidth={2.2} aria-hidden="true" /> {t("reviews:replyBy")}</strong>

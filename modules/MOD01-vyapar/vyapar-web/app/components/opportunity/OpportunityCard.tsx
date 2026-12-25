@@ -15,7 +15,7 @@
 import { useTranslation } from "react-i18next";
 import LivingCard from "@/app/components/LivingCard";
 import RecoRow from "@/app/components/RecoRow";
-import { cardVisual } from "@/app/components/discover/trades";
+import { cardVisual, workOf } from "@/app/components/discover/trades";
 import { useRoutes } from "@/app/host/HostProvider";
 import { freshnessLabel, postedLabel, signalLabel } from "./labels";
 import type { Badge } from "@/lib/sdk";
@@ -62,7 +62,7 @@ export default function OpportunityCard({
   const action = t(`opportunities:actionLabel.${item.type_action_label}` as "actionLabel.apply");
 
   if (variant === "similar") {
-    const visual = cardVisual(item.required_capabilities, item.type ?? "");
+    const visual = cardVisual(workOf(item), item.type ?? "");
     return (
       <RecoRow
         index={index ?? 0}

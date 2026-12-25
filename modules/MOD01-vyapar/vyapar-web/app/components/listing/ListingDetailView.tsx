@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { BadgeCheck, MapPin } from "lucide-react";
 import type { Listing, ListingContact } from "@/lib/sdk";
 import { VerificationBadge, TrustContextSheet } from "@/app/components/Verification";
-import { ReputationLine } from "@/app/components/Reputation";
+import { ReputationFacts } from "@/app/components/Reputation";
 import SponsoredBadge from "@/app/components/SponsoredBadge";
 import GoButton from "@/app/components/GoButton";
 import { Morph } from "@/app/components/Screen";
@@ -134,7 +134,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
     <>
       <header className={`vy-acct-detail-head vy-pagehero vy-trade-${business ? "indigo" : "teal"}`}>
         <Scene name={pictureFor(id, sceneFor(listing.capabilities, railCategory, listing.kind))} className="vy-pagehero-art" />
-        {listing.photo_url && !photoBlocked(listing.profession) ? <Face name={listing.name} photo={listing.photo_url} className="vy-face-lg" /> : <KindTile kind={listing.kind} size={48} />}
+        {listing.photo_url && !photoBlocked(listing.profession) ? <Face name={listing.name} photo={listing.photo_url} className="vy-face-lg" /> : business ? <KindTile kind={listing.kind} size={48} /> : <Face name={listing.name} className="vy-head-face" />}
         {/* [IMP33] Shared-element target: the card the person tapped on
             Businesses morphs into this heading. */}
         <Morph name={`listing-${id}`}>
@@ -160,7 +160,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
         {/* [Trust pack §5] council register entries under the name */}
         <CouncilBadges badges={listing.council_badges} />
         {/* [FR28] reputation line — counts only, kept apart from the verification badge */}
-        {!noReviews && <ReputationLine rep={listing.reputation} />}
+        {!noReviews && <ReputationFacts rep={listing.reputation} />}
         {/* [Trust pack §2] "Paid on time: 2 of 3", only once three people answered */}
         <PaidOnTimeLine value={listing.paid_on_time} />
         {/* [FE2] earned, count-based badges — never a score */}
@@ -170,7 +170,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
 
       <div className="vy-detail">
         <div className="vy-detail-main">
-          <section className="vy-card vy-acct-card" aria-label={t("listings:detail.aboutTitle")}>
+          <section className="vy-plain" aria-label={t("listings:detail.aboutTitle")}>
             <p className="vy-acct-meta">
               <span>
                 <MapPin size={15} strokeWidth={2} aria-hidden="true" />
@@ -216,7 +216,7 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
         <div className="vy-detail-aside vy-detail-aside-full">
           {/* [FR16/FR22] Viewer-facing action, for anyone who isn't the owner. */}
           {!listing.is_owner && (
-            <div className="vy-card vy-stack vy-card-actions">
+            <div className="vy-card vy-stack vy-card-actions vy-do">
               <a className="vy-btn vy-btn-primary" href={withBasePath(routes.enquireListing(id))} style={{ textDecoration: "none" }}>
                 {profession?.contact_label ?? (business ? t("listings:detail.enquireNow") : t("listings:detail.contactProfessional"))}
               </a>

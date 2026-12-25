@@ -104,7 +104,7 @@ export default function DiscoverHero({
         <Street />
         {firstName !== null ? (
           <h1 id="vy-hero-title" className="vy-hero-title">
-            {t("discover:home.greeting", { name: firstName })}
+            {firstName ? t("discover:home.greeting", { name: firstName }) : t("discover:home.greetingPlain")}
           </h1>
         ) : (
           <div className="vy-skeleton" style={{ height: 36, width: 240, maxWidth: "70%" }} aria-hidden="true" />

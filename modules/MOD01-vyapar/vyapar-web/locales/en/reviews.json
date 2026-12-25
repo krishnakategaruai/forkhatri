@@ -95,5 +95,8 @@
     "empty": "Write your answer first.",
     "send": "Post answer",
     "sent": "Your answer is posted."
-  }
+  },
+  "factRecommend": "recommend them",
+  "factReply": "usual reply",
+  "factShare": "{{m}} of {{n}}"
 }

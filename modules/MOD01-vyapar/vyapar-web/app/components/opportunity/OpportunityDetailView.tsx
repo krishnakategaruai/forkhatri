@@ -32,7 +32,7 @@ import { structuredFacts, type T as LabelT } from "@/app/components/composer/lab
 import { formatDayMonth, formatMonthYear } from "@/lib/format";
 import { payLines } from "@/app/components/discover/DiscoverCard";
 import { BadgeCheck, BadgeIndianRupee, Building2, CalendarClock, CircleCheck, Clock, GraduationCap, Info, Languages, MapPin, MessageCircleReply, ThumbsDown, ThumbsUp, TrendingUp, Users, type LucideIcon } from "lucide-react";
-import { cardVisual, railCategory } from "@/app/components/discover/trades";
+import { cardVisual, hasPicture, railCategory, workOf } from "@/app/components/discover/trades";
 import SaveMark from "@/app/components/SaveMark";
 // [Trust pack] paid on time, close the loop, restrictions
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
@@ -159,7 +159,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
     ...structuredFacts(t as LabelT, opp.type, opp.structured, i18n.language),
   ].filter((f) => f.value);
 
-  const visual = cardVisual(opp.required_capabilities, opp.type);
+  const visual = cardVisual(workOf(opp), opp.type);
   const matchCount = opp.capability_match ? opp.capability_match.filter(Boolean).length : 0;
   const replyHabit = opp.poster?.reply_rate
     ? [
@@ -188,7 +188,7 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
       {/* Header: what kind of thing, how long it stays open, then the title
           and a byline that carries trust — who posted it and from where. */}
       <header className={`vy-pagehero vy-trade-${visual.family}`}>
-        <Scene name={pictureFor(id, sceneFor(opp.required_capabilities, railCategory, opp.type), opp.title)} className="vy-pagehero-art" />
+        {hasPicture(workOf(opp), opp.type) && <Scene name={pictureFor(id, sceneFor(workOf(opp), railCategory, opp.type), opp.title)} className="vy-pagehero-art" />}
       <div className="vy-row" style={{ flexWrap: "wrap", gap: 8 }}>
         {/* [FE1] One word per type everywhere a person sees it: Job / Freelance project / Local service. */}
         <span className="vy-chip">{t(`hiring:kinds.${opp.type}`, { defaultValue: t(`opportunities:type.${opp.type}` as "type.employment") })}</span>

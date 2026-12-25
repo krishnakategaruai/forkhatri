@@ -1,31 +1,23 @@
 "use client";
 
-// [Design language 2026-09-29, §10] The opportunity card.
-//
-// FE2's reading order is kept (owner review, 2026-09-29: never an accent
-// title, never a run-on meta line, never raw pay, sentence case), and the
-// card gains what makes it read in a glance at any literacy level:
-//   ▣ trade icon tile (tinted by family — the same icon as the trade rail)
-//   title (ink, 2 lines)                              action chip ›
-//   PAY — the hero line, always ₹ with its period; an annual "LPA" figure
-//         is shown as "₹X a month" with the yearly figure secondary
-//         (critique W3: most people compare monthly pay)
-//   ⌖ place · distance
-//   ── ✓ ONE trust badge (the strongest earned) ·········· posted time
-// "Why this?" (FE2) is an info button in the footer that shows the reason
-// in place. The whole card is the link; the action chip names what
-// happens next. Hover lifts 2px; press springs (language-2026 / discover
-// CSS); reduced motion keeps only colour changes.
+// WORK is the one thing in Vyapar that comes on a white card (25 Dec 2026; the
+// other shapes are described in styles/shapes-2026-12.css). Read top to bottom:
+//   what it is, what it pays          a small picture of the work, only when we know it
+//   the kind of post and what the poster filled in (shift, openings, when)
+//   where
+//   who posted it and when            the one thing to do
+// An annual figure reads "₹X a month" with the yearly one under it: most people
+// compare monthly pay. The whole card is the link.
 import { useState } from "react";
 import Link from "next/link";
 import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, ChevronRight, MapPin, Clock } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import type { OpportunityCard } from "@/lib/sdk";
 import { formatRupees } from "@/lib/format";
 import { useRoutes } from "@/app/host/HostProvider";
 import { freshnessLabel, signalLabel } from "@/app/components/opportunity/labels";
-import { cardVisual, railCategory } from "./trades";
+import { cardVisual, hasPicture, railCategory, workOf } from "./trades";
 import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
 import CardMenu from "@/app/components/reco/CardMenu";
 import { useHiddenPosts } from "@/app/components/reco/feedbackStore";
@@ -83,13 +75,24 @@ export function payLines(
 const TRUST_ORDER = ["verified_business", "verified_professional", "verified", "id_verified", "top_rated", "rising"];
 
 export default function DiscoverCard({ item, slot = "list" }: { item: OpportunityCard; /** Which row/list this card sits in (see CardGrow). */ slot?: string }) {
-  const { t, i18n } = useTranslation(["discover", "opportunities", "ranking", "explore"]);
+  const { t, i18n } = useTranslation(["discover", "opportunities", "ranking", "explore", "hiring"]);
   const routes = useRoutes();
   const [why, setWhy] = useState(false);
   const grow = useCardGrow(growName("opp", item.id), slot);
   const hidden = useHiddenPosts();
-  const visual = cardVisual(item.required_capabilities, item.type);
-  const scene = pictureFor(item.id, sceneFor(item.required_capabilities, railCategory, item.type), item.title);
+  const work = workOf(item);
+  const scene = hasPicture(work, item.type) ? pictureFor(item.id, sceneFor(work, railCategory, item.type), item.title) : null;
+  const title = displayTitle(item.title);
+  const kind = t(`hiring:kinds.${item.type}`, { defaultValue: t(`opportunities:type.${item.type}` as "type.employment") });
+  const s = item.structured;
+  // Only what the poster filled in; two at most, so the line stays one glance long.
+  const facts = [
+    s?.shift ? t(`explore:card.shift.${s.shift}` as "card.shift.day") : null,
+    s?.openings && s.openings > 1 ? t("hiring:preview.openings", { count: s.openings }) : null,
+    s?.urgency && s.urgency !== "flexible" ? t(`explore:card.needed.${s.urgency}` as "card.needed.today") : null,
+    s?.duration ? t(`hiring:options.duration.${s.duration}`) : null,
+    item.work_mode === "remote" ? t("explore:card.fromHome") : null,
+  ].filter(Boolean).slice(0, 2);
   const rawPay = item.compensation_label || item.compensation;
   const pay = rawPay ? payLines(rawPay, i18n.language) : null;
   // Server labels first ("Madhapur · In your area"), else the older fields.
@@ -124,26 +127,22 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
 
   return (
     <CardGrow name={grow.name}>
-    <Link href={routes.opportunity(item.id)} transitionTypes={["vy-forward"]} className="vy-card vy-ocard" onClick={grow.claim} {...growCardAttrs(grow.name, slot)}>
-      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`}>
-        <Scene name={scene} />
-        <span className="vy-ocard-tags">
-          {item.sponsored && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
-          <span className="vy-ocard-action">
-            {t(`opportunities:actionLabel.${item.type_action_label}`)}
-            <ChevronRight size={15} strokeWidth={2.25} aria-hidden="true" />
-          </span>
-        </span>
+    <Link href={routes.opportunity(item.id)} transitionTypes={["vy-forward"]} className="vy-card vy-ocard vy-job" onClick={grow.claim} {...growCardAttrs(grow.name, slot)}>
+      {item.sponsored && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
+      <div className="vy-job-head">
+        <div>
+          <h3 className="vy-ocard-title">{title}</h3>
+          {pay && (
+            <p className="vy-ocard-pay">
+              <span>{pay.monthly ? t("explore:card.perMonth", { amount: pay.main }) : pay.main}</span>
+              {pay.yearlyLakh && <small>{t("explore:card.lakhAYear", { range: pay.yearlyLakh })}</small>}
+            </p>
+          )}
+        </div>
+        {scene && <span className={`vy-job-pic vy-artband vy-trade-${cardVisual(work, item.type).family}`}><Scene name={scene} /></span>}
       </div>
 
-      <h3 className="vy-ocard-title">{displayTitle(item.title)}</h3>
-
-      {pay && (
-        <p className="vy-ocard-pay">
-          <span>{pay.monthly ? t("explore:card.perMonth", { amount: pay.main }) : pay.main}</span>
-          {pay.yearlyLakh && <small>{t("explore:card.lakhAYear", { range: pay.yearlyLakh })}</small>}
-        </p>
-      )}
+      <p className="vy-job-facts"><b>{kind}</b>{facts.map((f) => <span key={f}>{f}</span>)}</p>
 
       {place && (
         <p className="vy-ocard-line">
@@ -153,24 +152,20 @@ export default function DiscoverCard({ item, slot = "list" }: { item: Opportunit
         </p>
       )}
 
-      <div className="vy-ocard-foot">
-        {badge ? (
-          <span className="vy-ocard-trust" title={badge.description ?? undefined}>
-            <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
-            {badge.label}
-          </span>
-        ) : (
-          <span />
-        )}
-        <span className="vy-ocard-when" title={postedFull || undefined}>
-          {posted && (
-            <>
-              <Clock size={14} strokeWidth={2} aria-hidden="true" />
-              {posted}
-            </>
-          )}
-          <CardMenu postId={item.id} title={displayTitle(item.title)} whyOpen={why} onWhy={reasons.length > 0 ? () => setWhy((v) => !v) : undefined} />
+      {badge && (
+        <p className="vy-ocard-trust" title={badge.description ?? undefined}>
+          <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
+          {badge.label}
+        </p>
+      )}
+
+      <div className="vy-job-foot">
+        <span className="vy-job-by" title={postedFull || undefined}>
+          {item.submitter_name && <b>{item.submitter_name}</b>}
+          {posted && <span>{posted}</span>}
         </span>
+        <span className="vy-job-go">{t(`opportunities:actionLabel.${item.type_action_label}`)}</span>
+        <CardMenu postId={item.id} title={title} whyOpen={why} onWhy={reasons.length > 0 ? () => setWhy((v) => !v) : undefined} />
       </div>
       {why && <p className="vy-ocard-reason">{reasons.join(", ")}</p>}
     </Link>

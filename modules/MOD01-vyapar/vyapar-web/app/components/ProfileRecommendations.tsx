@@ -9,8 +9,8 @@
 // server-side), and renders nothing when there is nothing to recommend, so
 // a caller never has to handle an empty state.
 //
-// Every row says WHY it is shown: the skills that matched, with a check, so
-// a person never has to trust an unexplained list.
+// Every row says WHY it is shown: the skills that matched. People and businesses
+// look the same here as in the directory: a face or a shopfront, never a box.
 // Traces to: FR16, FR19, FR28, UX09
 //
 // [IMP38 — Refactor C] Split in two: <ProfileRecommendationsView> renders
@@ -19,22 +19,22 @@
 // with any loader (`load`, e.g. () => sdk.listings.similar(id)) or, for
 // older call sites, a raw API path (`source`).
 import { useTranslation } from "react-i18next";
-import { Store, UserRound } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, MapPin, ThumbsUp } from "lucide-react";
 import type { ProfileCardData } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import { useProfileRecommendations } from "@/app/hooks/opportunities";
 import { useRoutes } from "@/app/host/HostProvider";
-import RecoRow from "@/app/components/RecoRow";
-import { useReputationText } from "@/app/components/Reputation";
-import { BadgeList } from "@/app/components/trust/Badges";
+import { Reveal } from "@/app/components/Motion";
+import { Morph } from "@/app/components/Screen";
+import Portrait from "@/app/components/Portrait";
 
 export type { ProfileCardData };
 
 const MAX_SKILLS = 4;
 
 export function ProfileRecommendationsView({ cards, title, help }: { cards: ProfileCardData[]; title: string; help?: string }) {
-  const { t } = useTranslation(["discover"]);
-  const reputationText = useReputationText();
+  const { t } = useTranslation(["discover", "reviews", "verification"]);
   const routes = useRoutes();
 
   if (cards.length === 0) return null;
@@ -45,25 +45,31 @@ export function ProfileRecommendationsView({ cards, title, help }: { cards: Prof
         <h2 className="vy-section-title">{title}</h2>
         {help && <p className="vy-muted" style={{ fontSize: 14 }}>{help}</p>}
       </div>
-      <div className="vy-card vy-act-list">
+      <div className="vy-whos">
         {cards.map((c, i) => {
-          // [Trust pack §4] a council that forbids advertising: no reputation or badges on the card
+          // [Trust pack §4] a council that forbids advertising: no reputation or badges here
           const quiet = !!c.profession?.restricted;
+          const rep = quiet ? null : c.reputation;
+          const what = c.headline || c.matched_labels.concat(c.other_labels).slice(0, MAX_SKILLS).join(", ");
           return (
-            <RecoRow
-              key={c.id}
-              index={i}
-              href={routes.listing(c.id)}
-              morphName={`listing-${c.id}`}
-              icon={c.kind === "business" ? Store : UserRound}
-              family={c.kind === "business" ? "indigo" : "teal"}
-              title={c.name}
-              verified={c.verified && t("discover:businesses.verifiedLabel")}
-              facts={[c.headline, c.locality, c.experience_years ? t("discover:profiles.experience", { count: c.experience_years }) : null, c.availability === "now" && t("discover:profiles.availableNow"), !quiet && reputationText(c.reputation)]}
-              why={c.matched_labels.length ? c.matched_labels.slice(0, MAX_SKILLS).join(", ") : null}
-            >
-              {!quiet && <BadgeList badges={c.badges?.filter((b) => b.key !== "verified_business" || !c.verified)} compact max={3} />}
-            </RecoRow>
+            <Reveal key={c.id} index={i}>
+              <article className="vy-who vy-pcard">
+                <Portrait id={c.id} kind={c.kind} name={c.name} photo={c.photo_url} skills={c.skills ?? []} />
+                <div className="vy-who-text">
+                  <Morph name={`listing-${c.id}`}>
+                    <h3 className="vy-who-name"><Link href={routes.listing(c.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link">{c.name}</Link></h3>
+                  </Morph>
+                  {what && <p className="vy-pcard-what">{what}</p>}
+                  <p className="vy-ocard-line"><MapPin size={15} strokeWidth={2} aria-hidden="true" /><span>{[c.locality, c.experience_years ? t("discover:profiles.experience", { count: c.experience_years }) : null].filter(Boolean).join(", ")}</span></p>
+                  {rep && !rep.new_on_vyapar && rep.interactions > 0 && (
+                    <p className="vy-ocard-line"><ThumbsUp size={15} strokeWidth={2} aria-hidden="true" /><span>{t("reviews:recommendShort", { m: rep.recommends, n: rep.interactions })}</span></p>
+                  )}
+                  {/* Why it is here, when the line above has not said it already. */}
+                  {c.headline && c.matched_labels.length > 0 && <p className="vy-who-why">{t("discover:profiles.does", { skills: c.matched_labels.slice(0, MAX_SKILLS).join(", ") })}</p>}
+                  {c.verified && <p className="vy-ocard-trust"><BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />{t(c.kind === "business" ? "discover:businesses.verifiedLabel" : "verification:stateVerified")}</p>}
+                </div>
+              </article>
+            </Reveal>
           );
         })}
       </div>

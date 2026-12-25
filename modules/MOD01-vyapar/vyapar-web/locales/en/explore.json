@@ -257,7 +257,18 @@
     "agoToday": "today",
     "agoYesterday": "yesterday",
     "agoDays": "{{days}} days ago",
-    "perYearLakh": "{{range}} lakh a year"
+    "perYearLakh": "{{range}} lakh a year",
+    "fromHome": "From home",
+    "shift": {
+      "day": "Day shift",
+      "night": "Night shift",
+      "rotational": "Changing shifts",
+      "flexible": "Flexible hours"
+    },
+    "needed": {
+      "today": "Needed today",
+      "this_week": "Needed this week"
+    }
   },
   "hero": {
     "subtitleNear": "Work near {{place}}, picked for you",
@@ -296,7 +307,10 @@
   "state": {
     "errorTitle": "Couldn't load posts",
     "errorBody": "Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "signInTitle": "Sign in to see the work here",
+    "signInBody": "Your ForKhatri account works here too. You come straight back.",
+    "signIn": "Sign in"
   },
   "sparse": {
     "title": "Want to see more work here?",

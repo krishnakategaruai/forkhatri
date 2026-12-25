@@ -16,6 +16,8 @@
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "@/lib/sdk";
+import { signInHref } from "@/lib/platform";
 import type { FeedFilterValues, ResultsResponse, RowsResponse } from "@/lib/sdk";
 import { useSdk } from "@/lib/sdk/react";
 import Screen from "@/app/components/Screen";
@@ -140,12 +142,13 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
       .filter(Boolean)
       .join(" · ") || t("explore:saved.defaultName");
   const resultsFresh = results.data;
+  const signedOut = !state && firstRun.error instanceof ApiError && firstRun.error.status === 401;
 
   return (
     <Screen width="wide">
       <PullToRefresh onRefresh={() => (curated ? refreshRows() : refreshResults())}>
       <DiscoverView
-        displayName={state ? state.display_name : null}
+        displayName={state ? state.display_name : signedOut ? "" : null}
         filters={filters}
         curated={curated}
         rows={rows.data?.rows ?? null}
@@ -172,6 +175,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<FeedQ
         lastFilterRemoved={withoutLastFilter(filters)}
         hasPersonalRows={rows.data?.has_personal_rows}
         viewerCategories={rows.data?.viewer_categories}
+        signIn={signedOut ? { href: signInHref() } : null}
         failed={!!((firstRun.error && !state) || (curated ? rows.error && !rows.data : results.error && !results.data))}
         onRetry={() => void (!state ? firstRun.refresh() : curated ? rows.refresh() : results.refresh())}
         aside={

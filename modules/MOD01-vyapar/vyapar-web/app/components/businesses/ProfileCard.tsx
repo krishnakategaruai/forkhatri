@@ -1,33 +1,20 @@
 "use client";
 
-// [Design language 2026-09-29, §10] A business / professional profile in
-// the same card language as a Discover opportunity:
-//   ▣ trade tile (the profile's first skill, else its category)   View ›
-//   NAME (ink, 2 lines; morphs into the listing page's title)
-//   what they do (skills, 2 lines)
-//   ⌖ locality · distance
-//   reputation, short form on one line ("3 of 3 recommend" / "New on
-//   Vyapar"); the full detail stays on the profile page
-//   ── ✓ ONE trust signal for the profile KIND (glossary): a business shows
-//   "Business verified"; a person's work profile shows the badge the API
-//   gives it ("Verified business owner", a credential …)
-// No relevance reason on profiles ("posted by someone verified" is an
-// opportunity phrase; distance is already on the card). The viewer's own
-// profile is labelled "Your profile" (the list puts it last).
-// Replaces LivingCard on the directory (LivingCard stays for its other uses).
-// [2026-09-30] An <article> with a stretched title link, so the two actions
-// can be real buttons: "Ask for a price" when the owner takes enquiries,
-// "Call" when the owner shares a number with this viewer. Never on your own.
+// PEOPLE AND BUSINESSES never sit in a box (25 Dec 2026, styles/shapes-2026-12.css):
+// a round face or a square shopfront leads, the words stand on the page beside
+// it, and a hairline parts one from the next.
+//   name, what they do, where, "3 of 3 recommend", ONE trust line, then the
+//   real buttons: "Ask for a price" when they take enquiries, "Call" when they
+//   share a number with this viewer. Never on your own.
+// The name is a stretched link, so the whole row opens the profile.
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, ChevronRight, MapPin, MessageSquareText, Phone, Star } from "lucide-react";
+import { BadgeCheck, MapPin, MessageSquareText, Phone, ThumbsUp } from "lucide-react";
 import type { SearchResult } from "@/lib/sdk";
 import { useRoutes } from "@/app/host/HostProvider";
 import { Morph } from "@/app/components/Screen";
 import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
-import { cardVisual, categoryVisual, railCategory } from "@/app/components/discover/trades";
-import Face from "@/app/components/Face";
-import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
+import Portrait from "@/app/components/Portrait";
 // [Trust pack] profession rules, council registrations, paid on time
 import { photoBlocked, restrictedProfession } from "@/app/components/trust/Profession";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
@@ -40,10 +27,6 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const l = result.listing;
   const growSlot = sponsored ? "sponsored" : "list";
   const grow = useCardGrow(growName("biz", l.id), growSlot);
-  const fromSkills = cardVisual(l.capabilities, "");
-  const visual = l.capabilities.length ? fromSkills : categoryVisual(l.categories[0]);
-  const scene = pictureFor(l.id, sceneFor(l.capabilities.length ? l.capabilities : l.categories, railCategory, l.kind));
-  // [24 Dec 2026] a member's own photo leads the card; the work stands beside it.
   const photo = !photoBlocked(l.profession) && l.photo_url ? l.photo_url : null;
   const what = (l.capability_labels.length ? l.capability_labels : l.category_labels).join(", ");
   const place = [
@@ -73,18 +56,19 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const seeking = !own && !profession && l.intent_visible && (l.intent_state === "looking" || l.intent_state === "open");
   const canCall = !own && !!l.primary_phone;
   const rep = profession ? null : l.reputation;
+  const isNew = !rep || rep.new_on_vyapar || rep.interactions === 0;
   const reputation = !rep
     ? null
-    : rep.new_on_vyapar || rep.interactions === 0
+    : isNew
       ? t("reviews:newOnVyapar")
       : t("reviews:recommendShort", { m: rep.recommends, n: rep.interactions });
 
   return (
     <CardGrow name={grow.name}>
-    <article className="vy-card vy-ocard vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
-      <div className={`vy-ocard-top vy-artband vy-trade-${visual.family}`} data-photo={photo ? "" : undefined}>
-        {photo && <Face name={l.name} photo={photo} className="vy-face-lead" />}
-        <Scene name={scene} />
+    <article className="vy-who vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
+      <Portrait id={l.id} kind={l.kind ?? "professional"} name={l.name} photo={photo} skills={l.capabilities} categories={l.categories} />
+      <div className="vy-who-text">
+      {(own || seeking || (sponsored && !profession)) && (
         <span className="vy-ocard-tags">
           {sponsored && !profession && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
           {own && <span className="vy-badge vy-badge-own">{t("explore:biz.yourProfile")}</span>}
@@ -93,15 +77,10 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
               {l.intent_state === "looking" ? t("listings:detail.intentLooking") : t("listings:detail.intentOpen")}
             </span>
           )}
-          <span className="vy-ocard-action" aria-hidden="true">
-            <span>{t("explore:biz.viewProfile")}</span>
-            <ChevronRight size={15} strokeWidth={2.25} />
-          </span>
         </span>
-      </div>
-
+      )}
       <Morph name={`listing-${l.id}`}>
-        <h3 className="vy-ocard-title">
+        <h3 className="vy-who-name">
           <Link href={routes.listing(l.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link" onClick={grow.claim}>
             {l.name}
           </Link>
@@ -117,7 +96,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
       )}
       {reputation && (
         <p className="vy-ocard-line">
-          <Star size={15} strokeWidth={2} aria-hidden="true" />
+          {!isNew && <ThumbsUp size={15} strokeWidth={2} aria-hidden="true" />}
           <span>{reputation}</span>
         </p>
       )}
@@ -128,20 +107,17 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
         </p>
       )}
 
-      {/* The footer only exists when there is a trust signal to show. */}
       {trust && (
-        <div className="vy-ocard-foot">
-          <span className="vy-ocard-trust">
-            <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
-            {trust}
-          </span>
-        </div>
+        <p className="vy-ocard-trust">
+          <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
+          {trust}
+        </p>
       )}
 
       {(canAsk || canCall) && (
         <div className="vy-pcard-actions">
           {canAsk && (
-            <Link href={seeking ? `${routes.enquireListing(l.id)}&intent=hire` : routes.enquireListing(l.id)} className="vy-btn vy-btn-secondary">
+            <Link href={seeking ? `${routes.enquireListing(l.id)}&intent=hire` : routes.enquireListing(l.id)} className="vy-btn vy-btn-soft">
               <MessageSquareText size={18} strokeWidth={2} aria-hidden="true" />
               {profession?.contact_label ?? (seeking ? t("explore:biz.inviteToApply") : t("explore:biz.askPrice"))}
             </Link>
@@ -154,6 +130,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
           )}
         </div>
       )}
+      </div>
     </article>
     </CardGrow>
   );
