@@ -405,10 +405,14 @@ export default function EnquiryThread({
             })}
           </div>
 
+          {/* [FR27] invite-gated review composer, right where the conversation ended */}
+          <ReviewComposer key={enquiry.state} interactionKind="enquiry" interactionId={id} />
+
           {/* 4. reply, or why you cannot */}
           {live ? (
             <form
               className="vy-dl-composer vy-actionbar-in"
+              data-still={["resolved", "closed"].includes(enquiry.state) || undefined}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!reply.trim() || busy || enquiry.state === "restricted" || replyShield) return;
@@ -517,8 +521,6 @@ export default function EnquiryThread({
         </aside>
 
         <div className="vy-ctx-after">
-          {/* [FR27] invite-gated review composer, in place once Resolved/Closed */}
-          {["resolved", "closed"].includes(enquiry.state) && <ReviewComposer interactionKind="enquiry" interactionId={id} />}
           {/* [FR39] Block has its own place in the menu, so the sheet doesn't offer it twice. */}
           <ReportSheet objectKind="enquiry" objectId={id} />
         </div>

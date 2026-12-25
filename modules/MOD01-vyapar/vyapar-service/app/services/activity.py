@@ -136,9 +136,11 @@ async def get_activity(
     # [FR27] invites still open (unused, unexpired, not yet reviewed) — each
     # row links to the thread, where the review composer opens in place.
     invite_rows = await conn.fetch(
-        """SELECT i.interaction_kind, i.interaction_id, l.name AS title
+        """SELECT i.interaction_kind, i.interaction_id, coalesce(l.name, o.title) AS title
            FROM vyapar_reviews.review_invites i
            LEFT JOIN vyapar_listings.listings l ON l.id = i.subject_listing_id
+           LEFT JOIN vyapar_enquiries.enquiries e ON i.interaction_kind = 'enquiry' AND e.id = i.interaction_id
+           LEFT JOIN vyapar_opportunities.opportunities o ON o.id = e.opportunity_id
            WHERE i.member_id = $1 AND i.used_at IS NULL AND i.expires_at > now()
              AND NOT EXISTS (SELECT 1 FROM vyapar_reviews.reviews r
                              WHERE r.interaction_kind = i.interaction_kind AND r.interaction_id = i.interaction_id AND r.author_id = $1)

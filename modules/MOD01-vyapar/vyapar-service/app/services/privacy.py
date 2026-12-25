@@ -111,6 +111,7 @@ class ExportDocument(BaseModel):
     reviews_written: list[dict]
     consents: list[dict]
     taste: dict | None = None  # the learned recommendation taste: what is shown to the member, and the stored model
+    review_replies: list[dict] = []
 
 
 class DataExportOut(BaseModel):
@@ -246,9 +247,12 @@ async def request_data_export(conn: asyncpg.Connection, ctx: AuthzContext) -> Da
     opportunities = await conn.fetch("SELECT id, title, type, state, created_at FROM vyapar_opportunities.opportunities WHERE poster_id = $1", ctx.member_id)
     enquiries = await conn.fetch("SELECT id, action_type, state, created_at FROM vyapar_enquiries.enquiries WHERE sender_id = $1", ctx.member_id)
     reviews = await conn.fetch("SELECT id, recommend, tags, comment, created_at FROM vyapar_reviews.reviews WHERE author_id = $1", ctx.member_id)
+    replies = await conn.fetch(
+        "SELECT reply, replied_at FROM vyapar_reviews.reviews WHERE subject_member_id = $1 AND reply IS NOT NULL", ctx.member_id)
     consents = await conn.fetch("SELECT kind, version, accepted_at FROM vyapar_privacy.acceptances WHERE member_id = $1", ctx.member_id)
 
     document = ExportDocument(
+        review_replies=[{"reply": r["reply"], "replied_at": r["replied_at"].isoformat()} for r in replies],
         generated_at=datetime.now(timezone.utc).isoformat(),
         profile={"id": member["id"], "display_name": member["display_name"], "locality": member["locality"], "language": member["language"]},
         listings=[dict(r) | {"id": str(r["id"]), "created_at": r["created_at"].isoformat()} for r in listings],

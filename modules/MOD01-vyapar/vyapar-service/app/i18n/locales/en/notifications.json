@@ -215,5 +215,21 @@
   "boostOffer": {
     "title": "Few replies on “{title}”",
     "body": "Open it to see what you can improve, or promote it to more people whose work fits."
+  },
+  "reviewWaiting": {
+    "title": "They have reviewed you",
+    "body": "Write your review to read theirs. Each stays hidden until both are written or the 30 days end."
+  },
+  "reviewsOpen": {
+    "title": "Both reviews are open",
+    "body": "You have each written one. Read what they said about you."
+  },
+  "reviewReminder": {
+    "title": "A few days left to leave a review",
+    "body": "It takes less than a minute and helps the next person choose well."
+  },
+  "reviewReply": {
+    "title": "They answered your review",
+    "body": "Their answer now stands under your review."
   }
 }

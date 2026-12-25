@@ -16,6 +16,8 @@ from app.services.reviews import (  # noqa: F401  schemas used below; background
     DisputeOut,
     InteractionKind,
     ListingReviewOut,
+    ReplyIn,
+    ReplyOut,
     ReviewCreatedOut,
     ReviewIn,
     ReviewInviteStatusOut,
@@ -76,3 +78,14 @@ async def dispute_review(
     conn: asyncpg.Connection = Depends(get_conn, scope="function"),
 ) -> DisputeOut:
     return await svc.dispute_review(conn, ctx, lang, review_id=review_id, body=body)
+
+
+@router.post("/v1/reviews/{review_id}/reply", status_code=201, response_model=ReplyOut, operation_id="replyToReview", summary="Answer a review about you, once and in public")
+async def reply_to_review(
+    review_id: str,
+    body: ReplyIn,
+    lang: Locale,
+    ctx: AuthzContext = Depends(resolve_authz_context),
+    conn: asyncpg.Connection = Depends(get_conn, scope="function"),
+) -> ReplyOut:
+    return await svc.reply_to_review(conn, ctx, lang, review_id=review_id, body=body)

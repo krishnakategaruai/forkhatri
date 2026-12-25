@@ -1,6 +1,6 @@
 {
   "newOnVyapar": "New on Vyapar",
-  "counts": "{{n}} verified interactions · {{m}} of {{n}} recommend",
+  "counts": "{{m}} of {{n}} people recommend them",
   "respondsIn": "Responds in ~{{time}}",
   "minutes": "{{n}} min",
   "hours": "{{n}} h",
@@ -8,7 +8,7 @@
   "oneDay": "1 day",
   "underReview": "{{count}} under review",
   "sectionTitle": "Reviews",
-  "empty": "No reviews yet. Reviews come only from completed requests and partnerships.",
+  "empty": "No reviews yet. Only people who finished work together can write one.",
   "recommends": "Recommends",
   "doesNotRecommend": "Doesn't recommend",
   "verifiedInteraction": "verified interaction",
@@ -19,22 +19,37 @@
   "disputeSubmit": "Submit dispute",
   "disputed": "Dispute submitted — a moderator will decide.",
   "disputeReason": {
-    "retaliation": "Retaliation",
-    "manipulation": "Manipulation",
-    "not_the_interaction": "Not about this interaction",
+    "retaliation": "Written to get back at me",
+    "manipulation": "Fake, or asked for by someone",
+    "not_the_interaction": "Not about this work",
     "abusive": "Abusive"
   },
   "composer": {
-    "writeReview": "Write a review",
-    "question": "Would you recommend them?",
-    "yes": "Yes",
-    "no": "No",
-    "pickTags": "Pick up to 3 tags ({{n}} of 3)",
-    "comment": "Comment (optional, 20–500 characters)",
-    "identityNote": "Shown as your first name · verified interaction. One review per interaction.",
-    "submit": "Submit review",
-    "submitted": "Submitted — we run a quick safety check before it appears.",
-    "already": "You reviewed this interaction.",
+    "ask": {
+      "worker": "How was {{name}}'s work?",
+      "hirer": "How was it to work for {{name}}?",
+      "partner": "How was it to work with {{name}}?"
+    },
+    "theyWrote": "{{name}} has already written about you. Write yours to read it.",
+    "yes": "I recommend them",
+    "no": "I don't recommend them",
+    "whatWell": "What went well?",
+    "whatWrong": "What went wrong?",
+    "upTo": "Up to 3, {{n}} chosen",
+    "comment": "Say a little more (optional)",
+    "hint": {
+      "good": "What would you tell a friend who needs the same thing?",
+      "bad": "Say what happened, plainly. No names or phone numbers."
+    },
+    "more_one": "{{count}} more letter, or leave it empty",
+    "more_other": "{{count}} more letters, or leave it empty",
+    "blind": "{{name}} sees this only after writing about you, or on {{date}}. Others see your first name.",
+    "submit": "Post review",
+    "thanks": "Thank you. Your review is saved.",
+    "hiddenUntil": "Hidden until {{name}} writes about you too, or until {{date}}.",
+    "checking": "We are checking the words in this review. Only you can see it for now.",
+    "aboutYou": "What {{name}} said about you",
+    "yours": "What you said about {{name}}",
     "closesOn": "Open until {{date}}"
   },
   "tag": {
@@ -49,7 +64,36 @@
     "late": "Late",
     "unclear_pricing": "Unclear pricing",
     "poor_communication": "Poor communication",
-    "slow_response": "Slow to respond"
+    "slow_response": "Slow to respond",
+    "poor_quality": "Poor quality",
+    "did_not_finish": "Didn't finish",
+    "paid_as_agreed": "Paid as agreed",
+    "clear_about_work": "Clear about the work",
+    "respectful": "Respectful",
+    "would_work_again": "Would work again",
+    "paid_late": "Paid late",
+    "changed_the_work": "Changed the work",
+    "disrespectful": "Disrespectful"
   },
-  "recommendShort": "{{m}} of {{n}} recommend"
+  "recommendShort": "{{m}} of {{n}} recommend",
+  "them": "them",
+  "bigShare": "{{m}} of {{n}} recommend",
+  "soFar_one": "{{count}} review so far",
+  "soFar_other": "{{count}} reviews so far",
+  "fromWorkers": "From people who worked for them",
+  "tabWork": "Their work ({{n}})",
+  "tabHirer": "As someone who hires ({{n}})",
+  "afterWork": "After finished work, {{date}}",
+  "formerMember": "A former member",
+  "replyBy": "Their answer",
+  "seeAll": "See all {{n}} reviews",
+  "workedFor": "{{m}} of {{n}} people who worked for them recommend them",
+  "reply": {
+    "open": "Answer in public",
+    "label": "Your answer",
+    "help": "Everyone who reads this review will see it. You can answer once.",
+    "empty": "Write your answer first.",
+    "send": "Post answer",
+    "sent": "Your answer is posted."
+  }
 }

@@ -165,3 +165,54 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 .vy-photo-share input { flex-shrink: 0; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--brand); }
 .vy-photo-share small { display: block; margin-top: 2px; font-size: var(--type-sm); color: var(--text-secondary); }
 @media (prefers-reduced-motion: reduce) { .vy-photo-sheet > img { animation: none; } }
+
+/* ---- The review after the work ends --------------------------------------------- */
+.vy-rev { display: grid; gap: 16px; }
+.vy-rev-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vy-rev-choice button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 104px; padding: 14px 10px; border: 1px solid var(--border-control); border-radius: 20px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-weight: 600; line-height: 1.3; cursor: pointer; transition: transform 160ms var(--ease-out), background 160ms; }
+.vy-rev-choice button:active { transform: scale(0.97); }
+.vy-rev-choice button[aria-checked="true"] { background: var(--selected-bg); border-color: var(--selected-border); box-shadow: inset 0 0 0 1px var(--selected-border); }
+.vy-rev-choice button[aria-checked="true"][data-yes] { background: var(--verified-soft); color: var(--verified-text); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.vy-rev-choice button[aria-checked="true"] svg { animation: vy-mark 420ms var(--ease-out); }
+.vy-rev-more { display: grid; gap: 18px; animation: vy-rev-in 260ms var(--ease-out); }
+@keyframes vy-rev-in { from { opacity: 0; transform: translateY(8px); } }
+.vy-rev-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.vy-rev-tags legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.vy-rev-tags legend .vy-muted { font-size: 13px; font-weight: 400; margin-left: 6px; }
+.vy-rev-note { display: flex; gap: 9px; margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.vy-rev-note svg { flex-shrink: 0; margin-top: 2px; }
+.vy-rev-note[data-good] { padding: 12px 14px; border-radius: 14px; background: var(--verified-soft); color: var(--verified-text); font-weight: 600; }
+.vy-rev-count { font-size: 13px; }
+.vy-rev-done { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 600; font-size: 17px; }
+.vy-rev-done span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--verified-soft); color: var(--verified-text); animation: vy-mark 520ms var(--ease-out); }
+.vy-rev-written { display: grid; gap: 8px; }
+.vy-rev-written + .vy-rev-written { padding-top: 16px; border-top: 1px solid var(--border-hairline); }
+.vy-rev-written h3 { margin: 0; font-size: 15px; }
+.vy-rev-written p { margin: 0; overflow-wrap: anywhere; }
+.vy-rev-verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-secondary); }
+.vy-rev-verdict[data-yes] { color: var(--verified-text); }
+.vy-rev-labels { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vy-rev-labels li { padding: 4px 10px; border-radius: 999px; background: var(--surface-sunken); font-size: 13px; }
+.vy-rev-labels b { margin-left: 6px; font-weight: 700; }
+.vy-rev-list { scroll-margin-top: 80px; }
+.vy-rev-summary { display: grid; gap: 12px; }
+.vy-rev-big { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.vy-rev-big svg { color: var(--verified-text); }
+.vy-rev-bar { height: 8px; max-width: 320px; border-radius: 999px; background: var(--surface-sunken); overflow: hidden; }
+.vy-rev-bar span { display: block; height: 100%; border-radius: inherit; background: var(--verified-text); }
+.vy-rev-row { display: grid; gap: 12px; }
+.vy-rev-row > p { margin: 0; overflow-wrap: anywhere; }
+.vy-rev-row header { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 12px; align-items: center; }
+.vy-rev-row header > .vy-acct-monogram { width: 44px; height: 44px; font-size: 17px; }
+.vy-rev-row header strong, .vy-rev-row header .vy-muted { display: block; }
+.vy-rev-row header .vy-muted { font-size: 13px; }
+.vy-rev-row header .vy-rev-verdict { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; }
+@media (min-width: 600px) { .vy-rev-row header { grid-template-columns: 44px minmax(0, 1fr) auto; } .vy-rev-row header .vy-rev-verdict { grid-column: auto; margin: 0; } }
+.vy-rev-work { font-size: 14px; }
+.vy-rev-reply { padding: 12px 14px; border-radius: 14px; background: var(--surface-sunken); }
+.vy-rev-reply strong { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.vy-rev-reply p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.vy-rev-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .vy-rev-more, .vy-rev-done span, .vy-rev-choice button[aria-checked="true"] svg { animation: none; } }
+/* Finished work: the message box waits at the end instead of floating over the review. */
+.vy-dl-composer[data-still] { position: static; margin-bottom: 0; }

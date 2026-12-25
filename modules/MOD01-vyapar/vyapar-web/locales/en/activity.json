@@ -78,7 +78,7 @@
     "contracts_other": "{{count}} contracts to check",
     "partnerships_one": "{{count}} partnership request",
     "partnerships_other": "{{count}} partnership requests",
-    "review": "How was {{name}}?",
+    "review": "Work finished: {{name}}",
     "seeThem": "See who",
     "answer": "Answer",
     "open": "Open",

@@ -25,6 +25,7 @@ class TrustPassOut(BaseModel):
     promotions_cancelled: int = 0
     paid_on_time_asked: int = 0
     applicants_waiting_nudged: int = 0
+    review_reminders: int = 0
     credentials_expired: int = 0
 
 
@@ -65,4 +66,10 @@ async def run_trust_pass(pool: asyncpg.Pool) -> dict:
         out.applicants_waiting_nudged = (await close_loop.run_waiting_nudge_pass(pool))["nudged"]
     except Exception:
         logger.exception("trust pass: applicants-waiting part failed")
+    try:
+        from app.services.reviews import run_review_reminders
+
+        out.review_reminders = await run_review_reminders(pool)
+    except Exception:
+        logger.exception("trust pass: review reminders failed")
     return out.model_dump()

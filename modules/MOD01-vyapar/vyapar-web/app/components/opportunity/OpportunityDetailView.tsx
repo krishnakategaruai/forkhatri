@@ -116,7 +116,7 @@ function FactIcon({ name }: { name: string }) {
 export default function OpportunityDetailView(props: OpportunityDetailViewProps) {
   const { opportunity: opp, similar, why, busy, notice } = props;
   const id = opp.id;
-  const { t, i18n } = useTranslation(["opportunities", "common", "ranking", "commercial", "discover", "hiring", "explore"]);
+  const { t, i18n } = useTranslation(["opportunities", "common", "ranking", "commercial", "discover", "hiring", "explore", "reviews"]);
   const routes = useRoutes();
   const [showWhy, setShowWhy] = useState(false);
   const [showReasons, setShowReasons] = useState(false);
@@ -322,9 +322,10 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
               {isPublic && opp.source_url ? (
                 <p className="vy-muted vy-icon-line" style={{ fontSize: 12 }}><Icon name="lock" size={14} /> {t("opportunities:detail.leavingVyaparNotice")}</p>
               ) : (
-                (opp.response_bucket || replyHabit || opp.poster?.verified_listing_id) && (
+                (opp.response_bucket || replyHabit || opp.poster?.verified_listing_id || opp.poster?.worked_for) && (
                   <ul className="vy-trustfacts">
                     {opp.poster?.verified_listing_id && <li data-good><BadgeCheck size={17} strokeWidth={2} aria-hidden="true" />{t("opportunities:detail.verifiedPoster")}</li>}
+                    {!!opp.poster?.worked_for && <li><ThumbsUp size={17} strokeWidth={2} aria-hidden="true" />{t("reviews:workedFor", { m: opp.poster.worked_for_recommend, n: opp.poster.worked_for })}</li>}
                     {replyHabit && <li><MessageCircleReply size={17} strokeWidth={2} aria-hidden="true" />{replyHabit}</li>}
                     {opp.response_bucket && <li><Users size={17} strokeWidth={2} aria-hidden="true" />{t(`opportunities:detail.responses.${opp.response_bucket}` as "detail.responses.none")}</li>}
                   </ul>

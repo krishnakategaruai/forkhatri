@@ -61,7 +61,10 @@ class Settings(BaseSettings):
     review_tags_positive: list[str] = [
         "on_time", "clear_pricing", "fair_price", "good_communication", "quality", "professional", "responsive", "would_hire_again",
     ]
-    review_tags_negative: list[str] = ["late", "unclear_pricing", "poor_communication", "slow_response"]
+    review_tags_negative: list[str] = ["late", "poor_quality", "did_not_finish", "unclear_pricing", "poor_communication", "slow_response"]
+    # About a person who hired: other things matter to someone who worked for them.
+    review_tags_hirer_positive: list[str] = ["paid_as_agreed", "clear_about_work", "respectful", "good_communication", "would_work_again"]
+    review_tags_hirer_negative: list[str] = ["paid_late", "changed_the_work", "disrespectful", "poor_communication", "slow_response"]
     listing_active_cap_per_member: int = 20
 
     # [TR021 — FR21 notification matcher/digest] strong-match threshold read

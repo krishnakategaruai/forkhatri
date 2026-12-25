@@ -24,6 +24,7 @@ import { AlertTriangle, Check, CheckCircle2, Clock, Flag, History, IndianRupee, 
 import type { Contract, ContractEvent, Milestone, Timesheet, TimesheetInput } from "@/lib/sdk";
 import { daysUntil, formatDate, formatDateTime, formatRupees } from "@/lib/format";
 import GoButton from "@/app/components/GoButton";
+import ReviewComposer from "@/app/components/ReviewComposer";
 import { contractNeedsMe, counterpartOf, milestoneAction, milestoneTone, notFundedPaise, recentMondays, stateTone, timesheetNeedsMe, type Tone } from "./model";
 
 export interface ContractDetailActions {
@@ -282,8 +283,7 @@ export default function ContractDetailView(props: ContractDetailViewProps) {
       <p className="vy-dl-notice" data-tone="good">
         <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
         <span>
-          {t("contracts:detail.completedOn", { date: formatDate(c.completed_at, lang) })}{" "}
-          <Link className="vy-dl-link" href={`/enquiries/${c.enquiry_id}`}>{t("contracts:detail.reviewLink")}</Link>
+          {t("contracts:detail.completedOn", { date: formatDate(c.completed_at, lang) })}
         </span>
       </p>
     );
@@ -332,6 +332,8 @@ export default function ContractDetailView(props: ContractDetailViewProps) {
       </div>
 
       {banner}
+      {/* the review meets the person where the work ended */}
+      {c.state === "completed" && <ReviewComposer interactionKind="enquiry" interactionId={c.enquiry_id} />}
       {/* [Trust pack §2] the professional is asked, once per paid stage, whether they were paid on time */}
       <PaidOnTimeForLink link={`/contracts/${c.id}`} />
       {error && (

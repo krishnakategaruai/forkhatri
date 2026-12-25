@@ -32,6 +32,7 @@ from app.services.listings import require_profile
 from app.errors import ApiError
 from app.i18n import translate
 from app.identity import AuthzContext
+from app.reputation import NEW_MEMBER_THRESHOLD
 from app.services.privacy import require_accepted
 from app.impressions import boosted_ids, log_events
 from app.taxonomy_cache import labels_for
@@ -731,6 +732,9 @@ class PosterSummary(BaseModel):
     # None until the poster has received enough enquiries to say.
     reply_rate: str | None = None  # most|some|few
     reply_speed: str | None = None  # hours|day|days
+    # People who worked for them: "9 of 10 recommend". Zero until three have said so.
+    worked_for: int = 0
+    worked_for_recommend: int = 0
 
 
 OpportunityOut.model_rebuild()
@@ -924,6 +928,9 @@ async def get_opportunity(
         if habit:
             out.poster.reply_rate = habit["reply_rate"]
             out.poster.reply_speed = habit["reply_speed"]
+        hirer = await conn.fetchrow("SELECT * FROM vyapar_reviews.hirer_reputation($1)", row["poster_id"])
+        if hirer and hirer["reviews"] >= NEW_MEMBER_THRESHOLD and not (profile and not verdict_for_row(profile).allow_public_reviews):
+            out.poster.worked_for, out.poster.worked_for_recommend = hirer["reviews"], hirer["recommends"]
     if not out.is_poster and out.required_capabilities:
         viewer_caps = await viewer_capabilities(conn, ctx.member_id)  # [L14] own + active listings' skills
         if viewer_caps:

@@ -97,3 +97,11 @@ Asked whether Vyapar looks world class, the honest answer was "mostly, not yet".
 Done: on wide screens the search stands on the street's edge and the doubled tabs are gone, so the first jobs are on the first screen; on a phone a job's pay, Apply and who posted it (verified, how fast they reply, how many have responded) fit one screen, and Apply stays in reach while reading; "Why this / More like this / Not interested" moved below the job.
 
 Open: neither app could be opened side by side here, so the comparison rests on published pages and reviews. A timed test with five real people (find a job, apply, post a job) is the proof still missing.
+
+## Reviews after the work ends (25 Dec 2026)
+
+Built (migration 039, `scripts/check_reviews.py`): the review is asked for on the finished contract or conversation; the words to pick from follow which side the person was on; both stay hidden until both are written or 30 days pass, and the person is told when the other has written; one reminder in the last week; one public answer; work won through a job post now shows on the worker's profile; people who hire have their own tab, and a job shows "9 of 10 people who worked for them recommend them" from three reviews up.
+
+Left out on purpose: stars and a single score (DEC-001), private feedback to the platform, paying or nudging for good reviews.
+
+Open: other languages for the new texts; whether 30 days is too long (Upwork and Airbnb use 14) once real answers can be counted.

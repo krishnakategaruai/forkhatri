@@ -168,6 +168,9 @@ export interface PosterSummary {
   verified_listing_name: string | null;
   reply_rate: "most" | "some" | "few" | null;
   reply_speed: "hours" | "day" | "days" | null;
+  /** People who worked for them; zero until three have said so. */
+  worked_for?: number;
+  worked_for_recommend?: number;
 }
 
 export interface Opportunity {

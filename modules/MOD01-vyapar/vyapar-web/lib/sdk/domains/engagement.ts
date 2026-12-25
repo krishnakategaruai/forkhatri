@@ -51,7 +51,9 @@ export function reviewsApi(c: VyaparClient) {
   return {
     invite: <T = unknown>(interactionKind: string, interactionId: string) =>
       c.get<T>(`/v1/reviews/invite/${seg(interactionKind)}/${seg(interactionId)}`),
-    create: <T = unknown>(body: Record<string, unknown>) => c.post<T>("/v1/reviews", body),
+    create: <T = unknown>(body: Record<string, unknown>, idempotencyKey?: string) => c.post<T>("/v1/reviews", body, idempotencyKey ? { idempotencyKey } : undefined),
+    /** Answer a review about you, once and in public. */
+    reply: (reviewId: string, reply: string) => c.post<{ reply: string }>(`/v1/reviews/${seg(reviewId)}/reply`, { reply }),
     dispute: <T = unknown>(reviewId: string, body?: Record<string, unknown>) => c.post<T>(`/v1/reviews/${seg(reviewId)}/dispute`, body),
   };
 }
