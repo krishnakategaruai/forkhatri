@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import QrCode from '@/components/QrCode';
+import Photo from '@/components/Photo';
 import TopicPicker from '@/components/TopicPicker';
 import WhenPicker from '@/components/WhenPicker';
 import { Modal } from '@/components/Sheet';
@@ -297,6 +298,8 @@ function CreateInner() {
         <span style={{ width: 44 }} />
       </header>
       <main className="screen frm">
+        {/* Wide screens: the picture beside the form is the one people will see, and changes with the kind picked. */}
+        <aside className="frm__pic" aria-hidden="true"><span key={category ?? 'none'}><Photo src={`/assets/covers/${category ?? 'kw-dinner'}.jpg`} sizes="480px" /></span></aside>
         {!editId && (
           <section className="stack" style={{ gap: 8 }}>
             <form className="ask" onSubmit={(e) => { e.preventDefault(); void smartFill(); }} aria-label={t('create.smartLabel')}>

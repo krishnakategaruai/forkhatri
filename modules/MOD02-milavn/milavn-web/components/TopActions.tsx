@@ -33,7 +33,7 @@ export default function TopActions({ people = false, search = false }: { people?
   const avatar = resolveMediaUrl(profile?.photo_url ?? identity?.avatar ?? null);
 
   return (
-    <div className="row" style={{ gap: 8 }}>
+    <div className="row tacts" style={{ gap: 8 }}>
       {/* [ParentApp TR16] The way back to the ForKhatri hub lives beside the Milavn wordmark (home), in the
           profile settings sheet and in the desktop rail — not here, where it crowded the bell/avatar row. */}
       {search && (

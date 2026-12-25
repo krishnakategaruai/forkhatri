@@ -110,4 +110,9 @@ export const getProfile = () => api<Profile | null>('/profile/me');
 export const getAroundYou = () => api<AroundYou>('/discovery/around-you');
 export const getIdentity = () => api<Identity>('/identity/me');
 export const getDevMembers = () => api<Identity[]>('/identity/dev/members');
-export const getUnread = () => api<{ unread: number }>('/notifications/unread-count');
+// The phone header and the wide-screen bar both show the bell; asked at the same moment, they share one answer.
+let unreadAsk: Promise<{ unread: number }> | null = null;
+export const getUnread = () => {
+  unreadAsk ??= api<{ unread: number }>('/notifications/unread-count').finally(() => { setTimeout(() => { unreadAsk = null; }, 500); });
+  return unreadAsk;
+};

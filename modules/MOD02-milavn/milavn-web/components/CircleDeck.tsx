@@ -37,7 +37,7 @@ export default function CircleDeck({ mine, others, next, label, onJoined }: { mi
     return (
       <article key={c.id} className="ccd" data-circle={isMine ? 'mine' : 'other'}>
         <Link href={`/circles/${c.id}`} className="ccd__link">
-          <span className="ccd__pic"><Photo src={circlePhoto(c)} sizes="(min-width: 900px) 340px, 78vw" /></span>
+          <span className="ccd__pic"><Photo src={circlePhoto(c)} sizes="(min-width: 900px) 420px, 78vw" /></span>
           <b className="ccd__name">{c.name}</b>
           <span className="ccd__line">{plan ? `${plan.title}, ${formatWhen(plan.time_start, i18n.language)}` : facts}</span>
         </Link>

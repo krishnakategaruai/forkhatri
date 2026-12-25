@@ -88,7 +88,7 @@ export default function PeoplePage() {
           <div className="ppl">
             {people.map((p) => (
               <Link key={p.member_id} href={`/p/${p.member_id}`} className="lrow lrow--tap fade-in" style={{ gap: 12 }}>
-                {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
+                {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg avatar--none" aria-hidden="true">{p.display_name.trim().charAt(0).toUpperCase()}</span>}
                 <span className="grow">
                   <span className="title" style={{ display: 'block' }}>{p.display_name}</span>
                   <span className="whyline" style={{ display: 'block' }}>✦ {p.reason}</span>

@@ -19,7 +19,7 @@ export default function PlanCard({ card, action }: { card: Card; action?: ReactN
   return (
     <article className="pcd" data-off={off || undefined}>
       <Link href={`/a/${card.slug}`} className="pcd__link">
-        <span className="pcd__pic"><Photo src={card.cover_image_url} sizes="(min-width: 900px) 280px, 64vw" /></span>
+        <span className="pcd__pic"><Photo src={card.cover_image_url} sizes="(min-width: 900px) 560px, 82vw" /></span>
         <span className="pcd__when" data-live={live.state === 'live' || undefined}>{off ? t('card.cancelled') : live.state === 'live' ? t('home.happeningNow') : formatWhen(card.time_start, i18n.language)}</span>
         <b className="pcd__title">{card.title}</b>
         <span className="pcd__line">{card.location_label}</span>

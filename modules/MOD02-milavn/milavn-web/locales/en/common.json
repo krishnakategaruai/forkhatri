@@ -1773,5 +1773,30 @@
     "full_one": "Full, {{count}} going",
     "full_other": "Full, {{count}} going",
     "main": "Main event"
+  },
+  "wall": {
+    "title": "What do you love doing?",
+    "sub": "Tap one to find your people, or start it yourself.",
+    "start": "Start a circle",
+    "tennis": "Tennis",
+    "running": "Running",
+    "trek": "Trekking",
+    "music": "Music",
+    "golf": "Golf",
+    "chess": "Chess",
+    "dance": "Dance",
+    "coffee": "Coffee",
+    "riding": "Riding",
+    "yoga": "Yoga",
+    "cooking": "Cooking",
+    "boating": "Boating",
+    "badminton": "Badminton",
+    "art": "Art",
+    "photowalk": "Photography",
+    "swim": "Swimming"
+  },
+  "hostOne": {
+    "title": "Have people over",
+    "line": "A dinner, a match, a morning walk. Say what and when, and Milavn brings the people."
   }
 }

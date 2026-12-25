@@ -975,7 +975,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const myPlan = view === 'going' && !cancelled && (
     <>
       {detail?.still_coming_due && status === 'going' && (
-        <section className="card stack fade-in" style={{ gap: 12, borderColor: 'var(--accent-primary)' }} aria-label={t('show.stillComingTitle')}>
+        <section className="card stack fade-in" style={{ gap: 12 }} aria-label={t('show.stillComingTitle')}>
           <b className="title">{t('show.stillComingTitle')}</b>
           <span className="caption">{t('show.stillComingBody')}</span>
           <div className="row evp-ask" style={{ gap: 8, flexWrap: 'wrap' }}>

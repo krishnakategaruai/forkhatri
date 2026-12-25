@@ -4,7 +4,7 @@
  * [25 Dec 2026, owner: "people connect to Milavn, and its simpleness"] Milavn is a community app, so Home is
  * about the member's people, in one order that never changes:
  *   1. one photograph, the whole screen: my next plan, and a swipe to the next   2. my circles, and ones I may like
- *   3. what my circles are saying   4. what's on near me.
+ *   3. what's on near me   4. what my circles are saying   5. things to do together   6. an invitation to host.
  * The photograph is the design; everything else is words and space.
  * A quiet city still widens to nearby and online plans, each labelled (Q5 2026-10-06). */
 
@@ -24,6 +24,8 @@ import MakeSheet from '@/components/MakeSheet';
 import JoinBurst from '@/components/JoinBurst';
 import AnimatedEmoji from '@/components/AnimatedEmoji';
 import ExposToExplore from '@/components/ExposToExplore';
+import Photo from '@/components/Photo';
+import PhotoWall from '@/components/PhotoWall';
 import PlanRail from '@/components/PlanRail';
 import SlideTabs from '@/components/SlideTabs';
 import { CardSkeleton, ErrorState } from '@/components/States';
@@ -226,7 +228,7 @@ export default function HomePage() {
     return n > 0 ? t('stage.room', { count: n }) : t('stage.first');
   };
   return (
-    <div className="hmx" data-hero={stage.length > 0 && !pastHero ? '' : undefined} data-hashero={stage.length > 0 ? '' : undefined}>
+    <div className="hmx" data-hero={stage.length > 0 && !pastHero ? '' : undefined} data-hashero={stage.length > 0 ? '' : undefined} data-moved={compactFab || undefined}>
       <header className="topbar hm-top">
         <div className="hm-place">
           {/* [ParentApp TR16] Milavn sits inside ForKhatri: a breadcrumb-style way back to the hub (phones; the desktop rail has its own). */}
@@ -254,7 +256,8 @@ export default function HomePage() {
         {loaded && stage.length === 0 && <><p className="hm-none" role="status">{t('homeMore.nothingYet', { locality: placeName })}</p>{startOne}</>}
 
         {loaded && (
-          <section className="hsec" aria-labelledby="ppl-title">
+          <section className="hsec hsec--split" aria-labelledby="ppl-title">
+            <div className="hsec__side">
             <header className="hsec__head"><div><h2 id="ppl-title">{t(newcomer ? 'findPeople.title' : 'homeMore.yourPeople')}</h2><p>{t(newcomer ? 'findPeople.pick' : 'homeMore.yourPeopleSub')}</p></div><Link href="/circles" className="hsec__all">{t('homeMore.allCircles')}</Link></header>
             {newcomer && taxonomy.length > 0 && (
               <div className="love" role="group" aria-label={t('findPeople.pick')}>
@@ -264,11 +267,10 @@ export default function HomePage() {
               </div>
             )}
             {pickNote && <p className="field__error" role="alert" style={{ margin: 0 }}>{pickNote}</p>}
+            </div>
             <CircleDeck key={`${tileCircles.length}-${interests}`} mine={tileCircles} others={suggested} next={nextOf} label={t('homeMore.yourPeople')} onJoined={onJoined} />
           </section>
         )}
-
-        {loaded && tileCircles.length > 0 && <HomePosts posts={feed.posts} reactions={feed.reactions} circles={tileCircles} me={memberKey} myPhoto={resolveMediaUrl(profile?.photo_url ?? identity?.avatar ?? null)} onWrite={() => (tileCircles.length === 1 ? router.push(`/circles/${tileCircles[0].id}?write=1`) : setMake('post'))} />}
 
         {loaded && all.length > 0 && (
           <section className="hsec">
@@ -287,6 +289,8 @@ export default function HomePage() {
           </section>
         )}
 
+        {loaded && tileCircles.length > 0 && <HomePosts posts={feed.posts} reactions={feed.reactions} circles={tileCircles} me={memberKey} myPhoto={resolveMediaUrl(profile?.photo_url ?? identity?.avatar ?? null)} onWrite={() => (tileCircles.length === 1 ? router.push(`/circles/${tileCircles[0].id}?write=1`) : setMake('post'))} />}
+
         {/* [Q5] A quiet Home widens; each card says where it is. */}
         {loaded && further.length > 0 && (
           <section className="hsec">
@@ -297,7 +301,18 @@ export default function HomePage() {
 
         {/* [owner 2026-12-19] Expos: big fairs with many stalls; shows only while there is one. */}
         {loaded && <ExposToExplore />}
-        {loaded && <Link href="/list-event" className="hm-list-event"><span className="grow"><b>{t('homeMore.listEvent')}</b><small>{t('listInvite.title')}</small></span><span aria-hidden="true">→</span></Link>}
+        {loaded && <PhotoWall plans={[...(hero ? [hero] : []), ...all, ...further]} circles={[...tileCircles, ...suggested]} />}
+        {loaded && (
+          <section className="hst">
+            <span className="hst__pic"><Photo src="/assets/covers/kw-dinner.jpg" sizes="(min-width: 900px) 60vw, 100vw" /></span>
+            <div className="hst__txt">
+              <h2>{t('hostOne.title')}</h2>
+              <p>{t('hostOne.line')}</p>
+              <button type="button" className="hst__btn" onClick={() => setMake('choose')}>{t('home.makeSomething')}</button>
+              <Link href="/list-event" className="hsec__all">{t('homeMore.listEvent')}</Link>
+            </div>
+          </section>
+        )}
       </main>
       {loaded && (
         <button type="button" onClick={() => setMake('choose')} className={`fab fab--extended${compactFab || all.length > 0 ? ' fab--compact' : ''}`} aria-label={t('home.makeSomething')}>
