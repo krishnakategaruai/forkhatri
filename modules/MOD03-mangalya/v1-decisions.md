@@ -889,6 +889,20 @@ Owner: "they need to sign up properly in ForKhatri and log into Mangaly, then on
 - Home, Discover and Circle carry one role line ("You are Priya's brother. You can suggest matches. ..."). Its words, Home's button, Home's request count and the request popup read `can_send` / `can_answer` from `GET /home-circle/contexts`, never the relation alone.
 - The account menu lists each search with the relation and permission; tapping one opens it. One entry, "Start or join a search", replaces the two "create a profile" entries.
 
+### DEC-V1-038 — The bride or groom says the final yes; profiles say who handles them; families chat from the profile (2026-12-25)
+
+**Date:** 2026-12-25 · **Decided by:** Product owner ("So what is best do it! Do research and complete") · **Status:** Accepted · **Replaces:** the rule of 2026-09-21 that whoever in the family answers first answers for the family (in FR043/FR044 and DEC-V1-019/020 wording)
+
+**Why.** A parent's tap used to connect two people who had not both been asked, and a mother could not tell whether she was writing to the bride or to the bride's family. Research read as search summaries, not full papers: most Indian marriages are now arranged jointly, by parents and the couple (Allendorf & Pandian, PMC5362258); parents run a large share of profiles on Indian matrimony services (ThePrint). No published study of this exact step was found, so the order of the two yeses is our judgement, not evidence.
+
+- **Final yes.** A match needs the own yes of both candidates. A parent's or guardian's yes means "our family likes this match" and asks the candidate; a request a family member sent asks its own candidate too. A candidate who sends or accepts alone needs nobody. The database enforces it (migration 070, `MGL70`/`MGL71`).
+- **No.** A parent may say no, but the candidate sees it and may still say yes. A parent cannot undo the candidate's own yes. A candidate's no is shown as theirs, never blamed on family.
+- **Before both yeses** nothing opens: no name, full profile or chat. The other side sees that the family is interested, not who.
+- **Candidate not joined yet.** The request waits; they answer by signing in with their own mobile number, on any phone.
+- **Handled by.** Cards and profiles show who handles a profile: self, self with family, or the relative who made it until the candidate takes it over. The server derives it; nobody chooses it; it carries no name.
+- **Chat after the match.** A parent or relative finds "Message ... (mother)" on the profile: the person who made it, else a parent or guardian, else the candidate. The families' group is second and only a parent or guardian starts it. The couple's own chat stays private (DEC-V1-021/024).
+- **Several children.** Opening a request opens the search it belongs to.
+
 ## Definition of Done
 
 - Every open item from `01-business-requirements.md`/`02-functional-requirements.md`'s

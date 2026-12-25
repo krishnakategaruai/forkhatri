@@ -200,8 +200,18 @@ def main() -> int:
 
         # -- Acceptance connects the CANDIDATE, never the parent --------------
         connection_id = created[0]
-        status, _ = target.json("POST", f"{support.API}/connections/{connection_id}/accept")
-        results.check("The match accepts (204)", status == 204, status)
+        status, said = target.json("POST", f"{support.API}/connections/{connection_id}/accept")
+        results.check(
+            "The match says yes; it waits for Ananya, who did not send it herself (DEC-V1-038)",
+            status == 200 and said == {"connected": False},
+            f"{status} {said}",
+        )
+        status, said = ananya.json("POST", f"{support.API}/connections/{connection_id}/accept")
+        results.check(
+            "Ananya's own yes makes the match",
+            status == 200 and said == {"connected": True},
+            f"{status} {said}",
+        )
 
         grants = asyncio.run(_grants(connection_id))
         ananya_profile = asyncio.run(_profile_id_of(ANANYA_ID))

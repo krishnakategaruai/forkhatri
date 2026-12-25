@@ -48,6 +48,8 @@ from app.events import bus
 __all__ = [
     "MAX_PHOTOS",
     "AlreadyExists",
+    "HandledBy",
+    "handled_by",
     "CompletenessReport",
     "LastPhotoRequired",
     "MissingRequiredFields",
@@ -781,6 +783,34 @@ async def media_path_for_viewer(
             if not openly:
                 return None
     return storage.local_path(storage_ref)
+
+
+@dataclass(frozen=True, slots=True)
+class HandledBy:
+    """[DEC-V1-038] Who runs a profile, worked out from the facts and never chosen
+    by a person: `self`, `self_family` (a parent, guardian or allowed relative
+    helps) or `family` (made for them and not taken over yet). `relation` is how
+    the maker is related to the candidate; no name travels."""
+
+    kind: str
+    role: str | None
+    relation: str | None
+    gender: str | None
+
+
+async def handled_by(session: AsyncSession, *, account_ids: list[UUID]) -> dict[UUID, HandledBy]:
+    if not account_ids:
+        return {}
+    rows = await session.execute(
+        text("SELECT * FROM mangaly_profile.handled_by(CAST(:ids AS uuid[]))"),
+        {"ids": [str(a) for a in account_ids]},
+    )
+    return {
+        r["account_id"]: HandledBy(
+            kind=r["kind"], role=r["role"], relation=r["relation"], gender=r["gender"]
+        )
+        for r in rows.mappings()
+    }
 
 
 async def lookup_profile_id_by_account(session: AsyncSession, *, account_id: UUID) -> UUID | None:

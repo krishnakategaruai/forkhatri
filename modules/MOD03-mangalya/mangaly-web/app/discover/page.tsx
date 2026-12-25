@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HandledBy from "@/components/HandledBy";
 import Icon from "@/components/Icon";
 import MotionTitle from "@/components/MotionTitle";
 import ScrollRail from "@/components/ScrollRail";
@@ -491,6 +492,7 @@ export default function DiscoverPage() {
                   {work}
                 </span>
               )}
+              <HandledBy by={r.handled_by} />
               {facts.length > 0 && <span className="dtile__facts">{facts.join(" · ")}</span>}
               {featured && r.open_prompt?.a && (
                 <span className="dtile__quote">“{r.open_prompt.a}”</span>

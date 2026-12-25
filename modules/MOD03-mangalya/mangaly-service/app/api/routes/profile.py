@@ -486,6 +486,15 @@ async def get_profile(
     return _to_response(result) if result else None
 
 
+class HandledByResponse(BaseModel):
+    """[DEC-V1-038] Who handles this profile; a relation, never a name."""
+
+    kind: str
+    role: str | None = None
+    relation: str | None = None
+    gender: str | None = None
+
+
 class PublicProfileResponse(BaseModel):
     """[DEC-V1-020] A searchable candidate as anyone signed in may see them:
     the matrimonial facts and the main photo, never the name or contact."""
@@ -504,6 +513,7 @@ class PublicProfileResponse(BaseModel):
     # candidate has an ACCEPTED connection with this person. Contact details
     # still follow the candidate's own sharing (FR046/FR048).
     name: str | None = None
+    handled_by: HandledByResponse | None = None
 
 
 async def _connected_name_for_parent(
@@ -552,7 +562,20 @@ async def get_public_profile(
     opened = (await discovery.open_cards_for(session, account_ids=[target_account_id])).get(
         target_account_id
     )
+    handled = (await profile.handled_by(session, account_ids=[target_account_id])).get(
+        target_account_id
+    )
     return PublicProfileResponse(
+        handled_by=(
+            HandledByResponse(
+                kind=handled.kind,
+                role=handled.role,
+                relation=handled.relation,
+                gender=handled.gender,
+            )
+            if handled
+            else None
+        ),
         name=await _connected_name_for_parent(session, account_id, target_account_id),
         open_name=opened.first_name if opened else None,
         open_photo_urls=opened.photo_urls if opened else [],

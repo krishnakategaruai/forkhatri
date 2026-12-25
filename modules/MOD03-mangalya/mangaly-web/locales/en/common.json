@@ -129,15 +129,7 @@
     "title": "{{name}} would like to connect",
     "someone": "A new match",
     "sentBy": "Sent by {{name}}, their {{relation}}",
-    "noteSelf": "Accepting opens both profiles to each other. Your parents can also answer this — whoever answers first answers for the family.",
-    "noteSelfAlone": "Accepting opens both profiles to each other.",
-    "noteFamily": "{{name}} and {{name}}'s parents all see this request. Whoever answers first answers for the family — accepting opens both profiles.",
     "view": "View profile",
-    "notNow": "Not now",
-    "decline": "Decline",
-    "accept": "Accept",
-    "accepted": "Accepted. You can now see each other's full profiles.",
-    "acceptedFor": "Accepted for {{name}}. Both families can now see the full profiles.",
     "more_one": "{{count}} more request waiting",
     "more_other": "{{count}} more requests waiting"
   },
@@ -166,5 +158,56 @@
     "error": "Could not delete just now. Please try again.",
     "limited": "Too many attempts. Please try again in an hour.",
     "role": "This account holds a moderator role. Ask an owner to remove it first."
+  },
+  "decide": {
+    "yes": "Yes, connect",
+    "no": "Not for me",
+    "later": "Decide later",
+    "familyYes": "We like this match",
+    "familyNo": "Not for us",
+    "familyLikes": "Your {{relation}} likes this match. Do you?",
+    "familySent": "Your {{relation}} sent a request for you. Do you like this match?",
+    "theySaidYes": "They have already said yes. Your yes makes the match.",
+    "noteSelf": "Only you can say the final yes. Full profiles and chat open when you have both said yes.",
+    "noteFamily": "{{name}} gives the final yes. Say you like this match and we will ask {{name}}.",
+    "familyLiked": "Your family likes this match. Waiting for {{name}} to say yes.",
+    "waitingOwn": "Waiting for {{name}} to say yes too. {{name}} answers by signing in with their own mobile number.",
+    "ownYes": "{{name}} has said yes. Waiting for the other side.",
+    "selfYes": "You said yes. Waiting for the other side to say yes.",
+    "theirFamily": "Their family is interested. We are waiting for their son or daughter to say yes.",
+    "familyRefused": "Your {{relation}} said no to this match. You can still say yes.",
+    "reopen": "I'd like to say yes",
+    "matched": "It's a match. Full profiles and chat are now open.",
+    "familySaidNo": "Your family said no to this match. {{name}} can still say yes."
+  },
+  "handled": {
+    "self": {
+      "female": "Handled by her",
+      "male": "Handled by him",
+      "other": "Handled by them"
+    },
+    "self_family": {
+      "female": "Handled by her, with family",
+      "male": "Handled by him, with family",
+      "other": "Handled by them, with family"
+    },
+    "family": {
+      "female": "Handled by her {{relation}}",
+      "male": "Handled by his {{relation}}",
+      "other": "Handled by their {{relation}}"
+    },
+    "someone": {
+      "female": "Handled for her by someone else",
+      "male": "Handled for him by someone else",
+      "other": "Handled for them by someone else"
+    }
+  },
+  "familyChat": {
+    "title": "Talk to their family",
+    "person": "Message {{name}} ({{relation}})",
+    "candidate": "Message {{name}}",
+    "group": "Family group chat",
+    "failed": "Couldn't open the chat. Try again.",
+    "as": "They will see you as {{candidate}}'s {{relation}}."
   }
 }

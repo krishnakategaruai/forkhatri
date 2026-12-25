@@ -337,3 +337,9 @@ RLS: enabled on tables per migration (policies named in each migration file). Co
 New table: TBL-94 `mangaly_platform.deletion_receipt` (tombstone, date, counts; RLS on; retained as proof).
 New functions: FN-149 `mangaly_identity.member_tombstone`, FN-150 `mangaly_identity._bump`, FN-151 `mangaly_identity.erase_account_data` (worker, owner role), FN-152 `mangaly_identity.erase_my_data` (app role), FN-153 `mangaly_identity.erase_member_data` (app role).
 Per-table deletion action reference (26 store groups): `ACCOUNT-DELETION.md` in this folder. Totals now: 67 migrations, 94 tables, 153 functions (counted by hand from the migration, unverified against the live DB).
+
+## 2026-12-25 The candidate says the final yes (migration 070)
+
+| No. | File | Purpose |
+|---|---|---|
+| 070 | `070-candidate-says-the-final-yes.sql` | `connection_request` gains `subject_agreed_at`, `target_agreed_at`, `family_liked_at`, `family_liked_by`; trigger `connection_candidate_yes` refuses a yes written for someone else (`MGL70`) and a match without both (`MGL71`); functions `request_family_info`, `mangaly_profile.handled_by`. Apply before deploying the service. Requests already pending when it runs need the candidates' own yes. |

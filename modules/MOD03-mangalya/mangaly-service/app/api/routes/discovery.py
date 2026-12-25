@@ -19,6 +19,7 @@ from app.components.authorization.context import AuthorizationDenied
 from app.components.compatibility import interface as compatibility
 from app.components.discovery import interface as discovery
 from app.components.horoscope import interface as horoscope
+from app.components.profile import interface as profile
 from app.components.trust import interface as trust
 from app.components.shortlist import interface as shortlist
 from app.i18n import translate
@@ -34,6 +35,19 @@ class VerifiedLayerResponse(BaseModel):
     layer: str
     verified_on: str | None = None
     method: str | None = None
+
+
+class HandledByResponse(BaseModel):
+    """[DEC-V1-038] Who handles this profile; a relation, never a name."""
+
+    kind: str
+    role: str | None = None
+    relation: str | None = None
+    gender: str | None = None
+
+
+def _handled(h: profile.HandledBy | None) -> HandledByResponse | None:
+    return HandledByResponse(kind=h.kind, role=h.role, relation=h.relation, gender=h.gender) if h else None
 
 
 class SearchResultResponse(BaseModel):
@@ -59,6 +73,7 @@ class SearchResultResponse(BaseModel):
     open_name: str | None = None
     open_prompt: dict[str, str] | None = None
     open_photo_urls: list[str] = []
+    handled_by: HandledByResponse | None = None
 
 
 class SearchPageResponse(BaseModel):
@@ -200,6 +215,7 @@ async def search(
     opened = await discovery.open_cards_for(
         session, account_ids=[r.candidate_account_id for r in results]
     )
+    handlers = await profile.handled_by(session, account_ids=[r.candidate_account_id for r in results])
     saved = await shortlist.saved_ids(session, candidate_account_id=context_account_id)
     seeker = await discovery.get_snapshot(session, account_id=context_account_id) or {}
     return SearchPageResponse(
@@ -222,6 +238,7 @@ async def search(
                 open_name=(o := opened.get(r.candidate_account_id)) and o.first_name,
                 open_prompt=r.open_prompt,
                 open_photo_urls=o.photo_urls if o else [],
+                handled_by=_handled(handlers.get(r.candidate_account_id)),
             )
             for r in results
         ],
@@ -418,6 +435,7 @@ async def _shelf_items(session, groups: list, context_account_id: UUID) -> list[
     ids = list({i.result.candidate_account_id for group in groups for i in group})
     cards = await discovery.cards_for(session, account_ids=ids)
     opened = await discovery.open_cards_for(session, account_ids=ids)
+    handlers = await profile.handled_by(session, account_ids=ids)
     saved = await shortlist.saved_ids(session, candidate_account_id=context_account_id)
     out: list[list[ShelfItemResponse]] = []
     for group in groups:
@@ -445,6 +463,7 @@ async def _shelf_items(session, groups: list, context_account_id: UUID) -> list[
                     open_name=o.first_name if o else None,
                     open_prompt=r.open_prompt,
                     open_photo_urls=o.photo_urls if o else [],
+                    handled_by=_handled(handlers.get(r.candidate_account_id)),
                     reason=i.reason,
                 )
             )

@@ -251,14 +251,11 @@
       "sentFor": "Request sent for {{name}}",
       "connected": "You are connected",
       "connectedFor": "{{name}} and this match are connected",
-      "accept": "Accept",
-      "decline": "Not now",
       "failed": "Couldn't send that. Try again.",
       "makeProfileFirst": "Make a profile to send a request"
     },
     "outlookTitle": "How {{name}} is, beside you",
     "aboutName": "About {{name}}",
-    "familyChat": "Family chat",
     "similar": "Similar profiles",
     "similarWhy": "Close in city, age and work",
     "similarReason": {

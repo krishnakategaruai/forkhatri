@@ -20,6 +20,7 @@ import { listConversations, type ConversationSummary } from "@/lib/messages";
 import AccountButton from "@/components/AccountButton";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
 import { Avatar } from "@/components/Avatar";
+import HandledBy from "@/components/HandledBy";
 import { getSession, type Session } from "@/lib/auth";
 import ClaimProfileNote from "@/components/ClaimProfileNote";
 import { getMyAgentRecord } from "@/lib/agents";
@@ -29,9 +30,9 @@ import {
   acceptInvitation,
   declineInvitation,
   invitationText,
+  relationKey,
   listMembers,
   listPendingInvitations,
-  type Contexts,
   type Member,
   type PendingInvitation,
 } from "@/lib/homeCircle";
@@ -51,7 +52,8 @@ import {
   type Snippet,
 } from "@/lib/discovery";
 import { formatRupees, getCatalogue, getMyPlan, type Catalogue, type MyPlan } from "@/lib/billing";
-import { listIncoming, listSent, sendRequest, type Connection } from "@/lib/connections";
+import { listFamilyDeclined, listIncoming, listSent, sendRequest, type Connection } from "@/lib/connections";
+import { listDecisions, onDecided, openSearchOf, type Decision } from "@/lib/decisions";
 import { listSuggestions, suggestProfile, type Suggestion } from "@/lib/homeCircle";
 
 /* FR090 · TR090 · UX01 · UI01 · SP090
@@ -87,7 +89,9 @@ type State =
       completeness: CompletenessReport | null;
       matches: Picked[];
       matchTotal: number;
-      incoming: Connection[];
+      incoming: Decision[];
+      /** [DEC-V1-038] Requests to me that my family refused; I may still say yes. */
+      refused: Connection[];
       /** Home Circle invitations waiting on this person's answer. */
       invitations: PendingInvitation[];
       members: Member[];
@@ -131,25 +135,6 @@ type Progress = {
   suggestedTotal: number;
 };
 
-/* Requests this person may answer: their own, and each candidate's the server
-   says they may answer for (the same set the request popup offers). Home
-   used to count only their own, so a father with a request waiting for his
-   son read "None waiting right now" beside the popup asking him to answer. */
-async function waitingOnThisFamily(
-  contexts: Contexts | null,
-  ownProfile: boolean,
-): Promise<Connection[]> {
-  const jobs: Promise<Connection[]>[] = [];
-  if (ownProfile) jobs.push(listIncoming());
-  for (const c of contexts?.circles ?? []) {
-    if (c.can_answer) {
-      jobs.push(listIncoming(c.candidate_account_id));
-    }
-  }
-  const all = (await Promise.all(jobs.map((j) => j.catch(() => [] as Connection[])))).flat();
-  return all.filter((r) => r.status === "pending");
-}
-
 export default function HomePage() {
   // [owner 2026-09-25] The loader stays at least a second, never a flash.
   const loaderHold = useLoaderHold();
@@ -180,6 +165,14 @@ export default function HomePage() {
   const { contexts, active, choose, loaded } = useActiveContext();
   const forId = active?.kind === "family" ? active.circle.candidate_account_id : undefined;
   const seatKey = active ? contextKey(active) : "none";
+
+  useEffect(
+    () =>
+      onDecided((id) =>
+        setState((s) => (s.phase === "in" ? { ...s, incoming: s.incoming.filter((d) => d.request.id !== id) } : s)),
+      ),
+    [],
+  );
 
   useEffect(() => {
     if (!loaded) return;
@@ -245,18 +238,19 @@ export default function HomePage() {
         profile ? getCompleteness().catch(() => null) : Promise.resolve(null),
         search({}, { page: 1, forCandidate: forId }).catch(() => null),
         getShelves({ forCandidate: forId }).catch(() => null),
-        waitingOnThisFamily(contexts, !!profile),
+        listDecisions(contexts, !!profile),
         listMembers(forId).catch(() => [] as Member[]),
         listConversations(forId).catch(() => [] as ConversationSummary[]),
         forId ? Promise.resolve(null) : getBrief().catch(() => null),
       ]);
-      const [sent, received, suggestions, because, plan, catalogue] = await Promise.all([
+      const [sent, received, suggestions, because, plan, catalogue, refused] = await Promise.all([
         listSent(forId).catch(() => [] as Connection[]),
-        listIncoming(forId).catch(() => [] as Connection[]),
+        listIncoming(forId, true).catch(() => [] as Connection[]),
         listSuggestions(forId).catch(() => [] as Suggestion[]),
         getBecause(forId).catch(() => [] as BecauseRow[]),
         getMyPlan(forId).catch(() => null),
         getCatalogue().catch(() => null),
+        profile && !forId ? listFamilyDeclined().catch(() => [] as Connection[]) : Promise.resolve([] as Connection[]),
       ]);
       const awaitingIds = sent.filter((c) => c.status === "pending").map((c) => c.target_account_id);
       const connectedIds = [
@@ -299,7 +293,7 @@ export default function HomePage() {
       const inProgress = new Set([
         ...awaitingIds,
         ...connectedIds,
-        ...incoming.map((c) => c.subject_account_id),
+        ...incoming.map((d) => d.personId),
       ]);
       const daily =
         pairing ?? picked.find((m) => !inProgress.has(m.candidate_account_id)) ?? null;
@@ -329,6 +323,7 @@ export default function HomePage() {
         matches: picked.length > 0 ? picked : (found?.results ?? []),
         matchTotal: found?.total ?? 0,
         incoming,
+        refused,
         invitations,
         members,
         hero,
@@ -391,7 +386,7 @@ export default function HomePage() {
     );
   }
 
-  const { profile, completeness, matches, matchTotal, incoming, invitations, members, hero, unreadChats, brief, progress, because, plan, catalogue } =
+  const { profile, completeness, matches, matchTotal, incoming, refused, invitations, members, hero, unreadChats, brief, progress, because, plan, catalogue } =
     state;
   // [Owner, 2026-09-28] Home reads by role. Someone searching for their child
   // or relative reads the formal view (biodata facts first, larger type);
@@ -492,29 +487,60 @@ export default function HomePage() {
             A zero is not news, so nothing renders for it. */}
         {/* [Owner, 2026-09-28] YOUR TURN — Hinge's "Your turn": the people
             waiting on this family, as faces, only when someone is. */}
-        {(waiting > 0 || unreadChats.length > 0) && (
+        {(waiting > 0 || refused.length > 0 || unreadChats.length > 0) && (
           <section className="home-alerts hturn" aria-labelledby="home-turn">
             <h2 className="hturn__title" id="home-turn">
               {t("home:turn.title")}
             </h2>
             <ul className="hturn__list">
-              {incoming.slice(0, 4).map((c) => {
-                const who = c.subject?.open_name ?? c.subject_name ?? null;
+              {incoming.slice(0, 4).map((d) => {
+                const c = d.request;
+                const who = d.person?.open_name ?? (d.confirm ? null : c.subject_name) ?? null;
                 return (
                   <li key={c.id}>
-                    <Link className="hturn__item" href={`/profile/${c.subject_account_id}`}>
-                      <Avatar photoUrl={c.subject?.photo_url ?? null} name={who ?? ""} size={44} anonymized={!who} />
+                    <Link className="hturn__item" href={`/profile/${d.personId}`} onClick={() => openSearchOf(d)}>
+                      <Avatar photoUrl={d.person?.photo_url ?? null} name={who ?? ""} size={44} anonymized={!who} />
                       <span className="hturn__text">
-                        <strong>{who ?? t("profile:hub.ageYears", { age: c.subject?.age ?? "" })}</strong>
+                        <strong>{who ?? t("profile:hub.ageYears", { age: d.person?.age ?? "" })}</strong>
                         <span>
-                          {c.sent_by_label ??
-                            (forName ? t("home:turn.requestFor", { name: forName }) : t("home:turn.request"))}
+                          {d.confirm
+                            ? t("common:decide.familySent", {
+                                relation: t(relationKey(c.sent_by?.relation, c.sent_by?.relationship ?? "relative")).toLowerCase(),
+                              })
+                            : !d.forName && c.family_liked
+                              ? t("common:decide.familyLikes", {
+                                  relation: t(
+                                    relationKey(c.family_answer?.relation, c.family_answer?.relationship ?? "relative"),
+                                  ).toLowerCase(),
+                                })
+                              : (c.sent_by_label ??
+                                (d.forName
+                                  ? t("home:turn.requestFor", { name: d.forName.split(" ")[0] })
+                                  : t("home:turn.request")))}
                         </span>
                       </span>
                     </Link>
                   </li>
                 );
               })}
+              {/* Never hidden from the candidate: a parent's no is not theirs. */}
+              {refused.slice(0, 2).map((c) => (
+                <li key={c.id}>
+                  <Link className="hturn__item" href={`/profile/${c.subject_account_id}`}>
+                    <Avatar photoUrl={c.subject?.photo_url ?? null} name={c.subject?.open_name ?? ""} size={44} anonymized={!c.subject?.open_name} />
+                    <span className="hturn__text">
+                      <strong>{c.subject?.open_name ?? t("profile:hub.ageYears", { age: c.subject?.age ?? "" })}</strong>
+                      <span>
+                        {t("common:decide.familyRefused", {
+                          relation: t(
+                            relationKey(c.family_answer?.relation, c.family_answer?.relationship ?? "relative"),
+                          ).toLowerCase(),
+                        })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
               {unreadChats.slice(0, 3).map((c) => (
                 <li key={c.conversation_id ?? c.connection_id}>
                   <Link className="hturn__item" href={`/messages/${c.connection_id}`}>
@@ -682,6 +708,7 @@ export default function HomePage() {
                     )}
                   </>
                 )}
+                <HandledBy by={hero.person.handled_by} />
                 <ul className="hintro__chips">
                   {hero.person.match_label && (
                     <li className="hintro__chip hintro__chip--word">{t(`discover:match.${hero.person.match_label}`)}</li>
@@ -831,6 +858,7 @@ export default function HomePage() {
                             {first && m.age ? <span className="hstrong__age"> {m.age}</span> : null}
                           </span>
                           <span className="hstrong__meta">{[m.profession, city].filter(Boolean).join(" · ")}</span>
+                          <HandledBy by={m.handled_by} />
                         </Link>
                       </li>
                     );

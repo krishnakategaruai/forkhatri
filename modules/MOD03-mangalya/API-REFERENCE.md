@@ -82,10 +82,10 @@ Total: 202 operations (API-001 to API-202).
 | ID | Method | Path | Summary | Body / params |
 |---|---|---|---|---|
 | API-051 | POST | `/connection` | Send Request | authorization, x-mangalya-language, accept-language body: application/json |
-| API-052 | GET | `/connection/incoming` | List Incoming | for_candidate, authorization  |
+| API-052 | GET | `/connection/incoming` | List Incoming | for_candidate, with_accepted, authorization  |
 | API-053 | GET | `/connection/sent` | List Sent | for_candidate, authorization  |
 | API-054 | GET | `/connection/{connection_id}` | Get Connection | connection_id, for_candidate, authorization  |
-| API-055 | POST | `/connection/{connection_id}/accept` | Accept | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
+| API-055 | POST | `/connection/{connection_id}/accept` | Accept: 200 `{connected}`, true only once both candidates said yes (DEC-V1-038) | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-056 | POST | `/connection/{connection_id}/decline` | Decline | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-057 | POST | `/connection/{connection_id}/share/family-contact` | Request Family Contact | connection_id, authorization, x-mangalya-language, accept-language body: application/json |
 | API-058 | DELETE | `/connection/{connection_id}/share/family-contact` | Withdraw Family Contact | connection_id, authorization, x-mangalya-language, accept-language  |
@@ -93,16 +93,20 @@ Total: 202 operations (API-001 to API-202).
 | API-060 | GET | `/connection/{connection_id}/sharing` | Get Sharing | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-061 | POST | `/connection/{connection_id}/withdraw` | Withdraw | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-062 | POST | `/connections` | Send Request | authorization, x-mangalya-language, accept-language body: application/json |
-| API-063 | GET | `/connections/incoming` | List Incoming | for_candidate, authorization  |
+| API-063 | GET | `/connections/incoming` | List Incoming | for_candidate, with_accepted, authorization  |
 | API-064 | GET | `/connections/sent` | List Sent | for_candidate, authorization  |
 | API-065 | GET | `/connections/{connection_id}` | Get Connection | connection_id, for_candidate, authorization  |
-| API-066 | POST | `/connections/{connection_id}/accept` | Accept | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
+| API-066 | POST | `/connections/{connection_id}/accept` | Accept: 200 `{connected}`, true only once both candidates said yes (DEC-V1-038) | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-067 | POST | `/connections/{connection_id}/decline` | Decline | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-068 | POST | `/connections/{connection_id}/share/family-contact` | Request Family Contact | connection_id, authorization, x-mangalya-language, accept-language body: application/json |
 | API-069 | DELETE | `/connections/{connection_id}/share/family-contact` | Withdraw Family Contact | connection_id, authorization, x-mangalya-language, accept-language  |
 | API-070 | PATCH | `/connections/{connection_id}/share/{category}` | Set Share | connection_id, category, authorization, x-mangalya-language, accept-language body: application/json |
 | API-071 | GET | `/connections/{connection_id}/sharing` | Get Sharing | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
 | API-072 | POST | `/connections/{connection_id}/withdraw` | Withdraw | connection_id, for_candidate, authorization, x-mangalya-language, accept-language  |
+| API-203 | GET | `/connections/to-confirm` | Requests my family sent that wait for my yes (DEC-V1-038) | authorization |
+| API-204 | GET | `/connections/family-declined` | Requests to me that my family refused | authorization |
+| API-205 | GET | `/connections/with/{other_account_id}` | Where the search stands with one person | other_account_id, for_candidate, authorization |
+| API-206 | POST | `/connections/{connection_id}/reopen` | Candidate says yes to a match the family refused; `{connected}` | connection_id, authorization, x-mangalya-language, accept-language |
 
 ## messages
 

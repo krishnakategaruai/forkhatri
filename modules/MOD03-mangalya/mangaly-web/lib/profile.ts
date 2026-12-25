@@ -336,8 +336,18 @@ export async function deleteVoiceIntro(): Promise<{ ok: boolean }> {
 
 /** [DEC-V1-020] A searchable candidate as any signed-in member may see them:
  * the matrimonial facts and the main photo, never the name or contact. */
+export type HandledByInfo = {
+  /** `self`, `self_family` (with a parent or guardian helping) or `family`. */
+  kind: 'self' | 'self_family' | 'family';
+  role?: string | null;
+  relation?: string | null;
+  gender?: string | null;
+};
+
 export type PublicProfile = {
   account_id: string;
+  /** [DEC-V1-038] Who handles this profile: worked out by the server, never a name. */
+  handled_by?: HandledByInfo | null;
   age: number | null;
   locality: string | null;
   photo_url: string | null;

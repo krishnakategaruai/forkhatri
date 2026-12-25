@@ -25,6 +25,16 @@ from app.i18n import translate
 router = APIRouter(tags=["connections"])
 
 
+def _candidate_decided(lang: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail={
+            "code": "candidate_decided",
+            "message": translate("connection.error.candidateDecided", lang),
+        },
+    )
+
+
 def _not_found(lang: str) -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
@@ -81,6 +91,23 @@ class SentByResponse(BaseModel):
     relationship: str
     display_name: str | None
     candidate_name: str | None
+    # The exact relation ("mother"), when the family gave one.
+    relation: str | None = None
+
+
+class FamilyAnswerResponse(BaseModel):
+    """[DEC-V1-038] Who in the asked family liked or refused the request; only
+    that family reads this."""
+
+    display_name: str | None = None
+    relationship: str | None = None
+    relation: str | None = None
+
+
+class AnswerResponse(BaseModel):
+    """What one yes did. `connected` only when both candidates have said yes."""
+
+    connected: bool
 
 
 class SnippetOut(BaseModel):
@@ -109,38 +136,51 @@ class ConnectionResponse(BaseModel):
     subject_name: str | None = None
     target_name: str | None = None
     subject: SnippetOut | None = None
+    # The other candidate, when the reader is on the sending side.
+    target: SnippetOut | None = None
+    # [DEC-V1-038] Whether each candidate has said yes themselves, and whether
+    # the asked family likes the match while its candidate has not answered.
+    subject_yes: bool = False
+    target_yes: bool = False
+    family_liked: bool = False
+    family_answer: FamilyAnswerResponse | None = None
+
+
+async def _snippet_out(session: DbSession, account_id: UUID) -> SnippetOut | None:
+    snippet = await discovery.get_snippet(session, account_id=account_id)
+    card = (await discovery.cards_for(session, account_ids=[account_id])).get(account_id)
+    opened = (await discovery.open_cards_for(session, account_ids=[account_id])).get(account_id)
+    if not (snippet or card):
+        return None
+    return SnippetOut(
+        open_name=(opened.first_name or None) if opened else None,
+        locality=snippet.locality if snippet else None,
+        education_level=snippet.education_level if snippet else None,
+        profession=snippet.profession if snippet else None,
+        photo_url=card.photo_url if card else None,
+        age=card.age if card else None,
+    )
 
 
 async def _to_response(
-    session: DbSession, c: connection.ConnectionSummary, *, with_snippet: bool = False
+    session: DbSession,
+    c: connection.ConnectionSummary,
+    *,
+    with_snippet: bool = False,
+    with_target: bool = False,
 ) -> ConnectionResponse:
     on_behalf_str = str(c.on_behalf_of_profile_id) if c.on_behalf_of_profile_id else None
     info = await connection.sender_info(session, connection_id=c.id)
+    family = await connection.family_info(session, connection_id=c.id)
     sent_by = None
     if info is not None and info.relationship != "self":
         sent_by = SentByResponse(
             relationship=info.relationship,
             display_name=info.acting_name,
             candidate_name=info.subject_name,
+            relation=family.sender_relation if family else None,
         )
-    subject = None
-    if with_snippet:
-        snippet = await discovery.get_snippet(session, account_id=c.subject_account_id)
-        card = (await discovery.cards_for(session, account_ids=[c.subject_account_id])).get(
-            c.subject_account_id
-        )
-        opened = (await discovery.open_cards_for(session, account_ids=[c.subject_account_id])).get(
-            c.subject_account_id
-        )
-        if snippet or card:
-            subject = SnippetOut(
-                open_name=(opened.first_name or None) if opened else None,
-                locality=snippet.locality if snippet else None,
-                education_level=snippet.education_level if snippet else None,
-                profession=snippet.profession if snippet else None,
-                photo_url=card.photo_url if card else None,
-                age=card.age if card else None,
-            )
+    subject = await _snippet_out(session, c.subject_account_id) if with_snippet else None
     return ConnectionResponse(
         id=str(c.id),
         acting_account_id=str(c.acting_account_id),
@@ -155,6 +195,19 @@ async def _to_response(
         subject_name=info.subject_name if info else None,
         target_name=info.target_name if info else None,
         subject=subject,
+        target=await _snippet_out(session, c.target_account_id) if with_target else None,
+        subject_yes=c.subject_yes,
+        target_yes=c.target_yes,
+        family_liked=c.family_liked,
+        family_answer=(
+            FamilyAnswerResponse(
+                display_name=family.answered_name,
+                relationship=family.answered_role,
+                relation=family.answered_relation,
+            )
+            if family and family.answered_role
+            else None
+        ),
     )
 
 
@@ -254,13 +307,14 @@ async def send_request(
 
 @router.get("/incoming", response_model=list[ConnectionResponse])
 async def list_incoming(
-    session: DbSession, account_id: AuthenticatedAccount, for_candidate: UUID | None = None
+    session: DbSession, account_id: AuthenticatedAccount, for_candidate: UUID | None = None,
+    with_accepted: bool = False,
 ) -> list[ConnectionResponse]:
     """[FR043] Pending requests addressed to the context candidate (the caller,
     or the candidate their circle helps). Blocked people are absent."""
     ctx = await _context(session, account_id, for_candidate)
     hidden = await safety.blocked_ids(session, account_id=ctx)
-    rows = await connection.list_incoming(session, account_id=ctx)
+    rows = await connection.list_incoming(session, account_id=ctx, with_accepted=with_accepted)
     return [
         await _to_response(session, r, with_snippet=True)
         for r in rows
@@ -283,6 +337,51 @@ async def list_sent(
     ]
 
 
+@router.get("/to-confirm", response_model=list[ConnectionResponse])
+async def list_to_confirm(
+    session: DbSession, account_id: AuthenticatedAccount
+) -> list[ConnectionResponse]:
+    """[DEC-V1-038] Requests someone in the family sent for the caller, which
+    the caller has not said yes or no to. Personal: nobody reads or answers it
+    for them."""
+    hidden = await safety.blocked_ids(session, account_id=account_id)
+    return [
+        await _to_response(session, r, with_target=True)
+        for r in await connection.list_to_confirm(session, account_id=account_id)
+        if r.target_account_id not in hidden
+    ]
+
+
+@router.get("/family-declined", response_model=list[ConnectionResponse])
+async def list_family_declined(
+    session: DbSession, account_id: AuthenticatedAccount
+) -> list[ConnectionResponse]:
+    """[DEC-V1-038] Requests to the caller that someone in the family refused,
+    which the caller may still say yes to."""
+    hidden = await safety.blocked_ids(session, account_id=account_id)
+    return [
+        await _to_response(session, r, with_snippet=True)
+        for r in await connection.list_family_declined(session, account_id=account_id)
+        if r.subject_account_id not in hidden
+    ]
+
+
+@router.get("/with/{other_account_id}", response_model=ConnectionResponse | None)
+async def get_connection_with(
+    other_account_id: UUID,
+    session: DbSession,
+    account_id: AuthenticatedAccount,
+    for_candidate: UUID | None = None,
+) -> ConnectionResponse | None:
+    """Where the context candidate and one other person stand: the live request
+    if there is one, whichever side sent it, else the latest ended one."""
+    ctx = await _context(session, account_id, for_candidate)
+    row = await connection.connection_between(
+        session, account_id=ctx, other_account_id=other_account_id
+    )
+    return await _to_response(session, row) if row else None
+
+
 @router.get("/{connection_id}", response_model=ConnectionResponse | None)
 async def get_connection(
     connection_id: UUID,
@@ -296,23 +395,40 @@ async def get_connection(
     return await _to_response(session, result, with_snippet=True) if result else None
 
 
-@router.post("/{connection_id}/accept", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/{connection_id}/accept", response_model=AnswerResponse)
 async def accept(
     connection_id: UUID,
     session: DbSession,
     account_id: AuthenticatedAccount,
     lang: Locale,
     for_candidate: UUID | None = None,
-) -> None:
-    """[FR043/FR044] Accept — grants each party visibility into the other's
-    full profile. A circle member may accept for their candidate."""
+) -> AnswerResponse:
+    """[FR043/FR044, DEC-V1-038] Say yes. The candidate's yes counts for their
+    side; a parent's (`for_candidate`) says the family likes the match and asks
+    the candidate. The match is made, and profiles and chats open, only when
+    both candidates have said yes themselves."""
     ctx = await _decider_context(session, account_id, for_candidate, lang)
     try:
-        await connection.accept(
+        connected = await connection.accept(
             session, connection_id=connection_id, account_id=ctx, acting_account_id=account_id
         )
     except connection.ConnectionNotFound as exc:
         raise _not_found(lang) from exc
+    return AnswerResponse(connected=connected)
+
+
+@router.post("/{connection_id}/reopen", response_model=AnswerResponse)
+async def reopen(
+    connection_id: UUID, session: DbSession, account_id: AuthenticatedAccount, lang: Locale
+) -> AnswerResponse:
+    """[DEC-V1-038] The candidate says yes to a match their family refused."""
+    try:
+        connected = await connection.reopen(
+            session, connection_id=connection_id, account_id=account_id
+        )
+    except (connection.ConnectionNotFound, connection.Blocked) as exc:
+        raise _not_found(lang) from exc
+    return AnswerResponse(connected=connected)
 
 
 @router.post("/{connection_id}/decline", status_code=status.HTTP_204_NO_CONTENT)
@@ -331,6 +447,8 @@ async def decline(
         )
     except connection.ConnectionNotFound as exc:
         raise _not_found(lang) from exc
+    except connection.CandidateDecided as exc:
+        raise _candidate_decided(lang) from exc
 
 
 @router.post("/{connection_id}/withdraw", status_code=status.HTTP_204_NO_CONTENT)
@@ -349,6 +467,8 @@ async def withdraw(
         )
     except connection.ConnectionNotFound as exc:
         raise _not_found(lang) from exc
+    except connection.CandidateDecided as exc:
+        raise _candidate_decided(lang) from exc
 
 
 class ShareStateResponse(BaseModel):
