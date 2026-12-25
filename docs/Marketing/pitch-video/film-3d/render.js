@@ -1,0 +1,5 @@
+// node render.js <first frame> <end frame> <fps> <out>: draws the frames and pipes them to ffmpeg
+const {chromium}=require('playwright'),{spawn}=require('child_process');const [A,B,F]=process.argv.slice(2,5).map(Number),O=process.argv[5];
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.log('ERR',e.message);process.exit(1)});await p.goto('file://'+__dirname+'/film.html');const r=await p.evaluate(()=>build());if(r.bad.length){console.log('missing',r.bad);process.exit(1)}
+const ff=spawn('../ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',F,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','10','-r',F,O],{stdio:['pipe','inherit','inherit']});
+for(let i=A;i<B;i++){await p.evaluate(t=>seek(t),i/F);const s=await p.screenshot({type:'jpeg',quality:97});if(!ff.stdin.write(s))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('part',A,B,'ok');await b.close()})()

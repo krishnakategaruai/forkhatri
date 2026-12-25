@@ -1,0 +1,114 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Te;src:url(f/anek-telugu.woff2);font-weight:100 800}@font-face{font-family:Sora;src:url(f/sora.woff2);font-weight:100 800}@font-face{font-family:Geist;src:url(f/geist.woff2);font-weight:100 900}
+@font-face{font-family:Man;src:url(f/instrument-serif.woff2)}@font-face{font-family:Vy;src:url(f/anek-latin-wide-700-latin.woff2)}@font-face{font-family:Co;src:url(f/fraunces.woff2);font-weight:100 900}@font-face{font-family:Mi;src:url(f/bricolage.woff2);font-weight:200 800}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.s{position:absolute;inset:0;overflow:hidden;display:none}.f{position:absolute;inset:0}.abs{position:absolute}
+.lay{position:absolute;left:0;top:0;width:1080px;height:1920px;will-change:transform}.lay img{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.say{position:absolute;left:70px;right:70px;font:700 66px/1.32 Te;text-align:center}.say span{display:inline-block;white-space:pre}
+.name{position:absolute;left:0;right:0;top:104px;text-align:center;line-height:1}
+.ph{position:absolute;left:50%;top:574px;width:676px;height:1482px;margin-left:-338px;transform-style:preserve-3d;transform-origin:50% 45%}
+.body{position:absolute;inset:0;border-radius:96px;background:linear-gradient(135deg,#6d6e74,#1b1b1f 12%,#0b0b0d 50%,#1c1c20 88%,#77787e);box-shadow:0 0 0 2px #000,0 70px 120px -20px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.3)}
+.body:after{content:"";position:absolute;inset:7px;border-radius:89px;background:#050506}
+.scr{position:absolute;left:18px;top:18px;width:640px;height:1446px;border-radius:78px;overflow:hidden;background:#000}
+.pg{position:absolute;inset:0;overflow:hidden}.pg img{position:absolute;left:0;top:61px;width:640px;height:1385px}.bar{position:absolute;left:0;right:0;top:0;height:62px;font:600 26px Geist;padding:18px 40px 0 52px;display:flex;justify-content:space-between}
+.isl{position:absolute;left:50%;top:31px;width:176px;height:44px;margin-left:-88px;border-radius:30px;background:#000}
+.gl{position:absolute;left:18px;top:18px;width:640px;height:1446px;border-radius:78px;overflow:hidden;pointer-events:none}.gl i{position:absolute;top:-20%;bottom:-20%;width:380px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.17) 45%,rgba(255,255,255,.05) 60%,transparent);transform:skewX(-14deg)}
+.lift{position:absolute;overflow:hidden;box-shadow:0 40px 80px -12px rgba(0,0,0,.42),0 10px 24px rgba(0,0,0,.2),0 0 0 1.5px rgba(255,255,255,.35)}.lift img{position:absolute}
+.tap{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(20,20,30,.22);border:5px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.ob{position:absolute}
+</style><body><script src=data.js></script><script>
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),3),q5=x=>1-Math.pow(1-cl(x),5),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},back=x=>{x=cl(x);const c=1.35;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,x)=>a+(b-a)*x,{sin,cos,PI}=Math;
+const el=(p,c,h,css)=>{const e=document.createElement('div');if(c)e.className=c;if(h!=null)e.innerHTML=h;if(css)e.style.cssText=css;p.append(e);return e};
+const im=(p,src,css)=>{const e=new Image();e.src=src;if(css)e.style.cssText=css;p.append(e);return e};
+let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const SC=[],EV={wipe:[],lift:[],tap:[]};window.EV=EV;
+function seg(a,b,z,setup){const s=el(document.body,'s');s.style.zIndex=z;const d=setup(s);SC.push({a,b,s,d})}
+// words that light up as they are said. L: [[text, from, to],...] shown one after another
+function say(p,L,css,o={}){const c=L.map(([tx,a,b,end])=>{const e=el(p,'say',null,css);const W=tx.split(' ');const len=W.map(w=>w.replace(/[.,]/g,'').length+1),tot=len.reduce((x,y)=>x+y);let acc=0;const ws=W.map((w,i)=>{const s=document.createElement('span');s.textContent=w+(i<W.length-1?' ':'');e.append(s);const at=a+(b-a)*acc/tot*.96;acc+=len[i];return[s,at]});return{e,ws,a,b,end}});
+ return t=>c.forEach((x,i)=>{const nx=c[i+1];const E=x.end??(nx?nx.a-.12:1e9);const on=t>=x.a-.16&&t<E+.02;x.e.style.display=on?'block':'none';if(!on)return;const g=1-cl((t-E+.16)/.16);
+  x.ws.forEach(([s,at],j)=>{const k=out((t-x.a+.16-j*.035)/.32),l=cl((t-at+.04)/.16);s.style.opacity=k*g*lerp(o.dim??.42,1,l);s.style.transform=`translateY(${(1-k)*34-(1-g)*18}px)`})})}
+// marigold petals drifting down, in front and behind
+function petals(p,n,cols,o={}){const L=[...Array(n)].map((_,i)=>{const d=R(),sz=lerp(12,40,d*d);const e=el(p,'abs',null,`width:${sz}px;height:${sz*.72}px;border-radius:60% 40% 62% 38%/70% 60% 40% 30%;background:linear-gradient(130deg,${cols[i%cols.length]},${cols[(i+1)%cols.length]});filter:blur(${d>.8?5:d<.25?2:.4}px);opacity:${o.op??.9}`);return{e,x:R()*1080,y:R()*2100,v:lerp(55,150,d),a:R()*6,w:lerp(18,60,R()),r:lerp(30,110,R())}});
+ return t=>L.forEach(q=>{const y=(q.y+t*q.v)%2100-90;q.e.style.transform=`translate(${q.x+sin(t*.9+q.a)*q.w}px,${y}px) rotate(${q.a*57+t*q.r}deg) rotateX(${t*q.r*1.3}deg)`})}
+// ---- the 3D home: background, each person on their own layer, light, petals
+function home(a,b,z,key,cam,o={}){seg(a,b,z,s=>{const I=INFO[key];key=I.src||key;s.style.background='linear-gradient(#ffcf83,#ffe6b6 24%,#fff0d2 40%)';
+ el(s,'abs',null,`left:${o.sx??610}px;top:-420px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,225,.95),rgba(255,226,150,.5) 32%,transparent 66%)`);
+ const w=el(s,'f');const bg=el(w,'lay');im(bg,`../${I.dir}/${key}-bg.png`);
+ const P=I.p.map((q,i)=>{const e=el(w,'lay');im(e,`../${I.dir}/${key}-p${i}.png`);const c=im(e,`../${I.dir}/${key}-p${i}.png`);
+   // eyes closed: only the eye strip of the second picture
+   c.src=`../${I.dir}/${key}-p${i}c.png`;c.style.clipPath=`inset(${q.eye[1]*100-1}% ${100-q.eye[2]*100-1.6}% ${100-q.eye[3]*100-1}% ${q.eye[0]*100-1.6}%)`;e.style.transformOrigin=`${q.cx*100}% ${q.foot*100}%`;return{e,c,q,b:[.9+R()*1.6,2.9+R()*1.8,5+R()*1.5]}});
+ const ray=el(s,'f',null,'mix-blend-mode:soft-light');ray.innerHTML=[0,1,2,3,4].map(i=>`<div class=abs style="right:${-260+i*150}px;top:-500px;width:${70+i%3*50}px;height:2700px;background:linear-gradient(90deg,transparent,rgba(255,244,205,.75),transparent);transform:rotate(${24+i*3}deg);filter:blur(16px)"></div>`).join('');
+ const pt=petals(s,o.n??16,['#f7a51a','#ffcc4d','#f0801a','#e4572e']);
+ el(s,'f',null,'background:radial-gradient(120% 78% at 50% 42%,transparent 55%,rgba(70,22,4,.42)),linear-gradient(transparent 66%,rgba(66,20,6,.80) 96%)');
+ if(o.cool)el(s,'f',null,'background:#2c4a7a;mix-blend-mode:soft-light;opacity:.55');
+ const ex=o.setup?o.setup(s):null;const SL=o.slide??.62;
+ return (t,T)=>{const k=T/(b-a);const[z0,z1,x0,x1,y0,y1]=cam;const e=k*.75+io(k)*.25,zz=lerp(z0,z1,e),x=lerp(x0,x1,e),y=lerp(y0,y1,e);
+  bg.style.transform=`translate(${x*.62}px,${y}px) scale(${zz})`;w.style.transformOrigin='50% 50%';
+  P.forEach((r,i)=>{const dp=.72+(r.q.foot-.78)*3.2;r.e.style.transform=`translate(${x*dp}px,${y+sin(t*2.1+i*1.4)*1.2}px) scale(${zz*(1+.004*(dp-.7))},${zz*(1+.0035*sin(t*2.1+i*1.4))})`;r.c.style.opacity=r.b.some(h=>T>h&&T<h+.13)?1:0});
+  ray.style.transform=`translateX(${sin(t*.35)*46}px)`;ray.style.opacity=.75+.25*sin(t*.8);pt(t);const en=(a==0||o.sx==90)?1:io(T/SL),lv=o.out?io((t-o.out)/.62):0;s.style.transform=`translateX(${(1-en)*1080-lv*420}px)`;s.style.filter=lv>0?`brightness(${1-.5*lv})`:'';s.style.boxShadow=en<1?'-40px 0 90px rgba(40,10,0,.5)':'';if(ex)ex(t,T)}})}
+const SUB='bottom:118px;color:#fff8e8;text-shadow:0 3px 22px rgba(50,14,0,.75)';
+// ---- a phone in space with real screens
+function shade(src){return BAR[src]}
+function phone(p,W,steps,lifts,taps,o={}){const h=el(p,'ph');h.innerHTML='<div class=body></div>';for(const[x,y,H]of[[-7,300,64],[-7,410,120],[-7,552,120],[677,430,190]])el(h,'abs',null,`left:${x}px;top:${y}px;width:6px;height:${H}px;border-radius:4px;background:linear-gradient(90deg,#3a3a40,#8b8c93)`);
+ const v=el(h,'scr');const G=steps.map(([at,src,o={}])=>{const e=el(v,'pg');const c=BAR[src];e.style.background=c[0];im(e,c[2]);el(e,'bar',`<span>9:41</span><span style="letter-spacing:.5px">5G&nbsp; <svg width=44 height=22 viewBox="0 0 44 22" style="vertical-align:-3px"><rect x=1 y=1 width=37 height=20 rx=6 fill=none stroke=currentColor stroke-opacity=.5 stroke-width=2 /><rect x=4 y=4 width=27 height=14 rx=3.5 fill=currentColor /><rect x=40 y=7 width=3 height=8 rx=1.5 fill=currentColor /></svg></span>`,`background:${c[0]};color:${c[1]}`);return{at,e,o}});
+ el(h,'isl');const gl=el(h,'gl','<i></i>').firstChild;const K=640/390;
+ const F=lifts.map(([a,b,src,x,y,w,H,r=20,o={}],n)=>{EV.lift.push(a);const e=el(h,'lift');e.style.cssText=`left:${18+x*K}px;top:${18+61+y*K}px;width:${w*K}px;height:${H*K}px;border-radius:${r*K}px`;im(e,BAR[src][2],`left:${-x*K}px;top:${-y*K}px;width:640px;height:1385px`);return{a,b,e,o,cx:x+w/2}});
+ const Tt=taps.map(([a,x,y])=>{EV.tap.push(a);return{a,e:el(h,'tap',null,`left:${18+x*K}px;top:${79+y*K}px`)}});
+ return(t,T,D)=>{const k=q5(T/1.15);const ry=lerp(-34,0,k)+(o.ry??7)*sin(T*.62+(o.ph??0))+0,rx=lerp(26,5,k)+1.6*cos(T*.55),rz=lerp(7,0,k)+(o.rz??0),y=lerp(1250,0,k)+sin(T*1.1)*6-T/D*26,s=lerp(.86,1,k)+.035*T/D;
+  h.style.transform=`perspective(2300px) translateY(${y}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;gl.style.left=`${-420+((ry+20)/40)*1000}px`;
+  G.forEach((g,i)=>{const nx=G[i+1],q=i?io((t-g.at)/.5):1,r=nx?io((t-nx.at)/.5):0;const on=q>0&&r<1;g.e.style.display=on?'block':'none';g.e.style.transform=`translateX(${(1-q)*640-r*190}px)`;g.e.style.filter=r>0?`brightness(${1-.35*r})`:'';g.e.style.boxShadow=i?'-30px 0 60px rgba(0,0,0,.25)':''});
+  F.forEach(f=>{const on=t>f.a&&t<f.b+.35;f.e.style.display=on?'block':'none';if(!on)return;const q=back((t-f.a)/.5)*(1-io((t-f.b)/.35));f.e.style.opacity=cl((t-f.a)/.12)*(1-cl((t-f.b-.2)/.15));f.e.style.transform=`translateZ(${q*120}px) scale(${1+q*(f.o.s??.13)}) rotateZ(${q*(f.o.r??0)}deg)`});
+  Tt.forEach(x=>{const k=(t-x.a)/.55;x.e.style.opacity=k>-.4&&k<1?(k<0?1+k/.4:1-k):0;x.e.style.transform=`translateZ(130px) scale(${k<0?1-k*.5:.8+k*.9})`})}}
+const JALI=c=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='${c}' stroke-width='2'><path d='M90 8L112 68L172 90L112 112L90 172L68 112L8 90L68 68Z'/><circle cx='90' cy='90' r='34'/><path d='M0 0L30 14L14 30ZM180 0L150 14L166 30ZM0 180L30 166L14 150ZM180 180L150 166L166 150Z'/><circle cx='0' cy='0' r='46'/><circle cx='180' cy='0' r='46'/><circle cx='0' cy='180' r='46'/><circle cx='180' cy='180' r='46'/></g></svg>`)}")`;
+function mod(a,b,z,o){EV.wipe.push(a);seg(a-.05,b+.75,z,s=>{s.style.background=o.bg;
+ const j=el(s,'f',null,`inset:-200px;background:${JALI(o.line)};opacity:${o.jo??.10};-webkit-mask:radial-gradient(75% 55% at 50% 42%,transparent 20%,#000);mask:radial-gradient(75% 55% at 50% 42%,transparent 20%,#000)`);
+ const g1=el(s,'abs',null,`width:1300px;height:1300px;left:-110px;top:420px;border-radius:50%;background:radial-gradient(circle,${o.glow},transparent 62%)`),g2=el(s,'abs',null,`width:900px;height:900px;left:520px;top:-420px;border-radius:50%;background:radial-gradient(circle,${o.glow2},transparent 65%)`);
+ const mk=(L,p)=>L.map(([n,x,y,w,bl,sp,r])=>({e:im(p,`ob/${n}.png`,`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;object-fit:contain;filter:${bl?`blur(${bl}px) `:''}drop-shadow(0 26px 26px rgba(0,0,0,.35))`),sp,r,x}));
+ const B=mk(o.back||[],s);const pt=o.petals?petals(s,o.petals,o.pc,{op:.8}):null;
+ const nm=el(s,'name',o.name,o.ns);const sy=say(s,o.say,`top:334px;color:${o.fg||'#fff'};${o.ss||''}`,{dim:.45});const ph=phone(s,0,o.steps,o.lifts||[],o.taps||[],o.p);const Fr=mk(o.front||[],s);
+ const D=b-a;return(t,T)=>{T-=.05;const r=io(T/.8);s.style.clipPath=r<1?`circle(${r*1.25*1920}px at 50% ${o.from??1500}px)`:'none';
+  j.style.transform=`translate(${sin(t*.13)*60}px,${-T*9}px) scale(1.05)`;g1.style.transform=`translate(${sin(t*.6)*70}px,${cos(t*.5)*50}px)`;g2.style.transform=`translate(${cos(t*.45)*80}px,${sin(t*.4)*60}px)`;
+  const n=out((T-.16)/.55);nm.style.opacity=n;nm.style.transform=`translateY(${(1-n)*60}px) scale(${lerp(.92,1,n)})`;nm.style.letterSpacing=`${lerp(.06,o.ls??-.02,n)}em`;
+  [...B,...Fr].forEach((q,i)=>{const e=back((T-.35-i*.1)/.8);q.e.style.transform=`translate(${sin(t*.8+i*2)*14}px,${(1-e)*500+sin(t*1.1+i*1.7)*22-T*q.sp}px) rotate(${(q.r||0)+sin(t*.7+i)*7}deg) scale(${e})`});
+  if(pt)pt(t);sy(t);ph(t,T-.1,D);if(o.x)o.x(t,T)}})}
+window.build=async()=>{
+ const sub=(L)=>s=>say(s,L,SUB);
+ home(0,3.3,1,'house',[1.10,1.02,0,0,-10,0],{out:2.75,setup:s=>{const f=say(s,[["ప్రతి కుటుంబంలో ఒక అన్నయ్య ఉండేవాడు.",.44,2.45]],SUB+';font-size:78px;line-height:1.25');return f}});
+ home(2.75,7.15,2,'match',[1.02,1.13,-26,22,0,-6],{out:6.65,setup:sub([["పెళ్లి సంబంధాల విషయంలో కుటుంబానికి అండగా నిలిచాడు.",3.42,6.36]])});
+ home(6.65,10.05,3,'earn',[1.14,1.03,24,-18,-4,0],{out:9.6,setup:sub([["చిన్నవాళ్లకు ఉద్యోగం దొరకడంలో సహాయం చేశాడు,",7.3,9.69]])});
+ home(9.6,11.4,4,'advice',[1.03,1.11,-14,14,0,-6],{out:10.98,fade:.4,setup:sub([["మంచి సలహాలు ఇచ్చాడు,",10,11.1]])});
+ home(10.98,13.1,5,'friends',[1.12,1.03,0,0,-14,0],{out:12.6,fade:.4,n:30,setup:sub([["అందరినీ కలిపి ఉంచాడు.",11.36,12.5]])});
+ home(12.6,15.9,6,'busy',[1.02,1.10,-34,34,0,0],{cool:1,n:6,setup:sub([["ఈ రోజుల్లో, అందరూ బిజీ.",13.08,14.8]])});
+ const MARK='<span style="font-weight:300">For</span>Khatri';
+ const need=[["పెళ్లి",18.13,18.94,234],["వ్యాపారం",19.17,20.22,411],["సలహాలు",20.49,21.04,499],["సమాజం",21.29,21.97,323]];
+ let chips;mod(15.0,23.4,7,{bg:'linear-gradient(160deg,#ffc248,#f59a12 55%,#e27408)',line:'#7a3200',jo:.13,glow:'rgba(255,240,180,.85)',glow2:'rgba(255,255,255,.55)',fg:'#3a1605',name:MARK,ns:'font:800 156px Sora;color:#2a1005',ls:-.045,
+  say:[["అక్కడే ఫర్ ఖత్రి మీకు సహాయం చేస్తుంది.",15.2,17.24,18.0],["పెళ్లి అవసరాలు, వ్యాపార అవసరాలు,",18.13,20.22,20.4],["సలహాలు, మన సమాజం,",20.49,21.97,22.12],["అన్నీ ఒకేచోట.",22.22,23.05]],ss:'font-weight:700',
+  steps:[[15,'H']],lifts:need.map(([n,a,b,y],i)=>[a-.04,b+(i<3?.02:.05),'H',14,y,362,87,18,{s:.15}]),petals:20,pc:['#fff0b8','#ffd45e','#ff8a2a','#fff'],p:{ry:6},from:1000,
+  back:[['oflower',-90,760,300,3,6]],front:[['oflower',850,1500,330,2,16]]});
+ const M=y=>y;mod(23.25,36.45,8,{bg:'linear-gradient(165deg,#b3202c,#8a1420 48%,#520812)',line:'#ffd68a',jo:.16,glow:'rgba(255,120,80,.42)',glow2:'rgba(255,190,90,.34)',name:'Mangalya',ns:'font:400 188px Man;color:#ffdc96;top:66px',ls:-.025,
+  say:[["మాంగల్య, పెళ్లి కోసం.",23.72,25.07],["కుటుంబాలు కలిసి సంబంధం వెతుకుతాయి.",25.91,27.84],["ఎందుకు సరిపోతుందో చూస్తాయి,",28.77,30.23],["అభ్యర్థన పంపుతాయి,",30.51,31.49],["రెండు కుటుంబాలు మాట్లాడుకుంటాయి,",31.79,33.35],["అడుగు అడుగునా పెళ్లి వరకు చేరుకుంటాయి.",33.64,35.57]],
+  steps:[[23,'g_home'],[28.4,'g_fit'],[30.2,'g_prof'],[31.6,'g_msgs'],[33.45,'g_w1'],[34.2,'g_w2'],[34.95,'g_w3']],lifts:[[25.95,27.9,'g_home',16,190,358,446,22,{s:.07}],[29,30.0,'g_fit',126,119,166,126,18,{s:.3}],[35.3,36.3,'g_w3',14,78,360,238,20,{s:.12}]],taps:[[31.05,194,745]],
+  petals:26,pc:['#f7a51a','#ffcc4d','#e8452c','#ffd9a0'],p:{ry:-7,ph:1},back:[['odiya',-70,1010,340,2,8]],front:[['oflower',846,1430,340,2,14]]});
+ mod(36.35,49.3,9,{bg:'linear-gradient(165deg,#3560f0,#2140bd 50%,#101f70)',line:'#cfe0ff',jo:.12,glow:'rgba(110,170,255,.55)',glow2:'rgba(255,190,90,.30)',name:'Vyapar',ns:'font:700 172px Vy;color:#ffd886;top:112px',
+  say:[["వ్యాపార్, వ్యాపారం కోసం.",36.86,38.45],["మీకు ఏం కావాలో పోస్ట్ చేయండి,",39.32,41.09],["దగ్గర్లోని సరైన వ్యక్తులకు వెంటనే తెలుస్తుంది.",41.38,43.76],["పనివాళ్లకు ఉద్యోగాలు,",44.65,45.78],["వ్యాపారాలకు కస్టమర్లు,",46.05,47.37],["భాగస్వాములు దొరుకుతారు.",47.57,48.76]],
+  steps:[[36,'V5'],[38.95,'V1'],[41.25,'V1b'],[44.3,'V6'],[45.85,'V4']],lifts:[[39.6,41.0,'V1',15,72,360,240,22],[42.1,43.9,'V1b',16,590,358,130,20],[46.2,47.4,'V4',17,172,174,386,20,{s:.12,r:-2}],[47.6,48.9,'V4',200,172,176,386,20,{s:.12,r:2}]],taps:[[43.0,194,628]],
+  p:{ry:7,ph:2.2},back:[['i-plug',-60,720,300,2,10,-10],['i-shop',800,640,300,1,8,6]],front:[['i-hammer',850,1420,320,0,18,10],['i-truck',-70,1500,330,2,16,-4]]});
+ mod(49.15,58.1,10,{bg:'linear-gradient(165deg,#178a72,#0b5e4e 50%,#053229)',line:'#ffe2a0',jo:.13,glow:'rgba(120,240,200,.36)',glow2:'rgba(255,205,110,.36)',name:'Counsel',ns:'font:500 176px Co;color:#ffdf9c;top:96px',ls:-.035,
+  say:[["కౌన్సెల్, సలహాల కోసం.",49.72,51.26],["నేపథ్యం తనిఖీ చేసిన నిపుణులతో,",52.15,54.01],["ప్రైవేట్ సమయాన్ని ఫీజు చెల్లించి బుక్ చేసుకోండి.",54.28,56.63]],
+  steps:[[49,'C1'],[51.6,'C2'],[54.1,'C4'],[55.8,'C5b']],lifts:[[50.2,51.45,'C1',34,384,322,66,33,{s:.14}],[52.3,53.9,'C2',14,376,362,404,18,{s:.08}],[56.35,57.9,'C5b',14,83,362,284,20,{s:.11}]],taps:[[55.2,194,387]],
+  p:{ry:-6,ph:.4},back:[['i-scales',-70,730,310,1,10,-6],['i-cap',810,690,280,2,8,8]],front:[['i-shield',860,1440,310,0,18,8],['i-calc',-60,1530,280,2,14,-10]]});
+ mod(57.95,70.0,11,{bg:'linear-gradient(165deg,#ff6a3d,#d8264f 46%,#4a1560)',line:'#ffe6c8',jo:.11,glow:'rgba(255,190,120,.5)',glow2:'rgba(255,220,120,.4)',name:'Milavn',ns:'font:800 184px Mi;color:#fff3dc;top:96px',ls:-.045,
+  say:[["మిలావన్, మన సమాజం కోసం.",58.57,60.25],["మీ ఊరిలో మనవాళ్లను కలవండి,",61.12,62.69],["మీ పరిచయాలను పెంచుకోండి.",62.97,64.25],["మీ దగ్గర్లోని గ్రూపులు,",65.15,66.39],["యాత్రలు,",66.63,67.12],["సమాజ కార్యక్రమాల్లో పాల్గొనండి.",67.39,69.09]],
+  steps:[[57,'M1'],[60.8,'M7'],[64.75,'M2'],[66.45,'M3'],[67.3,'M4']],lifts:[[61.5,62.8,'M7',12,298,366,122,18],[63.0,64.3,'M7',12,430,366,122,18],[65.2,66.3,'M2',10,270,370,250,20,{s:.1}],[67.75,69.4,'M4',19,286,304,376,16,{s:.1}]],
+  p:{ry:7,ph:1.4},back:[['i-camera',-60,740,300,1,10,-8],['i-palette',820,660,290,2,8,8]],front:[['i-cake',850,1450,310,0,18,6],['i-gift',-70,1520,300,2,14,-6]]});
+ mod(69.75,73.7,12,{bg:'linear-gradient(165deg,#fff6df,#fbe0ae 55%,#f3bd6b)',line:'#a5301f',jo:.12,glow:'rgba(255,255,255,.9)',glow2:'rgba(255,170,60,.35)',fg:'#4a1a0c',name:'మన పెద్దల కోసం',ns:'font:800 118px Te;color:#a92a1c;top:134px',ls:-.01,
+  say:[["ఇవన్నీ మన సమాజ పెద్దలు ఒకేచోట నుంచి చూసుకోవచ్చు.",70.42,73.25]],steps:[[69,'L3']],lifts:[[71.3,73.3,'L3',13,264,364,182,18]],p:{ry:-6},petals:14,pc:['#f7a51a','#ffcc4d','#e8452c'],back:[['oflower',-80,900,280,2,8]],front:[['odiya',830,1480,330,0,16]]});
+ // the end: the family, now with ForKhatri in the sister's hand
+ EV.wipe.push(73.45);
+ home(73.4,81,13,'home',[1.09,1.0,0,0,250,232],{sx:90,n:26,fade:.01,setup:s=>{const lg=el(s,'name',MARK,'font:800 150px Sora;color:#3a1405;top:120px');const cr=el(s,'abs','వాయిస్ AI తో చేసినది. యాప్ స్క్రీన్‌లలో నమూనా వ్యక్తులు.','left:0;right:0;bottom:44px;text-align:center;font:500 27px Te;color:rgba(255,246,226,.86)');
+  const f=say(s,[["ఇది ఒక చిన్న పరిచయం మాత్రమే.",74.02,75.55,76.2],["మాకు కొంత సమయం ఇవ్వండి, మీకు అన్నీ చూపిస్తాము.",76.46,79.0]],SUB+';bottom:120px');
+  return(t,T)=>{const r=io(T/.85);s.style.clipPath=r<1?`circle(${r*2300}px at 50% 1500px)`:'none';f(t);const n=back((t-74.2)/.9);lg.style.opacity=out((t-74.2)/.5);lg.style.transform=`translateY(${(1-n)*70}px)`;lg.style.letterSpacing=`${lerp(.05,-.045,out((t-74.2)/.9))}em`;cr.style.opacity=out((t-75)/.6)}}});
+ await Promise.all(['700 60px Te','800 60px Te','800 60px Sora','300 60px Sora','600 26px Geist','60px Man','700 60px Vy','500 60px Co','800 60px Mi'].map(f=>document.fonts.load(f,/Te/.test(f)?'అక్క':'Aa')));
+ const bad=[];await Promise.all([...document.images].map(i=>i.decode().catch(()=>bad.push(i.src))));document.querySelectorAll('.say,.name').forEach(e=>e.parentElement);return{bad,EV}};
+window.seek=t=>{for(const x of SC){const on=t>=x.a&&t<x.b;x.s.style.display=on?'block':'none';if(on)x.d(t,t-x.a)}};
+</script>
