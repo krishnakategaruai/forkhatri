@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Lock, MapPin, Plus, Search } from '@/components/Icons';
 
+import ColumnsPicker, { useColumns } from '@/components/ColumnsPicker';
 import CircleCover from '@/components/CircleCover';
 import GenderAsk from '@/components/GenderAsk';
 import { Sheet } from '@/components/Sheet';
@@ -82,6 +83,7 @@ const DATED_TYPES = ['temple', 'travel'];
 
 export default function CirclesPage() {
   const { t } = useTranslation();
+  const [columns] = useColumns('circles');
   const router = useRouter();
   const { profile } = useIdentity();
   const [mine, setMine] = useState<Circle[] | null>(null);
@@ -244,9 +246,10 @@ export default function CirclesPage() {
           <section className="cx-section">
             <div className="cx-sechead">
               <h2 className="cx-h2">{t('reco.title')}</h2>
-              <span className="cx-caption">{t('reco.subtitle')}</span>
+              {recommended.length > 1 && <ColumnsPicker list="circles" />}
             </div>
-            <div className="cx-grid fade-in">
+            <span className="cx-caption" style={{ marginTop: -8 }}>{t('reco.subtitle')}</span>
+            <div className="cx-grid fade-in" data-cols={columns}>
               {recommended.slice(0, 6).map((r) => <CircleCard key={r.id} c={r} onJoin={join} known={{ faces: r.known_faces, line: knownLine(t, r) }} />)}
             </div>
           </section>
@@ -278,7 +281,8 @@ export default function CirclesPage() {
             </article>
           ))}
           {found && discoverList.length === 0 && sugs.length === 0 && <p className="cx-caption" style={{ margin: 0 }}>{t('circles.emptyDiscover')}</p>}
-          {discoverList.length > 0 && <div className="cx-grid fade-in">{discoverList.map((c) => <CircleCard key={c.id} c={c} onJoin={join} />)}</div>}
+          {discoverList.length > 1 && !(recommended && recommended.length > 1 && !q && typeFilter === null) && <div className="colsline"><ColumnsPicker list="circles" /></div>}
+          {discoverList.length > 0 && <div className="cx-grid fade-in" data-cols={columns}>{discoverList.map((c) => <CircleCard key={c.id} c={c} onJoin={join} />)}</div>}
         </section>
         )}
       </main>

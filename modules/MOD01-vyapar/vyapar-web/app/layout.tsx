@@ -52,6 +52,7 @@ import "./styles/clear-2026-12.css";
 import "./styles/art-2026-12.css";
 // Last: one shape per kind of thing (work, people, words)
 import "./styles/shapes-2026-12.css";
+import "./styles/columns-2026-12.css";
 import CommandHub from "./components/CommandHub";
 import RecoToast from "./components/reco/RecoToast";
 import WelcomeFilm from "./components/start/WelcomeFilm";

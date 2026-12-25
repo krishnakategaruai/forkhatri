@@ -21,6 +21,7 @@ import type { Filters } from "@/app/components/FilterSheet";
 import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import FilterDropdown, { ChoiceList } from "@/app/components/filters/FilterDropdown";
 import TradePicker, { tradeValue, useTaxonomy } from "@/app/components/filters/TradePicker";
+import ColumnsPicker, { useColumns } from "@/app/components/ColumnsPicker";
 import ProfileCard from "./ProfileCard";
 import { spreadPortraits } from "@/app/components/Portrait";
 import Street from "@/app/components/art/Street";
@@ -86,6 +87,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
   const { t } = useTranslation(["discover", "explore", "common"]);
   const routes = useRoutes();
   const narrow = useNarrow();
+  const [columns] = useColumns("people");
   const { categories, labelOf } = useTaxonomy();
   if (response) spreadPortraits(response.results.map(({ listing: l }) => ({ id: l.id, kind: l.kind ?? "professional", skills: l.capabilities.length ? l.capabilities : l.categories })));
 
@@ -267,10 +269,13 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
         <p className="vy-biz-count" role="status" aria-live="polite">
           {response ? t("explore:biz.count", { count: Math.max(results.length, response.total_considered) }) : " "}
         </p>
-        <Link className="vy-link-btn vy-biz-mine" href={routes.myListings}>
-          <UserRound size={16} strokeWidth={2} aria-hidden="true" />
-          {t("common:action.myListings")}
-        </Link>
+        <div className="vy-biz-tools">
+          <Link className="vy-link-btn vy-biz-mine" href={routes.myListings}>
+            <UserRound size={16} strokeWidth={2} aria-hidden="true" />
+            {t("common:action.myListings")}
+          </Link>
+          <ColumnsPicker list="people" />
+        </div>
       </div>
 
       {response?.degraded && response.notice && <p className="vy-muted">{t(`discover:notice.${response.notice}` as "notice.degraded")}</p>}
@@ -280,7 +285,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
       ) : results.length > 0 || sponsored.length > 0 ? (
         <>
         <h2 className="vy-visually-hidden">{t("common:nav.businesses")}</h2>
-        <div className="vy-dgrid2" data-loading={loading ? "" : undefined}>
+        <div className="vy-dgrid2" data-cols={columns} data-loading={loading ? "" : undefined}>
           {sponsored.map((r, i) => (
             <ProfileCard key={`s-${r.listing.id}`} result={r} sponsored index={i} />
           ))}

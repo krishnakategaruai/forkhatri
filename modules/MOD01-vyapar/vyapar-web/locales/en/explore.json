@@ -408,5 +408,10 @@
     "starts": "Starts",
     "helpNow": "Call someone now",
     "helpNowDesc": "Urgent work: call a person near you"
+  },
+  "columns": {
+    "label": "Cards per row",
+    "auto": "Auto",
+    "n": "{{n}} per row"
   }
 }

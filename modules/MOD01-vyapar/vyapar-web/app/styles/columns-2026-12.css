@@ -1,0 +1,100 @@
+/* ======================================================================
+   Cards per row (ColumnsPicker.tsx). The member's choice beats the screen's
+   default. Cards then arrange themselves by their OWN width, so four across on
+   a wide screen stays a full card and four across on a phone is a small one.
+   ====================================================================== */
+.vy-cols { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.vy-cols button { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-tertiary); cursor: pointer; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+/* The finger gets 44px in height; the pill stays slim. */
+.vy-cols button::after { content: ""; position: absolute; inset: -5px 0; }
+.vy-cols svg { width: 20px; height: 20px; }
+.vy-cols button[aria-pressed="true"] { background: var(--surface-raised); color: var(--brand-text); box-shadow: 0 1px 3px rgb(20 24 40 / 0.16); }
+.vy-cols button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+.vy-colsline { display: flex; justify-content: flex-end; margin-bottom: -20px; }
+.vy-biz-tools { display: flex; align-items: center; gap: 10px; }
+
+html .vy-dgrid2[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+html .vy-dgrid2[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .vy-dgrid2[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vy-who, .vy-job { container-type: inline-size; }
+.vy-rows2[data-cols="1"] .vy-row2-cell { flex-basis: 100%; max-width: none; }
+.vy-rows2[data-cols="2"] .vy-row2-cell { flex-basis: calc((100% - 12px) / 2); max-width: none; }
+.vy-rows2[data-cols="4"] .vy-row2-cell { flex-basis: calc((100% - 3 * 16px) / 4); max-width: none; }
+
+@media (max-width: 699px) {
+  /* A job needs its title and pay read, so on a phone it stops at two across. */
+  .vy-cols[data-list="work"] button[data-n="4"] { display: none; }
+  html .vy-dgrid2[data-cols="4"]:has(> .vy-job) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vy-rows2[data-cols="4"] .vy-row2-cell { flex-basis: calc((100% - 12px) / 2); }
+  .vy-dgrid2[data-cols="2"] { gap: 10px; }
+  .vy-dgrid2[data-cols="4"] { gap: 8px; }
+  .vy-dgrid2[data-cols="4"] > .vy-who { border-radius: 16px; }
+  .vy-dgrid2[data-cols="1"] { gap: 16px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait { height: 210px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait[data-photo] { height: 300px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait .vy-scene { height: 186px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait[data-kind="professional"] .vy-scene { width: 220px; height: 160px; }
+  .vy-dgrid2[data-cols="1"] .vy-who-name { font-size: 24px; }
+}
+/* One across on a wide screen: the picture stands beside the words. */
+@media (min-width: 700px) {
+  .vy-dgrid2[data-cols="1"] > .vy-who { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+  .vy-dgrid2[data-cols="1"] .vy-portrait { height: 100%; min-height: 220px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait-work { right: 14px; bottom: 14px; }
+  .vy-dgrid2[data-cols="1"] .vy-portrait .vy-acct-monogram { top: 18px; bottom: auto; }
+  .vy-dgrid2[data-cols="1"] .vy-who-text { justify-content: center; padding: 24px 32px; }
+  .vy-dgrid2[data-cols="1"] .vy-who-name { font-size: 24px; }
+  .vy-dgrid2[data-cols="1"] .vy-pcard-actions { width: auto; margin-top: 0; }
+  .vy-dgrid2[data-cols="1"] .vy-pcard-actions .vy-btn { flex: none; padding-inline: 24px; }
+}
+
+/* ---- A person, small: the picture and the name; a tap opens the rest ---------- */
+@container (max-width: 130px) {
+  .vy-who .vy-portrait { height: 92px; }
+  .vy-who .vy-portrait .vy-scene, .vy-who .vy-portrait[data-kind="professional"] .vy-scene { inset: auto 0 0; width: 100%; height: 70px; }
+  .vy-who .vy-portrait .vy-acct-monogram { display: none; }
+  .vy-who .vy-portrait-work { right: 5px; bottom: -10px; width: 30px; height: 30px; border-width: 2px; }
+  .vy-who .vy-portrait-work .vy-trade-art { width: 21px; height: 21px; }
+  .vy-who .vy-who-text { padding: 12px 7px 9px; }
+  .vy-who .vy-who-text > :not(h3, .vy-pcard-what) { display: none; }
+  .vy-who .vy-who-name, .vy-who .vy-pcard-what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 13px; line-height: 1.25; }
+  .vy-who .vy-pcard-what { font-size: 12px; }
+}
+
+/* ---- A job, narrow: picture, title, pay, kind, place, the button ---------------- */
+@container (max-width: 210px) {
+  .vy-job .vy-job-head { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .vy-job .vy-job-pic { width: 100%; height: 76px; }
+  .vy-job .vy-job-pic .vy-scene { width: 100%; height: 66px; }
+  .vy-job .vy-ocard-title { font-size: 16px; line-height: 1.25; }
+  .vy-job .vy-ocard-pay { font-size: 15px; }
+  .vy-job .vy-job-facts > span, .vy-job .vy-job-by, .vy-job .vy-ocard-trust { display: none; }
+  .vy-job .vy-job-foot { grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; }
+  .vy-job .vy-job-go { justify-content: center; padding: 0 8px; }
+}
+@container (max-width: 270px) {
+  .vy-job .vy-ocard-km { display: none; }
+  .vy-job .vy-job-head { column-gap: 8px; }
+  .vy-job .vy-job-by span { display: none; }
+  .vy-job .vy-job-go { padding-inline: 12px; }
+}
+@media (min-width: 900px) {
+  .vy-dgrid2[data-cols="2"] .vy-portrait { height: 280px; }
+  .vy-dgrid2[data-cols="2"] .vy-portrait .vy-scene { height: 236px; }
+}
+/* On a phone: the title with Save, then Sort with the picker. */
+@media (max-width: 699px) {
+  .vy-rhead .vy-rhead-top { flex-wrap: wrap; gap: 8px; }
+  .vy-rhead .vy-rhead-title { flex: 1 0 calc(100% - 112px); }
+  .vy-rhead .vy-rhead-tools { display: contents; }
+  .vy-rhead .vy-sort { order: 1; }
+  .vy-rhead .vy-cols { order: 2; margin-left: auto; }
+  .vy-biz-meta { flex-wrap: wrap; }
+  .vy-biz-tools { flex: 1 0 auto; justify-content: flex-end; }
+  .vy-biz-tools .vy-biz-mine { white-space: nowrap; }
+}
+@container (max-width: 125px) {
+  .vy-job .vy-job-foot { grid-template-columns: minmax(0, 1fr); }
+  .vy-job .vy-job-foot > :not(.vy-job-go) { display: none; }
+  .vy-who .vy-ocard-trust { font-size: 12px; }
+}

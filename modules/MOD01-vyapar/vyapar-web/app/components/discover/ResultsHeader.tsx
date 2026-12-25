@@ -36,7 +36,9 @@ export default function ResultsHeader({
   filters,
   onChange,
   searchName,
+  tools,
 }: {
+  tools?: React.ReactNode;
   total: number | null;
   place: string | null;
   filters: FeedFilterValues;
@@ -61,6 +63,7 @@ export default function ResultsHeader({
             only makes sense with results. */}
         <div className="vy-rhead-tools">
           {total !== null && total > 0 && <SaveSearch value={filters} name={searchName} />}
+          {tools}
           <SortSelect value={String(filters.sort ?? "relevance")} onChange={(s) => onChange({ ...filters, sort: s })} />
         </div>
       </div>

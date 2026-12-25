@@ -114,7 +114,7 @@ function Row({ row, onSeeAll, index }: { row: FeedRow; onSeeAll: (row: FeedRow) 
   );
 }
 
-export default function FeedRows({ rows, onSeeAll }: { rows: FeedRow[]; onSeeAll: (row: FeedRow) => void }) {
+export default function FeedRows({ rows, onSeeAll, columns = "auto" }: { /** Cards per row, the member's choice. */ columns?: string; rows: FeedRow[]; onSeeAll: (row: FeedRow) => void }) {
   // [Recommendations] a post hidden with "Not interested" leaves its row at
   // once (no empty slot in the strip); a row left with nothing goes too.
   const hidden = useHiddenPosts();
@@ -123,7 +123,7 @@ export default function FeedRows({ rows, onSeeAll }: { rows: FeedRow[]; onSeeAll
     .filter((r) => r.items.length > 0);
   for (const r of visible) spreadPictures(r.items.map((x) => ({ id: x.id, title: x.title, base: sceneFor(workOf(x), railCategory, x.type) })));
   return (
-    <div className="vy-rows2">
+    <div className="vy-rows2" data-cols={columns}>
       {visible.map((r, i) => (
         <Row key={r.key} row={r} onSeeAll={onSeeAll} index={i} />
       ))}

@@ -33,6 +33,7 @@ import DiscoverFilterBar from "./DiscoverFilterBar";
 import FeedRows from "./FeedRows";
 import DiscoverCard from "./DiscoverCard";
 import ResultsHeader from "./ResultsHeader";
+import ColumnsPicker, { useColumns } from "@/app/components/ColumnsPicker";
 import ScopeSwitch from "@/app/components/filters/ScopeSwitch";
 import HelpNowLink from "@/app/components/direct/HelpNowLink";
 
@@ -155,6 +156,7 @@ function SparseNudge({ skills, onSkills, onPost }: { skills: boolean; onSkills: 
 }
 
 export default function DiscoverView(p: DiscoverViewProps) {
+  const [columns] = useColumns("work");
   const { t } = useTranslation(["discover", "explore"]);
   const f = p.filters;
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -220,7 +222,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
 
 
       {!!p.sponsored?.length && (
-        <div className="vy-dgrid2">
+        <div className="vy-dgrid2" data-cols={columns}>
           {p.sponsored.map((item) => (
             <DiscoverCard key={`sponsored-${item.id}`} item={item} slot="sponsored" />
           ))}
@@ -248,7 +250,8 @@ export default function DiscoverView(p: DiscoverViewProps) {
           </>
         ) : (
           <>
-            <FeedRows rows={p.rows} onSeeAll={p.onSeeAllRow} />
+            <div className="vy-colsline"><ColumnsPicker list="work" /></div>
+            <FeedRows columns={columns} rows={p.rows} onSeeAll={p.onSeeAllRow} />
             <button type="button" className="vy-btn vy-btn-secondary vy-seeall-posts" onClick={() => p.onFiltersChange({ ...f, scope: "all" })}>
               {t("explore:scope.seeAll")}
             </button>
@@ -260,7 +263,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
         )
       ) : (
         <section className="vy-results2" aria-label={t("explore:filters.applied")}>
-          <ResultsHeader total={p.total} place={p.place} filters={f} onChange={p.onFiltersChange} skillLabel={p.skillLabel} searchName={p.searchName} />
+          <ResultsHeader tools={<ColumnsPicker list="work" />} total={p.total} place={p.place} filters={f} onChange={p.onFiltersChange} skillLabel={p.skillLabel} searchName={p.searchName} />
           {failed && p.items === null ? (
             failed
           ) : p.items === null ? (
@@ -298,7 +301,7 @@ export default function DiscoverView(p: DiscoverViewProps) {
               }
             />
           ) : (
-            <div className="vy-dgrid2">
+            <div className="vy-dgrid2" data-cols={columns}>
               {p.items.map((item, i) => (
                 <Fragment key={item.id}>
                   <DiscoverCard item={item} />

@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ColumnsPicker, { useColumns } from '@/components/ColumnsPicker';
 import ActivityCard from '@/components/ActivityCard';
 import AskBar, { type Understood } from '@/components/AskBar';
 import ModeSwitcher, { type Mode } from '@/components/ModeSwitcher';
@@ -24,6 +25,7 @@ const CATEGORIES = ['play', 'meet', 'eat', 'learn', 'work', 'explore', 'celebrat
 
 function DiscoverInner() {
   const { t, i18n } = useTranslation();
+  const [columns] = useColumns('plans');
   const router = useRouter();
   const params = useSearchParams();
   const mode = (params.get('mode') as Mode) || 'calendar';
@@ -171,11 +173,13 @@ function DiscoverInner() {
               <button className="link" onClick={() => setMapList((v) => !v)}>{mapList ? t('discover.mapView') : t('discover.listView')}</button>
             </div>
             {!mapList && cards && (cards.length ? <MapView cards={cards} onSelect={setPreview} selectedId={preview?.id ?? null} /> : <EmptyState message={t('discover.emptyMap')} />)}
-            {mapList && cards && (cards.length ? <div className="rail">{cards.map((c) => <ActivityCard key={c.id} card={c} />)}</div> : <EmptyState message={t('discover.emptyMap')} />)}
+            {mapList && cards && cards.length > 1 && <div className="colsline"><ColumnsPicker list="plans" /></div>}
+            {mapList && cards && (cards.length ? <div className="rail" data-cols={columns}>{cards.map((c) => <ActivityCard key={c.id} card={c} />)}</div> : <EmptyState message={t('discover.emptyMap')} />)}
           </>
         )}
 
         {widened && <div className="ask__understood fade-in"><span className="ask__spark" aria-hidden="true">✦</span><span>{widened}</span></div>}
+        {cards && cards.length > 1 && mode !== 'map' && <div className="colsline"><ColumnsPicker list="plans" /></div>}
         {cards && mode !== 'map' && (
           cards.length === 0
             ? mode === 'calendar' ? <EmptyState message={t('discover.emptyDay')} /> : (
@@ -184,7 +188,7 @@ function DiscoverInner() {
                 <button type="button" className="link" style={{ alignSelf: 'center' }} onClick={() => router.push('/circles')}>{t('discover.lookInGroups')} ›</button>
               </div>
             )
-            : <div className="rail fade-in">{cards.map((c) => <ActivityCard key={c.id} card={c} />)}</div>
+            : <div className="rail fade-in" data-cols={columns}>{cards.map((c) => <ActivityCard key={c.id} card={c} />)}</div>
         )}
       </main>
 

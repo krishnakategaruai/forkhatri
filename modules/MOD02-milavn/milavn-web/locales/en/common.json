@@ -1,4 +1,9 @@
 {
+  "columns": {
+    "label": "Cards per row",
+    "auto": "Auto",
+    "n": "{{n}} per row"
+  },
   "app": {
     "name": "Milavn",
     "tagline": "Our people, near you"
