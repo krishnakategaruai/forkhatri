@@ -23,3 +23,7 @@ CREATE TABLE IF NOT EXISTS identity.member_photo (
 );
 COMMENT ON TABLE identity.member_photo IS 'One account photo per member, shared by the member from a module. PII.';
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.member_photo TO identity_app;
+-- Row rules are on, and only the identity service's own login passes them.
+ALTER TABLE identity.member_photo ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS member_photo_service ON identity.member_photo;
+CREATE POLICY member_photo_service ON identity.member_photo TO identity_app USING (true) WITH CHECK (true);
