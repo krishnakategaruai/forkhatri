@@ -1229,6 +1229,9 @@ p.hmatch__note { margin: 0; font-size: 0.8125rem; line-height: 1.45; }
 .kcheck__star { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; }
 .kcheck__star .field__input { width: 100%; }
 .kcheck__words { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.kcheck__voice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kcheck__voice:empty { display: none; }
+.kcheck__voice p { margin: 0; flex-basis: 100%; }
 .kcheck__result { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 84px; }
 .kcheck__resulthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .kcheck__resulthead .kcheck__names { margin: 0; }

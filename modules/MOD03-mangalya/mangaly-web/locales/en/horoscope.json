@@ -175,12 +175,6 @@
     "homeBody": "Guna Milan and Porutham for any two people",
     "name": "Name (optional)",
     "dateTimeOfBirth": "Date and time of birth",
-    "haveCoords": "I have latitude and longitude",
-    "coords": "Latitude, longitude",
-    "coordsHint": "For example 16.3067, 80.4365. You can copy them from a map.",
-    "coordsNear": "Location found: near {{place}}",
-    "coordsBad": "Check the latitude and longitude.",
-    "coordsNone": "No time zone could be found for these coordinates.",
     "mode": {
       "birth": "Birth details",
       "star": "Birth star"
@@ -190,7 +184,15 @@
     "pada": "Pada",
     "starHint": "Take these from the family's own kundli or purohit. Mangal Dosha needs the birth details.",
     "afterMidnight": "Born after midnight? Use the date of the new day.",
-    "change": "Change details"
+    "change": "Change details",
+    "speakDate": "Speak the date",
+    "speakDateTime": "Speak date and time",
+    "heard": "Heard: “{{said}}”.",
+    "ask": {
+      "example": "Say it like: 11 February 1994, 6:15 in the morning.",
+      "part": "Was that morning, afternoon, evening or night? Say the time again with it.",
+      "time": "Now say the time, like: 6:15 in the morning."
+    }
   },
   "details": "How each one is worked out",
   "provisional": {

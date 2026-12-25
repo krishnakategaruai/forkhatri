@@ -33,3 +33,7 @@ def test_Given_every_place_When_loaded_Then_ids_are_unique_and_a_saved_village_k
     assert len({p.id for p in everywhere}) == len(everywhere) > 150_000
     assert places.search("Vinjanampadu, Guntur")[0].to_geo()["pin"].startswith("522")
     assert "pin" not in places.search("Hyderabad")[0].to_geo()
+
+
+def test_Given_a_name_with_its_last_u_When_searched_Then_the_town_written_without_it_is_found() -> None:
+    assert {"Kurnool", "Khammam"} <= {p.district for p in places.search("Kodumuru")}

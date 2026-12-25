@@ -7,9 +7,11 @@ import AccountButton from "@/components/AccountButton";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
 import HoroscopeMatch, { type HoroscopeMatchResponse } from "@/components/HoroscopeMatch";
 import PlaceSearch, { type PlaceValue } from "@/components/PlaceSearch";
-import { getJson, postJson, query } from "@/lib/api";
+import VoiceInput from "@/components/VoiceInput";
+import { postJson } from "@/lib/api";
 import { BIRTH_TIME_ACCURACY, NAKSHATRAS } from "@/lib/profileCategoryConfig";
 import { getCategoryAttributes, getOwnProfile } from "@/lib/profile";
+import { spokenBirth } from "@/lib/spokenBirth";
 
 import "../../me/me.css";
 
@@ -28,81 +30,45 @@ import "../../me/me.css";
 /* [Owner, 2026-12-09] One field for date AND time of birth, and a name for each
  * person so the result says who was matched. Names stay in this page: they are
  * never sent to the server. */
-type Person = { mine?: boolean; mode: "birth" | "star"; star: string; pada: string; name: string; date: string; time: string; accuracy: string; place: PlaceValue | null; coords: string };
-const EMPTY: Person = { mode: "birth", star: "", pada: "", name: "", date: "", time: "", accuracy: "exact", place: null, coords: "" };
-
-/* [Owner, 2026-12-09] "If people keep longitude and latitude we should get the
- * location." One box takes the pair as a map shows it ("16.3067, 80.4365");
- * the screen then says where that is, and the chart uses the coordinates. */
-function parseCoords(text: string): { lat: number; lon: number } | null {
-  const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
-  if (!m) return null;
-  const lat = Number(m[1]);
-  const lon = Number(m[2]);
-  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
-}
-
-function CoordsField({ who, value, onChange }: { who: string; value: string; onChange: (next: string) => void }) {
-  const { t } = useTranslation(["horoscope"]);
-  const [open, setOpen] = useState(value !== "");
-  const [found, setFound] = useState<{ label: string; km: number } | "none" | null>(null);
-  const parsed = parseCoords(value);
-  const lat = parsed?.lat;
-  const lon = parsed?.lon;
-  useEffect(() => {
-    if (lat === undefined || lon === undefined) return;
-    let alive = true;
-    const timer = window.setTimeout(async () => {
-      const near = await getJson<{ label: string; km: number }>(`/profile/places/near${query({ lat, lon })}`);
-      if (alive) setFound(near ?? "none");
-    }, 300);
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-    };
-  }, [lat, lon]);
-  if (!open) {
-    return (
-      <button type="button" className="fit__edit" onClick={() => setOpen(true)}>
-        {t("horoscope:check.haveCoords")}
-      </button>
-    );
-  }
-  return (
-    <>
-      <label className="label" htmlFor={`${who}-coords`}>{t("horoscope:check.coords")}</label>
-      <input
-        id={`${who}-coords`}
-        className="field__input"
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="16.3067, 80.4365"
-        value={value}
-        onChange={(e) => {
-          setFound(null);
-          onChange(e.target.value);
-        }}
-      />
-      <p className="caption">
-        {value.trim() && !parsed
-          ? t("horoscope:check.coordsBad")
-          : found === "none"
-            ? t("horoscope:check.coordsNone")
-            : parsed && found
-              ? t("horoscope:check.coordsNear", { place: found.label })
-              : t("horoscope:check.coordsHint")}
-      </p>
-    </>
-  );
-}
+type Person = { mine?: boolean; mode: "birth" | "star"; star: string; pada: string; name: string; date: string; time: string; accuracy: string; place: PlaceValue | null };
+const EMPTY: Person = { mode: "birth", star: "", pada: "", name: "", date: "", time: "", accuracy: "exact", place: null };
 
 /** The typed date and time in words, so a wrong AM/PM or day is seen at once. */
 function inWords(date: string, time: string, lang: string): string | null {
-  const d = new Date(`${date}T${time}`);
+  const d = new Date(`${date}T${time || "12:00"}`);
   if (Number.isNaN(d.getTime())) return null;
   const day = d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (!time) return day;
   return `${day}, ${d.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", hour12: true, dayPeriod: "long" })}`;
+}
+
+/** Date and time by voice. What was heard is always shown; a time said without
+ * morning or evening is asked again, since the two are different birth stars. */
+function SpokenDate({ person, set }: { person: Person; set: (next: Person) => void }) {
+  const { t } = useTranslation(["horoscope"]);
+  const [heard, setHeard] = useState<{ said: string; ask: "example" | "part" | "time" | null } | null>(null);
+  const noTime = person.accuracy === "unknown";
+  return (
+    <div className="kcheck__voice">
+      <VoiceInput
+        label={t(noTime ? "horoscope:check.speakDate" : "horoscope:check.speakDateTime")}
+        onText={(said) => {
+          const got = spokenBirth(said);
+          const next = { ...person, date: got.date ?? person.date, time: got.time ?? (got.date || got.unsure ? "" : person.time) };
+          set(next);
+          setHeard({
+            said,
+            ask: !got.date && !got.time && !got.unsure ? "example" : noTime ? null : got.unsure ? "part" : !next.date ? "example" : !next.time ? "time" : null,
+          });
+        }}
+      />
+      {heard && (
+        <p className="caption" role="status">
+          {t("horoscope:check.heard", { said: heard.said })} {heard.ask && t(`horoscope:check.ask.${heard.ask}`)}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function KundliCheckPage() {
@@ -135,7 +101,6 @@ export default function KundliCheckPage() {
         time: typeof val("birth_time") === "string" ? (val("birth_time") as string) : "",
         accuracy: typeof val("birth_time_accuracy") === "string" ? (val("birth_time_accuracy") as string) : "exact",
         place: geo?.id ? { label: geo.label ?? "", place_id: String(geo.id) } : null,
-        coords: "",
       };
       // Only a side nobody has touched yet: never over what was just typed.
       const fill = (p: Person) => (p === EMPTY ? mine : p);
@@ -148,7 +113,7 @@ export default function KundliCheckPage() {
   }, []);
 
   const ready = (p: Person) =>
-    p.mode === "star" ? !!p.star && !!p.pada : !!p.date && (!!p.place?.place_id || !!parseCoords(p.coords)) && (p.accuracy === "unknown" || !!p.time);
+    p.mode === "star" ? !!p.star && !!p.pada : !!p.date && !!p.place?.place_id && (p.accuracy === "unknown" || !!p.time);
 
   async function calculate() {
     setError(null);
@@ -160,12 +125,11 @@ export default function KundliCheckPage() {
     setBusy(true);
     const body = (p: Person) => {
       if (p.mode === "star") return { nakshatra: p.star, pada: Number(p.pada) };
-      const c = parseCoords(p.coords);
       return {
         birth_date: p.date,
         birth_time: p.accuracy === "unknown" ? null : p.time,
         accuracy: p.accuracy,
-        ...(c ? { latitude: c.lat, longitude: c.lon } : { place_id: p.place?.place_id }),
+        place_id: p.place?.place_id,
       };
     };
     const out = await postJson<HoroscopeMatchResponse>("/horoscope/check", { groom: body(groom), bride: body(bride) });
@@ -260,10 +224,11 @@ export default function KundliCheckPage() {
               set({ ...p, date, time });
             }}
           />
-          {p.date && p.time && <p className="kcheck__words">{inWords(p.date, p.time, i18n.language)}</p>}
+          {p.date && <p className="kcheck__words">{inWords(p.date, p.time, i18n.language)}</p>}
           {/^0[0-5]:/.test(p.time) && <p className="caption">{t("horoscope:check.afterMidnight")}</p>}
         </>
       )}
+      <SpokenDate person={p} set={set} />
       <label className="label" htmlFor={`${who}-accuracy`}>{t("profile:field.horoscope.birth_time_accuracy")}</label>
       <select id={`${who}-accuracy`} className="field__input" value={p.accuracy} onChange={(e) => set({ ...p, accuracy: e.target.value })}>
         {BIRTH_TIME_ACCURACY.map((a) => (
@@ -274,7 +239,6 @@ export default function KundliCheckPage() {
       </select>
       <span className="label">{t("profile:field.horoscope.birth_place")}</span>
       <PlaceSearch label={t("profile:field.horoscope.birth_place")} value={p.place} onChange={(next) => set({ ...p, place: next })} />
-      <CoordsField who={who} value={p.coords} onChange={(coords) => set({ ...p, coords })} />
     </>
   );
 

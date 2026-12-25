@@ -1,5 +1,6 @@
 'use client';
 
+import { Microphone } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +21,7 @@ type SpeechRecognitionLike = {
   stop: () => void;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
 };
 
 type Props = {
@@ -43,6 +44,7 @@ export default function VoiceInput({ onText, label }: Props) {
     () => false
   );
   const [listening, setListening] = useState(false);
+  const [problem, setProblem] = useState<'blocked' | 'nothing' | null>(null);
   const recognition = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function VoiceInput({ onText, label }: Props) {
     };
     const Recognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Recognition) return;
+    setProblem(null);
     const engine = new Recognition();
     // Hindi, Telugu, Marathi and Kannada speakers dictate in their own language, not in English.
     engine.lang = ({ hi: 'hi-IN', te: 'te-IN', mr: 'mr-IN', kn: 'kn-IN' } as Record<string, string>)[i18n.language] ?? 'en-IN';
@@ -72,7 +75,10 @@ export default function VoiceInput({ onText, label }: Props) {
       if (said) onText(said);
     };
     engine.onend = () => setListening(false);
-    engine.onerror = () => setListening(false);
+    engine.onerror = (event) => {
+      setListening(false);
+      if (event.error !== 'aborted') setProblem(event.error === 'not-allowed' || event.error === 'service-not-allowed' ? 'blocked' : 'nothing');
+    };
     recognition.current = engine;
     engine.start();
     setListening(true);
@@ -81,13 +87,17 @@ export default function VoiceInput({ onText, label }: Props) {
   if (!supported) return null;
 
   return (
+    <>
     <button
       type="button"
       className={`quick-pick__chip${listening ? ' quick-pick__chip--active' : ''}`}
       aria-pressed={listening}
       onClick={toggle}
     >
+      <Microphone size={16} weight={listening ? 'fill' : 'regular'} aria-hidden="true" />
       {listening ? t('profile:voice.listening') : (label ?? t('profile:voice.speak'))}
     </button>
+    {problem && <span className="caption" role="status">{t(`profile:voice.${problem}`)}</span>}
+    </>
   );
 }

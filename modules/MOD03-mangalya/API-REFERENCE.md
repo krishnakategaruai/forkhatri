@@ -261,6 +261,7 @@ Total: 202 operations (API-001 to API-202).
 | API-169 | DELETE | `/profile/photos/{media_id}` | Delete Photo | media_id, authorization, x-mangalya-language, accept-language  |
 | API-170 | POST | `/profile/photos/{media_id}/primary` | Set Primary Photo | media_id, authorization, x-mangalya-language, accept-language  |
 | API-171 | GET | `/profile/places/search` | Search Places | q, limit, authorization  |
+| API-171a | GET | `/profile/places/search/live` | Search places the built-in list lacks (503 when unavailable) | q, authorization  |
 | API-172 | GET | `/profile/view/{target_account_id}` | Get Profile | target_account_id, authorization  |
 | API-173 | GET | `/profile/view/{target_account_id}/full` | Get Profile Full | target_account_id, authorization  |
 | API-174 | GET | `/profile/view/{target_account_id}/public` | Get Public Profile | target_account_id, authorization  |

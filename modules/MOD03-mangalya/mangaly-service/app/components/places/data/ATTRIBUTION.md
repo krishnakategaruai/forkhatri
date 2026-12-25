@@ -22,3 +22,6 @@ or missing, places already in `places.tsv` left out. Rebuild with
 
 The place picker in Mangaly shows "Places: GeoNames (CC BY 4.0), India Post (GODL-India)" beneath the
 search results, which satisfies the attribution requirement.
+
+Places found live (`live.py`) are © OpenStreetMap contributors, ODbL 1.0
+(https://www.openstreetmap.org/copyright); the search list credits them.

@@ -7,7 +7,7 @@ project's standing convention (`api/routes/auth.py`'s own header comment).
 from __future__ import annotations
 
 from datetime import date
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, status
@@ -1001,11 +1001,28 @@ async def search_places(q: str, account_id: AuthenticatedAccount, limit: int = 8
     pick one. The chosen id is what the editor saves; coordinates and time
     zone are resolved on the server (components/places)."""
     from app.components.places import interface as places
+    from app.components.places import live
 
-    return [
-        PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone, district=p.district, pin=p.pin)
-        for p in places.search(q[:80], limit=min(max(limit, 1), 20))
-    ]
+    if (point := places.coordinates(q[:80])) is not None:
+        here = await live.near(*point, account=str(account_id))
+        return [_place_out(here)] if here else []
+    return [_place_out(p) for p in places.search(q[:80], limit=min(max(limit, 1), 20))]
+
+
+def _place_out(p: Any) -> PlaceResponse:
+    return PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone, district=p.district, pin=p.pin)
+
+
+@router.get("/places/search/live", response_model=list[PlaceResponse])
+async def search_places_live(q: str, account_id: AuthenticatedAccount) -> list[PlaceResponse]:
+    """[Owner, 2026-12-25] The places the built-in list lacks, looked up as the
+    person searches (components/places/live.py). 503 when that server is busy or away."""
+    from app.components.places import live
+
+    try:
+        return [_place_out(p) for p in await live.search(q, account=str(account_id))]
+    except live.LiveSearchUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="place_search_unavailable") from exc
 
 
 

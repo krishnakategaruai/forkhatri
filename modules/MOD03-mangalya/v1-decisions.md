@@ -934,3 +934,13 @@ Owner: "17 gunas here, 21 outside and with the purohit", "I'm not able to add vi
 - **Exceptions are shown, not scored.** Same sign with different stars (Nadi) and same sign lord (Bhakoot) stay 0; the total with them given back is written beside the score.
 - **The saved details decide.** Migration 071: a kundli left behind by changed birth details is never used.
 - **Villages.** About 162,000 from India Post's directory, found by name, sound, district or PIN code. Within India the place moves only the ascendant (Mangal dosha), never the gunas.
+
+### DEC-V1-040 — Places are searched live, and can be spoken (2026-12-25)
+
+Owner: "Don't add yourself. All the places which people search, it should be coming live"; latitude and longitude as input; "give voice for a date and place".
+
+- **No place is added by hand.** The built-in list answers while typing. What it lacks is looked up live in OpenStreetMap (`components/places/live.py`), in any of our scripts and in both spellings (-palli / -palle), once typing stops or on "Search all places".
+- **Server.** `PLACES_LIVE_URL` defaults to the public Nominatim: at most one request a second per process, cached for a day. Its policy does not allow heavy use or a request per keystroke, so real traffic needs our own server at that setting. Only the searched words, or the position to about 100 m, are sent; never who asks.
+- **Latitude and longitude** go in the same box. The exact position is used, under the village's name. Such places are in no list, so their id is signed with `PLATFORM_SERVICE_KEY`.
+- **Voice** uses the browser's own speech recognition. What was heard is shown. An hour said without morning or evening is asked again, never guessed: it is another birth star.
+- `deploy/Caddyfile` now allows the microphone for our own pages.
