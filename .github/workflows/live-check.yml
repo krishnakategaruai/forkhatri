@@ -4,7 +4,8 @@
 name: live check
 
 on:
-  deployment_status:
+  # Vercel reports to GitHub as a commit status named "Vercel", not as a deployment.
+  status:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -13,7 +14,7 @@ permissions: {}
 
 jobs:
   check:
-    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    if: github.event_name != 'status' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
