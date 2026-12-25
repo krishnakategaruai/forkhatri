@@ -32,6 +32,7 @@ import Avatar from '@/components/Avatar';
 import CategoryIcon from '@/components/CategoryIcon';
 import CohostPanel from '@/components/CohostPanel';
 import EventProgram from '@/components/EventProgram';
+import Intro from '@/components/Intro';
 import Moments from '@/components/Moments';
 import QrCode from '@/components/QrCode';
 import { Modal, Sheet } from '@/components/Sheet';
@@ -725,11 +726,14 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   );
 
   const programme = detail && (
+    <>
+    <Intro eventId={detail.id} ended={ended || cancelled} say={say} />
     <EventProgram
       eventId={detail.id} start={card.time_start} end={card.time_end} viewerId={identity?.member_id ?? null}
       confirmed={confirmed} isOrganizer={isOrganizer} ended={ended || cancelled}
       say={say} refreshKey={status}
     />
+    </>
   );
 
   const approxMap = card.lat !== null && card.lng !== null && mode !== 'online' && (

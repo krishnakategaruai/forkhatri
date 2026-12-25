@@ -51,6 +51,7 @@ class CardOut(BaseModel):
     featured: bool = False  # [060]
     matches_interest: bool = False
     schedule: dict | None = None
+    intro: dict | None = None
 
     @classmethod
     def from_card(cls, c: Card) -> CardOut:
@@ -96,4 +97,5 @@ class CardOut(BaseModel):
             featured=c.featured,
             matches_interest=c.matches_interest,
             schedule=c.schedule,
+            intro=c.intro,
         )

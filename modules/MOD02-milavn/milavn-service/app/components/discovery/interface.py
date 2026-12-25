@@ -99,6 +99,7 @@ class Card:
     daily_hours: str | None = None  # [060] e.g. "10 am – 8 pm every day"
     featured: bool = False  # [060] a main event of the day
     matches_interest: bool = False  # the member's own interests name this plan (a real match, not just the same category)
+    intro: dict | None = None  # host's photos, voice note and video (activity/intro.py)
     schedule: dict | None = None  # a course on set days: weekdays, time, number of classes (activity/classes.py)
     score: float = field(default=0.0, repr=False)
 
@@ -355,7 +356,7 @@ async def build_cards(
     from app.components.activity import listing as listings
 
     outside = await listings.public_info(session, ids)
-    from app.components.activity import classes
+    from app.components.activity import classes, intro
 
     course = await classes.schedules(session, [o.id for o in occurrences if o.event_format == classes.COURSE_FORMAT], now)
     returning: dict[UUID, int] = {}
@@ -458,6 +459,7 @@ async def build_cards(
                 featured=outside[occ.id].featured if occ.id in outside else False,
                 matches_interest=bool(viewer and _interest_factor(occ, viewer)[0] >= 1.0),
                 schedule=course.get(occ.id),
+                intro=None if intro.is_empty(found := intro.listing(occ.id)) else found,
                 score=score,
             )
         )

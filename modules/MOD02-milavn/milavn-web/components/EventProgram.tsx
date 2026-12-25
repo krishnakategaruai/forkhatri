@@ -103,7 +103,7 @@ export default function EventProgram({ eventId, start, end, viewerId, confirmed,
           <span className="label">{t('evt.agenda.title')}</span>
           {byDay.map(([n, list]) => (
             <div key={n} className="stack" style={{ gap: 8 }}>
-              {days > 1 && <b>{t('evt.agenda.day', { n })} · {dayLabel(list[0].starts_at, lang)}</b>}
+              {days > 1 && <b>{program.event_format === 'bootcamp' ? dayLabel(list[0].starts_at, lang) : `${t('evt.agenda.day', { n })} · ${dayLabel(list[0].starts_at, lang)}`}</b>}
               <ol className="agenda">
                 {list.map((s) => (
                   <li key={s.id} className="agenda__item">

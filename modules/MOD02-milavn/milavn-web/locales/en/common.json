@@ -1881,6 +1881,28 @@
       "fewer": "Choose fewer days or weeks: 80 classes is the most.",
       "time": "Each batch needs its own start time, and an end after it.",
       "seats": "Seats must be a whole number."
-    }
+    },
+    "introLater": "After publishing you can add photos, a voice introduction and a short video. The video plays on your class card."
+  },
+  "intro": {
+    "title": "Introduction",
+    "voice": "A voice note from the host",
+    "hasVoice": "Has a voice introduction",
+    "play": "Play video",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "openPhoto": "See the photo larger",
+    "hint": "Show people what it is like: up to 6 photos, a 60 second voice note and a 30 second video. The video plays on your card.",
+    "addPhotos": "Add photos",
+    "recordVideo": "Record video",
+    "pickVideo": "Choose a video",
+    "recordVoice": "Record voice",
+    "pickVoice": "Choose audio",
+    "recording_one": "Recording, {{count}} second left",
+    "recording_other": "Recording, {{count}} seconds left",
+    "stop": "Stop and save",
+    "tooBig": "That file is over 4 MB. Record it here instead, or choose a shorter one.",
+    "noRecorder": "This browser cannot record. Choose a file instead.",
+    "noAccess": "Allow the camera or microphone to record."
   }
 }

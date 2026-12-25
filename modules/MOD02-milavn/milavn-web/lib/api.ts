@@ -84,6 +84,7 @@ export type Card = {
   matches_interest?: boolean; // the member's own interests name this plan
   schedule?: Schedule | null; // a course on set days (lib/classes.ts)
   batches?: Batch[]; // the Classes page: the same class at other times
+  intro?: { photos: string[]; voice: string | null; video: string | null } | null; // the host's photos, voice note and video
 };
 
 export type Profile = {

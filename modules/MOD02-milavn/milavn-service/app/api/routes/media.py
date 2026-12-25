@@ -22,6 +22,7 @@ import hashlib
 import re
 from pathlib import Path
 from urllib.parse import quote
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -30,14 +31,21 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from app.api.deps import DbSession, OptionalMember
+from app.components.activity import interface as activity
 from app.config.settings import get_settings
 
 router = APIRouter(tags=["media"])
 
-PRIVATE_FOLDERS = frozenset({"circle-posts", "circle-docs", "circle-covers", "circle-albums", "chat", "moments"})
+PRIVATE_FOLDERS = frozenset({"circle-posts", "circle-docs", "circle-covers", "circle-albums", "chat", "moments", "class-media"})
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9]{1,5})?$")
 _TYPES = {
     ".jpg": "image/jpeg",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".m4a": "audio/mp4",
+    ".weba": "audio/webm",
+    ".ogg": "audio/ogg",
+    ".mp3": "audio/mpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
     ".webp": "image/webp",
@@ -142,6 +150,18 @@ async def chat_photo(name: str, session: DbSession, member: OptionalMember) -> F
     ).first()
     if seen is None:
         raise _not_found()
+    return _send(path, cache=GATED_CACHE)
+
+
+@router.api_route("/media/class-media/{occurrence_id}/{name}", methods=["GET", "HEAD"], include_in_schema=False)
+async def class_media(occurrence_id: UUID, name: str, session: DbSession, member: OptionalMember) -> FileResponse:
+    if member is None:
+        raise _not_found()
+    try:
+        await activity.get(session, occurrence_id=occurrence_id)  # row-level security: only plans this member can see
+    except activity.OccurrenceNotFound as exc:
+        raise _not_found() from exc
+    path = _file(f"class-media/{occurrence_id}", name)
     return _send(path, cache=GATED_CACHE)
 
 

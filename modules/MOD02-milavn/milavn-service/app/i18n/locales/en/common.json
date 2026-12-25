@@ -78,6 +78,8 @@
   "payments.useWithdraw": "You have a paid spot. Give it back from the activity page so your refund is handled.",
   "payments.priceLocked": "The price and refund window cannot change once people are paying or have paid.",
   "classes.already": "You already offer this class at that time.",
+  "classes.intro.type": "That file is not a photo, voice note or video we can play.",
+  "classes.intro.photos": "Six photos is the most. Remove one to add another.",
   "classes.daysFixed": "Class days cannot be moved once published. Cancel this batch and start a new one.",
   "payments.closed": "This activity is no longer taking paid spots.",
   "payments.notPaid": "This activity is free. Just tap Going.",

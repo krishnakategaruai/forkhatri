@@ -34,3 +34,22 @@ def test_Given_a_course_Then_it_may_run_longer_than_an_event() -> None:
     start, end = datetime(2027, 1, 4, tzinfo=UTC), datetime(2027, 3, 1, tzinfo=UTC)
     assert activity.invalid_format("bootcamp", None, start, end) == []
     assert activity.invalid_format("workshop", None, start, end) == ["time_end"]
+
+
+def test_Given_files_by_their_first_bytes_Then_only_real_audio_and_video_are_taken() -> None:
+    import io
+
+    from app.components.activity import intro
+
+    class U:
+        def __init__(self, data: bytes) -> None:
+            self.file = io.BytesIO(data)
+
+    assert intro.sniff("video", U(b"\x00\x00\x00\x18ftypmp42")) == ".mp4"
+    assert intro.sniff("voice", U(b"\x1a\x45\xdf\xa3........")) == ".weba"
+    for kind, data in (("video", b"<html>hello</html>"), ("photo", b"\x1a\x45\xdf\xa3"), ("voice", b"%PDF-1.7 ....")):
+        try:
+            intro.sniff(kind, U(data))
+        except intro.NotAccepted:
+            continue
+        raise AssertionError((kind, data))

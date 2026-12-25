@@ -362,3 +362,4 @@ The hub's own endpoints (`/v1/account/delete/*`, `/v1/admin/deletions/*`) are in
 | `GET /classes` | Coaching, camps, workshops and courses: near the member, in nearby cities and online. Batches of one class come as one entry. |
 | `GET /classes/{occurrence_id}/batches` | The other times the same class is offered. |
 | `POST /classes` | Offer a class: set weekdays for 1 to 12 weeks, up to four batches. One plan per batch, one agenda row per class day. No new tables. |
+| `GET/POST /occurrences/{id}/intro`, `DELETE /occurrences/{id}/intro/{name}` | The host's photos (6), one voice note and one short video, 4 MB each. Kept as files under `class-media/`, shown only to people who can see the plan. |

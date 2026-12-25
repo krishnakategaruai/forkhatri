@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import CardAction, { CardPrice } from '@/components/CardAction';
 import EventPoster from '@/components/EventPoster';
+import Reel from '@/components/Reel';
 import type { Card } from '@/lib/api';
 import { inClass, scheduleLine, shortDay } from '@/lib/classes';
 import { formatWhen } from '@/lib/format';
@@ -53,14 +54,16 @@ export default function ActivityCard({ card, compact = false }: { card: Card; co
   const now = cancelled ? t('card.cancelled') : days ? (inClass(card.schedule!, seen) ? t('classes.inClass') : days) : live.state === 'live' ? t('card.now') : live.state === 'soon' ? t('card.startsIn', { minutes: live.minutes }) : when;
   return (
     <article className={`acd${compact ? ' acd--compact' : ''}`} data-off={cancelled || undefined} style={toneVars(isStock(card.cover_image_url) ? artFor(card).tone : tone)}>
+      {card.intro?.video && <span className="acd__pic reel"><Link href={`/a/${card.slug}`} tabIndex={-1} aria-hidden="true" className="reel__go" /><Reel src={card.intro.video} /></span>}
       <Link href={`/a/${card.slug}`} className="acd__link" aria-label={label}>
-        <span className="acd__pic"><ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><EventPoster card={card} sizes="(min-width: 900px) 340px, 80vw" onTone={setTone} /></ViewTransition></span>
+        {!card.intro?.video && <span className="acd__pic"><ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><EventPoster card={card} sizes="(min-width: 900px) 340px, 80vw" onTone={setTone} /></ViewTransition></span>}
         <span className="acd__body">
           <span className="pcd__when" data-live={(!days && live.state === 'live') || undefined}>{now}</span>
           {card.listed_by && <span className="outtag">{t('outside.label')}</span>}
           <h3 className="acd__title">{card.title}</h3>
           {days && <span className="pcd__line">{t('classes.countFrom', { count: card.schedule!.classes, date: shortDay(card.time_start, i18n.language) })}</span>}
           <span className="pcd__line">{card.location_label}{card.distance_label ? `, ${card.distance_label}` : ''}</span>
+          {card.intro?.voice && <span className="pcd__line">{t('intro.hasVoice')}</span>}
           {!compact && <span className="acd__host"><span className="pcd__line">{t('card.hostedBy')} {card.listed_by ?? card.host_name}</span><TrustPill level={card.trust_level} label={card.trust_label} positive={card.trust_positive} /></span>}
         </span>
       </Link>

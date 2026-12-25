@@ -242,7 +242,7 @@ def _include_feature_routers(app: FastAPI) -> None:
         except ImportError:
             continue
         app.include_router(module.router)
-        for extra in ("presence_router", "ws_router", "internal_router", "public_router", "discovery_router"):
+        for extra in ("presence_router", "ws_router", "internal_router", "public_router", "discovery_router", "intro_router"):
             if hasattr(module, extra):
                 app.include_router(getattr(module, extra))
 

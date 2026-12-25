@@ -161,6 +161,7 @@ export default function NewClassPage() {
           <FilePick label={t('create.coverPick')} chosen={cover ? t('create.coverChange') : null} accept="image/*" onPick={(f) => { if (f) void upload(f); }} />
         </div>
 
+        <p className="caption" style={{ margin: 0 }}>{t('classes.introLater')}</p>
         {asked > 0 && missing && <p key={asked} className="mk-missing" role="alert">{missing}</p>}
         {err && <p className="field__error" role="alert">{err}</p>}
         <button type="button" className="btn btn--primary btn--block" disabled={busy} onClick={() => void send()}>{busy ? t('state.loading') : t('classes.publish')}</button>

@@ -10,13 +10,15 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.api.deps import AppSettings, CurrentMember, DbSession, IdempotencyKeyHeader, Locale
 from app.api.schemas import CardOut
-from app.components.activity import classes, events
+from app import media_files
+from app.components.activity import classes, events, intro
+from app.components.authorization import interface as authz
 from app.components.activity import interface as activity
 from app.components.discovery import interface as discovery
 from app.i18n import translate
@@ -24,6 +26,7 @@ from app.idempotency import idempotent
 from app.rate_limiting import RateLimitScope, enforce
 
 router = APIRouter(prefix="/classes", tags=["classes"])
+intro_router = APIRouter(prefix="/occurrences/{occurrence_id}/intro", tags=["classes"])
 
 
 def _running_or_ahead(o, now: datetime) -> bool:  # noqa: ANN001
@@ -50,6 +53,7 @@ def _group(cards: list) -> list[dict]:
         first = same[0]
         out.append({
             **CardOut.from_card(first).model_dump(mode="json"),
+            "intro": next((c.intro for c in same if c.intro), None),
             "batches": [{"slug": c.slug, "time_start": c.time_start.isoformat(), "from": clock(c), "spots_left": c.spots_left} for c in sorted(same, key=clock)],
         })
     return out
@@ -172,3 +176,60 @@ async def start_a_class(
                 made.append({"id": str(occ.id), "slug": occ.canonical_url_slug})
             outcome.set_result(201, {"batches": made, "classes": len(days)})
     return JSONResponse(outcome.response, status_code=outcome.status_code)
+
+
+# --- photos, voice note and short video --------------------------------------------------------------------------------
+async def _visible(session, occurrence_id: UUID, lang: str):  # noqa: ANN001, ANN202
+    try:
+        return await activity.get(session, occurrence_id=occurrence_id)
+    except activity.OccurrenceNotFound as exc:
+        raise HTTPException(status_code=404, detail=translate("common.notFound", lang)) from exc
+
+
+async def _can_edit(session, occurrence_id: UUID, member_id: UUID) -> bool:  # noqa: ANN001
+    role = await authz.occurrence_role(session, occurrence_id=occurrence_id, member_id=member_id)
+    return role in (authz.OccurrenceRole.ORGANIZER, authz.OccurrenceRole.CO_ORGANIZER)
+
+
+@intro_router.get("")
+async def show_intro(occurrence_id: UUID, session: DbSession, member: CurrentMember, lang: Locale) -> dict:
+    this = await _visible(session, occurrence_id, lang)
+    found, source = intro.listing(occurrence_id), occurrence_id
+    if intro.is_empty(found) and this.event_format in classes.CLASS_FORMATS:
+        # Batches of one class share its introduction.
+        key = classes.batch_key(this.creator_member_id, this.title, this.locality_locality or this.locality_city)
+        for o in await _upcoming(session, creator_member_id=this.creator_member_id):
+            if o.id != occurrence_id and classes.batch_key(o.creator_member_id, o.title, o.locality_locality or o.locality_city) == key:
+                other = intro.listing(o.id)
+                if not intro.is_empty(other):
+                    found, source = other, o.id
+                    break
+    return {**found, "source": str(source), "can_edit": await _can_edit(session, occurrence_id, member.member_id)}
+
+
+@intro_router.post("", status_code=201)
+async def add_intro(
+    occurrence_id: UUID, session: DbSession, member: CurrentMember, lang: Locale, kind: str = Form(), upload: UploadFile = File()  # noqa: B008
+) -> dict:
+    await _visible(session, occurrence_id, lang)
+    if not await _can_edit(session, occurrence_id, member.member_id):
+        raise HTTPException(status_code=403, detail=translate("occurrence.notOrganizer", lang))
+    try:
+        name = intro.add(occurrence_id, kind, upload)
+    except intro.NotAccepted as exc:
+        raise HTTPException(status_code=415, detail=translate("classes.intro.type", lang)) from exc
+    except intro.TooMany as exc:
+        raise HTTPException(status_code=409, detail=translate("classes.intro.photos", lang)) from exc
+    except media_files.TooLarge as exc:
+        raise HTTPException(status_code=413, detail=translate("media.tooLarge", lang, mb=exc.limit_mb)) from exc
+    return {"name": name}
+
+
+@intro_router.delete("/{name}", status_code=204)
+async def remove_intro(occurrence_id: UUID, name: str, session: DbSession, member: CurrentMember, lang: Locale) -> None:
+    await _visible(session, occurrence_id, lang)
+    if not await _can_edit(session, occurrence_id, member.member_id):
+        raise HTTPException(status_code=403, detail=translate("occurrence.notOrganizer", lang))
+    if not name.startswith(tuple(f"{k}-" for k in intro.KINDS)) or "/" in name or "\\" in name:
+        raise HTTPException(status_code=404, detail=translate("common.notFound", lang))
+    intro.remove(occurrence_id, name)

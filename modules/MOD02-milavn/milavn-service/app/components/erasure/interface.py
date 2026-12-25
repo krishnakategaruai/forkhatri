@@ -19,6 +19,7 @@ from uuid import UUID
 from sqlalchemy import text
 
 from app import media_files
+from app.components.activity import intro
 from app.components.activity import interface as activity
 from app.components.identity_bridge import interface as identity
 from app.components.payments import interface as payments
@@ -45,6 +46,7 @@ async def erase_member(member_id: UUID) -> dict[str, Any]:
     factory = get_process_session_factory()
     upcoming: list = []
     paid: list = []
+    hosted: list = []
     try:
         async with factory() as s:
             async with s.begin():
@@ -58,6 +60,9 @@ async def erase_member(member_id: UUID) -> dict[str, Any]:
                         ),
                         {"m": str(member_id)},
                     )
+                ).scalars().all()
+                hosted = (
+                    await s.execute(text("SELECT id FROM milavn_activity.occurrence WHERE creator_member_id = :m"), {"m": str(member_id)})
                 ).scalars().all()
                 for occurrence_id in upcoming:
                     await activity.cancel(s, occurrence_id=occurrence_id, actor_member_id=member_id, reason="The host closed their account.")
@@ -81,6 +86,8 @@ async def erase_member(member_id: UUID) -> dict[str, Any]:
         raise ErasePartial from exc
     refs = [r for r in result.get("files", []) if r]
     media_files.remove(*refs)
+    for occurrence_id in hosted:  # their photos, voice notes and videos for classes and events
+        intro.remove_all(occurrence_id)
     deleted: dict[str, int] = result.get("deleted", {})
     if upcoming:
         deleted["events_cancelled"] = deleted.get("events_cancelled", 0) + len(upcoming)
