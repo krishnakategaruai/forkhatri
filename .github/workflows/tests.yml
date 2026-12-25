@@ -56,7 +56,7 @@ jobs:
       # Throw-away values: this database exists only for this run.
       - run: |
           key() { python -c "import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"; }
-          sed -e "s|^\(PAYOUT_ENCRYPTION_KEY\|FILE_ENCRYPTION_KEY\)=.*|\1=$(key)|" -e "s|CHANGE_ME$|test-only|" .env.example > .env
+          sed -E -e "s#^(PAYOUT|FILE)_ENCRYPTION_KEY=.*#\1_ENCRYPTION_KEY=$(key)#" -e "s|CHANGE_ME$|test-only|" .env.example > .env
           bash db/init.sh
       - run: python -m pytest -q
 
