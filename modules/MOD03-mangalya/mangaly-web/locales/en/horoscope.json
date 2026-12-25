@@ -185,5 +185,11 @@
   "provisional": {
     "label": "Provisional — birth time not known",
     "short": "provisional"
+  },
+  "moon": {
+    "title": "Birth star used",
+    "help": "Check these with your own panchang. If a star is different, the birth time or place is usually wrong.",
+    "pada": "Pada {{n}}",
+    "differs": "The biodata says {{stated}}. Check the birth date, time and place."
   }
 }

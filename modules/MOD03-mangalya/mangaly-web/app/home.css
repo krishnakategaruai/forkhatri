@@ -1191,6 +1191,8 @@ html:is([lang='hi'], [lang='te'], [lang='mr'], [lang='kn']) .home-head__date {
 .hmatch__note { display: block; margin-top: 4px; font-size: 0.75rem; color: var(--ink-2, var(--ink)); }
 .hmatch__pts { text-align: right !important; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
 .hmatch__of { font-weight: 400; color: var(--ink-3); }
+.hmatch__moons { display: flex; flex-direction: column; gap: 10px; }
+p.hmatch__note { margin: 0; font-size: 0.8125rem; line-height: 1.45; }
 .hmatch__mangal { display: flex; flex-direction: column; gap: 10px; }
 .hmatch__mangal-head { display: flex; flex-direction: column; gap: 2px; }
 .hmatch__subtitle { margin: 0; font-size: 1rem; font-weight: 650; color: var(--ink); }

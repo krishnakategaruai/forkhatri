@@ -343,3 +343,9 @@ Per-table deletion action reference (26 store groups): `ACCOUNT-DELETION.md` in 
 | No. | File | Purpose |
 |---|---|---|
 | 070 | `070-candidate-says-the-final-yes.sql` | `connection_request` gains `subject_agreed_at`, `target_agreed_at`, `family_liked_at`, `family_liked_by`; trigger `connection_candidate_yes` refuses a yes written for someone else (`MGL70`) and a match without both (`MGL71`); functions `request_family_info`, `mangaly_profile.handled_by`. Apply before deploying the service. Requests already pending when it runs need the candidates' own yes. |
+
+## 2026-12-25 The kundli follows the birth details (migration 071)
+
+| No. | File | Purpose |
+|---|---|---|
+| 071 | `071-kundli-follows-the-birth-details.sql` | `mangaly_horoscope.chart` gains `current_since` (when a chart last became the current one) and `withdrawn_at` (it no longer matches the saved details); `current_chart` and `placements` read them. Apply before deploying the service, then run `scripts/recalculate_horoscope_charts.py` once to put right charts already left behind. |

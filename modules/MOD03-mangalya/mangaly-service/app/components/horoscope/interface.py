@@ -46,7 +46,9 @@ __all__ = [
     "filter_ids",
     "has_chart",
     "match_for",
+    "moon_of",
     "refresh_chart",
+    "withdraw_chart",
 ]
 
 
@@ -67,6 +69,15 @@ class MatchOutcome:
 
     result: dict[str, Any] | None
     missing: Missing | None = None
+    # The Moon sign and star each side was matched on, by "groom" / "bride".
+    moons: dict[str, dict[str, int | None]] | None = None
+    candidate_side: Literal["groom", "bride"] | None = None
+
+
+def moon_of(chart: dict[str, Any]) -> dict[str, int | None]:
+    """The Moon sign (1..12), star (1..27) and pada a chart gives: what a family
+    compares first with its own panchang. None where the birth time cannot say."""
+    return {"rashi": chart.get("rashi"), "nakshatra": chart.get("nakshatra"), "pada": chart.get("nakshatraPada")}
 
 
 async def _call(path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -128,6 +139,7 @@ async def refresh_chart(session: AsyncSession, *, account_id: UUID) -> Missing |
     attrs = await profile.get_category(session, account_id=account_id, category="horoscope") or {}
     details = _birth_details(own.date_of_birth.isoformat(), attrs)
     if details is None:
+        await withdraw_chart(session, account_id=account_id)
         return "NO_BIRTH_PLACE"
     chart = await _call("/horoscope/calculate/chart", {"birthDetails": details})
     moon = chart.get("moon") or {}
@@ -138,7 +150,8 @@ async def refresh_chart(session: AsyncSession, *, account_id: UUID) -> Missing |
                 (account_id, calculation_id, calculation_version, rules_version, provider,
                  rashi, nakshatra, moon_sign_half, mangal_status, mangal_level, chart)
             VALUES (:account, :calc, :cver, :rules, :provider, :rashi, :nak, :half, :mangal, :level, CAST(:chart AS jsonb))
-            ON CONFLICT (account_id, calculation_id) DO NOTHING
+            -- [071] Details changed back to an earlier value: that chart is current again.
+            ON CONFLICT (account_id, calculation_id) DO UPDATE SET current_since = now(), withdrawn_at = NULL
             """
         ),
         {
@@ -156,6 +169,15 @@ async def refresh_chart(session: AsyncSession, *, account_id: UUID) -> Missing |
         },
     )
     return None
+
+
+async def withdraw_chart(session: AsyncSession, *, account_id: UUID) -> None:
+    """[071] The saved birth details no longer give the stored chart: match with
+    nothing rather than with a kundli that is not the person's."""
+    await session.execute(
+        text("UPDATE mangaly_horoscope.chart SET withdrawn_at = now() WHERE account_id = :a AND withdrawn_at IS NULL"),
+        {"a": account_id},
+    )
 
 
 async def _current_with_gender(session: AsyncSession, account_id: UUID) -> tuple[dict[str, Any], str] | None:
@@ -216,7 +238,11 @@ async def match_for(
             "result": json.dumps(result),
         },
     )
-    return MatchOutcome(result)
+    return MatchOutcome(
+        result,
+        moons={"groom": moon_of(groom), "bride": moon_of(bride)},
+        candidate_side="groom" if g_self == "male" else "bride",
+    )
 
 
 async def _placements_and_scores(

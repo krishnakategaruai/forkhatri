@@ -966,7 +966,9 @@ async def update_category(
             try:
                 await horoscope.refresh_chart(session, account_id=account_id)
             except horoscope.HoroscopeUnavailable:
-                pass
+                # Never keep matching on the kundli of the details just replaced.
+                if attributes.keys() & {"birth_time", "birth_time_accuracy", "birth_place", "birth_place_geo"}:
+                    await horoscope.withdraw_chart(session, account_id=account_id)
     except profile.ProfileNotFound as exc:
         raise _profile_not_found(lang) from exc
     except profile.UnknownAttributes as exc:

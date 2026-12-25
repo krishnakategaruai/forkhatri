@@ -55,6 +55,13 @@ async def main() -> None:
             attrs = {k: (FieldState(s), v) for k, s, v in rows}
             details = _birth_details(dob.isoformat(), attrs)
             if details is None:
+                await conn.execute(
+                    text(
+                        "UPDATE mangaly_horoscope.chart SET withdrawn_at = now() "
+                        "WHERE account_id = :a AND withdrawn_at IS NULL"
+                    ),
+                    {"a": account_id},
+                )
                 skipped += 1
                 continue
             res = await client.post(
@@ -71,7 +78,7 @@ async def main() -> None:
                         (account_id, calculation_id, calculation_version, rules_version, provider,
                          rashi, nakshatra, moon_sign_half, mangal_status, mangal_level, chart)
                     VALUES (:a, :c, :cv, :rv, :pr, :r, :n, :h, :ms, :ml, CAST(:chart AS jsonb))
-                    ON CONFLICT (account_id, calculation_id) DO NOTHING
+                    ON CONFLICT (account_id, calculation_id) DO UPDATE SET current_since = now(), withdrawn_at = NULL
                     """
                 ),
                 {

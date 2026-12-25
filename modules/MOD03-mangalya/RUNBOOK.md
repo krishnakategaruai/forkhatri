@@ -8,7 +8,7 @@
 | mangaly-web | `mangaly-web/` | 3000 | Next.js (app router), React, react-i18next, face-api in the browser |
 | mangaly-service | `mangaly-service/` | 8000 | FastAPI, SQLAlchemy async, PostgreSQL with RLS, Python 3.13 |
 | horoscope-service | `horoscope-service/` | 8013 | Node (TypeScript run natively), `@prisri/jyotish` |
-| Database | `07a-db-implementation/` | PostgreSQL | migrations 001-070 |
+| Database | `07a-db-implementation/` | PostgreSQL | migrations 001-071 |
 | Identity (platform) | `platform/identity-service` | 8100 | sign-in; hub on 3100 |
 
 ## 2. Start / stop
