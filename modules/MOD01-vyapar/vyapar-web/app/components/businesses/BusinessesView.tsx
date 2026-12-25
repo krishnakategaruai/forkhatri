@@ -22,6 +22,7 @@ import VoiceInput, { appendSpoken } from "@/app/components/VoiceInput";
 import FilterDropdown, { ChoiceList } from "@/app/components/filters/FilterDropdown";
 import TradePicker, { tradeValue, useTaxonomy } from "@/app/components/filters/TradePicker";
 import ProfileCard from "./ProfileCard";
+import { spreadPortraits } from "@/app/components/Portrait";
 import Street from "@/app/components/art/Street";
 import { sceneFor, spreadPictures } from "@/app/components/art/Scene";
 import { railCategory } from "@/app/components/discover/trades";
@@ -70,8 +71,8 @@ function SkeletonCards() {
   return (
     <div className="vy-dgrid2" aria-busy="true">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="vy-card vy-ocard vy-ocard-skel" aria-hidden="true">
-          <div className="vy-skeleton" style={{ width: 44, height: 44, borderRadius: 14 }} />
+        <div key={i} className="vy-who vy-who-skel" aria-hidden="true">
+          <div className="vy-skeleton" style={{ height: 96, borderRadius: 18 }} />
           <div className="vy-skeleton" style={{ height: 18, width: "80%" }} />
           <div className="vy-skeleton" style={{ height: 14, width: "60%" }} />
           <div className="vy-skeleton" style={{ height: 14, width: "45%" }} />
@@ -86,6 +87,7 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
   const routes = useRoutes();
   const narrow = useNarrow();
   const { categories, labelOf } = useTaxonomy();
+  if (response) spreadPortraits(response.results.map(({ listing: l }) => ({ id: l.id, kind: l.kind ?? "professional", skills: l.capabilities.length ? l.capabilities : l.categories })));
 
   // Filter drafts, reset whenever a panel opens.
   const [skills, setSkills] = useState<string[]>([]);
@@ -279,11 +281,11 @@ export default function BusinessesView({ query, onQuery, response, loading, filt
         <>
         <h2 className="vy-visually-hidden">{t("common:nav.businesses")}</h2>
         <div className="vy-dgrid2" data-loading={loading ? "" : undefined}>
-          {sponsored.map((r) => (
-            <ProfileCard key={`s-${r.listing.id}`} result={r} sponsored />
+          {sponsored.map((r, i) => (
+            <ProfileCard key={`s-${r.listing.id}`} result={r} sponsored index={i} />
           ))}
-          {results.map((r) => (
-            <ProfileCard key={r.listing.id} result={r} />
+          {results.map((r, i) => (
+            <ProfileCard key={r.listing.id} result={r} index={sponsored.length + i} />
           ))}
         </div>
         </>

@@ -1,12 +1,11 @@
 "use client";
 
-// PEOPLE AND BUSINESSES never sit in a box (25 Dec 2026, styles/shapes-2026-12.css):
-// a round face or a square shopfront leads, the words stand on the page beside
-// it, and a hairline parts one from the next.
+// PEOPLE AND BUSINESSES are colour tiles led by a picture (25 Dec 2026,
+// styles/shapes-2026-12.css); a white card always means work.
 //   name, what they do, where, "3 of 3 recommend", ONE trust line, then the
 //   real buttons: "Ask for a price" when they take enquiries, "Call" when they
 //   share a number with this viewer. Never on your own.
-// The name is a stretched link, so the whole row opens the profile.
+// The name is a stretched link, so the whole tile opens the profile.
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, MapPin, MessageSquareText, Phone, ThumbsUp } from "lucide-react";
@@ -14,14 +13,14 @@ import type { SearchResult } from "@/lib/sdk";
 import { useRoutes } from "@/app/host/HostProvider";
 import { Morph } from "@/app/components/Screen";
 import { CardGrow, growCardAttrs, growName, useCardGrow } from "@/app/components/CardGrow";
-import Portrait from "@/app/components/Portrait";
+import Portrait, { toneAt } from "@/app/components/Portrait";
 // [Trust pack] profession rules, council registrations, paid on time
 import { photoBlocked, restrictedProfession } from "@/app/components/trust/Profession";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 
 const TRUST_ORDER = ["verified_business", "verified_professional", "verified", "id_verified", "top_rated", "rising"];
 
-export default function ProfileCard({ result, sponsored = false }: { result: SearchResult; sponsored?: boolean }) {
+export default function ProfileCard({ result, sponsored = false, index = 0 }: { result: SearchResult; sponsored?: boolean; /** Place in its list: picks the colour. */ index?: number }) {
   const { t } = useTranslation(["discover", "explore", "reviews", "listings"]);
   const routes = useRoutes();
   const l = result.listing;
@@ -29,12 +28,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
   const grow = useCardGrow(growName("biz", l.id), growSlot);
   const photo = !photoBlocked(l.profession) && l.photo_url ? l.photo_url : null;
   const what = (l.capability_labels.length ? l.capability_labels : l.category_labels).join(", ");
-  const place = [
-    l.locality,
-    result.distance_label ?? (result.distance_km != null ? t("discover:businesses.distanceAway", { km: result.distance_km }) : null),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const away = result.distance_label ?? (result.distance_km != null ? t("discover:businesses.distanceAway", { km: result.distance_km }) : null);
   const own = !!l.is_owner;
   // [Trust pack §4] advocates and architects: no reviews, badges, prices or
   // Sponsored; the action is the neutral "Contact". [§5] a council entry
@@ -65,8 +59,8 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
 
   return (
     <CardGrow name={grow.name}>
-    <article className="vy-who vy-pcard" {...growCardAttrs(grow.name, growSlot)}>
-      <Portrait id={l.id} kind={l.kind ?? "professional"} name={l.name} photo={photo} skills={l.capabilities} categories={l.categories} />
+    <article className="vy-who vy-pcard" data-tone={toneAt(index)} {...growCardAttrs(grow.name, growSlot)}>
+      <Portrait id={l.id} kind={l.kind ?? "professional"} name={l.name} photo={photo} skills={l.capabilities.length ? l.capabilities : l.categories} />
       <div className="vy-who-text">
       {(own || seeking || (sponsored && !profession)) && (
         <span className="vy-ocard-tags">
@@ -88,10 +82,10 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
       </Morph>
       {what && <p className="vy-pcard-what">{what}</p>}
 
-      {place && (
+      {(l.locality || away) && (
         <p className="vy-ocard-line">
           <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{place}</span>
+          <span>{l.locality}{l.locality && away && ", "}{away && <span className="vy-who-km">{away}</span>}</span>
         </p>
       )}
       {reputation && (
@@ -123,7 +117,7 @@ export default function ProfileCard({ result, sponsored = false }: { result: Sea
             </Link>
           )}
           {canCall && (
-            <a href={`tel:${l.primary_phone}`} className="vy-btn vy-btn-ghost">
+            <a href={`tel:${l.primary_phone}`} className="vy-btn vy-btn-soft">
               <Phone size={18} strokeWidth={2} aria-hidden="true" />
               {t("explore:biz.call")}
             </a>

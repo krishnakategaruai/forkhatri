@@ -144,8 +144,8 @@ export default function OutcomePage({ params }: { params: Promise<{ slug: string
             <p className="vy-dl-hint">{t("explore:outcome.noProfiles")}</p>
           ) : (
             <div className="vy-grid vy-grid-3">
-              {results.slice(0, 6).map((r) => (
-                <ProfileCard key={r.listing.id} result={r} />
+              {results.slice(0, 6).map((r, i) => (
+                <ProfileCard key={r.listing.id} result={r} index={i} />
               ))}
             </div>
           )}

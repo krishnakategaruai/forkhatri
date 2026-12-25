@@ -2,7 +2,7 @@
    One shape per kind of thing (owner, 25 Dec 2026: "all are having same card
    style, this is a bigger issue than it seems"). A box means one thing only.
      WORK      a white card with one button                 .vy-job
-     PEOPLE    a round face or a square shopfront, no box   .vy-who
+     PEOPLE    a colour tile led by a picture                .vy-who
      WORDS     a speech bubble, the speaker under it        .vy-say
      DETAILS   text on the page, no box                     .vy-plain
    ====================================================================== */
@@ -33,38 +33,58 @@
   .vy-row2-cell { flex-basis: calc((100% - 2 * 16px) / 3); max-width: calc((100% - 2 * 16px) / 3); }
 }
 
-/* ---- People and businesses -------------------------------------------------- */
-.vy-whos { display: grid; }
-.vy-who { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px 0; }
-.vy-whos > * + *, .vy-dgrid2 > .vy-who:not(:first-child) { border-top: 1px solid var(--border-default); }
-.vy-whos > :first-child > .vy-who, .vy-dgrid2 > .vy-who:first-child { padding-top: 4px; }
-.vy-dgrid2:has(> .vy-who) { row-gap: 0; }
-.vy-who-text { display: grid; gap: 5px; justify-items: start; min-width: 0; }
+/* ---- People and businesses ---------------------------------------------------
+   A tile in one colour, the picture standing in it. The colour only tells
+   neighbours apart (Portrait.toneAt); the picture says what they do. */
+.vy-who { --tone: var(--tile-teal-bg); position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; border-radius: 26px; background: color-mix(in srgb, var(--tone) 62%, var(--surface-raised)); overflow: hidden; }
+.vy-who[data-tone="amber"] { --tone: var(--tile-amber-bg); }
+.vy-who[data-tone="plum"] { --tone: var(--tile-plum-bg); }
+.vy-who[data-tone="sky"] { --tone: var(--tile-sky-bg); }
+.vy-who[data-tone="green"] { --tone: var(--tile-green-bg); }
+.vy-who[data-tone="indigo"] { --tone: var(--tile-indigo-bg); }
+.vy-portrait { position: relative; display: block; flex: none; height: 124px; background: var(--tone); }
+.vy-portrait .vy-scene { position: absolute; inset: auto 0 0; width: 100%; height: 112px; object-position: bottom; }
+.vy-portrait[data-kind="professional"] .vy-scene { inset: auto -6px 0 auto; width: 128px; height: 92px; }
+.vy-portrait :is(.vy-face, .vy-acct-monogram) { position: absolute; left: 14px; bottom: -14px; width: 68px; height: 68px; border: 4px solid color-mix(in srgb, var(--tone) 62%, var(--surface-raised)); font-size: 26px; box-sizing: border-box; }
+.vy-portrait .vy-acct-monogram { background: var(--surface-raised); }
+.vy-portrait[data-kind="business"] .vy-face { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.vy-who-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 22px 14px 14px; }
 .vy-who-text > p { margin: 0; max-width: 100%; }
-.vy-who-name { margin: 0; font-size: var(--type-heading); font-weight: var(--weight-heading); line-height: 1.25; overflow-wrap: anywhere; }
+.vy-who-name { margin: 0; font-size: var(--type-heading); font-weight: var(--weight-heading); line-height: 1.2; overflow-wrap: anywhere; }
+.vy-who .vy-pcard-what { font-size: var(--type-sm); }
+.vy-who .vy-ocard-line { align-items: flex-start; }
+.vy-who .vy-ocard-line > svg { margin-top: 3px; }
 .vy-who .vy-ocard-line > span { white-space: normal; }
-.vy-who-why { color: var(--text-tertiary); font-size: var(--type-sm); }
-.vy-who .vy-pcard-actions { margin-top: 8px; }
-.vy-who .vy-pcard-actions .vy-btn { flex: 0 1 auto; padding-inline: 16px; }
+.vy-who-km { white-space: nowrap; }
+.vy-who .vy-ocard-tags { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1; flex-wrap: wrap; justify-content: flex-start; }
+.vy-who .vy-pcard-actions { width: 100%; margin-top: auto; padding-top: 8px; }
+.vy-who .vy-pcard-actions .vy-btn { flex: 1 1 100%; padding-inline: 10px; background: var(--surface-raised); font-size: var(--type-sm); white-space: nowrap; }
 .vy-who.vy-pcard:focus-within { outline: 0; }
-.vy-who:has(.vy-pcard-link:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 12px; }
-.vy-portrait { position: relative; display: block; width: 84px; height: 84px; }
-.vy-portrait .vy-face, .vy-portrait .vy-acct-monogram { width: 100%; height: 100%; font-size: 32px; }
-.vy-portrait-work { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid var(--surface); border-radius: 50%; }
-.vy-portrait-work .vy-trade-art { width: 24px; height: 24px; }
-.vy-portrait-shop { display: grid; place-items: center; border-radius: 22px; overflow: hidden; }
-.vy-portrait-shop .vy-scene { position: static; width: 80px; height: 60px; }
-.vy-portrait-shop .vy-face { border-radius: 0; }
+.vy-who:has(.vy-pcard-link:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.vy-who-skel { gap: 10px; padding: 14px; background: var(--surface-sunken); }
+:is(.vy-dgrid2, .vy-grid):has(> .vy-who) { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
 @media (hover: hover) {
-  .vy-who.vy-pcard:hover { box-shadow: none; }
-  .vy-who:hover .vy-who-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .vy-who { transition: transform 260ms var(--ease-out); }
+  .vy-who.vy-pcard:hover { transform: translateY(-3px); box-shadow: none; }
+  .vy-who:hover .vy-scene { transform: scale(1.05); }
 }
 @media (min-width: 900px) {
-  .vy-who { grid-template-columns: 104px minmax(0, 1fr); gap: 20px; padding: 24px 0; }
-  .vy-portrait { width: 104px; height: 104px; }
-  .vy-portrait-shop .vy-scene { width: 98px; height: 74px; }
-  .vy-dgrid2:has(> .vy-who) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
-  .vy-dgrid2 > .vy-who:nth-child(-n + 2) { padding-top: 8px; border-top: 0; }
+  :is(.vy-dgrid2, .vy-grid):has(> .vy-who) { grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 20px; }
+  .vy-portrait { height: 148px; }
+  .vy-portrait .vy-scene { height: 134px; }
+  .vy-portrait[data-kind="professional"] .vy-scene { width: 172px; height: 122px; }
+  .vy-who-text { padding-inline: 18px; }
+  .vy-portrait :is(.vy-face, .vy-acct-monogram) { left: 18px; }
+}
+
+/* Similar profiles: swiped sideways; the next one always peeks in. */
+.vy-whos { display: flex; gap: 12px; margin-inline: calc(-1 * var(--vy-gutter)); padding: 4px var(--vy-gutter) 8px; scroll-padding-inline: var(--vy-gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.vy-whos-cell { flex: 0 0 min(216px, 58vw); scroll-snap-align: start; }
+/* Only one: a wide tile, so it does not stand alone in half a row. */
+.vy-whos-cell:only-child { flex: 1 1 auto; max-width: 440px; }
+@media (min-width: 900px) {
+  .vy-whos { margin-inline: 0; padding-inline: 0; }
+  .vy-whos-cell { flex: 0 0 calc((100% - 2 * 12px) / 3); }
 }
 
 /* ---- What people say ---------------------------------------------------------- */
