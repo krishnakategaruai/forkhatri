@@ -11,6 +11,9 @@ import Link from 'next/link';
 import { useEffect, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Print, { Medal } from '@/components/Print';
+import { artOf, dyeVars, planSeed } from '@/lib/art';
+import { planEmoji } from '@/lib/circle-emoji';
 import { CATEGORY_EMOJI } from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatInr, formatWhen } from '@/lib/format';
@@ -51,7 +54,7 @@ export default function ActivityCard({ card, compact = false, hero = false }: { 
   return (
     <Link href={`/a/${card.slug}`} className={`poster${compact ? ' poster--compact' : ''}${hero ? ' poster--hero' : ''}`} data-cat={card.intent_category} aria-label={label}>
       <div className="poster__media">
-        {card.cover_image_url && <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={resolveMediaUrl(card.cover_image_url) ?? ''} alt="" loading="lazy" /></ViewTransition>}
+        {resolveMediaUrl(card.cover_image_url) ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={resolveMediaUrl(card.cover_image_url) ?? ''} alt="" loading="lazy" /></ViewTransition> : <span className="poster__print" style={dyeVars(artOf(planSeed(card)).dye)}><Print seed={planSeed(card)} /><Medal emoji={planEmoji(card.title, card.intent_category)} /></span>}
       </div>
       <div className="poster__top">
         <span className="glasspill">

@@ -5,23 +5,26 @@
  *   1. the organizer's cover photo;
  *   2. for someone inside the circle, a 2×2 mosaic of members' faces (organizer first) —
  *      member lists are members-only, so non-members never get this;
- *   3. a typographic cover: flat surface, place · type caption, one short accent rule,
- *      the name in the display serif — safe for anyone, legible in both themes. */
+ *   3. the circle's own cloth (lib/art.ts) with its emoji: safe for anyone, never a grey box. */
 
+import Print, { Medal } from '@/components/Print';
 import { resolveMediaUrl } from '@/lib/api';
+import { artOf, dyeVars } from '@/lib/art';
+import { circleEmoji } from '@/lib/circle-emoji';
 
 type Face = { member_id: string; display_name: string; avatar: string | null };
 
 /** Which cover a circle gets — lets a card drop its media block when the cover would only repeat its own text. */
-export function coverKind(coverUrl?: string | null, faces?: Face[]): 'photo' | 'mosaic' | 'type' {
+export function coverKind(coverUrl?: string | null, faces?: Face[]): 'photo' | 'mosaic' | 'print' {
   if (coverUrl) return 'photo';
-  return (faces ?? []).filter((f) => f.avatar).length >= 3 ? 'mosaic' : 'type';
+  return (faces ?? []).filter((f) => f.avatar).length >= 3 ? 'mosaic' : 'print';
 }
 
 export default function CircleCover({
-  name, coverUrl, faces, caption, variant, emoji,
+  name, coverUrl, faces, caption, variant, emoji, seed,
 }: {
-  emoji?: string | null; // for a tile with no photo, in place of the first letter
+  emoji?: string | null;
+  seed?: string; // the circle's id: its cloth is worked out from it
   name: string;
   coverUrl?: string | null;
   faces?: Face[];
@@ -41,10 +44,9 @@ export default function CircleCover({
     );
   }
   return (
-    <div className={`${cls} ccv__type`} aria-hidden="true">
-      {caption && variant !== 'tile' && <span className="ccv__caption">{caption}</span>}
-      {variant !== 'tile' && <span className="ccv__rule" />}
-      <span className="ccv__name">{variant === 'tile' ? emoji ?? Array.from(name.trim())[0] ?? '' : name}</span>
+    <div className={`${cls} ccv__print`} aria-hidden="true" style={dyeVars(artOf(seed ?? name).dye)}>
+      <Print seed={seed ?? name} scale={variant === 'tile' ? 0.6 : 1} />
+      <Medal emoji={emoji ?? circleEmoji({ name, circle_type: caption ?? '' }) ?? '🤝'} />
     </div>
   );
 }

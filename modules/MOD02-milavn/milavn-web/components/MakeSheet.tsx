@@ -39,7 +39,7 @@ export default function MakeSheet({ circles: given, start = 'choose', onClose }:
           </button>
         )) : circles.map((c) => (
           <button key={c.id} type="button" className="mkc" onClick={() => write(c.id)}>
-            <span className="mkc__cover"><CircleCover variant="tile" name={c.name} coverUrl={c.cover_url} faces={c.faces} emoji={circleEmoji(c)} /></span>
+            <span className="mkc__cover"><CircleCover variant="tile" seed={c.id} name={c.name} coverUrl={c.cover_url} faces={c.faces} emoji={circleEmoji(c)} /></span>
             <span><b>{c.name}</b><small>{t('chapter.members', { count: c.member_count })}</small></span>
           </button>
         ))}

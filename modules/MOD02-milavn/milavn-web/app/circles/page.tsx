@@ -18,12 +18,13 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Lock, MapPin, Search } from '@/components/EmojiIcons';
 
-import CircleCover, { coverKind } from '@/components/CircleCover';
+import CircleCover from '@/components/CircleCover';
 import GenderAsk from '@/components/GenderAsk';
 import { Sheet } from '@/components/Sheet';
 import TopActions from '@/components/TopActions';
 import { ErrorState, Toast } from '@/components/States';
 import { api, ApiError, resolveMediaUrl, type Circle } from '@/lib/api';
+import { circleEmoji } from '@/lib/circle-emoji';
 import { initials } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
 
@@ -38,7 +39,7 @@ type CircleType = { value: string; label: string; is_open: boolean };
 function CircleTile({ c }: { c: Circle }) {
   return (
     <Link href={`/circles/${c.id}`} className="cx-tile">
-      <CircleCover variant="tile" name={c.name} coverUrl={c.cover_url} faces={c.faces} />
+      <CircleCover variant="tile" seed={c.id} emoji={circleEmoji(c)} name={c.name} coverUrl={c.cover_url} faces={c.faces} />
       <span className="cx-tile__name">{c.name}</span>
     </Link>
   );
@@ -53,20 +54,15 @@ function knownLine(t: (k: string, o?: Record<string, unknown>) => string, r: Rec
 function CircleCard({ c, onJoin, known }: { c: Circle; onJoin?: (c: Circle) => void; known?: { faces: Face[]; line: string } }) {
   const { t } = useTranslation();
   const caption = [c.circle_type === 'public' ? t('circles.openToAll') : c.type_label, c.women_only ? t('group.womenOnly') : null, c.locality_label].filter(Boolean).join(' · ');
-  // No photo and no faces: the card itself is the typographic cover — never the same words twice.
-  const typeOnly = coverKind(c.cover_url, c.faces) === 'type';
   return (
-    <article className={`cx-card${typeOnly ? ' cx-card--type' : ''}`}>
+    <article className="cx-card">
       <Link href={`/circles/${c.id}`} className="cx-card__link" aria-label={c.name}>
-        {!typeOnly && (
           <div className="cx-card__media">
-            <CircleCover variant="card" name={c.name} coverUrl={c.cover_url} faces={c.faces} caption={caption} />
+            <CircleCover variant="card" seed={c.id} emoji={circleEmoji(c)} name={c.name} coverUrl={c.cover_url} faces={c.faces} caption={caption} />
             {!c.is_open && <span className="cx-card__lock" aria-label={t('circles.inviteOnly')}><Lock size={14} strokeWidth={2} /></span>}
           </div>
-        )}
         <div className="cx-card__body">
-          <span className={typeOnly ? 'cx-label' : 'cx-caption'}>{caption}{typeOnly && !c.is_open ? ` · ${t('circles.inviteOnly')}` : ''}</span>
-          {typeOnly && <span className="ccv__rule" style={{ margin: '6px 0 4px' }} />}
+          <span className="cx-caption">{caption}</span>
           <span className="cx-card__name">{c.name}</span>
           {c.description && <p className="cx-card__desc">{c.description}</p>}
         </div>
@@ -220,7 +216,7 @@ export default function CirclesPage() {
               {invites.map((inv) => (
                 <div key={inv.invite_id} className="cx-row">
                   <Link href={`/circles/${inv.circle.id}`} className="cx-invite__cover" aria-label={inv.circle.name}>
-                    <CircleCover variant="tile" name={inv.circle.name} coverUrl={inv.circle.cover_url} />
+                    <CircleCover variant="tile" seed={inv.circle.id} name={inv.circle.name} coverUrl={inv.circle.cover_url} />
                   </Link>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="cx-strong truncate" style={{ display: 'block' }}>{inv.circle.name}</span>
@@ -269,7 +265,7 @@ export default function CirclesPage() {
           {sugs.map((sg) => (
             <article key={sg.id} className="cx-card cx-card--suggest fade-in">
               <div className="cx-card__media">
-                <CircleCover variant="card" name={sg.name} faces={sg.members} caption={t('circles.suggested')} />
+                <CircleCover variant="card" seed={sg.id} name={sg.name} faces={sg.members} caption={t('circles.suggested')} />
               </div>
               <div className="cx-card__body">
                 <span className="cx-caption">{t('circles.suggested')}</span>

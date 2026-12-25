@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Print from '@/components/Print';
 import { api, resolveMediaUrl, type Circle } from '@/lib/api';
 import { formatRelative, initials } from '@/lib/format';
 
@@ -48,6 +49,7 @@ export default function HomePosts({ posts: loaded, reactions, circles, me, myPho
         const photo = resolveMediaUrl(p.photos[0]);
         return (
           <article key={p.id} className="hpost fade-in">
+            <span className="hpost__hem" aria-hidden="true"><Print seed={p.circle_id} scale={0.45} /></span>
             {p.is_announcement && <span className="hpost__ann">📣 {t('homePosts.announcement')}</span>}
             <header className="hpost__head">
               <Link href={p.mine ? '/me' : `/p/${p.member_id}`} aria-label={p.display_name}>{p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg avatar--group">{initials(p.display_name)}</span>}</Link>

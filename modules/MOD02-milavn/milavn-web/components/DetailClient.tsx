@@ -24,6 +24,10 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Print, { Medal } from '@/components/Print';
+import { artOf, dyeVars, planSeed } from '@/lib/art';
+import { planEmoji } from '@/lib/circle-emoji';
+
 import { TrustPill } from '@/components/ActivityCard';
 import Avatar from '@/components/Avatar';
 import CategoryIcon from '@/components/CategoryIcon';
@@ -1085,8 +1089,8 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   return (
     <>
       {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
-      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
-        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} animated />}
+      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={dyeVars(artOf(planSeed(card)).dye)}>
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <><Print seed={planSeed(card)} scale={1.1} /><Medal emoji={planEmoji(card.title, card.intent_category)} /></>}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>

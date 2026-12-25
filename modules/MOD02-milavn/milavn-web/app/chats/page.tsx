@@ -15,12 +15,14 @@ import { useTranslation } from 'react-i18next';
 import MoodAvatar from '@/components/MoodAvatar';
 import { Sheet } from '@/components/Sheet';
 import { EmptyState, ErrorState, Toast } from '@/components/States';
+import { ArtThumb } from '@/components/Print';
+import { planEmoji } from '@/lib/circle-emoji';
 import TopActions from '@/components/TopActions';
 import { api, ApiError, resolveMediaUrl } from '@/lib/api';
 import { type Expression } from '@/lib/expressions';
 import { formatRelative, formatWhen } from '@/lib/format';
 
-type Conv = { id: string; kind: string; title: string; avatar: string | null; active: boolean; expression: string | null; last_message_at: string | null; cover_url?: string | null; starts_at?: string | null; last_preview: string | null; unread: number; members: { member_id: string; display_name: string; avatar: string | null; active: boolean }[] };
+type Conv = { id: string; kind: string; title: string; avatar: string | null; active: boolean; expression: string | null; last_message_at: string | null; cover_url?: string | null; occurrence_id?: string | null; starts_at?: string | null; last_preview: string | null; unread: number; members: { member_id: string; display_name: string; avatar: string | null; active: boolean }[] };
 type Person = { member_id: string; display_name: string; avatar: string | null; reason: string };
 
 export default function ChatsPage() {
@@ -63,7 +65,7 @@ export default function ChatsPage() {
                   {c.kind === 'direct' && solo ? (
                     <MoodAvatar seed={solo.member_id} expression={(c.expression as Expression) ?? 'neutral'} size={52} active={c.active} label={c.title} />
                   ) : (
-                    <span className="chat__pic" aria-hidden="true">{c.cover_url ? <img src={resolveMediaUrl(c.cover_url) ?? ''} alt="" loading="lazy" /> : '👥'}</span>
+                    <span className="chat__pic" aria-hidden="true">{resolveMediaUrl(c.cover_url) ? <img src={resolveMediaUrl(c.cover_url) ?? ''} alt="" loading="lazy" /> : <ArtThumb seed={c.occurrence_id ?? c.id} emoji={c.occurrence_id ? planEmoji(c.title) : '👥'} />}</span>
                   )}
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="row row--between"><b className="truncate">{c.title}</b>{c.last_preview && c.last_message_at && <span className="caption">{formatRelative(c.last_message_at)}</span>}</span>

@@ -1531,7 +1531,11 @@
     "map": "Map",
     "listEvent": "List an event",
     "circleComing_one": "{{count}} plan",
-    "circleComing_other": "{{count}} plans"
+    "circleComing_other": "{{count}} plans",
+    "yourPeople": "Your people",
+    "yourPeopleSub": "Swipe on for more circles you may like",
+    "allCircles": "See all",
+    "exploreMap": "See it on the map"
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",
@@ -1741,11 +1745,34 @@
     "caughtUp": "You're all caught up"
   },
   "findPeople": {
-    "title": "Find your people",
-    "pick": "Tap what you enjoy. We'll show circles that do it near you.",
+    "title": "Meet your kind of people",
+    "pick": "Tap what you love, then swipe",
+    "new": "Just starting",
     "join": "Join one and its news and plans show up here.",
     "none": "No open circle in {{place}} yet. Start the first one.",
     "show": "Show my circles",
     "start": "Start a circle"
+  },
+  "deck": {
+    "prev": "Previous card",
+    "next": "Next card"
+  },
+  "poster": {
+    "open": "Open"
+  },
+  "stage": {
+    "youAnd_one": "You and {{count}} other. {{when}}.",
+    "youAnd_other": "You and {{count}} others. {{when}}.",
+    "you": "You're in. {{when}}.",
+    "hosting_one": "{{count}} person is coming to yours. {{when}}.",
+    "hosting_other": "{{count}} people are coming to yours. {{when}}.",
+    "hosting_zero": "You're hosting. {{when}}.",
+    "room_one": "{{count}} person is going. Room for you too.",
+    "room_other": "{{count}} people are going. Room for you too.",
+    "first": "Be the first to say yes",
+    "full_one": "Full, with {{count}} going",
+    "full_other": "Full, with {{count}} going",
+    "main": "Main event",
+    "hint": "Swipe for more plans"
   }
 }

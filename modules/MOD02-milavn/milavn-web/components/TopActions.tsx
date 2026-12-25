@@ -48,7 +48,7 @@ export default function TopActions({ people = false, search = false }: { people?
       </Link>
       {identity && (
         <Link href="/me" className="avatar-btn" aria-label={t('nav.profile')} aria-current={pathname === '/me' ? 'page' : undefined}>
-          {avatar ? <img className="avatar avatar--lg" src={avatar} alt="" /> : <span className="avatar avatar--lg" />}
+          {avatar ? <img className="avatar avatar--lg" src={avatar} alt="" /> : <span className="avatar avatar--lg avatar--none">{(identity.display_name ?? '').trim().charAt(0).toUpperCase() || '🙂'}</span>}
         </Link>
       )}
     </div>

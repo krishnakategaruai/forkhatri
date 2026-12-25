@@ -9,8 +9,10 @@ import { ViewTransition, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveStatus } from '@/components/ActivityCard';
-import CategoryIcon from '@/components/CategoryIcon';
+import { ArtThumb } from '@/components/Print';
 import { resolveMediaUrl, type Card } from '@/lib/api';
+import { planSeed } from '@/lib/art';
+import { planEmoji } from '@/lib/circle-emoji';
 import { formatInr, formatTime, formatWhen } from '@/lib/format';
 
 export default function AgendaRow({ card, showDay = false, past = false, action, morph = true, why = false }: { card: Card; showDay?: boolean; past?: boolean; action?: ReactNode; morph?: boolean; why?: boolean }) {
@@ -28,7 +30,7 @@ export default function AgendaRow({ card, showDay = false, past = false, action,
   const row = (
     <Link href={`/a/${card.slug}`} className="ag" data-off={cancelled || past || undefined}>
       <span className="ag__pic" data-cat={card.intent_category}>
-        {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <img src={cover} alt="" loading="lazy" />) : <CategoryIcon category={card.intent_category} size={28} />}
+        {cover ? (morph ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={cover} alt="" loading="lazy" /></ViewTransition> : <img src={cover} alt="" loading="lazy" />) : <ArtThumb seed={planSeed(card)} emoji={planEmoji(card.title, card.intent_category)} />}
       </span>
       <span className="ag__body">
         <span className="ag__when">

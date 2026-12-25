@@ -8,7 +8,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import CategoryIcon from '@/components/CategoryIcon';
+import Print, { Medal } from '@/components/Print';
+import { artOf, dyeVars, planSeed } from '@/lib/art';
+import { planEmoji } from '@/lib/circle-emoji';
 import { api, resolveMediaUrl, type Card } from '@/lib/api';
 import { formatWhen } from '@/lib/format';
 
@@ -52,7 +54,7 @@ export default function ExposToExplore() {
           const day = dayOf(c, now);
           return (
             <Link key={c.id} href={`/a/${c.slug}`} className="mev__card" data-cat={c.intent_category}>
-              {cover ? <img src={cover} alt="" /> : <span className="mev__emo"><CategoryIcon category={c.intent_category} size={64} animated /></span>}
+              {cover ? <img src={cover} alt="" /> : <span className="poster__print" style={dyeVars(artOf(planSeed(c)).dye)}><Print seed={planSeed(c)} /><Medal emoji={planEmoji(c.title, c.intent_category)} /></span>}
               <span className="mev__tag">{day ? t('mainEvents.dayOf', { n: day.n, total: day.total }) : t('expos.on')}</span>
               <span className="mev__body">
                 <b className="mev__title">{c.title}</b>
