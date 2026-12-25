@@ -42,12 +42,15 @@
 .vy-who[data-tone="sky"] { --tone: var(--tile-sky-bg); }
 .vy-who[data-tone="green"] { --tone: var(--tile-green-bg); }
 .vy-who[data-tone="indigo"] { --tone: var(--tile-indigo-bg); }
-.vy-portrait { position: relative; display: block; flex: none; height: 124px; background: var(--tone); }
-.vy-portrait .vy-scene { position: absolute; inset: auto 0 0; width: 100%; height: 112px; object-position: bottom; }
+.vy-portrait { position: relative; display: block; flex: none; height: 148px; background: var(--tone); }
+.vy-portrait .vy-scene { position: absolute; inset: auto 0 0; width: 100%; height: 126px; object-position: bottom; }
 .vy-portrait[data-kind="professional"] .vy-scene { inset: auto -6px 0 auto; width: 128px; height: 92px; }
 .vy-portrait :is(.vy-face, .vy-acct-monogram) { position: absolute; left: 14px; bottom: -14px; width: 68px; height: 68px; border: 4px solid color-mix(in srgb, var(--tone) 62%, var(--surface-raised)); font-size: 26px; box-sizing: border-box; }
 .vy-portrait .vy-acct-monogram { background: var(--surface-raised); }
-.vy-portrait[data-kind="business"] .vy-face { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+/* Faces sit in the upper part of a photo, so that is the part kept. */
+.vy-portrait[data-photo] .vy-face { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; object-position: 50% 22%; }
+.vy-portrait-work { position: absolute; right: 12px; bottom: -20px; display: grid; place-items: center; width: 54px; height: 54px; border: 4px solid color-mix(in srgb, var(--tone) 62%, var(--surface-raised)); border-radius: 50%; background: #fff; }
+.vy-portrait-work .vy-trade-art { width: 36px; height: 36px; }
 .vy-who-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 22px 14px 14px; }
 .vy-who-text > p { margin: 0; max-width: 100%; }
 .vy-who-name { margin: 0; font-size: var(--type-heading); font-weight: var(--weight-heading); line-height: 1.2; overflow-wrap: anywhere; }
@@ -56,7 +59,8 @@
 .vy-who .vy-ocard-line > svg { margin-top: 3px; }
 .vy-who .vy-ocard-line > span { white-space: normal; }
 .vy-who-km { white-space: nowrap; }
-.vy-who .vy-ocard-tags { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1; flex-wrap: wrap; justify-content: flex-start; }
+.vy-who .vy-ocard-tags { flex: none; justify-content: flex-start; }
+.vy-who .vy-badge { white-space: nowrap; }
 .vy-who .vy-pcard-actions { width: 100%; margin-top: auto; padding-top: 8px; }
 .vy-who .vy-pcard-actions .vy-btn { flex: 1 1 100%; padding-inline: 10px; background: var(--surface-raised); font-size: var(--type-sm); white-space: nowrap; }
 .vy-who.vy-pcard:focus-within { outline: 0; }
@@ -70,11 +74,11 @@
 }
 @media (min-width: 900px) {
   :is(.vy-dgrid2, .vy-grid):has(> .vy-who) { grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 20px; }
-  .vy-portrait { height: 148px; }
-  .vy-portrait .vy-scene { height: 134px; }
+  .vy-portrait { height: 184px; }
+  .vy-portrait .vy-scene { height: 156px; }
   .vy-portrait[data-kind="professional"] .vy-scene { width: 172px; height: 122px; }
   .vy-who-text { padding-inline: 18px; }
-  .vy-portrait :is(.vy-face, .vy-acct-monogram) { left: 18px; }
+  .vy-portrait .vy-acct-monogram { left: 18px; }
 }
 
 /* Similar profiles: swiped sideways; the next one always peeks in. */

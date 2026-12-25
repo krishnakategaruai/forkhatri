@@ -1,10 +1,11 @@
 "use client";
-// The picture at the top of a person's or a business's tile. Their work stands
-// in it; a person also has a round face (their own photo, else the first letter
-// of their name). A business photo fills the whole picture.
+// The picture at the top of a person's or a business's tile: who, and what they
+// do (owner, 25 Dec 2026). Their own photo fills it, with a small object of their
+// work on its corner. Without a photo the work itself is the big picture, and a
+// person also has the first letter of their name.
 import Face from "./Face";
-import Scene, { pictureFor, sceneFor, spreadPictures } from "./art/Scene";
-import { railCategory } from "./discover/trades";
+import Scene, { pictureFor, sceneFor, spreadPictures, TradeArt } from "./art/Scene";
+import { cardVisual, categoryVisual, railCategory } from "./discover/trades";
 
 /** Tiles beside each other never share a colour. */
 const TONES = ["teal", "amber", "plum", "sky", "green", "indigo"] as const;
@@ -16,11 +17,21 @@ const baseOf = (w: Who) => sceneFor(w.skills, railCategory, w.kind);
 export const spreadPortraits = (list: Who[]) => spreadPictures(list.map((w) => ({ id: w.id, base: baseOf(w) })));
 
 export default function Portrait({ id, kind, name, photo, skills }: Who & { name: string; photo?: string | null }) {
-  const shopPhoto = kind === "business" && !!photo;
+  if (photo) {
+    const work = cardVisual(skills, "");
+    // Category slugs arrive when there are no skills; with neither, there is no work to show.
+    const art = work.art === "case" ? categoryVisual(skills[0]).art : work.art;
+    return (
+      <span className="vy-portrait" data-photo="">
+        <Face name={name} photo={photo} />
+        {skills.length > 0 && <span className="vy-portrait-work" aria-hidden="true"><TradeArt name={art} /></span>}
+      </span>
+    );
+  }
   return (
     <span className="vy-portrait" data-kind={kind}>
-      {!shopPhoto && <Scene name={pictureFor(id, baseOf({ id, kind, skills }))} />}
-      {(kind !== "business" || photo) && <Face name={name} photo={photo} />}
+      <Scene name={pictureFor(id, baseOf({ id, kind, skills }))} />
+      {kind !== "business" && <Face name={name} />}
     </span>
   );
 }

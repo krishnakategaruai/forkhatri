@@ -62,6 +62,13 @@ export default function ProfileCard({ result, sponsored = false, index = 0 }: { 
     <article className="vy-who vy-pcard" data-tone={toneAt(index)} {...growCardAttrs(grow.name, growSlot)}>
       <Portrait id={l.id} kind={l.kind ?? "professional"} name={l.name} photo={photo} skills={l.capabilities.length ? l.capabilities : l.categories} />
       <div className="vy-who-text">
+      <Morph name={`listing-${l.id}`}>
+        <h3 className="vy-who-name">
+          <Link href={routes.listing(l.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link" onClick={grow.claim}>
+            {l.name}
+          </Link>
+        </h3>
+      </Morph>
       {(own || seeking || (sponsored && !profession)) && (
         <span className="vy-ocard-tags">
           {sponsored && !profession && <span className="vy-badge vy-badge-sponsored">{t("explore:card.sponsored")}</span>}
@@ -73,13 +80,6 @@ export default function ProfileCard({ result, sponsored = false, index = 0 }: { 
           )}
         </span>
       )}
-      <Morph name={`listing-${l.id}`}>
-        <h3 className="vy-who-name">
-          <Link href={routes.listing(l.id)} transitionTypes={["vy-forward"]} className="vy-pcard-link" onClick={grow.claim}>
-            {l.name}
-          </Link>
-        </h3>
-      </Morph>
       {what && <p className="vy-pcard-what">{what}</p>}
 
       {(l.locality || away) && (
