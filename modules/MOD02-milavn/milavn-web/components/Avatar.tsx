@@ -15,6 +15,6 @@ export function initials(name: string | null | undefined): string {
 export default function Avatar({ src, name, size, className = '', style }: { src?: string | null; name?: string | null; size?: 'lg' | 'xl'; className?: string; style?: React.CSSProperties }) {
   const cls = `avatar${size ? ` avatar--${size}` : ''}${className ? ` ${className}` : ''}`;
   const url = src ? resolveMediaUrl(src) : null;
-  if (url) return <img className={cls} src={url} alt="" style={style} />;
+  if (url) return <img loading="lazy" decoding="async" className={cls} src={url} alt="" style={style} />;
   return <span className={cls} style={style} aria-hidden="true">{initials(name)}</span>;
 }

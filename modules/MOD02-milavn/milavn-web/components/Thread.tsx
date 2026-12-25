@@ -54,7 +54,7 @@ export default function Thread({ occurrenceId, onError }: { occurrenceId: string
             <div key={m.id} className={`msg${m.mine ? ' msg--mine' : ''}`}>
               {!m.mine && (
                 <Link href={`/p/${m.member_id}`} aria-label={m.display_name}>
-                  {m.avatar ? <img className="avatar" src={resolveMediaUrl(m.avatar) ?? ''} alt="" /> : <span className="avatar" />}
+                  {m.avatar ? <img loading="lazy" decoding="async" className="avatar" src={resolveMediaUrl(m.avatar) ?? ''} alt="" /> : <span className="avatar" />}
                 </Link>
               )}
               <div>

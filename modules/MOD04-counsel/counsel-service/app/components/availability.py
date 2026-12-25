@@ -26,14 +26,46 @@ async def slots(conn, provider_id: UUID, service: dict, from_date: date, days: i
         "SELECT on_date, start_time, end_time, available FROM availability_exception WHERE provider_id = $1 AND on_date BETWEEN $2 AND $3",
         provider_id, from_date, from_date + timedelta(days=days),
     )
-    duration = timedelta(minutes=service["duration_min"])
-    buffer = timedelta(minutes=service["buffer_min"])
-    earliest = now + timedelta(hours=service["min_notice_hours"])
-    latest = now + timedelta(days=service["max_advance_days"])
     busy = await conn.fetch(
         "SELECT starts_at, ends_at FROM booking WHERE provider_id = $1 AND status IN ('pending_payment','confirmed','in_progress') AND ends_at > $2 "
         "AND ($3::uuid IS NULL OR id <> $3)", provider_id, now, moving,
     )
+    avail_until = await conn.fetchval("SELECT available_until FROM provider WHERE member_id=$1", provider_id)
+    return open_times(tz, rules, exceptions, busy, avail_until, service, from_date, days, now)
+
+
+async def next_open(conn, services: dict[UUID, dict], from_date: date, days: int) -> dict[UUID, datetime]:
+    """Each consultant's first open time for the given service, read together for a whole list of cards."""
+    ids, now = list(services), datetime.now(timezone.utc)
+    if not ids:
+        return {}
+    provs = {r["member_id"]: r for r in await conn.fetch("SELECT member_id, timezone, available_until FROM provider WHERE member_id = ANY($1::uuid[])", ids)}
+    rules, exceptions, busy = {}, {}, {}
+    for r in await conn.fetch("SELECT provider_id, weekday, start_time, end_time, kind FROM availability_rule WHERE provider_id = ANY($1::uuid[])", ids):
+        rules.setdefault(r["provider_id"], []).append(r)
+    for r in await conn.fetch(
+            "SELECT provider_id, on_date, start_time, end_time, available FROM availability_exception WHERE provider_id = ANY($1::uuid[]) AND on_date BETWEEN $2 AND $3",
+            ids, from_date, from_date + timedelta(days=days)):
+        exceptions.setdefault(r["provider_id"], []).append(r)
+    for r in await conn.fetch(
+            "SELECT provider_id, starts_at, ends_at FROM booking WHERE provider_id = ANY($1::uuid[]) AND status IN ('pending_payment','confirmed','in_progress') AND ends_at > $2",
+            ids, now):
+        busy.setdefault(r["provider_id"], []).append(r)
+    out = {}
+    for pid, service in services.items():
+        p = provs[pid]
+        times = open_times(ZoneInfo(p["timezone"]), rules.get(pid, []), exceptions.get(pid, []), busy.get(pid, []), p["available_until"], service, from_date, days, now)
+        if times:
+            out[pid] = times[0]
+    return out
+
+
+def open_times(tz: ZoneInfo, rules, exceptions, busy, avail_until: datetime | None, service: dict, from_date: date, days: int, now: datetime) -> list[datetime]:
+    """The slot rules themselves, with everything already read from the database."""
+    duration = timedelta(minutes=service["duration_min"])
+    buffer = timedelta(minutes=service["buffer_min"])
+    earliest = now + timedelta(hours=service["min_notice_hours"])
+    latest = now + timedelta(days=service["max_advance_days"])
     busy_ranges = [(b["starts_at"] - buffer, b["ends_at"] + buffer) for b in busy]
 
     # Windows are cut into 15-minute starts; fixed slots offer exactly one start.
@@ -51,7 +83,6 @@ async def slots(conn, provider_id: UUID, service: dict, from_date: date, days: i
     out: list[datetime] = []
     # "Available now" (Practo/Astrotalk-style instant consults): the next 5-minute
     # mark is bookable without the usual notice while the consultant is online.
-    avail_until = await conn.fetchval("SELECT available_until FROM provider WHERE member_id=$1", provider_id)
     if service.get("instant_allowed") and avail_until and avail_until > now:
         start = (now + timedelta(minutes=5 - now.minute % 5)).replace(second=0, microsecond=0)
         end = start + duration

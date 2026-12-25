@@ -35,6 +35,8 @@ async def init_pool() -> None:
             dsn=settings.database_url,
             min_size=2,
             max_size=20,  # MODULE-ARCHITECTURE-STANDARD §4 pooling ceiling
+            timeout=10,  # seconds to connect
+            command_timeout=30,  # a stuck query fails instead of holding the member for ever
         )
 
 

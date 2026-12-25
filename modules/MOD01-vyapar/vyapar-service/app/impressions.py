@@ -37,7 +37,8 @@ async def log_events(
         return
     if sponsored_ids is None:
         sponsored_ids = await boosted_ids(conn, target_kind, ids)
-    await conn.executemany(
-        "INSERT INTO vyapar_commercial.impressions (target_kind, target_id, member_id, surface, sponsored, kind) VALUES ($1, $2, NULL, $3, $4, $5)",
-        [(target_kind, tid, surface, tid in sponsored_ids, kind) for tid in ids],
+    await conn.execute(
+        "INSERT INTO vyapar_commercial.impressions (target_kind, target_id, member_id, surface, sponsored, kind) "
+        "SELECT $1, t.id, NULL, $2, t.sponsored, $3 FROM unnest($4::uuid[], $5::boolean[]) AS t(id, sponsored)",
+        target_kind, surface, kind, ids, [tid in sponsored_ids for tid in ids],
     )

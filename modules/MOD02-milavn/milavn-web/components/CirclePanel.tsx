@@ -109,7 +109,7 @@ function PanelPost({ post: p, fresh, me, reactions, busy, onReact, onReply }: {
   const comments = p.comments ?? [];
   const shown = all ? comments : comments.slice(-COMMENTS);
   const photos = (p.photos ?? []).map((x) => resolveMediaUrl(x)).filter((x): x is string => Boolean(x));
-  const face = (who: { avatar: string | null; display_name: string }) => (who.avatar ? <img className="avatar" src={resolveMediaUrl(who.avatar) ?? ''} alt="" /> : <span className="avatar avatar--none" aria-hidden="true">{initials(who.display_name)}</span>);
+  const face = (who: { avatar: string | null; display_name: string }) => (who.avatar ? <img loading="lazy" decoding="async" className="avatar" src={resolveMediaUrl(who.avatar) ?? ''} alt="" /> : <span className="avatar avatar--none" aria-hidden="true">{initials(who.display_name)}</span>);
   return (
     <article className="cpo">
       {p.is_announcement && <span className="cpo__ann"><Glyph e="📣" /> {t('posts.announcement')}</span>}

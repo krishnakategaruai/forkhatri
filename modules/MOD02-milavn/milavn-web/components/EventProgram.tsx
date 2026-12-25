@@ -135,7 +135,7 @@ export default function EventProgram({ eventId, start, end, viewerId, confirmed,
           <div className="speakers">
             {program.speakers.map((s) => (
               <div key={s.id} className="card speaker">
-                {s.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(s.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg speaker__initial" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</span>}
+                {s.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(s.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg speaker__initial" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</span>}
                 <span className="stack" style={{ gap: 2, minWidth: 0 }}>
                   <b>{s.name}</b>
                   {s.bio && <span className="caption">{s.bio}</span>}
@@ -303,7 +303,7 @@ export function EventProgramManager({ eventId, start, end, say }: { eventId: str
             <div className="list">
               {people.slice(0, 5).map((p) => (
                 <button key={p.member_id} type="button" className="lrow lrow--tap" style={{ width: '100%', textAlign: 'left', minHeight: 48 }} onClick={() => { setSpMember(p); setSpQuery(''); setPeople([]); if (!spName.trim()) setSpName(p.display_name); }}>
-                  {p.avatar ? <img className="avatar" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar" />}
+                  {p.avatar ? <img loading="lazy" decoding="async" className="avatar" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar" />}
                   <span className="grow">{p.display_name}</span>
                 </button>
               ))}

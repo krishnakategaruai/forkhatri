@@ -379,7 +379,7 @@ async def dashboard(request: Request, actor: Actor = Depends(current_actor)):
         from app.components import insights as insight_rules
         found = {"visibility": await insight_rules.visibility(conn, actor.member_id), "strength": await insight_rules.strength(conn, actor.member_id),
                  "rank": await insight_rules.rank(conn, actor.member_id, request_language(request)) if p["status"] == "approved" else None,
-                 "reply_hours": await providers.reply_hours(conn, actor.member_id)}
+                 "reply_hours": (await providers.reply_hours(conn, [actor.member_id])).get(actor.member_id)}
     open_questions = db.rows(await db.fetch(
         "SELECT p.id, s.title, q.body, q.due_at, m.display_name AS buyer_name FROM purchase p JOIN question q ON q.purchase_id=p.id JOIN service s ON s.id=q.service_id "
         "LEFT JOIN member m ON m.member_id=p.buyer_id WHERE p.provider_id=$1 AND p.kind='question' AND p.status='active' ORDER BY q.due_at", actor.member_id))

@@ -1,6 +1,8 @@
 /* Thin JSON client for the Counsel API. The member is the ForKhatri session
  * cookie (credentials: include) — never a header this client sets. */
 
+import { withSmallerPhotos } from "@/lib/smaller-photo";
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8014";
 export const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE ?? API_BASE.replace(/^http/, "ws");
 
@@ -39,7 +41,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
   const res = await fetch(`${API_BASE}${path}`, {
     method: opts.method ?? (opts.body !== undefined || opts.form ? "POST" : "GET"),
     headers,
-    body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
+    body: opts.form ? await withSmallerPhotos(opts.form) : (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
     signal: opts.signal,
     cache: "no-store",
     credentials: "include",

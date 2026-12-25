@@ -1,0 +1,32 @@
+# After every Vercel deployment of the live site, and once a day: is each part answering?
+# When this fails, GitHub emails the owner. To go back in one step: Vercel, Deployments, the last
+# good one, "Instant Rollback" (nothing is rebuilt).
+name: live check
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every website and API answers
+        env:
+          SITE: https://forkhatri-for-khatri.vercel.app
+        run: |
+          failed=0
+          for path in / /mangaly /milavn /vyapar /counsel \
+              /api/identity/health /api/mangaly/health /api/milavn/health /api/vyapar/health /api/counsel/; do
+            # Three tries: the first call after a quiet time wakes the server.
+            read -r code time < <(curl -sL -o /dev/null --max-time 30 --retry 2 --retry-all-errors -w '%{http_code} %{time_total}\n' "$SITE$path") || true
+            echo "$code  ${time}s  $path"
+            [ "$code" = 200 ] || { echo "::error::$path answered $code"; failed=1; }
+          done
+          exit $failed

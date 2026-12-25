@@ -272,17 +272,8 @@ async def my_occurrences(session: DbSession, member: CurrentMember) -> dict:
     """[FR026 input, FR013] What I'm going to and what I host."""
     mine = await activity.my_participations(session, member_id=member.member_id)
     v = await discovery.viewer_profile(session, member.member_id)
-    going: list[CardOut] = []
-    for occ_id, st in mine.items():
-        if st in ("cancelled", "no_show"):
-            continue
-        try:
-            occ = await activity.get(session, occurrence_id=occ_id)
-        except activity.OccurrenceNotFound:
-            continue
-        cards = await discovery.build_cards(session, [occ], v, rank=False)
-        if cards:
-            going.append(CardOut.from_card(cards[0]))
+    joined = await activity.get_many(session, occurrence_ids=[i for i, st in mine.items() if st not in ("cancelled", "no_show")])
+    going = [CardOut.from_card(c) for c in await discovery.build_cards(session, joined, v, rank=False)]
     hosted_occs = await activity.list_visible(session, city=None, start=None, end=None, creator_member_id=member.member_id, include_cancelled=True)
     hosted = [CardOut.from_card(c) for c in await discovery.build_cards(session, hosted_occs, v, rank=False)]
     going.sort(key=lambda c: c.time_start)

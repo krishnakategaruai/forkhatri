@@ -38,7 +38,7 @@ export function toneOf(name: string): number {
 export function Avatar({ name, url, size = 48 }: { name: string; url?: string | null; size?: number }) {
   return (
     <span className="avatar" data-tone={toneOf(name)} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden>
-      {url ? <img src={mediaUrl(url) ?? ""} alt="" /> : initials(name)}
+      {url ? <img loading="lazy" decoding="async" src={mediaUrl(url) ?? ""} alt="" /> : initials(name)}
     </span>
   );
 }

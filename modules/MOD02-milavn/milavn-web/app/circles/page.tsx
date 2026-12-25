@@ -69,7 +69,7 @@ function CircleCard({ c, onJoin, known }: { c: Circle; onJoin?: (c: Circle) => v
       <div className="cx-card__foot">
         {known && known.faces.length > 0 && (
           <span className="cx-stack" aria-hidden="true">
-            {known.faces.slice(0, 3).map((f) => (f.avatar ? <img key={f.member_id} className="cx-av cx-av--sm" src={resolveMediaUrl(f.avatar) ?? ''} alt="" /> : <span key={f.member_id} className="cx-av cx-av--sm">{initials(f.display_name)}</span>))}
+            {known.faces.slice(0, 3).map((f) => (f.avatar ? <img loading="lazy" decoding="async" key={f.member_id} className="cx-av cx-av--sm" src={resolveMediaUrl(f.avatar) ?? ''} alt="" /> : <span key={f.member_id} className="cx-av cx-av--sm">{initials(f.display_name)}</span>))}
           </span>
         )}
         <span className="cx-caption grow">{known ? known.line : t('circles.membersShort', { count: c.member_count })}</span>

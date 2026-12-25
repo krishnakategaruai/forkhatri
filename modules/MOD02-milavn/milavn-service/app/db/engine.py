@@ -39,6 +39,8 @@ def create_engine(settings: Settings | None = None) -> AsyncEngine:
         pool_size=settings.db_pool_max_connections,
         max_overflow=0,
         pool_pre_ping=True,
+        # Seconds: a stuck connection or query fails instead of holding the member (and the pool) for ever.
+        connect_args={"timeout": 10, "command_timeout": 30},
         echo=settings.api_debug,
     )
 

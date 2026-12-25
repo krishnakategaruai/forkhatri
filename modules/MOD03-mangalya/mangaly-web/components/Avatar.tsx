@@ -55,7 +55,7 @@ export function Avatar({
   if (resolved) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={resolved} alt="" style={{ ...style, objectFit: 'cover' }} />
+      <img loading="lazy" decoding="async" src={resolved} alt="" style={{ ...style, objectFit: 'cover' }} />
     );
   }
 

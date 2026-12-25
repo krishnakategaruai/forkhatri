@@ -42,6 +42,23 @@ const nextConfig: NextConfig = {
   ],
   // The Next.js dev badge sat on top of the Home tab and the sidebar.
   devIndicators: false,
+  // No other site may show ForKhatri inside its own page, and only what this app uses is allowed.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self), display-capture=(), payment=(self)" },
+        ],
+      },
+      // Pictures and fonts that ship with the app: kept for a day, then checked in the background.
+      { source: "/:folder(art|models)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
+    ];
+  },
   // While tunnelling, the browser must call identity and this module's own
   // API through THIS app's own origin, not their separate tunnel hostnames
   // directly — different trycloudflare.com hostnames are different sites, so

@@ -87,24 +87,33 @@ def reviewer_label(name: str | None, sensitive: bool) -> str | None:
 
 
 async def reputation(conn, provider_id: UUID) -> dict:
-    r = await conn.fetchrow(
+    return (await reputations(conn, [provider_id]))[provider_id]
+
+
+async def reputations(conn, ids: list[UUID]) -> dict[UUID, dict]:
+    rows = await conn.fetch(
         """
-        SELECT
-          (SELECT count(*) FROM booking WHERE provider_id=$1 AND status='completed')                          AS completed,
-          (SELECT count(DISTINCT seeker_id) FROM booking WHERE provider_id=$1 AND status='completed')         AS clients,
-          (SELECT count(*) FROM (SELECT seeker_id FROM booking WHERE provider_id=$1 AND status='completed'
-                                 GROUP BY seeker_id HAVING count(*)>1) x)                                     AS repeat_clients,
-          (SELECT count(*) FROM booking WHERE provider_id=$1 AND status IN ('cancelled_by_provider','no_show_provider')) AS provider_cancels,
-          (SELECT count(*) FROM booking WHERE provider_id=$1 AND status NOT IN ('pending_payment','expired'))  AS total,
-          (SELECT round(avg(overall)::numeric,1) FROM review WHERE provider_id=$1 AND NOT hidden)              AS rating,
-          (SELECT count(*) FROM review WHERE provider_id=$1 AND NOT hidden)                                     AS review_count,
-          (SELECT round(avg(expertise)::numeric,1) FROM review WHERE provider_id=$1 AND NOT hidden)             AS r_expertise,
-          (SELECT round(avg(communication)::numeric,1) FROM review WHERE provider_id=$1 AND NOT hidden)         AS r_communication,
-          (SELECT round(avg(professionalism)::numeric,1) FROM review WHERE provider_id=$1 AND NOT hidden)       AS r_professionalism,
-          (SELECT round(avg(punctuality)::numeric,1) FROM review WHERE provider_id=$1 AND NOT hidden)           AS r_punctuality
-        """,
-        provider_id,
-    )
+        WITH who AS (SELECT unnest($1::uuid[]) AS id),
+        b AS (SELECT provider_id,
+                     count(*) FILTER (WHERE status='completed')                                         AS completed,
+                     count(DISTINCT seeker_id) FILTER (WHERE status='completed')                        AS clients,
+                     count(*) FILTER (WHERE status IN ('cancelled_by_provider','no_show_provider'))     AS provider_cancels,
+                     count(*) FILTER (WHERE status NOT IN ('pending_payment','expired'))                AS total
+                FROM booking WHERE provider_id = ANY($1::uuid[]) GROUP BY provider_id),
+        again AS (SELECT provider_id, count(*) AS n FROM (
+                    SELECT provider_id FROM booking WHERE provider_id = ANY($1::uuid[]) AND status='completed'
+                     GROUP BY provider_id, seeker_id HAVING count(*) > 1) x GROUP BY provider_id),
+        r AS (SELECT provider_id, count(*) AS review_count, round(avg(overall)::numeric,1) AS rating, round(avg(expertise)::numeric,1) AS r_expertise, round(avg(communication)::numeric,1) AS r_communication, round(avg(professionalism)::numeric,1) AS r_professionalism, round(avg(punctuality)::numeric,1) AS r_punctuality
+                FROM review WHERE provider_id = ANY($1::uuid[]) AND NOT hidden GROUP BY provider_id)
+        SELECT who.id, coalesce(b.completed,0) AS completed, coalesce(b.clients,0) AS clients, coalesce(again.n,0) AS repeat_clients,
+               coalesce(b.provider_cancels,0) AS provider_cancels, coalesce(b.total,0) AS total, coalesce(r.review_count,0) AS review_count,
+               r.rating, r.r_expertise, r.r_communication, r.r_professionalism, r.r_punctuality
+          FROM who LEFT JOIN b ON b.provider_id=who.id LEFT JOIN again ON again.provider_id=who.id LEFT JOIN r ON r.provider_id=who.id
+        """, ids)
+    return {r["id"]: _reputation(r) for r in rows}
+
+
+def _reputation(r) -> dict:
     total = r["total"] or 0
     reliability = round(100 * (1 - (r["provider_cancels"] or 0) / total)) if total >= RELIABILITY_MIN else None
     return {
@@ -120,48 +129,71 @@ async def reputation(conn, provider_id: UUID) -> dict:
     }
 
 
+async def _by_provider(conn, sql: str, ids: list[UUID], *more) -> dict[UUID, list]:
+    """Rows of one query for many consultants, grouped by consultant and in the query's order."""
+    out: dict[UUID, list] = {i: [] for i in ids}
+    for r in await conn.fetch(sql, ids, *more):
+        out[r["provider_id"]].append(r)
+    return out
+
+
 async def verifications(conn, provider_id: UUID) -> list[str]:
-    return [r["dimension"] for r in await conn.fetch("SELECT dimension FROM verification WHERE provider_id=$1 ORDER BY dimension", provider_id)]
+    return (await verifications_of(conn, [provider_id]))[provider_id]
+
+
+async def verifications_of(conn, ids: list[UUID]) -> dict[UUID, list[str]]:
+    rows = await _by_provider(conn, "SELECT provider_id, dimension FROM verification WHERE provider_id = ANY($1::uuid[]) ORDER BY dimension", ids)
+    return {i: [r["dimension"] for r in found] for i, found in rows.items()}
 
 
 async def expertise_of(conn, provider_id: UUID, lang: str) -> list[dict]:
-    rows = await conn.fetch(
-        f"SELECT a.id, {AREA_NAME_COLUMNS}, a.regulated, pe.years, pe.is_primary FROM provider_expertise pe JOIN expertise_area a ON a.id=pe.area_id "
-        "WHERE pe.provider_id=$1 ORDER BY pe.is_primary DESC, pe.years DESC", provider_id)
-    return [{"id": r["id"], "name": area_name(dict(r), lang), "years": r["years"], "primary": r["is_primary"], "regulated": r["regulated"]} for r in rows]
+    return (await expertise_of_many(conn, [provider_id], lang))[provider_id]
 
 
-async def next_slot(conn, provider_id: UUID):
+async def expertise_of_many(conn, ids: list[UUID], lang: str) -> dict[UUID, list[dict]]:
+    rows = await _by_provider(
+        conn, f"SELECT pe.provider_id, a.id, {AREA_NAME_COLUMNS}, a.regulated, pe.years, pe.is_primary FROM provider_expertise pe JOIN expertise_area a ON a.id=pe.area_id "
+        "WHERE pe.provider_id = ANY($1::uuid[]) ORDER BY pe.is_primary DESC, pe.years DESC", ids)
+    return {i: [{"id": r["id"], "name": area_name(dict(r), lang), "years": r["years"], "primary": r["is_primary"], "regulated": r["regulated"]} for r in found]
+            for i, found in rows.items()}
+
+
+async def next_slot(conn, provider_id: UUID) -> str | None:
+    services = await _by_provider(conn, SERVICES_SQL, [provider_id])
+    return (await _next_slots(conn, services)).get(provider_id)
+
+
+SERVICES_SQL = "SELECT * FROM service WHERE provider_id = ANY($1::uuid[]) AND status='active' ORDER BY price_minor"
+
+
+async def _next_slots(conn, services: dict[UUID, list]) -> dict[UUID, str]:
+    """The first open time of each consultant's lowest-priced service, in the next two weeks."""
     from datetime import date
+
     from app.components import availability
-    svc = await conn.fetchrow("SELECT * FROM service WHERE provider_id=$1 AND status='active' ORDER BY price_minor LIMIT 1", provider_id)
-    if not svc:
-        return None
-    s = await availability.slots(conn, provider_id, dict(svc), date.today(), 14)
-    return s[0].isoformat() if s else None
+    times = await availability.next_open(conn, {i: dict(rows[0]) for i, rows in services.items() if rows}, date.today(), 14)
+    return {i: t.isoformat() for i, t in times.items()}
 
 
 REPLY_MIN_SAMPLES = 2
 
 
-async def reply_hours(conn, provider_id: UUID) -> float | None:
+async def reply_hours(conn, ids: list[UUID]) -> dict[UUID, float]:
     """Median hours a consultant takes to answer time requests and paid questions
     over the last 180 days (GrowthMentor shows each mentor's average response
     time). Shown only with at least REPLY_MIN_SAMPLES answers, so one lucky
     reply does not become a promise."""
-    r = await conn.fetchrow(
+    rows = await conn.fetch(
         """
-        SELECT count(*) AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY h) AS median FROM (
-          SELECT extract(epoch FROM decided_at - created_at) / 3600 AS h FROM time_request
-           WHERE provider_id=$1 AND decided_at IS NOT NULL AND status IN ('accepted','declined') AND created_at > now() - interval '180 days'
+        SELECT provider_id, count(*) AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY h) AS median FROM (
+          SELECT provider_id, extract(epoch FROM decided_at - created_at) / 3600 AS h FROM time_request
+           WHERE provider_id = ANY($1::uuid[]) AND decided_at IS NOT NULL AND status IN ('accepted','declined') AND created_at > now() - interval '180 days'
           UNION ALL
-          SELECT extract(epoch FROM q.answered_at - q.created_at) / 3600 FROM question q JOIN purchase pu ON pu.id=q.purchase_id
-           WHERE pu.provider_id=$1 AND q.answered_at IS NOT NULL AND q.created_at > now() - interval '180 days'
-        ) x
-        """, provider_id)
-    if not r or (r["n"] or 0) < REPLY_MIN_SAMPLES or r["median"] is None:
-        return None
-    return round(float(r["median"]), 1)
+          SELECT pu.provider_id, extract(epoch FROM q.answered_at - q.created_at) / 3600 FROM question q JOIN purchase pu ON pu.id=q.purchase_id
+           WHERE pu.provider_id = ANY($1::uuid[]) AND q.answered_at IS NOT NULL AND q.created_at > now() - interval '180 days'
+        ) x GROUP BY provider_id
+        """, ids)
+    return {r["provider_id"]: round(float(r["median"]), 1) for r in rows if r["n"] >= REPLY_MIN_SAMPLES and r["median"] is not None}
 
 
 # [C-3 / C-4, 2026-12-09] Regulated advice. A consultant whose services include legal
@@ -173,13 +205,8 @@ async def reply_hours(conn, provider_id: UUID) -> float | None:
 RATING_BADGES = frozenset({"highly_rated", "on_time"})
 
 
-async def regulated_notices(conn, provider_id: UUID) -> tuple[list[str], bool]:
+def _notices(rows) -> tuple[list[str], bool]:
     """(the notice keys to show, whether ratings and reviews are hidden)."""
-    rows = await conn.fetch(
-        """SELECT DISTINCT a.id AS area_id, a.parent_id, (SELECT r.disclaimer_key FROM compliance_rule r WHERE r.area_id = a.id
-                                                          ORDER BY (r.jurisdiction = '*') LIMIT 1) AS key
-             FROM service s JOIN expertise_area a ON a.id = s.area_id
-            WHERE s.provider_id = $1 AND s.status = 'active'""", provider_id)
     keys: list[str] = []
     legal = False
     for r in rows:
@@ -191,33 +218,54 @@ async def regulated_notices(conn, provider_id: UUID) -> tuple[list[str], bool]:
 
 
 async def card(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = None) -> dict | None:
-    p = await conn.fetchrow("SELECT p.*, m.display_name FROM provider p JOIN member m ON m.member_id=p.member_id WHERE p.member_id=$1", provider_id)
-    if not p:
-        return None
-    rep = await reputation(conn, provider_id)
-    svc = await conn.fetchrow("SELECT min(price_minor) AS from_minor, count(*) AS n FROM service WHERE provider_id=$1 AND status='active'", provider_id)
-    ex = await expertise_of(conn, provider_id, lang)
-    saved = bool(await conn.fetchval("SELECT 1 FROM saved_provider WHERE member_id=$1 AND provider_id=$2", viewer_id, provider_id)) if viewer_id else False
+    return next(iter(await cards(conn, [provider_id], lang, viewer_id)), None)
+
+
+async def cards(conn, provider_ids: list[UUID], lang: str, viewer_id: UUID | None = None) -> list[dict]:
+    """The public cards of these consultants, in this order. Everything is read once
+    for the whole list, so twenty cards cost the database no more trips than one."""
     from app.components import badges as badge_rules
-    earned = await badge_rules.for_display(conn, provider_id)
-    notices, ratings_hidden = await regulated_notices(conn, provider_id)
-    if ratings_hidden:
-        earned = [b for b in earned if b["id"] not in RATING_BADGES]
-    # The card already lists each check ("Identity", "Registration"): a second, broader stamp says less.
-    top = sorted((b for b in earned if b["id"] != "verified_professional"), key=lambda b: badge_rules.CARD_PRIORITY.index(b["id"]) if b["id"] in badge_rules.CARD_PRIORITY else 99)[:2]
-    return {
-        "notices": notices, "ratings_hidden": ratings_hidden,
-        "id": str(provider_id), "name": p["display_name"], "headline": p["headline"], "photo_url": p["photo_url"],
-        "city": places.label(p["city"], lang), "city_id": places.resolve(p["city"]), "country": p["country"], "languages": p["languages"], "status": p["status"],
-        "expertise": ex, "verified": await verifications(conn, provider_id),
-        "rating": None if ratings_hidden else rep["rating"], "review_count": 0 if ratings_hidden else rep["review_count"], "completed": rep["completed"],
-        "from_minor": svc["from_minor"], "service_count": svc["n"], "currency": p["currency"],
-        "next_slot": await next_slot(conn, provider_id), "saved": saved,
-        "badges": top, "standing": p["standing"], "reply_hours": await reply_hours(conn, provider_id),
-        "approved_at": p["reviewed_at"].isoformat() if p["reviewed_at"] else None,
-        "available_now": bool(p["available_until"] and p["available_until"] > datetime.now(timezone.utc)
-                              and await conn.fetchval("SELECT 1 FROM service WHERE provider_id=$1 AND status='active' AND instant_allowed", provider_id)),
-    }
+    ids = list(dict.fromkeys(provider_ids))
+    if not ids:
+        return []
+    people = {p["member_id"]: p for p in await conn.fetch(
+        "SELECT p.*, m.display_name FROM provider p JOIN member m ON m.member_id=p.member_id WHERE p.member_id = ANY($1::uuid[])", ids)}
+    ids = [i for i in ids if i in people]
+    reps = await reputations(conn, ids)
+    services = await _by_provider(conn, SERVICES_SQL, ids)
+    areas = await expertise_of_many(conn, ids, lang)
+    checks = await verifications_of(conn, ids)
+    notice_rows = await _by_provider(
+        conn, """SELECT DISTINCT s.provider_id, a.id AS area_id, a.parent_id, (SELECT r.disclaimer_key FROM compliance_rule r WHERE r.area_id = a.id
+                                                          ORDER BY (r.jurisdiction = '*') LIMIT 1) AS key
+             FROM service s JOIN expertise_area a ON a.id = s.area_id
+            WHERE s.provider_id = ANY($1::uuid[]) AND s.status = 'active' ORDER BY a.id""", ids)
+    saved = {r["provider_id"] for r in await conn.fetch(
+        "SELECT provider_id FROM saved_provider WHERE member_id=$1 AND provider_id = ANY($2::uuid[])", viewer_id, ids)} if viewer_id else set()
+    badges = await badge_rules.for_display_many(conn, ids)
+    replies = await reply_hours(conn, ids)
+    next_times = await _next_slots(conn, services)
+    now = datetime.now(timezone.utc)
+    out = []
+    for i in ids:
+        p, rep, svc = people[i], reps[i], services[i]
+        notices, ratings_hidden = _notices(notice_rows[i])
+        # The card already lists each check ("Identity", "Registration"): a second, broader stamp says less.
+        earned = [b for b in badges[i] if b["id"] != "verified_professional" and not (ratings_hidden and b["id"] in RATING_BADGES)]
+        top = sorted(earned, key=lambda b: badge_rules.CARD_PRIORITY.index(b["id"]) if b["id"] in badge_rules.CARD_PRIORITY else 99)[:2]
+        out.append({
+            "notices": notices, "ratings_hidden": ratings_hidden,
+            "id": str(i), "name": p["display_name"], "headline": p["headline"], "photo_url": p["photo_url"],
+            "city": places.label(p["city"], lang), "city_id": places.resolve(p["city"]), "country": p["country"], "languages": p["languages"], "status": p["status"],
+            "expertise": areas[i], "verified": checks[i],
+            "rating": None if ratings_hidden else rep["rating"], "review_count": 0 if ratings_hidden else rep["review_count"], "completed": rep["completed"],
+            "from_minor": svc[0]["price_minor"] if svc else None, "service_count": len(svc), "currency": p["currency"],
+            "next_slot": next_times.get(i), "saved": i in saved,
+            "badges": top, "standing": p["standing"], "reply_hours": replies.get(i),
+            "approved_at": p["reviewed_at"].isoformat() if p["reviewed_at"] else None,
+            "available_now": bool(p["available_until"] and p["available_until"] > now and any(s["instant_allowed"] for s in svc)),
+        })
+    return out
 
 
 async def profile(conn, provider_id: UUID, lang: str, viewer_id: UUID | None = None) -> dict | None:
@@ -370,17 +418,16 @@ async def search(conn, *, lang: str, q: str = "", area: str | None = None, max_p
     needs_all = sort == "soonest" or bool(within_hours) or available_now
     out = []
     now = datetime.now(timezone.utc)
-    for _, pid, why in (scored if needs_all else scored[:limit]):
-        c = await card(conn, pid, lang, viewer_id)
-        if not c:
-            continue
+    picked = scored if needs_all else scored[:limit]
+    reasons = {str(pid): why for _, pid, why in picked}
+    for c in await cards(conn, [pid for _, pid, _ in picked], lang, viewer_id):
         if available_now and not c["available_now"]:
             continue
         if within_hours and not c["available_now"] and not (
                 c["next_slot"] and (datetime.fromisoformat(c["next_slot"]) - now).total_seconds() <= within_hours * 3600):
             continue
-        c["why"] = why
-        c["distance_km"] = f(pid)["dist"]
+        c["why"] = reasons[c["id"]]
+        c["distance_km"] = f(UUID(c["id"]))["dist"]
         out.append(c)
     if sort == "soonest":
         far = datetime.max.replace(tzinfo=timezone.utc)

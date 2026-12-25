@@ -90,7 +90,7 @@ async def home(request: Request, actor: Actor | None = Depends(optional_actor)):
         if actor:
             rows = await conn.fetch(
                 "SELECT DISTINCT ON (provider_id) provider_id FROM booking WHERE seeker_id=$1 AND status='completed' ORDER BY provider_id, completed_at DESC LIMIT 6", actor.member_id)
-            recent = [c for r in rows if (c := await providers.card(conn, r["provider_id"], lang, actor.member_id))]
+            recent = await providers.cards(conn, [r["provider_id"] for r in rows], lang, actor.member_id)
         areas = await expertise(request)
     return {"featured": featured, "recent": recent, "areas": [a for a in areas if a["providers"]][:12]}
 

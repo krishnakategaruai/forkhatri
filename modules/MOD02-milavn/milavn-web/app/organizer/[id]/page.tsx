@@ -131,7 +131,7 @@ export default function OrganizerPage() {
               <div className="list">
                 {[...going, ...wait, ...interested].map((a) => (
                   <div key={a.member_id} className="lrow" style={{ minHeight: 56 }}>
-                    {a.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(a.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
+                    {a.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(a.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
                     <span className="grow"><Link href={`/p/${a.member_id}`}><b>{a.display_name}</b></Link><br /><span className="caption">{t(`card.youAre.${a.status}`, { defaultValue: a.status })}{a.waitlist_position ? ` #${a.waitlist_position}` : ''}</span>
                       {(a.guests ?? 0) > 0 && <span className="pill pill--neutral" style={{ marginLeft: 6 }}>{t('guest.plusN', { count: a.guests })}</span>}
                       {a.first_time && <span className="pill pill--trust" style={{ marginLeft: 6 }}>{t('belong.firstTime')}</span>}
@@ -173,7 +173,7 @@ export default function OrganizerPage() {
         <div className="list">
           {members.filter((m) => m.member_id !== d?.host_member_id).map((m) => (
             <button key={m.member_id} className="lrow lrow--tap" style={{ width: '100%', textAlign: 'left' }} onClick={() => grant(m)}>
-              {m.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(m.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
+              {m.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(m.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
               <span className="grow">{m.display_name}</span>
             </button>
           ))}

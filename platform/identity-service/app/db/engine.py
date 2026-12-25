@@ -9,7 +9,7 @@ from app.config.settings import Settings
 
 
 def create_engine(settings: Settings) -> AsyncEngine:
-    return create_async_engine(settings.sqlalchemy_url, pool_size=settings.db_pool_size, pool_pre_ping=True)
+    return create_async_engine(settings.sqlalchemy_url, pool_size=settings.db_pool_size, pool_pre_ping=True, connect_args={"timeout": 10, "command_timeout": 30})
 
 
 def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:

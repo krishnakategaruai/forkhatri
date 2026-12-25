@@ -3,6 +3,23 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The floating dev badge covers the command orb in screenshots.
   devIndicators: false,
+  // No other site may show ForKhatri inside its own page, and only what this app uses is allowed.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self), display-capture=(), payment=(self)" },
+        ],
+      },
+      // Pictures and fonts that ship with the app: kept for a day, then checked in the background.
+      { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
+    ];
+  },
   poweredByHeader: false,
   // Lets a production build run into a separate folder (NEXT_DIST_DIR=.next-build)
   // without disturbing a running `next dev`, which keeps using `.next`.

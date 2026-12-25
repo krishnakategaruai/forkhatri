@@ -110,7 +110,7 @@ export default function InvitePeopleSheet({
                 disabled={disabled}
                 onClick={() => toggle(p.member_id)}
               >
-                {p.avatar ? <img className="cx-av cx-av--md" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="cx-av cx-av--md">{initials(p.display_name)}</span>}
+                {p.avatar ? <img loading="lazy" decoding="async" className="cx-av cx-av--md" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="cx-av cx-av--md">{initials(p.display_name)}</span>}
                 <span className="grow" style={{ minWidth: 0 }}>
                   <span className="cx-strong truncate" style={{ display: 'block' }}>{p.display_name}</span>
                   <span className="cx-caption">{p.already_member ? t('invite.alreadyIn') : p.invited ? t('invite.alreadyInvited') : knownText(p)}</span>

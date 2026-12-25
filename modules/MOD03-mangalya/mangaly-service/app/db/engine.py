@@ -51,6 +51,8 @@ def create_engine(settings: Settings | None = None) -> AsyncEngine:
         pool_size=settings.db_pool_max_connections,
         max_overflow=0,
         pool_pre_ping=True,
+        # Seconds: a stuck connection or query fails instead of holding the member (and the pool) for ever.
+        connect_args={"timeout": 10, "command_timeout": 30},
         # asyncpg caches prepared statements per connection. That is safe here
         # only because every session variable is set via `set_config(..., true)`
         # (transaction-local) rather than a plain `SET` — see `app/db/session.py`.

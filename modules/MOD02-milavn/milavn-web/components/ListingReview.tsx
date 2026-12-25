@@ -60,7 +60,7 @@ export default function ListingReview() {
         const note = notes[l.id] ?? '';
         return (
           <article key={l.id} className="card lrv">
-            {cover && <img className="lrv__pic" src={cover} alt="" />}
+            {cover && <img loading="lazy" decoding="async" className="lrv__pic" src={cover} alt="" />}
             <div className="stack" style={{ gap: 6, padding: 16 }}>
               <span className="caption">{t(`evt.format.${l.event_format}`)} · {formatRelative(l.created_at)}</span>
               <h2 className="h2" style={{ margin: 0 }}>{l.title}</h2>

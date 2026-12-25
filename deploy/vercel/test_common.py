@@ -1,0 +1,92 @@
+"""python -m pytest deploy/vercel  (no database needed)"""
+
+import asyncio
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from deploy.vercel import common, latency
+
+SITE = "https://forkhatri.example"
+
+
+@pytest.fixture(autouse=True)
+def site(monkeypatch):
+    monkeypatch.setenv("FK_PUBLIC_ORIGIN", SITE)
+
+
+class Quiet:
+    async def __aenter__(self):
+        return None
+
+    async def __aexit__(self, *_):
+        return None
+
+
+async def answer(scope, receive, send):
+    if scope["path"] == "/broken":
+        raise RuntimeError("broken")
+    await send({"type": "http.response.start", "status": 200, "headers": []})
+    await send({"type": "http.response.body", "body": b"ok"})
+
+
+answer.router = SimpleNamespace(lifespan_context=lambda _app: Quiet())
+
+
+def call(method, path, **headers):
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "method": method, "path": path, "headers": [(k.replace("_", "-").encode(), v.encode()) for k, v in headers.items()]}
+    app = common.HostedApp(answer, "/api/milavn", None, "key")
+    asyncio.run(app(scope, None, send))
+    return sent[0]
+
+
+COOKIE = "__Host-fk_session=x"
+
+
+@pytest.mark.parametrize(("status", "method", "headers"), [
+    (200, "POST", {"cookie": COOKIE, "origin": SITE, "sec_fetch_site": "same-origin"}),
+    (403, "POST", {"cookie": COOKIE, "origin": "https://bad.example", "sec_fetch_site": "cross-site"}),
+    (403, "DELETE", {"cookie": COOKIE, "origin": "https://bad.example", "host": "forkhatri.example"}),  # an old browser
+    (403, "POST", {"cookie": COOKIE, "origin": "null", "sec_fetch_site": "cross-site"}),
+    (200, "GET", {"cookie": COOKIE, "sec_fetch_site": "cross-site"}),  # opening a shared link
+    (200, "POST", {"origin": "https://bad.example"}),  # no sign-in to abuse
+    (200, "POST", {"cookie": COOKIE}),  # an app or script
+    (200, "POST", {}),  # a payment provider's webhook
+])
+def test_changes_from_other_websites_are_refused(status, method, headers):
+    assert call(method, "/api/milavn/circles", **headers)["status"] == status
+
+
+def test_private_routes_stay_hidden():
+    assert call("GET", "/api/milavn/internal/v1/summary")["status"] == 404
+
+
+def test_log_line_has_the_route_and_time_but_nobody_in_it(capsys):
+    call("GET", "/api/milavn/circles/6f1d2c3b-1111-2222-3333-444455556666/members/42")
+    line = json.loads(capsys.readouterr().out)
+    assert line["route"] == "/circles/:id/members/:id" and line["status"] == 200 and line["service"] == "milavn" and line["ms"] >= 0
+
+
+def test_a_crash_is_logged_as_an_error(capsys):
+    with pytest.raises(RuntimeError):
+        call("GET", "/api/milavn/broken")
+    assert json.loads(capsys.readouterr().out)["level"] == "error"
+
+
+def test_latency_report_reads_plain_and_exported_logs(tmp_path, capsys, monkeypatch):
+    for ms in range(100):
+        common.request_log("milavn", "GET", "/home", 200, ms * 10)
+    text = capsys.readouterr().out
+    exported = "\n".join(json.dumps({"message": x}) for x in text.splitlines())
+    for i, body in enumerate((text, exported)):
+        (tmp_path / f"{i}").write_text(body)
+        monkeypatch.setattr("sys.argv", ["latency", str(tmp_path / f"{i}")])
+        latency.main()
+        out = capsys.readouterr().out
+        assert "950" in out and "<- slow" in out

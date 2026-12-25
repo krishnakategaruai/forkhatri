@@ -254,10 +254,48 @@ _PRIVATE = re.compile(r"^/+(internal|dev|v1/+dev|docs|redoc|openapi\.json)(/.*)?
 _INTERNAL = re.compile(r"^/+internal(/.*)?$", re.I)
 KEY_HEADER = b"x-forkhatri-service-key"
 
+_ID = re.compile(r"/(?:[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{16,}|\d+)(?=/|$)", re.I)
+_LONG = re.compile(r"/[^/]{40,}(?=/|$)")
+SLOW_MS = 1500
+
+
+def route_of(path: str) -> str:
+    """The path without ids or tokens, so logs count one route once and say nothing about a person."""
+    return _LONG.sub("/:token", _ID.sub("/:id", path))
+
+
+def request_log(service: str, method: str, path: str, status: int, ms: float) -> None:
+    """One JSON line per request (deploy/vercel/latency.py turns them into p50/p95/p99).
+
+    Never the query string, the body, a cookie or an address: those can say who the member is."""
+    line = {
+        "level": "error" if status >= 500 else "warning" if ms >= SLOW_MS else "info",
+        "event": "request", "service": service, "method": method, "route": route_of(path), "status": status, "ms": round(ms),
+    }
+    print(json.dumps(line, separators=(",", ":")), flush=True)
+
+
+def from_other_site(headers: list[tuple[bytes, bytes]]) -> bool:
+    """A change sent by a page on someone else's website, using this member's sign-in cookie.
+
+    The cookie is SameSite=Lax, which already stops this in current browsers; this is the second lock.
+    Payment and other servers call without a cookie or browser headers, so they are not affected."""
+    h = {k.lower(): v.decode("latin-1") for k, v in headers}
+    if b"cookie" not in h:
+        return False
+    origin = h.get(b"origin")
+    if origin in allowed_origins():
+        return False
+    where = h.get(b"sec-fetch-site")
+    if where:
+        return where not in ("same-origin", "none")
+    return origin is not None and urlsplit(origin).netloc != h.get(b"host")
+
 
 class HostedApp:
     def __init__(self, app, prefix: str, media: MediaMirror | None, service_key: str | None) -> None:  # noqa: ANN001
         self.app, self.prefix, self.media, self.service_key = app, prefix, media, service_key
+        self.name = prefix.rsplit("/", 1)[-1]
         self._loop: asyncio.AbstractEventLoop | None = None
         self._context = None
         self._starting: asyncio.Lock | None = None
@@ -303,6 +341,26 @@ class HostedApp:
         if scope["type"] == "lifespan":
             await self._lifespan(receive, send)
             return
+        if scope["type"] != "http":
+            await self._serve(scope, receive, send)
+            return
+        began, status = time.perf_counter(), 500
+
+        async def timed(message) -> None:  # noqa: ANN001
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                spent = f"app;dur={(time.perf_counter() - began) * 1000:.0f}".encode()
+                message = {**message, "headers": [*message.get("headers", []), (b"server-timing", spent)]}
+            await send(message)
+
+        try:
+            await self._serve(scope, receive, timed)
+        finally:
+            path = scope["path"].removeprefix(self.prefix) or "/"
+            request_log(self.name, scope["method"], path, status, (time.perf_counter() - began) * 1000)
+
+    async def _serve(self, scope, receive, send) -> None:  # noqa: ANN001
         await self._ensure_started()
 
         path = scope["path"]
@@ -327,9 +385,14 @@ class HostedApp:
             # carry X-Forwarded-For (their sign of a public edge), which the binding adds.
             scope["headers"] = [(k, v) for k, v in scope["headers"] if k.lower() != b"x-forwarded-for"]
 
+        changes = scope["type"] == "http" and scope["method"] in ("POST", "PUT", "PATCH", "DELETE")
+        if public and changes and from_other_site(scope["headers"]):
+            await self._answer(send, 403, b'{"detail":{"code":"origin_not_allowed","message":"This change came from another website."}}')
+            return
+
         if self.media and scope["type"] == "http" and scope["method"] in ("GET", "HEAD"):
             await self.media.pull()
-        writes = self.media and scope["type"] == "http" and scope["method"] in ("POST", "PUT", "PATCH", "DELETE")
+        writes = self.media and changes
 
         async def outgoing(message) -> None:  # noqa: ANN001
             if message["type"] == "http.response.start":
@@ -365,9 +428,12 @@ class HostedApp:
             await receive()
             await send({"type": "websocket.close", "code": 1008})
             return
-        body = b'{"detail":"Not Found"}'
+        await self._answer(send, 404, b'{"detail":"Not Found"}')
+
+    @staticmethod
+    async def _answer(send, status: int, body: bytes) -> None:  # noqa: ANN001
         headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
-        await send({"type": "http.response.start", "status": 404, "headers": headers})
+        await send({"type": "http.response.start", "status": status, "headers": headers})
         await send({"type": "http.response.body", "body": body})
 
 

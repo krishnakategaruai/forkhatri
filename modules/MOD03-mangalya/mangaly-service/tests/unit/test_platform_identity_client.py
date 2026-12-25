@@ -304,10 +304,15 @@ async def test_Given_interim_disabled_When_a_credential_route_is_called_Then_410
     assert detail["message"]
 
 
-async def test_Given_a_platform_session_When_auth_me_is_called_Then_expires_at_is_the_claims_expiry(
+async def not_suspended(*_: object) -> None:
+    return None
+
+
+async def test_Given_a_platform_session_When_it_is_resolved_Then_expires_at_is_the_claims_expiry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`/auth/me` returns the platform `session_expires_at` (ISO 8601), not ""."""
+    """The caller's session carries the platform's `session_expires_at`. (`/auth/me`
+    itself reads the member's profile now, so it is covered by the integration tests.)"""
     from datetime import datetime
 
     member = uuid.uuid4()
@@ -319,10 +324,18 @@ async def test_Given_a_platform_session_When_auth_me_is_called_Then_expires_at_i
         return identity_interface.PlatformSession(account_id=member, expires_at=expiry)
 
     monkeypatch.setattr(identity_interface, "resolve_platform_session", fake_resolve)
+    # No database here; the suspension check has its own test against the real one.
+    monkeypatch.setattr("app.api.deps._refuse_if_suspended", not_suspended)
     settings = Settings(interim_identity_enabled=False)
 
-    async with http_client(make_app(settings), {"fk_session": "tok"}) as client:
-        response = await client.get("/auth/me")
+    app = make_app(settings)
+
+    @app.get("/session")
+    async def session(caller: deps.AuthenticatedSession) -> dict[str, str]:
+        return {"account_id": str(caller.account_id), "expires_at": caller.expires_at.isoformat()}
+
+    async with http_client(app, {"fk_session": "tok"}) as client:
+        response = await client.get("/session")
 
     assert response.status_code == 200
     assert response.json() == {

@@ -71,6 +71,7 @@ type NotifyLevel = 'all' | 'highlights' | 'off';
 type CohostInvite = { occurrence_id: string; title: string; slug: string; time_start: string; invited_by: string; host_circle_name: string | null; created_at: string };
 type Limits = { max_photos: number; max_files: number; photo_mb: number; file_mb: number; file_types: string[]; album_max_per_upload: number };
 // Used only until the server's own limits (configuration) arrive with the posts.
+const MAX_ORIGINAL_MB = 40; // photos are made smaller before they are sent (lib/smaller-photo.ts)
 const DEFAULT_LIMITS: Limits = { max_photos: 10, max_files: 5, photo_mb: 10, file_mb: 15, file_types: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], album_max_per_upload: 20 };
 const photosOf = (p: Post) => p.photos ?? (p.photo_url ? [p.photo_url] : []);
 const docsOf = (p: Post) => p.docs ?? (p.doc_url ? [{ url: p.doc_url, name: p.doc_name, size: null }] : []);
@@ -204,8 +205,8 @@ export default function CircleDetailPage() {
   const addPhotoFiles = (files: File[]) => {
     const next = [...photoFiles, ...files];
     if (next.length > limits.max_photos) { say(t('cs.tooManyPhotos', { n: limits.max_photos }), undefined, 3500); return; }
-    const big = files.find((f) => f.size > limits.photo_mb * 1024 * 1024);
-    if (big) { say(t('cs.tooBig', { name: big.name, mb: limits.photo_mb }), undefined, 3500); return; }
+    const big = files.find((f) => f.size > MAX_ORIGINAL_MB * 1024 * 1024);
+    if (big) { say(t('cs.tooBig', { name: big.name, mb: MAX_ORIGINAL_MB }), undefined, 3500); return; }
     setPhotoFiles(next);
   };
   const addDocFiles = (files: File[]) => {
@@ -1050,7 +1051,7 @@ export default function CircleDetailPage() {
                 : (
                   <>
                     {/* [053] Named albums first, then every photo shared in posts. */}
-                    <CircleAlbums circleId={d.id} canManage={canManage} maxPerUpload={limits.album_max_per_upload} photoMb={limits.photo_mb} say={(m) => say(m, undefined, 3000)} openPhotos={(urls, i) => setLightbox({ urls, i })} />
+                    <CircleAlbums circleId={d.id} canManage={canManage} maxPerUpload={limits.album_max_per_upload} photoMb={MAX_ORIGINAL_MB} say={(m) => say(m, undefined, 3000)} openPhotos={(urls, i) => setLightbox({ urls, i })} />
                     <section className="stack" style={{ gap: 0, paddingTop: 16 }}>
                       <span className="cx-label">{t('cs.fromPosts')}</span>
                       {postPhotos.length === 0 ? <p className="cx-caption" style={{ margin: '8px 0 0' }}>{t('posts.noPhotos')}</p> : (

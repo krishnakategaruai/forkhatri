@@ -24,7 +24,7 @@ async def _init_conn(conn: asyncpg.Connection) -> None:
 async def open_pool() -> asyncpg.Pool:
     global _pool
     s = get_settings()
-    _pool = await asyncpg.create_pool(s.dsn, min_size=1, max_size=s.db_pool_max, init=_init_conn, server_settings={"search_path": "counsel,public"})
+    _pool = await asyncpg.create_pool(s.dsn, min_size=1, max_size=s.db_pool_max, timeout=10, command_timeout=30, init=_init_conn, server_settings={"search_path": "counsel,public"})
     return _pool
 
 

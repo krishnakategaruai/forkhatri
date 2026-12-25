@@ -60,7 +60,7 @@ export default function PeoplePage() {
           ) : (
             freeNow.people.map((f) => (
               <Link key={f.member_id} href={`/p/${f.member_id}`} className="row" style={{ gap: 12 }}>
-                {f.avatar ? <img className="avatar" src={resolveMediaUrl(f.avatar) ?? ''} alt="" /> : <span className="avatar" />}
+                {f.avatar ? <img loading="lazy" decoding="async" className="avatar" src={resolveMediaUrl(f.avatar) ?? ''} alt="" /> : <span className="avatar" />}
                 <span className="grow"><b>{f.display_name}</b><br /><span className="caption">{[f.locality, f.note].filter(Boolean).join(' · ')}</span></span>
               </Link>
             ))
@@ -72,7 +72,7 @@ export default function PeoplePage() {
             <span className="label">{t('meet.connectionsTitle')}</span>
             {connections.map((c) => (
               <Link key={c.member_id} href={`/p/${c.member_id}`} className="lrow fade-in" style={{ gap: 12 }}>
-                {c.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(c.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
+                {c.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(c.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
                 <div className="grow">
                   <div className="title">{c.display_name}</div>
                   <div className="whyline">✦ {t('meet.after', { title: c.title })}</div>
@@ -88,7 +88,7 @@ export default function PeoplePage() {
           <div className="ppl">
             {people.map((p) => (
               <Link key={p.member_id} href={`/p/${p.member_id}`} className="lrow lrow--tap fade-in" style={{ gap: 12 }}>
-                {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg avatar--none" aria-hidden="true">{p.display_name.trim().charAt(0).toUpperCase()}</span>}
+                {p.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg avatar--none" aria-hidden="true">{p.display_name.trim().charAt(0).toUpperCase()}</span>}
                 <span className="grow">
                   <span className="title" style={{ display: 'block' }}>{p.display_name}</span>
                   <span className="whyline" style={{ display: 'block' }}>✦ {p.reason}</span>

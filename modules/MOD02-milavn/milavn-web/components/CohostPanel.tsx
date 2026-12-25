@@ -70,7 +70,7 @@ export default function CohostPanel({ occurrenceId, ended }: { occurrenceId: str
       {accepted.map((c) => (
         <div key={c.circle_id} className="row cohost__row" style={{ gap: 12 }}>
           <Link href={`/circles/${c.circle_id}`} className="row grow" style={{ gap: 12, minWidth: 0 }}>
-            {c.cover_url ? <img className="cohost__cover" src={resolveMediaUrl(c.cover_url) ?? ''} alt="" /> : <span className="cohost__cover" aria-hidden="true" />}
+            {c.cover_url ? <img loading="lazy" decoding="async" className="cohost__cover" src={resolveMediaUrl(c.cover_url) ?? ''} alt="" /> : <span className="cohost__cover" aria-hidden="true" />}
             <b className="truncate">{c.name}</b>
           </Link>
           {canInvite && <button className="btn btn--ghost btn--sm" disabled={busy === c.circle_id} onClick={() => remove(c)}>{t('cs.stopCohosting')}</button>}
@@ -88,7 +88,7 @@ export default function CohostPanel({ occurrenceId, ended }: { occurrenceId: str
           {cands && cands.length === 0 && <span className="caption">{t('cs.noCandidates')}</span>}
           {(cands ?? []).map((c) => (
             <div key={c.id} className="row cohost__row" style={{ gap: 12 }}>
-              {c.cover_url ? <img className="cohost__cover" src={resolveMediaUrl(c.cover_url) ?? ''} alt="" /> : <span className="cohost__cover" aria-hidden="true" />}
+              {c.cover_url ? <img loading="lazy" decoding="async" className="cohost__cover" src={resolveMediaUrl(c.cover_url) ?? ''} alt="" /> : <span className="cohost__cover" aria-hidden="true" />}
               <span className="grow" style={{ minWidth: 0 }}>
                 <b className="truncate" style={{ display: 'block' }}>{c.name}</b>
                 <span className="caption">{[t('circles.members', { count: c.member_count }), c.locality_label].filter(Boolean).join(' · ')}</span>

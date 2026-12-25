@@ -381,6 +381,40 @@ async def circle_peers_going(session: AsyncSession, occurrence_id: UUID, member_
     return int((await session.execute(text("SELECT milavn_activity.circle_peers_going(:o, :m)"), {"o": str(occurrence_id), "m": str(member_id)})).scalar_one())
 
 
+@dataclass(frozen=True)
+class CardCounts:
+    going: int
+    taken: int
+    held: int
+    interested: int
+    peers: int
+
+
+async def card_counts(session: AsyncSession, occurrence_ids: list[UUID], viewer_id: UUID | None) -> dict[UUID, CardCounts]:
+    """Every number a card shows, for a whole list in one trip to the database."""
+    if not occurrence_ids:
+        return {}
+    rows = await session.execute(
+        text(
+            "SELECT o, milavn_activity.going_count(o), milavn_activity.spots_taken(o), milavn_activity.held_spot_count(o), milavn_activity.interested_count(o), "
+            "CASE WHEN CAST(:m AS uuid) IS NULL THEN 0 ELSE milavn_activity.circle_peers_going(o, CAST(:m AS uuid)) END "
+            "FROM unnest(CAST(:ids AS uuid[])) AS o"
+        ),
+        {"ids": [str(i) for i in occurrence_ids], "m": str(viewer_id) if viewer_id else None},
+    )
+    return {r[0]: CardCounts(*(int(n or 0) for n in r[1:])) for r in rows}
+
+
+async def get_many(session: AsyncSession, *, occurrence_ids: list[UUID]) -> list[Occurrence]:
+    """Those the viewer may see, soonest first."""
+    if not occurrence_ids:
+        return []
+    rows = await session.execute(
+        text(f"SELECT {_OCC_COLS} {_FROM} WHERE o.id = ANY(CAST(:ids AS uuid[])) ORDER BY o.time_start"), {"ids": [str(i) for i in occurrence_ids]}
+    )
+    return [_row_to_occurrence(r) for r in rows]
+
+
 async def viewer_status(session: AsyncSession, occurrence_id: UUID, member_id: UUID) -> str | None:
     row = (
         await session.execute(

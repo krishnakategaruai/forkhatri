@@ -9,5 +9,5 @@ export default function Face({ name, photo, className = "" }: { name: string | n
   const sdk = useSdk();
   if (!photo) return <span className={`vy-acct-monogram ${className}`} aria-hidden="true">{monogram(name)}</span>;
   // eslint-disable-next-line @next/next/no-img-element -- already shrunk by PhotoPicker; served by the API
-  return <img className={`vy-face ${className}`} src={sdk.uploads.resolveUrl(photo)} alt={t("photo.alt", { name: name ?? "" })} width={96} height={96} decoding="async" />;
+  return <img loading="lazy" className={`vy-face ${className}`} src={sdk.uploads.resolveUrl(photo)} alt={t("photo.alt", { name: name ?? "" })} width={96} height={96} decoding="async" />;
 }

@@ -20,6 +20,23 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The floating Next dev badge sat on top of the Home tab in every screenshot.
   devIndicators: false,
+  // No other site may show ForKhatri inside its own page, and only what this app uses is allowed.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self), display-capture=(), payment=(self)" },
+        ],
+      },
+      // Pictures and fonts that ship with the app: kept for a day, then checked in the background.
+      { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
+    ];
+  },
   // TUNNEL_DEV_ORIGIN is set by `npm run dev:tunnel` (scripts/tunnel.mjs) to
   // that run's actual Cloudflare Quick Tunnel hostname — never hardcoded,
   // since `next dev` otherwise rejects requests whose Host isn't localhost.

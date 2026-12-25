@@ -9,6 +9,7 @@
 // editing a page.
 import type { AuthStrategy } from "./auth";
 import { toApiError } from "./errors";
+import { smallerPhoto } from "../smaller-photo";
 
 export type QueryValue = string | number | boolean | null | undefined | readonly string[];
 export type Query = Record<string, QueryValue>;
@@ -145,7 +146,7 @@ export class VyaparClient {
    */
   async upload<T = { url: string; size: number }>(path: string, file: File, field = "file", extra: Record<string, string> = {}): Promise<T> {
     const form = new FormData();
-    form.append(field, file);
+    form.append(field, await smallerPhoto(file));
     for (const [name, value] of Object.entries(extra)) form.append(name, value);
     const { headers, init } = await this.prepare(undefined, false);
     const doFetch = this.config.fetch ?? fetch;

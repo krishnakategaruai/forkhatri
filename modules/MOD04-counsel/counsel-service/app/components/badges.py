@@ -148,12 +148,21 @@ async def refresh_all(conn) -> None:
 
 
 async def for_display(conn, provider_id: UUID) -> list[dict]:
+    return (await for_display_many(conn, [provider_id]))[provider_id]
+
+
+async def for_display_many(conn, ids: list[UUID]) -> dict[UUID, list[dict]]:
     """Current (highest) level of each earned badge, oldest first."""
     rows = await conn.fetch(
-        "SELECT badge_id, max(level) AS level, min(awarded_at) AS since FROM badge_award WHERE provider_id=$1 GROUP BY badge_id ORDER BY min(awarded_at)", provider_id)
+        "SELECT provider_id, badge_id, max(level) AS level, min(awarded_at) AS since FROM badge_award WHERE provider_id = ANY($1::uuid[]) "
+        "GROUP BY provider_id, badge_id ORDER BY min(awarded_at), badge_id", ids)
     thresholds = {b.id: b.levels for b in BADGES}
-    return [{"id": r["badge_id"], "level": r["level"], "threshold": thresholds.get(r["badge_id"], (0,))[r["level"] - 1] if r["badge_id"] in thresholds else None,
-             "since": r["since"].isoformat()} for r in rows]
+    out: dict[UUID, list[dict]] = {i: [] for i in ids}
+    for r in rows:
+        out[r["provider_id"]].append({
+            "id": r["badge_id"], "level": r["level"], "threshold": thresholds.get(r["badge_id"], (0,))[r["level"] - 1] if r["badge_id"] in thresholds else None,
+            "since": r["since"].isoformat()})
+    return out
 
 
 # Order for the one or two badges shown on a card: the most telling first.

@@ -78,7 +78,7 @@ async def saved(request: Request, actor: Actor = Depends(current_actor)):
     lang = request_language(request)
     ids = await db.fetch("SELECT provider_id FROM saved_provider WHERE member_id=$1 ORDER BY created_at DESC", actor.member_id)
     async with db.pool().acquire() as conn:
-        return [c for r in ids if (c := await providers.card(conn, r["provider_id"], lang, actor.member_id))]
+        return await providers.cards(conn, [r["provider_id"] for r in ids], lang, actor.member_id)
 
 
 @router.put("/me/saved/{provider_id}")

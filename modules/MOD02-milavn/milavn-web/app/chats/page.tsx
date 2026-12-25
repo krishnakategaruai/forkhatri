@@ -85,7 +85,7 @@ export default function ChatsPage() {
           <div className="list" style={{ maxHeight: '40vh', overflowY: 'auto' }}>
             {people.map((p) => (
               <button key={p.member_id} className="lrow lrow--tap" style={{ width: '100%', textAlign: 'left' }} aria-pressed={picked.includes(p.member_id)} onClick={() => setPicked((c) => (c.includes(p.member_id) ? c.filter((x) => x !== p.member_id) : [...c, p.member_id]))}>
-                {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <MoodAvatar seed={p.member_id} size={44} idle={false} />}
+                {p.avatar ? <img loading="lazy" decoding="async" className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <MoodAvatar seed={p.member_id} size={44} idle={false} />}
                 <span className="grow"><b>{p.display_name}</b><br /><span className="caption">{p.reason}</span></span>
                 <span className={`check${picked.includes(p.member_id) ? ' check--on' : ''}`} aria-hidden="true">✓</span>
               </button>

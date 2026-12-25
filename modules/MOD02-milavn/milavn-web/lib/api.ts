@@ -5,6 +5,7 @@
  * Client-queueable mutations send an Idempotency-Key (TR-CROSSCUT-01). */
 
 import { withBasePath } from './base-path';
+import { withSmallerPhotos } from './smaller-photo';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8001';
 
@@ -38,7 +39,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
   const res = await fetch(`${API_BASE}${path}`, {
     method: opts.method ?? (opts.body !== undefined || opts.form ? 'POST' : 'GET'),
     headers,
-    body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
+    body: opts.form ? await withSmallerPhotos(opts.form) : (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
     signal: opts.signal,
     cache: 'no-store',
     // The member is the ForKhatri session cookie (TR16) — never a header this client sets.
@@ -57,7 +58,8 @@ export function resolveMediaUrl(path: string | null | undefined): string | null 
   if (!path) return null;
   if (path.startsWith('http')) return path;
   if (path.startsWith('/media/')) return `${API_BASE}${path}`;
-  return withBasePath(path); // /assets/... served by this web app (under its zone prefix)
+  // Milavn's own photographs also exist as WebP, about a quarter lighter; the .jpg names stay for shared links.
+  return withBasePath(path.startsWith('/assets/covers/') ? path.replace(/\.jpg$/, '.webp') : path); // /assets/... served by this web app (under its zone prefix)
 }
 
 /* ---------- Types (mirror the API's card contract, FR006) ---------- */

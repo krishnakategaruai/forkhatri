@@ -242,21 +242,36 @@ async def list_conversations(session: AsyncSession, *, me: UUID) -> list[Convers
             {"ids": occ_ids},
         )
         plans = {r[0]: (discovery.cover_for(r[1], r[2], r[3], r[4]), r[5]) for r in found}
+    # Members, last lines and unread counts are read once for the whole list, not once per chat.
+    chats = {"ids": [str(r[0]) for r in rows], "m": str(me)}
+    members: dict[UUID, list[UUID]] = {r[0]: [] for r in rows}
+    last: dict[UUID, tuple] = {}
+    unread_by: dict[UUID, int] = {}
+    if rows:
+        for cid, mid in await session.execute(
+            text("SELECT conversation_id, member_id FROM milavn_connect.conversation_member WHERE conversation_id = ANY(CAST(:ids AS uuid[])) AND left_at IS NULL"), {"ids": chats["ids"]}
+        ):
+            members[cid].append(mid)
+        for r in await session.execute(
+            text(
+                "SELECT c.id, m.kind, m.body, m.expression, milavn_connect.unread_count(c.id, CAST(:m AS uuid)) FROM unnest(CAST(:ids AS uuid[])) AS c(id) "
+                "LEFT JOIN LATERAL (SELECT kind, body, expression FROM milavn_connect.chat_message WHERE conversation_id = c.id AND deleted_at IS NULL "
+                "ORDER BY created_at DESC LIMIT 1) m ON true"
+            ),
+            chats,
+        ):
+            last[r[0]] = (r[1], r[2], r[3])
+            unread_by[r[0]] = int(r[4] or 0)
+    pres = await presence_of(session, list({i for ids in members.values() for i in ids}))
     out: list[Conversation] = []
     for cid, kind, title, last_at, occ in rows:
-        ids = await member_ids(session, cid)
+        ids = members[cid]
         others = [i for i in ids if i != me] or ids
-        pres = await presence_of(session, others)
-        prev = (
-            await session.execute(
-                text("SELECT kind, body, expression FROM milavn_connect.chat_message WHERE conversation_id = :c AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1"),
-                {"c": str(cid)},
-            )
-        ).first()
+        prev = last[cid]
         preview = None
-        if prev:
+        if prev[0]:
             preview = prev[1] if prev[0] == "text" else ("📷" if prev[0] == "photo" else f"· {prev[2]}")
-        unread = int((await session.execute(text("SELECT milavn_connect.unread_count(:c, :m)"), {"c": str(cid), "m": str(me)})).scalar_one() or 0)
+        unread = unread_by[cid]
         out.append(Conversation(cid, kind, title, await _person_rows(others, pres), last_at, preview, unread, occurrence_id=occ, cover_url=plans.get(occ, (None, None))[0], starts_at=plans.get(occ, (None, None))[1]))
     return out
 
@@ -421,8 +436,11 @@ async def heartbeat(session: AsyncSession, *, me: UUID, expression: str | None, 
 
 
 async def total_unread(session: AsyncSession, *, me: UUID) -> int:
-    rows = (await session.execute(text("SELECT conversation_id FROM milavn_connect.conversation_member WHERE member_id = :m AND left_at IS NULL"), {"m": str(me)})).all()
-    total = 0
-    for (cid,) in rows:
-        total += int((await session.execute(text("SELECT milavn_connect.unread_count(:c, :m)"), {"c": str(cid), "m": str(me)})).scalar_one() or 0)
-    return total
+    total = await session.execute(
+        text(
+            "SELECT coalesce(sum(milavn_connect.unread_count(conversation_id, CAST(:m AS uuid))), 0) "
+            "FROM milavn_connect.conversation_member WHERE member_id = CAST(:m AS uuid) AND left_at IS NULL"
+        ),
+        {"m": str(me)},
+    )
+    return int(total.scalar_one())

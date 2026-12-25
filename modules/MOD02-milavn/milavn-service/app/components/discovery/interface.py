@@ -350,6 +350,7 @@ async def build_cards(
     trust_map = await trust.trust_for_many(session, subject_type="occurrence", subject_ids=ids)
     hosts = await identity.display_names_for(list({o.creator_member_id for o in occurrences}))
     statuses = await activity.viewer_statuses(session, ids, viewer.member_id) if viewer else {}
+    counts = await activity.card_counts(session, ids, viewer.member_id if viewer else None)
     from app.components.activity import listing as listings
 
     outside = await listings.public_info(session, ids)
@@ -368,12 +369,11 @@ async def build_cards(
         if (occ.id in hidden_occ or occ.creator_member_id in hidden_hosts) and not statuses.get(occ.id):
             continue
         badge = trust_map.get(occ.id) or trust.TrustBadge("community_submitted", trust.TRUST_LABELS["community_submitted"], False)
-        going = await activity.going_count(session, occ.id)
+        n = counts[occ.id]
+        going, interested, peers = n.going, n.interested, n.peers
         # [FR114] Spots left counts guests too, so a card never promises room that is taken.
-        taken = await activity.spots_taken(session, occ.id) if occ.capacity is not None else going
-        held = await activity.held_spot_count(session, occ.id) if occ.capacity is not None and occ.price_paise is not None else 0
-        interested = await activity.interested_count(session, occ.id)
-        peers = await activity.circle_peers_going(session, occ.id, viewer.member_id) if viewer else 0
+        taken = n.taken if occ.capacity is not None else going
+        held = n.held if occ.price_paise is not None else 0
         if viewer and rank:
             scored = engine.score(
                 occ,
