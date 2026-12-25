@@ -1,0 +1,6 @@
+Under the SIL Open Font License 1.1 (https://openfontlicense.org). Made smaller for the web:
+only the letters and widths the app uses.
+
+geist*: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+noto*: Copyright 2022 The Noto Project Authors (https://github.com/notofonts)
+sora*: Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)

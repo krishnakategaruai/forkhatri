@@ -81,6 +81,34 @@ describe('HTTP API', () => {
     assert.equal(opt.status, 409);
   });
 
+  it('matching by birth star gives the same Guna Milan and Porutham as the birth details', async () => {
+    let checked = 0;
+    for (const [i, [gd, gt, bd, bt]] of [
+      ['1995-01-09', '22:30', '1995-01-13', '07:30'],
+      ['1994-02-11', '06:15', '1997-05-04', '09:10'],
+      ['1988-07-23', '18:40', '1991-11-02', '03:05'],
+      ['1990-03-15', '12:00', '1992-08-30', '23:55'],
+    ].entries()) {
+      const g = await call('POST', '/horoscope/calculate/chart', 'svc', { birthDetails: birth(gd!, gt!) });
+      const b = await call('POST', '/horoscope/calculate/chart', 'svc', { birthDetails: birth(bd!, bt!) });
+      const star = async (c: { json: Record<string, any> }) =>
+        call('POST', '/horoscope/calculate/star', 'svc', { nakshatra: c.json.nakshatra, pada: c.json.nakshatraPada });
+      const [gs, bs] = [await star(g), await star(b)];
+      assert.equal(gs.json.rashi, g.json.rashi, `pair ${i}`);
+      assert.equal(bs.json.rashi, b.json.rashi, `pair ${i}`);
+      const full = await call('POST', '/horoscope/calculate/match', 'svc', { groom: g.json, bride: b.json });
+      const byStar = await call('POST', '/horoscope/calculate/match', 'svc', { groom: gs.json, bride: bs.json });
+      assert.deepEqual(byStar.json.porutham, full.json.porutham);
+      assert.equal(byStar.json.mangal.groom.status, 'INDETERMINATE');
+      if (byStar.json.ashtakoota.status !== 'CALCULATED') continue;
+      assert.deepEqual(byStar.json.ashtakoota, full.json.ashtakoota);
+      checked += 1;
+    }
+    assert.ok(checked >= 3);
+    assert.equal((await call('POST', '/horoscope/calculate/star', 'svc', { nakshatra: 28, pada: 1 })).status, 422);
+    assert.equal((await call('POST', '/horoscope/calculate/star', 'svc', { nakshatra: 3 })).status, 422);
+  });
+
   it('stateless routes for mangaly-service: chart, match, scores', async () => {
     const g = await call('POST', '/horoscope/calculate/chart', 'svc', { birthDetails: birth('1995-01-09', '22:30') });
     const b = await call('POST', '/horoscope/calculate/chart', 'svc', { birthDetails: birth('1995-01-13', '07:30') });

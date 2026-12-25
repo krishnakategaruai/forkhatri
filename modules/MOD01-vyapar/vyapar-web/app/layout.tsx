@@ -19,7 +19,6 @@
 // direction, product-owner i18n rule (2026-09-15, not a numbered FR)
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Anek_Latin, Anek_Devanagari, Anek_Telugu, Anek_Kannada } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 // [FE2] contact, packages, filters, contracts, badges, Hire/Find work menu
@@ -71,11 +70,42 @@ import { PRESS_BOOT_SCRIPT } from "@/lib/press";
 // Weight axis only (no width axis): keeps each file small for the budget
 // Android that is our baseline. Display contrast comes from weight and
 // tracking (globals.css type tokens), not from a second axis.
-const anekLatin = Anek_Latin({ subsets: ["latin"], display: "swap", variable: "--font-anek-latin" });
-const anekDevanagari = Anek_Devanagari({ subsets: ["devanagari"], display: "swap", preload: false, variable: "--font-anek-deva" });
-const anekTelugu = Anek_Telugu({ subsets: ["telugu"], display: "swap", preload: false, variable: "--font-anek-telugu" });
+// The font files are kept here, not fetched from Google while building: Google's answers changed
+// (25 Dec 2026) and could stop every build. An Indian script's file is loaded only when a page shows it.
+const anekLatin = localFont({
+  src: "./fonts/anek-latin.woff2",
+  weight: "100 800",
+  variable: "--font-anek-latin",
+  display: "swap",
+});
+const anekDevanagari = localFont({
+  src: "./fonts/anek-devanagari.woff2",
+  weight: "100 800",
+  declarations: [{ prop: "unicode-range", value: "U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF" }],
+  preload: false,
+  adjustFontFallback: false,
+  variable: "--font-anek-deva",
+  display: "swap",
+});
+const anekTelugu = localFont({
+  src: "./fonts/anek-telugu.woff2",
+  weight: "100 800",
+  declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC" }],
+  preload: false,
+  adjustFontFallback: false,
+  variable: "--font-anek-telugu",
+  display: "swap",
+});
 // [2026-10-06] Kannada from the same Anek family (Marathi uses Anek Devanagari above).
-const anekKannada = Anek_Kannada({ subsets: ["kannada"], display: "swap", preload: false, variable: "--font-anek-kannada" });
+const anekKannada = localFont({
+  src: "./fonts/anek-kannada.woff2",
+  weight: "100 800",
+  declarations: [{ prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0C80-0CFF, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+25CC, U+A830-A835" }],
+  preload: false,
+  adjustFontFallback: false,
+  variable: "--font-anek-kannada",
+  display: "swap",
+});
 // [Neel Ledger 2026-12-20] design-direction-2027.md §3.4. The width axis is
 // Anek's unused premium lever: wide for signs and page titles, narrow for
 // money. The full variable Latin file with wdth is 104 KB against 45 KB

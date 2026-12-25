@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HandledBy from "@/components/HandledBy";
 import Icon from "@/components/Icon";
 import MotionTitle from "@/components/MotionTitle";
 import ScrollRail from "@/components/ScrollRail";
@@ -9,6 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import AccountButton from "@/components/AccountButton";
 import ContextChip from "@/components/ContextChip";
+import RoleLine from "@/components/RoleLine";
 import DiscoverFiltersSheet from "@/components/DiscoverFilters";
 import LayoutPicker, { useWallColumns } from "@/components/LayoutPicker";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
@@ -490,6 +492,7 @@ export default function DiscoverPage() {
                   {work}
                 </span>
               )}
+              <HandledBy by={r.handled_by} />
               {facts.length > 0 && <span className="dtile__facts">{facts.join(" · ")}</span>}
               {featured && r.open_prompt?.a && (
                 <span className="dtile__quote">“{r.open_prompt.a}”</span>
@@ -534,6 +537,9 @@ export default function DiscoverPage() {
     </div>
   ) : null;
 
+  const showContext =
+    contexts !== null && active !== null && (active.kind === "family" || contexts.circles.length > 0);
+
   return (
     <>
       <header className="topbar dhead">
@@ -541,9 +547,10 @@ export default function DiscoverPage() {
             a parent sees the candidate's name — instead of taking its own
             line between the title and the photos. */}
         <div className="dhead__text">
-          {/* A parent's header already carries the candidate chip, so the
-              eyebrow is only for one's own search: what it looks for. */}
-          {!family && lookingFor && (
+          {/* With more than one search, or when helping someone, the line above
+              the results says whose search this is; the eyebrow is for a
+              person with only their own. */}
+          {!showContext && !family && lookingFor && (
             <p className="dhead__for">
               {t("discover:lookingForLine", {
                 value: t(`profile:option.looking_for.${lookingFor}`),
@@ -563,13 +570,6 @@ export default function DiscoverPage() {
           <MotionTitle as="h1" className="royal-title" text={t("discover:title")} />
         </div>
         <div className="topbar__actions">
-          {contexts && active && (
-            <ContextChip
-              contexts={contexts}
-              active={active}
-              onChoose={choose}
-            />
-          )}
           <LayoutPicker value={wallCols} onChange={setWallCols} />
           <ForKhatriHubLink />
           <AccountButton />
@@ -577,6 +577,14 @@ export default function DiscoverPage() {
       </header>
 
       <main className="screen dscreen">
+        {/* On its own line, as on Home and Circle: beside the layout picker a
+            phone squeezed it to a dot. */}
+        {showContext && (
+          <div className="page-context">
+            <ContextChip contexts={contexts} active={active} onChoose={choose} />
+            <RoleLine active={active} />
+          </div>
+        )}
         <div className="discover__bar">
           <label className="dsearch">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -641,7 +649,7 @@ export default function DiscoverPage() {
               window.scrollTo({ top: 0 });
             }}
           >
-            {t("discover:tabs.forYou")}
+            {family ? t("discover:tabs.forName", { name: family.candidate_name.split(" ")[0] }) : t("discover:tabs.forYou")}
             {wall.length > 0 && <span className="dlens__n">{wall.length}</span>}
           </button>
           {lenses

@@ -1,0 +1,6 @@
+Under the SIL Open Font License 1.1 (https://openfontlicense.org). Made smaller for the web:
+only the letters and widths the app uses.
+
+instrument-sans*: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+instrument-serif*: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+noto*: Copyright 2022 The Noto Project Authors (https://github.com/notofonts)

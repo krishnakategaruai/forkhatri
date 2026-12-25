@@ -90,5 +90,21 @@
   "acting_removed": {
     "title": "Sending requests turned off",
     "body": "You can no longer send requests in this search. You can still suggest profiles."
+  },
+  "request_sent_for_you": {
+    "title": "Your family sent a request for you",
+    "body": "Your {relationship_text} sent a request for you. Do you like this match? Open the profile to say yes or no."
+  },
+  "family_likes_match": {
+    "title": "Your family likes a match",
+    "body": "Your {relationship_text} likes this match. Open the profile to say yes or no."
+  },
+  "match_awaits_your_yes": {
+    "title": "They said yes",
+    "body": "Your family sent this request for you and they have said yes. Now it is your turn."
+  },
+  "request_family_interested": {
+    "title": "Their family is interested",
+    "body": "Their family likes this match. They are waiting for their son or daughter to say yes."
   }
 }

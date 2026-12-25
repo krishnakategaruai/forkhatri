@@ -11,7 +11,9 @@ import ProfileSafety from "@/components/ProfileSafety";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import FamilyChatButtons from "@/components/FamilyChatButtons";
 import FamilyNotes from "@/components/FamilyNotes";
+import HandledBy from "@/components/HandledBy";
 import OutlookScene from "@/components/OutlookScene";
 import VoiceIntroPlayer from "@/components/VoiceIntroPlayer";
 import { useActiveContext } from "@/lib/activeContext";
@@ -22,13 +24,15 @@ import { requireSession } from "@/lib/auth";
 import {
   accept,
   decline,
+  getConnectionWith,
   getSharing,
-  listIncoming,
-  listSent,
+  reopen,
   requestFamilyContact,
   sendRequest,
   setShare,
+  withdraw,
   withdrawFamilyContact,
+  type Connection,
   type ShareCategory,
   type SharingOverview,
 } from "@/lib/connections";
@@ -37,8 +41,7 @@ import {
   readOutlook,
   type OutlookAnswers,
 } from "@/lib/outlook";
-import { askToAct, listMembers, suggestProfile, type Member } from "@/lib/homeCircle";
-import { listConversations, openFamilyConversation } from "@/lib/messages";
+import { askToAct, listMembers, relationKey, suggestProfile, type Member } from "@/lib/homeCircle";
 import {
   getSnippet,
   whyThisMatch,
@@ -162,6 +165,23 @@ function ageFromDob(dob: string): number {
   return age;
 }
 
+type Standing =
+  | { kind: "none" }
+  | { kind: "sent" | "incoming" | "connected" | "refused"; id: string; request: Connection };
+
+/** [DEC-V1-038] Where the search in hand stands with this person. `refused` is a
+ *  parent's no, which the bride or groom may still overrule. */
+function standingOf(c: Connection | null, accountId: string): Standing {
+  if (!c) return { kind: "none" };
+  const theyAsked = c.subject_account_id === accountId;
+  if (c.status === "accepted") return { kind: "connected", id: c.id, request: c };
+  if (c.status === "pending") return { kind: theyAsked ? "incoming" : "sent", id: c.id, request: c };
+  if (c.status === "declined" && theyAsked && c.family_answer) {
+    return { kind: "refused", id: c.id, request: c };
+  }
+  return { kind: "none" };
+}
+
 export default function MemberProfilePage() {
   // [owner 2026-09-25] The loader stays at least a second, never a flash.
   const loaderHold = useLoaderHold();
@@ -182,12 +202,7 @@ export default function MemberProfilePage() {
   /* Where the two of you stand before a connection exists. The page used to
      say "shared once you connect" and offer no way to connect — a reader
      had to go back to Discover to act on what they had just read. */
-  const [link, setLink] = useState<
-    | { kind: "none" }
-    | { kind: "sent"; id: string }
-    | { kind: "incoming"; id: string }
-    | { kind: "connected"; id: string }
-  >({ kind: "none" });
+  const [link, setLink] = useState<Standing>({ kind: "none" });
   const [noProfile, setNoProfile] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
   const [suggested, setSuggested] = useState(false);
@@ -235,22 +250,13 @@ export default function MemberProfilePage() {
       });
       /* Which connection this profile belongs to. The link from the accept
          flow carries it; a profile opened from Home or Discover does not, so
-         a connected person is found among the reader's conversations —
-         otherwise the connected profile had no way to message them. */
+         the server is asked where the two stand. */
       let connection = new URLSearchParams(window.location.search).get(
         "connection",
       );
       if (!connection && result) {
-        const convos = await listConversations(
-          family?.candidate_account_id,
-        ).catch(() => []);
-        const mine = convos.find(
-          (c) =>
-            c.kind !== "direct" &&
-            (c.other_account_id === accountId ||
-              (c.participants ?? []).some((p) => p.account_id === accountId)),
-        );
-        connection = mine?.connection_id ?? null;
+        const mine = await getConnectionWith(accountId, family?.candidate_account_id);
+        connection = mine?.status === "accepted" ? mine.id : null;
       }
       const [overview, circle]: [SharingOverview | null, Member[]] =
         connection && result
@@ -265,39 +271,15 @@ export default function MemberProfilePage() {
       // not four fields. Identity still waits for acceptance.
       if (!result) {
         const forCandidate = family?.candidate_account_id;
-        const [publicView, fallback, sent, incoming] = await Promise.all([
+        const [publicView, fallback, standing] = await Promise.all([
           viewPublicProfile(accountId),
           getSnippet(accountId),
-          listSent(forCandidate).catch(() => []),
-          listIncoming(forCandidate).catch(() => []),
+          getConnectionWith(accountId, forCandidate),
         ]);
         if (!active) return;
         setPublicProfile(publicView);
         setSnippet(fallback);
-        const out = sent.find(
-          (c) => c.status === "pending" && c.target_account_id === accountId,
-        );
-        const inc = incoming.find(
-          (c) => c.status === "pending" && c.subject_account_id === accountId,
-        );
-        // Already connected (a parent reads the match through the public
-        // view, so "not connected yet" cannot be inferred from that alone).
-        const joined =
-          sent.find(
-            (c) => c.status === "accepted" && c.target_account_id === accountId,
-          ) ??
-          incoming.find(
-            (c) => c.status === "accepted" && c.subject_account_id === accountId,
-          );
-        setLink(
-          out
-            ? { kind: "sent", id: out.id }
-            : inc
-              ? { kind: "incoming", id: inc.id }
-              : joined
-                ? { kind: "connected", id: joined.id }
-                : { kind: "none" },
-        );
+        setLink(standingOf(standing, accountId));
       }
       if (!active) return;
       setView(result);
@@ -318,31 +300,37 @@ export default function MemberProfilePage() {
       setLinkError(outcome.message ?? t("profile:view.link.failed"));
       return;
     }
-    setLink({ kind: "sent", id: outcome.data.id });
+    setLink(standingOf(await getConnectionWith(accountId, family?.candidate_account_id), accountId));
   }
 
   async function answer(decision: "accept" | "decline") {
-    if (link.kind !== "incoming") return;
+    if (link.kind === "none") return;
+    const ours = link.kind === "sent";
     setLinkBusy(true);
     setLinkError(null);
     const outcome =
       decision === "accept"
-        ? await accept(link.id, family?.candidate_account_id)
-        : await decline(link.id, family?.candidate_account_id);
+        ? link.kind === "refused"
+          ? await reopen(link.id)
+          : await accept(link.id, family?.candidate_account_id)
+        : ours
+          ? await withdraw(link.id, family?.candidate_account_id)
+          : await decline(link.id, family?.candidate_account_id);
     setLinkBusy(false);
     if (!outcome.ok) {
       setLinkError(outcome.message ?? t("profile:view.link.failed"));
       return;
     }
-    if (decision === "accept") {
-      // Accepting opens the full profile: reload into the connected lens.
-      // A full load on purpose: accepting changes the session's counts and
+    if (decision === "accept" && outcome.data?.connected) {
+      // The second yes opens the full profile: reload into the connected lens.
+      // A full load on purpose: a match changes the session's counts and
       // this screen's whole lens, which a client-side push would not refetch.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`/profile/${accountId}?connection=${link.id}`);
       return;
     }
-    setLink({ kind: "none" });
+    // Not a match yet, or a no: show where it stands now.
+    setLink(standingOf(await getConnectionWith(accountId, family?.candidate_account_id), accountId));
   }
 
   /* One primary action, following the reader down the page on a phone and
@@ -358,10 +346,89 @@ export default function MemberProfilePage() {
     const maySend = !family || family.can_send === true;
     const mayAnswer = !family || family.can_answer === true;
     if (link.kind === "none" && !maySend) return null;
-    if (link.kind === "incoming" && !mayAnswer) return null;
+    /* [DEC-V1-038] Where it stands, in words, and only the buttons this reader
+       has: the candidate says the final yes; a parent says the family likes it. */
+    const c = link.kind === "none" ? null : link.request;
+    const ours = link.kind === "sent";
+    const myYes = !!(ours ? c?.subject_yes : c?.target_yes);
+    const theirYes = !!(ours ? c?.target_yes : c?.subject_yes);
+    const relation = (by: { relationship: string; relation?: string | null } | null | undefined) =>
+      t(relationKey(by?.relation, by?.relationship ?? "relative")).toLowerCase();
+    const theirSide =
+      ours && !theirYes && c?.family_liked ? t("common:decide.theirFamily") : null;
+    let stand: string | null = null;
+    let yes: string | null = null;
+    let no: string | null = null;
+    if (link.kind === "refused") {
+      stand = family
+        ? t("common:decide.familySaidNo", { name: who })
+        : t("common:decide.familyRefused", { relation: relation(c?.family_answer) });
+      if (!family) yes = t("common:decide.reopen");
+    } else if (link.kind === "incoming" && !family) {
+      if (myYes) stand = t("common:decide.selfYes");
+      else {
+        stand = c?.family_liked
+          ? t("common:decide.familyLikes", { relation: relation(c.family_answer) })
+          : t("common:decide.noteSelf");
+        yes = t("common:decide.yes");
+      }
+      no = t("common:decide.no");
+    } else if (link.kind === "incoming") {
+      stand = myYes
+        ? t("common:decide.ownYes", { name: who })
+        : t(c?.family_liked ? "common:decide.familyLiked" : "common:decide.noteFamily", { name: who });
+      if (mayAnswer && !myYes) {
+        if (!c?.family_liked) yes = t("common:decide.familyYes");
+        no = t("common:decide.familyNo");
+      }
+    } else if (ours && !family && !myYes) {
+      stand = [
+        t("common:decide.familySent", { relation: relation(c?.sent_by) }),
+        theirYes ? t("common:decide.theySaidYes") : theirSide,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      yes = t("common:decide.yes");
+      no = t("common:decide.no");
+    } else if (ours) {
+      stand = [
+        theirYes ? null : theirSide,
+        family && !myYes ? t("common:decide.waitingOwn", { name: who }) : null,
+      ]
+        .filter(Boolean)
+        .join(" ") || null;
+    }
     return (
-      <div className="pview__actions" role="group">
-        {link.kind === "sent" || link.kind === "connected" ? (
+      <div className={`pview__actions${stand ? " pview__actions--stand" : ""}${link.kind === "connected" || (stand && !yes && !no) ? " pview__actions--still" : ""}`} role="group">
+        {stand && (
+          <p className="pview__stand" role="status">
+            {stand}
+          </p>
+        )}
+        {yes || no ? (
+          <>
+            {no && (
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={linkBusy}
+                onClick={() => void answer("decline")}
+              >
+                {no}
+              </button>
+            )}
+            {yes && (
+              <button
+                type="button"
+                className="btn btn--primary"
+                disabled={linkBusy}
+                onClick={() => void answer("accept")}
+              >
+                {yes}
+              </button>
+            )}
+          </>
+        ) : link.kind === "incoming" || link.kind === "refused" ? null : link.kind === "sent" || link.kind === "connected" ? (
           <span className="pview__sent">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -381,25 +448,6 @@ export default function MemberProfilePage() {
                 ? t("profile:view.link.sentFor", { name: who })
                 : t("profile:view.link.sent")}
           </span>
-        ) : link.kind === "incoming" ? (
-          <>
-            <button
-              type="button"
-              className="btn btn--ghost"
-              disabled={linkBusy}
-              onClick={() => void answer("decline")}
-            >
-              {t("profile:view.link.decline")}
-            </button>
-            <button
-              type="button"
-              className="btn btn--primary"
-              disabled={linkBusy}
-              onClick={() => void answer("accept")}
-            >
-              {t("profile:view.link.accept")}
-            </button>
-          </>
         ) : noProfile && !family ? (
           <Link className="btn btn--primary" href="/profile/create">
             {t("profile:view.link.makeProfileFirst")}
@@ -479,32 +527,7 @@ export default function MemberProfilePage() {
         ←
       </button>
       <h1 className={overlay ? "sr-only" : undefined}>{title}</h1>
-      {connectionId && view && family ? (
-        /* A family member's chat is the families' conversation, never the
-           candidates' session (DEC-V1-024). A parent or guardian opens it
-           if nobody has yet; everyone else joins the one already open. */
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={t("profile:view.familyChat")}
-          title={t("profile:view.familyChat")}
-          onClick={async () => {
-            await openFamilyConversation(connectionId);
-            router.push(`/messages/${connectionId}?kind=family`);
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3 6h12v8H8l-4 3V6z M18 9h3v8l-3-2.4h-6V17"
-            />
-          </svg>
-        </button>
-      ) : connectionId && view ? (
+      {connectionId && view ? (
         <Link
           href={`/messages/${connectionId}`}
           className="icon-btn"
@@ -667,6 +690,7 @@ export default function MemberProfilePage() {
             {headline}
           </span>
           {subline && <span className="caption">{subline}</span>}
+          <HandledBy by={publicProfile?.handled_by} />
           <span className="caption">
             🔒{" "}
             {family
@@ -703,6 +727,14 @@ export default function MemberProfilePage() {
           {header(t("profile:view.title"))}
           <main className="screen preview-card">
             {hero}
+            {link.kind === "connected" && (
+              <FamilyChatButtons
+                accountId={accountId}
+                connectionId={link.id}
+                circle={family}
+                handledBy={publicProfile?.handled_by}
+              />
+            )}
             {/* [2026-09-29, critique] The biodata a family reads, grouped the
                 way a printed biodata is (basics, community, education and
                 work, family, lifestyle, horoscope), two columns on a desk,
@@ -848,6 +880,8 @@ export default function MemberProfilePage() {
                     : t("profile:view.publicHint")}
                 </span>
               </span>
+
+              <HandledBy by={publicProfile?.handled_by} />
 
               {insight(snippet?.verification)}
               <CompatibilityPanel candidateId={accountId} birth={birthDetails} />

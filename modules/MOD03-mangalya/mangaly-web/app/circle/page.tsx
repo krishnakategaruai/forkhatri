@@ -18,6 +18,7 @@ import { Avatar } from "@/components/Avatar";
 import AccountButton from "@/components/AccountButton";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
 import ContextChip from "@/components/ContextChip";
+import RoleLine from "@/components/RoleLine";
 import { useActiveContext } from "@/lib/activeContext";
 import { requireSession } from "@/lib/auth";
 import { listSent, type Connection } from "@/lib/connections";
@@ -706,9 +707,6 @@ export default function CirclePage() {
 
   if (family) {
     const firstName = family.candidate_name.split(" ")[0];
-    const relationship = t(
-      relationKey(family.relation, family.relationship_type),
-    );
     return (
       <>
         {header}
@@ -723,9 +721,6 @@ export default function CirclePage() {
                 <span className="h2" style={{ margin: 0 }}>
                   {family.candidate_name}
                 </span>
-                <span className="caption">
-                  {t("circle:family.role", { name: firstName, relationship })}
-                </span>
               </span>
             </div>
             <div className="circle-chips">
@@ -736,9 +731,12 @@ export default function CirclePage() {
                 })}
               </span>
             </div>
-            <p style={{ margin: "4px 0 0" }}>
-              {t("circle:family.about", { name: firstName })}
-            </p>
+            <RoleLine active={active} />
+            {family.can_send && (
+              <p className="caption" style={{ margin: 0 }}>
+                {t("circle:family.sentAs", { name: firstName })}
+              </p>
+            )}
             <div className="form__actions" style={{ marginTop: 12 }}>
               <Link href="/discover" className="cta">
                 {t("circle:family.findMatches", { name: firstName })}

@@ -878,6 +878,31 @@ Owner: "they need to sign up properly in ForKhatri and log into Mangaly, then on
 
 **Still to apply (needs the owner's hand).** The two-line change to `POST /profile/managed` itself — making `child_phone` optional (managed account via `create_managed_account` when absent or already taken; `set_pending_phone` after the circle is made) and dropping the `is_face_verified` refusal — was refused by the build session's permission system as a security weakening, twice. Until it is applied the wizard asks the child's number and the maker's check on the "Check and publish" step (D4/D5 as first written), after all the work is done, so the parent is no longer stopped at the first tap; the owner's Q1/Q2 answers take effect the moment that endpoint change lands. The rollback of the unused 065 objects was likewise refused, so they stay in place, unused and harmless.
 
+### DEC-V1-037 — Every screen says who you are in a search and what you may do (2026-12-25)
+
+**Date:** 2026-12-25 · **Decided by:** Product owner · **Status:** Accepted
+
+**Why.** Owner: "I am not understanding the persona"; "everywhere I see create a profile". One search belongs to one candidate; everyone else helps, and what they may do follows their relation and the family's permission. The rules (DEC-V1-019, DEC-V1-020, migration 069) are unchanged; only the screens change.
+
+- The wizard first asks "What brings you here?": my own match, a profile for someone in my family, or helping someone who already has one (ask to join their Home Circle).
+- Making a profile for someone asks the maker's relation on the first step, not at publish.
+- Home, Discover and Circle carry one role line ("You are Priya's brother. You can suggest matches. ..."). Its words, Home's button, Home's request count and the request popup read `can_send` / `can_answer` from `GET /home-circle/contexts`, never the relation alone.
+- The account menu lists each search with the relation and permission; tapping one opens it. One entry, "Start or join a search", replaces the two "create a profile" entries.
+
+### DEC-V1-038 — The bride or groom says the final yes; profiles say who handles them; families chat from the profile (2026-12-25)
+
+**Date:** 2026-12-25 · **Decided by:** Product owner ("So what is best do it! Do research and complete") · **Status:** Accepted · **Replaces:** the rule of 2026-09-21 that whoever in the family answers first answers for the family (in FR043/FR044 and DEC-V1-019/020 wording)
+
+**Why.** A parent's tap used to connect two people who had not both been asked, and a mother could not tell whether she was writing to the bride or to the bride's family. Research read as search summaries, not full papers: most Indian marriages are now arranged jointly, by parents and the couple (Allendorf & Pandian, PMC5362258); parents run a large share of profiles on Indian matrimony services (ThePrint). No published study of this exact step was found, so the order of the two yeses is our judgement, not evidence.
+
+- **Final yes.** A match needs the own yes of both candidates. A parent's or guardian's yes means "our family likes this match" and asks the candidate; a request a family member sent asks its own candidate too. A candidate who sends or accepts alone needs nobody. The database enforces it (migration 070, `MGL70`/`MGL71`).
+- **No.** A parent may say no, but the candidate sees it and may still say yes. A parent cannot undo the candidate's own yes. A candidate's no is shown as theirs, never blamed on family.
+- **Before both yeses** nothing opens: no name, full profile or chat. The other side sees that the family is interested, not who.
+- **Candidate not joined yet.** The request waits; they answer by signing in with their own mobile number, on any phone.
+- **Handled by.** Cards and profiles show who handles a profile: self, self with family, or the relative who made it until the candidate takes it over. The server derives it; nobody chooses it; it carries no name.
+- **Chat after the match.** A parent or relative finds "Message ... (mother)" on the profile: the person who made it, else a parent or guardian, else the candidate. The families' group is second and only a parent or guardian starts it. The couple's own chat stays private (DEC-V1-021/024).
+- **Several children.** Opening a request opens the search it belongs to.
+
 ## Definition of Done
 
 - Every open item from `01-business-requirements.md`/`02-functional-requirements.md`'s
@@ -899,3 +924,23 @@ Chief Architect — [x] Approved — krishna kategaru (autonomous), 2026-09-12
 Owner, 2026-11-22 (words in `docs/ParentApp/ACCOUNT-DELETION.md`; build verification waived: "No need to check, update the documents."): a member can delete their data at once. Kind A deletes all of ForKhatri; kind B deletes one module data and the member may return later as a brand-new member. What the law or safety of others needs is kept without name, phone or free text (tombstone). Built in Mangalya as migration 067, `POST /privacy/delete-account-data`, `POST /internal/v1/members/{id}/erase`, `DeleteMyData.tsx`. Detail: `ACCOUNT-DELETION.md`.
 
 **Known deviation:** the contract says other parties see a "Deleted member" in shared chats. In Mangalya, one-to-one chats with the deleted member are removed for both sides (there is no second person to show it to); group threads keep the messages of others. Needs the owner confirmation. Open: a retained suspension does not re-block a returning member (lawyer to confirm).
+
+### DEC-V1-039 — Kundli matching can be checked against a purohit (2026-12-25)
+
+Owner: "17 gunas here, 21 outside and with the purohit", "I'm not able to add village names", "remodify the page".
+
+- **Rules unchanged.** The koota tables stay AstroSage's. Planet positions agree with Swiss Ephemeris (`horoscope-service/docs/PROVIDER-LIMITATIONS.md`). The owner's own 17 / 21 pair has not been checked: its two birth stars are needed.
+- **The star is shown and can be typed.** Every match says which star and pada it used, points out a different one in the biodata, and `/horoscope/check` accepts star and pada in place of birth details.
+- **Exceptions are shown, not scored.** Same sign with different stars (Nadi) and same sign lord (Bhakoot) stay 0; the total with them given back is written beside the score.
+- **The saved details decide.** Migration 071: a kundli left behind by changed birth details is never used.
+- **Villages.** About 162,000 from India Post's directory, found by name, sound, district or PIN code. Within India the place moves only the ascendant (Mangal dosha), never the gunas.
+
+### DEC-V1-040 — Places are searched live, and can be spoken (2026-12-25)
+
+Owner: "Don't add yourself. All the places which people search, it should be coming live"; latitude and longitude as input; "give voice for a date and place".
+
+- **No place is added by hand.** The built-in list answers while typing. What it lacks is looked up live in OpenStreetMap (`components/places/live.py`), in any of our scripts and in both spellings (-palli / -palle), once typing stops or on "Search all places".
+- **Server.** `PLACES_LIVE_URL` defaults to the public Nominatim: at most one request a second per process, cached for a day. Its policy does not allow heavy use or a request per keystroke, so real traffic needs our own server at that setting. Only the searched words, or the position to about 100 m, are sent; never who asks.
+- **Latitude and longitude** go in the same box. The exact position is used, under the village's name. Such places are in no list, so their id is signed with `PLATFORM_SERVICE_KEY`.
+- **Voice** uses the browser's own speech recognition. What was heard is shown. An hour said without morning or evening is asked again, never guessed: it is another birth star.
+- `deploy/Caddyfile` now allows the microphone for our own pages.

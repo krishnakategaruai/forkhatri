@@ -37,7 +37,9 @@
     "starter1": "Namaste! 🙏",
     "starter2": "Hi {{name}}, your profile made me smile",
     "starter3": "What does a perfect Sunday look like for you?",
-    "familyWithYou": "{{name}}'s family & yours"
+    "familyWithYou": "{{name}}'s family & yours",
+    "familyStarter2": "We liked your family's profile. When is a good time to talk?",
+    "familyStarter3": "Shall we plan a time for both families to meet?"
   },
   "error": {
     "network": "We couldn't reach Mangalya. Check your connection and try again.",

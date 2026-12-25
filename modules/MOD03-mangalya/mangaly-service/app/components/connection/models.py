@@ -74,6 +74,13 @@ class ConnectionRequest(Base):
     requested_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     decided_at: Mapped[datetime | None] = mapped_column(default=None)
     decided_by_account_id: Mapped[UUID | None] = mapped_column(PgUUID(as_uuid=True), default=None)
+    # [Migration 070] Each candidate's own yes (never written for them), and a
+    # family member on the asked side liking the match. A request the candidate
+    # sent themselves needs no `subject_agreed_at`: sending it is their yes.
+    subject_agreed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    target_agreed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    family_liked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    family_liked_by: Mapped[UUID | None] = mapped_column(PgUUID(as_uuid=True), default=None)
     created_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     updated_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
 

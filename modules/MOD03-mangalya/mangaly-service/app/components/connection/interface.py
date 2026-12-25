@@ -71,8 +71,13 @@ __all__ = [
     "SharingOverview",
     "OnBehalfNotAllowed",
     "Blocked",
+    "CandidateDecided",
     "SentBy",
     "accept",
+    "family_info",
+    "list_family_declined",
+    "list_to_confirm",
+    "reopen",
     "connected_ids",
     "connection_between",
     "decline",
@@ -158,6 +163,11 @@ class ConnectionNotFound(Exception):
     RLS, or is no longer `pending` (for a response action)."""
 
 
+class CandidateDecided(Exception):
+    """[DEC-V1-038] The candidate has already said yes themselves; a family
+    member cannot refuse or withdraw it for them."""
+
+
 class RateLimited(Exception):
     def __init__(self, retry_after_seconds: int) -> None:
         super().__init__(f"retry after {retry_after_seconds}s")
@@ -174,6 +184,11 @@ class ConnectionSummary:
     status: ConnectionStatus
     requested_at: datetime
     decided_at: datetime | None
+    # [Migration 070] Whether each candidate has said yes themselves, and
+    # whether a family member on the asked side likes the match.
+    subject_yes: bool = False
+    target_yes: bool = False
+    family_liked: bool = False
 
 
 def _to_summary(row: ConnectionRequest) -> ConnectionSummary:
@@ -186,6 +201,9 @@ def _to_summary(row: ConnectionRequest) -> ConnectionSummary:
         status=row.status,
         requested_at=row.requested_at,
         decided_at=row.decided_at,
+        subject_yes=row.acting_account_id == row.subject_account_id or row.subject_agreed_at is not None,
+        target_yes=row.target_agreed_at is not None,
+        family_liked=row.family_liked_at is not None,
     )
 
 
@@ -383,19 +401,33 @@ async def send_request(
             "profession": snippet.profession if snippet else None,
             "age": card.age if card else None,
         },
-        link=f"/requests/{connection_id}",
+        link=f"/profile/{subject_account_id}",
     )
+    # [DEC-V1-038] Sent for the candidate, so the candidate is asked too.
+    if acting_account_id != subject_account_id:
+        await _ask_candidate(
+            session,
+            candidate_account_id=subject_account_id,
+            other_account_id=target_account_id,
+            connection_id=connection_id,
+            kind="request_sent_for_you",
+            words=await _relation_of(session, member=acting_account_id, candidate=subject_account_id),
+        )
     return connection_id
 
 
-async def list_incoming(session: AsyncSession, *, account_id: UUID) -> list[ConnectionSummary]:
-    """[FR043] Requests where the caller is the target, pending review."""
+async def list_incoming(
+    session: AsyncSession, *, account_id: UUID, with_accepted: bool = False
+) -> list[ConnectionSummary]:
+    """[FR043] Requests where the caller is the target, pending review; and the
+    ones already matched, when asked for."""
+    wanted = [ConnectionStatus.PENDING, *([ConnectionStatus.ACCEPTED] if with_accepted else [])]
     rows = (
         await session.execute(
             select(ConnectionRequest)
             .where(
                 ConnectionRequest.target_profile_id == account_id,
-                ConnectionRequest.status == ConnectionStatus.PENDING,
+                ConnectionRequest.status.in_(wanted),
             )
             .order_by(ConnectionRequest.requested_at.desc())
         )
@@ -504,50 +536,232 @@ async def get_request(session: AsyncSession, *, connection_id: UUID) -> Connecti
     return _to_summary(row) if row else None
 
 
+@dataclass(frozen=True, slots=True)
+class FamilyInfo:
+    """[Migration 070] The exact relation of whoever sent the request and, for
+    the asked side only, who in the family liked or refused it."""
+
+    sender_relation: str | None
+    answered_name: str | None
+    answered_role: str | None
+    answered_relation: str | None
+
+
+async def family_info(session: AsyncSession, *, connection_id: UUID) -> FamilyInfo | None:
+    row = (
+        await session.execute(
+            text("SELECT * FROM mangaly_connection.request_family_info(:id)"), {"id": connection_id}
+        )
+    ).mappings().first()
+    return FamilyInfo(**row) if row else None
+
+
+async def list_to_confirm(session: AsyncSession, *, account_id: UUID) -> list[ConnectionSummary]:
+    """[Migration 070] Requests a family member sent for this candidate that the
+    candidate has not said yes to yet."""
+    rows = (
+        await session.execute(
+            select(ConnectionRequest)
+            .where(
+                ConnectionRequest.subject_account_id == account_id,
+                ConnectionRequest.acting_account_id != account_id,
+                ConnectionRequest.subject_agreed_at.is_(None),
+                ConnectionRequest.status == ConnectionStatus.PENDING,
+            )
+            # Someone who has already said yes is waiting on this candidate alone.
+            .order_by(
+                ConnectionRequest.target_agreed_at.desc().nulls_last(),
+                ConnectionRequest.requested_at.desc(),
+            )
+        )
+    ).scalars()
+    return [_to_summary(r) for r in rows]
+
+
+async def list_family_declined(session: AsyncSession, *, account_id: UUID) -> list[ConnectionSummary]:
+    """[Migration 070] Requests to this candidate that someone in the family
+    refused, while the candidate may still say yes to them."""
+    from datetime import timedelta
+
+    cutoff = datetime.now(UTC) - timedelta(days=get_settings().request_cooldown_after_decline_days)
+    rows = (
+        await session.execute(
+            select(ConnectionRequest)
+            .where(
+                ConnectionRequest.target_profile_id == account_id,
+                ConnectionRequest.status == ConnectionStatus.DECLINED,
+                ConnectionRequest.decided_by_account_id != account_id,
+                ConnectionRequest.decided_at > cutoff,
+            )
+            .order_by(ConnectionRequest.decided_at.desc())
+        )
+    ).scalars().all()
+    out: list[ConnectionSummary] = []
+    for r in rows:
+        latest = await connection_between(
+            session, account_id=account_id, other_account_id=r.subject_account_id
+        )
+        if latest is not None and latest.id == r.id:
+            out.append(_to_summary(r))
+    return out
+
+
+async def _locked(
+    session: AsyncSession, *, connection_id: UUID, account_id: UUID
+) -> ConnectionRequest:
+    """The row, locked: two people answering at once must not both read "not yet"."""
+    row = (
+        await session.execute(
+            select(ConnectionRequest)
+            .where(
+                ConnectionRequest.id == connection_id,
+                or_(
+                    ConnectionRequest.target_profile_id == account_id,
+                    ConnectionRequest.subject_account_id == account_id,
+                ),
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        raise ConnectionNotFound
+    return row
+
+
 async def accept(
     session: AsyncSession,
     *,
     connection_id: UUID,
     account_id: UUID,
     acting_account_id: UUID | None = None,
+) -> bool:
+    """[FR043/FR044, DEC-V1-038] Say yes. `account_id` is the candidate whose
+    side is answering; `acting_account_id` is whoever pressed the button.
+
+    A family member's yes on the asked side is a like: the request stays
+    pending and the candidate is asked. The candidate's own yes is final for
+    their side. Returns True when this yes made the match, which happens only
+    when both candidates have said yes themselves; the database refuses
+    anything else (migration 070)."""
+    row = await _locked(session, connection_id=connection_id, account_id=account_id)
+    if row.status is not ConnectionStatus.PENDING:
+        raise ConnectionNotFound
+    acting = acting_account_id or account_id
+    personal = acting == account_id
+    asked_side = row.target_profile_id == account_id
+    now = datetime.now(UTC)
+
+    if not personal:
+        # Sending the request was already the sending family's yes.
+        if not asked_side:
+            raise ConnectionNotFound
+        if row.target_agreed_at is None and row.family_liked_at is None:
+            await session.execute(
+                text(
+                    "UPDATE mangaly_connection.connection_request "
+                    "SET family_liked_at = :now, family_liked_by = :by, updated_at = :now WHERE id = :id"
+                ),
+                {"now": now, "by": acting, "id": connection_id},
+            )
+            await _tell_family_liked(session, row=row, liked_by=acting)
+        return False
+
+    subject_yes = row.acting_account_id == row.subject_account_id or row.subject_agreed_at is not None
+    target_yes = row.target_agreed_at is not None
+    column = "target_agreed_at" if asked_side else "subject_agreed_at"
+    if asked_side:
+        target_yes = True
+    else:
+        subject_yes = True
+    matched = subject_yes and target_yes
+    await session.execute(
+        text(
+            "UPDATE mangaly_connection.connection_request "
+            f"SET {column} = COALESCE({column}, :now), updated_at = :now"
+            + (", status = 'accepted', decided_at = :now, decided_by_account_id = :by" if matched else "")
+            + " WHERE id = :id"
+        ),
+        {"now": now, "id": connection_id, **({"by": account_id} if matched else {})},
+    )
+    if not matched:
+        if asked_side:
+            await _ask_candidate(
+                session,
+                candidate_account_id=row.subject_account_id,
+                other_account_id=row.target_profile_id,
+                connection_id=connection_id,
+                kind="match_awaits_your_yes",
+            )
+        return False
+    await _open_match(session, row=row, last_yes_by=account_id)
+    return True
+
+
+async def _relation_of(session: AsyncSession, *, member: UUID, candidate: UUID) -> dict[str, str | None]:
+    from app.components.home_circle import interface as home_circle
+
+    for m in await home_circle.list_circle_members(session, candidate_account_id=candidate):
+        if m.member_account_id == member:
+            return {"relation": m.relation, "relationship": m.relationship_type.value}
+    return {}
+
+
+async def _ask_candidate(
+    session: AsyncSession,
+    *,
+    candidate_account_id: UUID,
+    other_account_id: UUID,
+    connection_id: UUID,
+    kind: str,
+    words: dict[str, str | None] | None = None,
 ) -> None:
-    """[FR043/FR044/TR043/TR044] Accept: flips status and grants each party
-    `candidate_info` visibility into the other's real profile — the two
-    grants ARE the meaning of "accepted". `account_id` is the recipient
-    CANDIDATE; `acting_account_id` is whoever pressed the button (the
-    candidate, or a circle member acting for them under `family_info`,
-    contract §6), recorded as `decided_by_account_id`.
+    """Only the candidate can say this yes, so only the candidate is told."""
+    from app.components.notification_bridge import interface as notifications
+
+    await notifications.notify(
+        session,
+        recipients=[candidate_account_id],
+        subject_account_id=candidate_account_id,
+        kind=kind,
+        payload={"connection_id": connection_id, "other_account_id": other_account_id, **(words or {})},
+        link=f"/profile/{other_account_id}",
+    )
+
+
+async def _tell_family_liked(session: AsyncSession, *, row: ConnectionRequest, liked_by: UUID) -> None:
+    from app.components.notification_bridge import interface as notifications
+
+    await _ask_candidate(
+        session,
+        candidate_account_id=row.target_profile_id,
+        other_account_id=row.subject_account_id,
+        connection_id=row.id,
+        kind="family_likes_match",
+        words=await _relation_of(session, member=liked_by, candidate=row.target_profile_id),
+    )
+    await notifications.notify_circle(
+        session,
+        candidate_account_id=row.subject_account_id,
+        kind="request_family_interested",
+        payload={"connection_id": row.id, "other_account_id": row.target_profile_id},
+        link=f"/profile/{row.target_profile_id}",
+    )
+
+
+async def _open_match(session: AsyncSession, *, row: ConnectionRequest, last_yes_by: UUID) -> None:
+    """Both candidates said yes: full profiles open to each other, the private
+    conversation opens, and both families are told.
 
     The two grants are created through `mangaly_authz
     .grant_connection_candidate_info()`, a SECURITY DEFINER function — see
     `migrations/010` for why one of them cannot be inserted by either party's
-    own session under RLS.
-    """
-    row = (
-        await session.execute(
-            select(ConnectionRequest).where(
-                ConnectionRequest.id == connection_id,
-                ConnectionRequest.target_profile_id == account_id,
-                ConnectionRequest.status == ConnectionStatus.PENDING,
-            )
-        )
-    ).scalar_one_or_none()
-    if row is None:
-        raise ConnectionNotFound
-
-    now = datetime.now(UTC)
-    await session.execute(
-        text(
-            "UPDATE mangaly_connection.connection_request "
-            "SET status = 'accepted', decided_at = :now, decided_by_account_id = :decided_by, "
-            "updated_at = :now WHERE id = :id"
-        ),
-        {"now": now, "decided_by": acting_account_id or account_id, "id": connection_id},
-    )
-
+    own session under RLS."""
+    connection_id = row.id
+    other = row.subject_account_id if last_yes_by == row.target_profile_id else row.target_profile_id
     await session.execute(
         text("SELECT mangaly_authz.grant_connection_candidate_info(:connection_id, :account_id)"),
-        {"connection_id": connection_id, "account_id": account_id},
+        {"connection_id": connection_id, "account_id": last_yes_by},
     )
 
     # [FR049, migration 026] Acceptance opens the private conversation with one
@@ -556,7 +770,7 @@ async def accept(
     from app.components.communication import interface as communication
 
     await communication.open_conversation_on_accept(
-        session, connection_id=connection_id, account_id=account_id
+        session, connection_id=connection_id, account_id=last_yes_by
     )
 
     await bus.publish(
@@ -567,27 +781,37 @@ async def accept(
         payload={
             "connection_id": str(connection_id),
             "acting_account_id": str(row.acting_account_id),
-            "target_account_id": str(account_id),
-            "decided_by_account_id": str(acting_account_id or account_id),
+            "target_account_id": str(row.target_profile_id),
+            "decided_by_account_id": str(last_yes_by),
         },
     )
 
-    # [Contract §3] The sending candidate and their circle learn it succeeded.
+    # [Contract §3] Everyone who was waiting learns it succeeded: the other
+    # candidate and their circle, and the circle of whoever just said yes.
     from app.components.notification_bridge import interface as notifications
     from app.components.profile import interface as profile_module
 
-    me = await profile_module.get_own_profile(session, account_id=account_id)
-    await notifications.notify_circle(
-        session,
-        candidate_account_id=row.subject_account_id,
-        kind="request_accepted",
-        payload={
-            "connection_id": connection_id,
-            "other_account_id": account_id,
-            "other_name": me.name if me else None,
-        },
-        link=f"/messages/{connection_id}",
-    )
+    me = await profile_module.get_own_profile(session, account_id=last_yes_by)
+    names = await sender_info(session, connection_id=connection_id)
+    other_name = None
+    if names is not None:
+        other_name = names.subject_name if other == row.subject_account_id else names.target_name
+    for candidate, them, name, skip in (
+        (other, last_yes_by, me.name if me else None, None),
+        (last_yes_by, other, other_name, last_yes_by),
+    ):
+        await notifications.notify_circle(
+            session,
+            candidate_account_id=candidate,
+            kind="request_accepted",
+            payload={
+                "connection_id": connection_id,
+                "other_account_id": them,
+                "other_name": name,
+            },
+            link=f"/messages/{connection_id}",
+            exclude=skip,
+        )
 
 
 async def decline(
@@ -599,27 +823,45 @@ async def decline(
 ) -> None:
     """[FR043] Decline: an explicit status, never a silent non-response —
     there is no auto-expiry transition on this endpoint or any other
-    (FR043's own explicit failure-outcome requirement)."""
-    row = (
-        await session.execute(
-            select(ConnectionRequest.id).where(
-                ConnectionRequest.id == connection_id,
-                ConnectionRequest.target_profile_id == account_id,
-                ConnectionRequest.status == ConnectionStatus.PENDING,
-            )
-        )
-    ).scalar_one_or_none()
-    if row is None:
-        raise ConnectionNotFound
+    (FR043's own explicit failure-outcome requirement).
 
+    [DEC-V1-038] A parent may refuse, and the candidate can undo that
+    (`reopen`); nobody can refuse for a candidate who has already said yes."""
+    row = await _locked(session, connection_id=connection_id, account_id=account_id)
+    if row.status is not ConnectionStatus.PENDING or row.target_profile_id != account_id:
+        raise ConnectionNotFound
+    acting = acting_account_id or account_id
+    if acting != account_id and row.target_agreed_at is not None:
+        raise CandidateDecided
     await session.execute(
         text(
             "UPDATE mangaly_connection.connection_request "
             "SET status = 'declined', decided_at = :now, decided_by_account_id = :decided_by, "
             "updated_at = :now WHERE id = :id"
         ),
-        {"now": datetime.now(UTC), "decided_by": acting_account_id or account_id, "id": connection_id},
+        {"now": datetime.now(UTC), "decided_by": acting, "id": connection_id},
     )
+
+
+async def reopen(session: AsyncSession, *, connection_id: UUID, account_id: UUID) -> bool:
+    """[DEC-V1-038] The candidate says yes to a match their family refused.
+    Returns True when that makes the match."""
+    from app.components.safety import interface as safety
+
+    row = await _locked(session, connection_id=connection_id, account_id=account_id)
+    open_to_me = {c.id for c in await list_family_declined(session, account_id=account_id)}
+    if row.id not in open_to_me:
+        raise ConnectionNotFound
+    if await safety.is_blocked_between(session, account_id, row.subject_account_id):
+        raise Blocked
+    await session.execute(
+        text(
+            "UPDATE mangaly_connection.connection_request SET status = 'pending', "
+            "decided_at = NULL, decided_by_account_id = NULL, updated_at = now() WHERE id = :id"
+        ),
+        {"id": connection_id},
+    )
+    return await accept(session, connection_id=connection_id, account_id=account_id)
 
 
 async def withdraw(
@@ -632,17 +874,15 @@ async def withdraw(
     """[Contract §3] Take back a pending request. `account_id` is the SUBJECT
     candidate (self, or the candidate a circle member acts for). The
     recipient's incoming list no longer shows it; nothing else changes."""
-    row = (
-        await session.execute(
-            select(ConnectionRequest.id).where(
-                ConnectionRequest.id == connection_id,
-                ConnectionRequest.subject_account_id == account_id,
-                ConnectionRequest.status == ConnectionStatus.PENDING,
-            )
-        )
-    ).scalar_one_or_none()
-    if row is None:
+    row = await _locked(session, connection_id=connection_id, account_id=account_id)
+    if row.status is not ConnectionStatus.PENDING or row.subject_account_id != account_id:
         raise ConnectionNotFound
+    # [DEC-V1-038] Once the candidate has said yes (or sent it themselves), only
+    # the candidate takes it back.
+    if acting_account_id not in (None, account_id) and (
+        row.acting_account_id == account_id or row.subject_agreed_at is not None
+    ):
+        raise CandidateDecided
     now = datetime.now(UTC)
     await session.execute(
         text(

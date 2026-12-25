@@ -7,7 +7,7 @@ project's standing convention (`api/routes/auth.py`'s own header comment).
 from __future__ import annotations
 
 from datetime import date
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, status
@@ -486,6 +486,15 @@ async def get_profile(
     return _to_response(result) if result else None
 
 
+class HandledByResponse(BaseModel):
+    """[DEC-V1-038] Who handles this profile; a relation, never a name."""
+
+    kind: str
+    role: str | None = None
+    relation: str | None = None
+    gender: str | None = None
+
+
 class PublicProfileResponse(BaseModel):
     """[DEC-V1-020] A searchable candidate as anyone signed in may see them:
     the matrimonial facts and the main photo, never the name or contact."""
@@ -504,6 +513,7 @@ class PublicProfileResponse(BaseModel):
     # candidate has an ACCEPTED connection with this person. Contact details
     # still follow the candidate's own sharing (FR046/FR048).
     name: str | None = None
+    handled_by: HandledByResponse | None = None
 
 
 async def _connected_name_for_parent(
@@ -552,7 +562,20 @@ async def get_public_profile(
     opened = (await discovery.open_cards_for(session, account_ids=[target_account_id])).get(
         target_account_id
     )
+    handled = (await profile.handled_by(session, account_ids=[target_account_id])).get(
+        target_account_id
+    )
     return PublicProfileResponse(
+        handled_by=(
+            HandledByResponse(
+                kind=handled.kind,
+                role=handled.role,
+                relation=handled.relation,
+                gender=handled.gender,
+            )
+            if handled
+            else None
+        ),
         name=await _connected_name_for_parent(session, account_id, target_account_id),
         open_name=opened.first_name if opened else None,
         open_photo_urls=opened.photo_urls if opened else [],
@@ -943,7 +966,9 @@ async def update_category(
             try:
                 await horoscope.refresh_chart(session, account_id=account_id)
             except horoscope.HoroscopeUnavailable:
-                pass
+                # Never keep matching on the kundli of the details just replaced.
+                if attributes.keys() & {"birth_time", "birth_time_accuracy", "birth_place", "birth_place_geo"}:
+                    await horoscope.withdraw_chart(session, account_id=account_id)
     except profile.ProfileNotFound as exc:
         raise _profile_not_found(lang) from exc
     except profile.UnknownAttributes as exc:
@@ -966,6 +991,8 @@ class PlaceResponse(BaseModel):
     region: str
     country: str
     timezone: str
+    district: str = ""
+    pin: str = ""
 
 
 @router.get("/places/search", response_model=list[PlaceResponse])
@@ -974,11 +1001,28 @@ async def search_places(q: str, account_id: AuthenticatedAccount, limit: int = 8
     pick one. The chosen id is what the editor saves; coordinates and time
     zone are resolved on the server (components/places)."""
     from app.components.places import interface as places
+    from app.components.places import live
 
-    return [
-        PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone)
-        for p in places.search(q[:80], limit=min(max(limit, 1), 12))
-    ]
+    if (point := places.coordinates(q[:80])) is not None:
+        here = await live.near(*point, account=str(account_id))
+        return [_place_out(here)] if here else []
+    return [_place_out(p) for p in places.search(q[:80], limit=min(max(limit, 1), 20))]
+
+
+def _place_out(p: Any) -> PlaceResponse:
+    return PlaceResponse(id=p.id, label=p.label, name=p.name, region=p.region, country=p.country, timezone=p.timezone, district=p.district, pin=p.pin)
+
+
+@router.get("/places/search/live", response_model=list[PlaceResponse])
+async def search_places_live(q: str, account_id: AuthenticatedAccount) -> list[PlaceResponse]:
+    """[Owner, 2026-12-25] The places the built-in list lacks, looked up as the
+    person searches (components/places/live.py). 503 when that server is busy or away."""
+    from app.components.places import live
+
+    try:
+        return [_place_out(p) for p in await live.search(q, account=str(account_id))]
+    except live.LiveSearchUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="place_search_unavailable") from exc
 
 
 

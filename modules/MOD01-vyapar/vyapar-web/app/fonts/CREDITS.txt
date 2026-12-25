@@ -1,0 +1,4 @@
+Under the SIL Open Font License 1.1 (https://openfontlicense.org). Made smaller for the web:
+only the letters and widths the app uses.
+
+anek*: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)

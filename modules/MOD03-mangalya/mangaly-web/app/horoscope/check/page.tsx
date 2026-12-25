@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import AccountButton from "@/components/AccountButton";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
 import HoroscopeMatch, { type HoroscopeMatchResponse } from "@/components/HoroscopeMatch";
 import PlaceSearch, { type PlaceValue } from "@/components/PlaceSearch";
-import { getJson, postJson, query } from "@/lib/api";
-import { BIRTH_TIME_ACCURACY } from "@/lib/profileCategoryConfig";
+import VoiceInput from "@/components/VoiceInput";
+import { postJson } from "@/lib/api";
+import { BIRTH_TIME_ACCURACY, NAKSHATRAS } from "@/lib/profileCategoryConfig";
 import { getCategoryAttributes, getOwnProfile } from "@/lib/profile";
+import { spokenBirth } from "@/lib/spokenBirth";
 
 import "../../me/me.css";
 
@@ -17,88 +19,69 @@ import "../../me/me.css";
  * from outside Mangalya, relatives — calculated with exactly the same rules as
  * the profiles (Guna Milan as AstroSage, Porutham as ProKerala, Mangal Dosha)
  * and shown the same way. Nothing typed here is saved. Traditional matching
- * only: no predictions. A candidate's own saved details fill their side. */
+ * only: no predictions. A candidate's own saved details fill their side.
+ *
+ * [Owner, 2026-12-25] "17 gunas here, 21 with the purohit." Gunas and poruthams
+ * come from the two birth stars, and a purohit starts from the star itself. So a
+ * side can be given by its star and pada; a typed date and time is read back in
+ * words (6 in the morning or in the evening is another star); and the result
+ * opens with the stars it used and says where other panchangs count otherwise. */
 
 /* [Owner, 2026-12-09] One field for date AND time of birth, and a name for each
  * person so the result says who was matched. Names stay in this page: they are
  * never sent to the server. */
-type Person = { name: string; date: string; time: string; accuracy: string; place: PlaceValue | null; coords: string };
-const EMPTY: Person = { name: "", date: "", time: "", accuracy: "exact", place: null, coords: "" };
+type Person = { mine?: boolean; mode: "birth" | "star"; star: string; pada: string; name: string; date: string; time: string; accuracy: string; place: PlaceValue | null };
+const EMPTY: Person = { mode: "birth", star: "", pada: "", name: "", date: "", time: "", accuracy: "exact", place: null };
 
-/* [Owner, 2026-12-09] "If people keep longitude and latitude we should get the
- * location." One box takes the pair as a map shows it ("16.3067, 80.4365");
- * the screen then says where that is, and the chart uses the coordinates. */
-function parseCoords(text: string): { lat: number; lon: number } | null {
-  const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
-  if (!m) return null;
-  const lat = Number(m[1]);
-  const lon = Number(m[2]);
-  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+/** The typed date and time in words, so a wrong AM/PM or day is seen at once. */
+function inWords(date: string, time: string, lang: string): string | null {
+  const d = new Date(`${date}T${time || "12:00"}`);
+  if (Number.isNaN(d.getTime())) return null;
+  const day = d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (!time) return day;
+  return `${day}, ${d.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", hour12: true, dayPeriod: "long" })}`;
 }
 
-function CoordsField({ who, value, onChange }: { who: string; value: string; onChange: (next: string) => void }) {
+/** Date and time by voice. What was heard is always shown; a time said without
+ * morning or evening is asked again, since the two are different birth stars. */
+function SpokenDate({ person, set }: { person: Person; set: (next: Person) => void }) {
   const { t } = useTranslation(["horoscope"]);
-  const [open, setOpen] = useState(value !== "");
-  const [found, setFound] = useState<{ label: string; km: number } | "none" | null>(null);
-  const parsed = parseCoords(value);
-  const lat = parsed?.lat;
-  const lon = parsed?.lon;
-  useEffect(() => {
-    if (lat === undefined || lon === undefined) return;
-    let alive = true;
-    const timer = window.setTimeout(async () => {
-      const near = await getJson<{ label: string; km: number }>(`/profile/places/near${query({ lat, lon })}`);
-      if (alive) setFound(near ?? "none");
-    }, 300);
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-    };
-  }, [lat, lon]);
-  if (!open) {
-    return (
-      <button type="button" className="fit__edit" onClick={() => setOpen(true)}>
-        {t("horoscope:check.haveCoords")}
-      </button>
-    );
-  }
+  const [heard, setHeard] = useState<{ said: string; ask: "example" | "part" | "time" | null } | null>(null);
+  const noTime = person.accuracy === "unknown";
   return (
-    <>
-      <label className="label" htmlFor={`${who}-coords`}>{t("horoscope:check.coords")}</label>
-      <input
-        id={`${who}-coords`}
-        className="field__input"
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="16.3067, 80.4365"
-        value={value}
-        onChange={(e) => {
-          setFound(null);
-          onChange(e.target.value);
+    <div className="kcheck__voice">
+      <VoiceInput
+        label={t(noTime ? "horoscope:check.speakDate" : "horoscope:check.speakDateTime")}
+        onText={(said) => {
+          const got = spokenBirth(said);
+          const next = { ...person, date: got.date ?? person.date, time: got.time ?? (got.date || got.unsure ? "" : person.time) };
+          set(next);
+          setHeard({
+            said,
+            ask: !got.date && !got.time && !got.unsure ? "example" : noTime ? null : got.unsure ? "part" : !next.date ? "example" : !next.time ? "time" : null,
+          });
         }}
       />
-      <p className="caption">
-        {value.trim() && !parsed
-          ? t("horoscope:check.coordsBad")
-          : found === "none"
-            ? t("horoscope:check.coordsNone")
-            : parsed && found
-              ? t("horoscope:check.coordsNear", { place: found.label })
-              : t("horoscope:check.coordsHint")}
-      </p>
-    </>
+      {heard && (
+        <p className="caption" role="status">
+          {t("horoscope:check.heard", { said: heard.said })} {heard.ask && t(`horoscope:check.ask.${heard.ask}`)}
+        </p>
+      )}
+    </div>
   );
 }
 
 export default function KundliCheckPage() {
-  const { t } = useTranslation(["horoscope", "profile", "common"]);
+  const { t, i18n } = useTranslation(["horoscope", "profile", "common"]);
   const [groom, setGroom] = useState<Person>(EMPTY);
   const [bride, setBride] = useState<Person>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<HoroscopeMatchResponse | null>(null);
-  const [prefilled, setPrefilled] = useState<"groom" | "bride" | null>(null);
+  const resultRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ block: "start" });
+  }, [result]);
 
   // A candidate's own saved birth details fill their side.
   useEffect(() => {
@@ -111,23 +94,26 @@ export default function KundliCheckPage() {
       const geo = val("birth_place_geo") as { id?: string; label?: string } | null;
       if (!alive) return;
       const mine: Person = {
+        ...EMPTY,
+        mine: true,
         name: (me.name ?? "").trim(),
         date: me.date_of_birth,
         time: typeof val("birth_time") === "string" ? (val("birth_time") as string) : "",
         accuracy: typeof val("birth_time_accuracy") === "string" ? (val("birth_time_accuracy") as string) : "exact",
         place: geo?.id ? { label: geo.label ?? "", place_id: String(geo.id) } : null,
-        coords: "",
       };
-      if (me.gender === "male") setGroom(mine);
-      else setBride(mine);
-      setPrefilled(me.gender === "male" ? "groom" : "bride");
+      // Only a side nobody has touched yet: never over what was just typed.
+      const fill = (p: Person) => (p === EMPTY ? mine : p);
+      if (me.gender === "male") setGroom(fill);
+      else setBride(fill);
     })();
     return () => {
       alive = false;
     };
   }, []);
 
-  const ready = (p: Person) => !!p.date && (!!p.place?.place_id || !!parseCoords(p.coords)) && (p.accuracy === "unknown" || !!p.time);
+  const ready = (p: Person) =>
+    p.mode === "star" ? !!p.star && !!p.pada : !!p.date && !!p.place?.place_id && (p.accuracy === "unknown" || !!p.time);
 
   async function calculate() {
     setError(null);
@@ -138,12 +124,12 @@ export default function KundliCheckPage() {
     }
     setBusy(true);
     const body = (p: Person) => {
-      const c = parseCoords(p.coords);
+      if (p.mode === "star") return { nakshatra: p.star, pada: Number(p.pada) };
       return {
         birth_date: p.date,
         birth_time: p.accuracy === "unknown" ? null : p.time,
         accuracy: p.accuracy,
-        ...(c ? { latitude: c.lat, longitude: c.lon } : { place_id: p.place?.place_id }),
+        place_id: p.place?.place_id,
       };
     };
     const out = await postJson<HoroscopeMatchResponse>("/horoscope/check", { groom: body(groom), bride: body(bride) });
@@ -156,7 +142,7 @@ export default function KundliCheckPage() {
     <section className="kcheck__person" aria-labelledby={`kcheck-${who}`}>
       <h2 className="kcheck__who" id={`kcheck-${who}`}>
         {t(`horoscope:${who}`)}
-        {prefilled === who && <span className="kcheck__mine">{t("horoscope:check.yourDetails")}</span>}
+        {p.mine && <span className="kcheck__mine">{t("horoscope:check.yourDetails")}</span>}
       </h2>
       <label className="label" htmlFor={`${who}-name`}>{t("horoscope:check.name")}</label>
       <input
@@ -166,8 +152,51 @@ export default function KundliCheckPage() {
         autoComplete="off"
         maxLength={60}
         value={p.name}
-        onChange={(e) => set({ ...p, name: e.target.value })}
+        onChange={(e) => set({ ...p, name: e.target.value, mine: false })}
       />
+      <div className="kcheck__modes" role="group" aria-label={t("horoscope:check.modeLabel")}>
+        {(["birth", "star"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={`kcheck__mode${p.mode === m ? " is-on" : ""}`}
+            aria-pressed={p.mode === m}
+            onClick={() => set({ ...p, mode: m })}
+          >
+            {t(`horoscope:check.mode.${m}`)}
+          </button>
+        ))}
+      </div>
+      {p.mode === "star" ? (
+        <>
+          <div className="kcheck__star">
+            <div>
+              <label className="label" htmlFor={`${who}-star`}>{t("profile:field.horoscope.nakshatra")}</label>
+              <select id={`${who}-star`} className="field__input" value={p.star} onChange={(e) => set({ ...p, star: e.target.value })}>
+                <option value="">{t("horoscope:check.choose")}</option>
+                {NAKSHATRAS.map((n) => (
+                  <option key={n} value={n}>{t(`profile:option.nakshatra.${n}`)}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor={`${who}-pada`}>{t("horoscope:check.pada")}</label>
+              <select id={`${who}-pada`} className="field__input" value={p.pada} onChange={(e) => set({ ...p, pada: e.target.value })}>
+                <option value="">–</option>
+                {["1", "2", "3", "4"].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <p className="caption">{t("horoscope:check.starHint")}</p>
+        </>
+      ) : birthFields(who, p, set)}
+    </section>
+  );
+
+  const birthFields = (who: "groom" | "bride", p: Person, set: (next: Person) => void) => (
+    <>
       {p.accuracy === "unknown" ? (
         <>
           {/* The time is not known: only the date is asked. */}
@@ -195,8 +224,11 @@ export default function KundliCheckPage() {
               set({ ...p, date, time });
             }}
           />
+          {p.date && <p className="kcheck__words">{inWords(p.date, p.time, i18n.language)}</p>}
+          {/^0[0-5]:/.test(p.time) && <p className="caption">{t("horoscope:check.afterMidnight")}</p>}
         </>
       )}
+      <SpokenDate person={p} set={set} />
       <label className="label" htmlFor={`${who}-accuracy`}>{t("profile:field.horoscope.birth_time_accuracy")}</label>
       <select id={`${who}-accuracy`} className="field__input" value={p.accuracy} onChange={(e) => set({ ...p, accuracy: e.target.value })}>
         {BIRTH_TIME_ACCURACY.map((a) => (
@@ -207,8 +239,7 @@ export default function KundliCheckPage() {
       </select>
       <span className="label">{t("profile:field.horoscope.birth_place")}</span>
       <PlaceSearch label={t("profile:field.horoscope.birth_place")} value={p.place} onChange={(next) => set({ ...p, place: next })} />
-      <CoordsField who={who} value={p.coords} onChange={(coords) => set({ ...p, coords })} />
-    </section>
+    </>
   );
 
   const who = (p: Person, fallback: "groom" | "bride") => p.name.trim() || t(`horoscope:${fallback}`);
@@ -223,6 +254,28 @@ export default function KundliCheckPage() {
         </div>
       </header>
       <main className="screen kcheck">
+        {result ? (
+          <section className="kcheck__result" ref={resultRef}>
+            <div className="kcheck__resulthead">
+              <h2 className="kcheck__names">
+                {who(groom, "groom")} &amp; {who(bride, "bride")}
+              </h2>
+              <button type="button" className="btn btn--ghost" onClick={() => setResult(null)}>
+                {t("horoscope:check.change")}
+              </button>
+            </div>
+            <HoroscopeMatch result={result} names={{ groom: groom.name.trim(), bride: bride.name.trim() }} />
+            <section className="kcheck__why" aria-labelledby="kcheck-why">
+              <h2 id="kcheck-why" className="hmatch__subtitle">{t("horoscope:why.title")}</h2>
+              <ul>
+                {(["star", "time", "rules"] as const).map((k) => (
+                  <li key={k}>{t(`horoscope:why.${k}`)}</li>
+                ))}
+              </ul>
+            </section>
+          </section>
+        ) : (
+          <>
         <p className="caption kcheck__intro">{t("horoscope:check.intro")}</p>
         <div className="kcheck__people">
           {side("groom", groom, setGroom)}
@@ -233,12 +286,6 @@ export default function KundliCheckPage() {
           {busy ? t("horoscope:check.calculating") : t("horoscope:check.calculate")}
         </button>
         <p className="caption">{t("horoscope:check.notSaved")}</p>
-        {result && (
-          <>
-            <h2 className="kcheck__names">
-              {who(groom, "groom")} &amp; {who(bride, "bride")}
-            </h2>
-            <HoroscopeMatch result={result} />
           </>
         )}
       </main>

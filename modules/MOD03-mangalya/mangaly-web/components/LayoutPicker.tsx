@@ -3,12 +3,17 @@
 /**
  * Cards-per-row picker for the Discover wall, shown top right: Auto (fits the screen), 1, 2 or 4
  * across. The choice is kept on this device. The wall reads it from `data-cols` (see globals.css).
+ *
+ * [Owner, 2026-12-25] On a phone four buttons crowd the title, so there is one: it shows the layout
+ * the next tap gives, going round 1, 2 and 3 across. Which of the two shows is decided in CSS.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export type WallColumns = "auto" | "1" | "2" | "4";
+export type WallColumns = "auto" | "1" | "2" | "3" | "4";
 const CHOICES: WallColumns[] = ["auto", "1", "2", "4"];
+/** On a phone Auto already is one across, and four would be too small to see a face. */
+const NEXT_ON_PHONE: Record<WallColumns, WallColumns> = { auto: "2", "1": "2", "2": "3", "3": "1", "4": "1" };
 const KEY = "mangaly:wall-columns";
 
 export function useWallColumns(): [WallColumns, (c: WallColumns) => void] {
@@ -16,7 +21,7 @@ export function useWallColumns(): [WallColumns, (c: WallColumns) => void] {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY) as WallColumns | null;
-      if (saved && CHOICES.includes(saved)) setCols(saved);
+      if (saved && saved in NEXT_ON_PHONE) setCols(saved);
     } catch {
       /* storage blocked: keep Auto */
     }
@@ -54,7 +59,13 @@ function Glyph({ n }: { n: WallColumns }) {
 
 export default function LayoutPicker({ value, onChange }: { value: WallColumns; onChange: (c: WallColumns) => void }) {
   const { t } = useTranslation("discover");
+  const next = NEXT_ON_PHONE[value];
+  const nextLabel = t("layout.next", { count: Number(next) });
   return (
+    <>
+    <button type="button" className="layoutnext" aria-label={nextLabel} title={nextLabel} onClick={() => onChange(next)}>
+      <Glyph n={next} />
+    </button>
     <div className="layoutpick" role="group" aria-label={t("layout.label")}>
       {CHOICES.map((c) => {
         const label = c === "auto" ? t("layout.auto") : t("layout.n", { count: Number(c) });
@@ -73,5 +84,6 @@ export default function LayoutPicker({ value, onChange }: { value: WallColumns; 
         );
       })}
     </div>
+    </>
   );
 }

@@ -16,7 +16,7 @@
     "success": "Invitation sent.",
     "ownHint": "Find them by name or phone. They join once they accept, and help with your search from then on.",
     "joinTitle": "Join your family's Home Circle",
-    "joinHint": "Find your son or daughter — or the person whose search you help — and say how you are related. They confirm, and you can search and send requests for them.",
+    "joinHint": "Find the person whose search you want to help, and say how you are related. You join once they confirm. Parents and guardians can then send and answer requests; others can suggest matches.",
     "forTitle": "Add someone to {{name}}'s circle",
     "forHint": "A sibling, an aunt, a family friend who knows the families. They join once they accept.",
     "mode": {
@@ -157,11 +157,10 @@
   },
   "family": {
     "title": "Helping {{name}}",
-    "role": "In {{name}}'s Home Circle as {{relationship}}",
-    "about": "You can look for matches and send requests for {{name}}. A request goes out as {{name}}'s, with your name on it so everyone knows who sent it.",
     "memberCount_one": "{{count}} person helping",
     "memberCount_other": "{{count}} people helping",
-    "findMatches": "Find matches for {{name}}"
+    "findMatches": "Find matches for {{name}}",
+    "sentAs": "A request goes out as {{name}}'s, with your name on it so everyone knows who sent it."
   },
   "relation": {
     "mother": "Mother",
@@ -184,5 +183,17 @@
     "title": "Asking to help with the search",
     "forYou": "{{name}} ({{relationship}}) asks to send requests for you.",
     "forOther": "{{name}} ({{relationship}}) asks to send requests for {{candidate}}."
+  },
+  "roleLine": {
+    "youAre": "You are {{name}}'s {{relation}}.",
+    "decide": "You can send requests for {{name}} and answer the ones that come in.",
+    "send": "You can send requests for {{name}}. The ones that come in are answered by {{name}}, a parent or a guardian.",
+    "suggest": "You can suggest matches. {{name}}, a parent or a guardian decides.",
+    "decideShort": "You can send and answer requests.",
+    "sendShort": "You can send requests.",
+    "suggestShort": "You can suggest matches."
+  },
+  "relationHint": {
+    "guardian": "A guardian is someone who stands in for a parent."
   }
 }

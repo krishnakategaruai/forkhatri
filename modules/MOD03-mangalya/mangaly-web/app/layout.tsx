@@ -1,14 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  Instrument_Sans,
-  Instrument_Serif,
-  Noto_Sans_Devanagari,
-  Noto_Sans_Kannada,
-  Noto_Sans_Telugu,
-  Noto_Serif_Devanagari,
-  Noto_Serif_Kannada,
-  Noto_Serif_Telugu,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import { BASE_PATH } from '@/lib/platform';
 import './globals.css';
 import './sindoor.css';
@@ -31,57 +22,77 @@ import { I18nProvider } from '@/lib/i18n/provider';
  * clean, contemporary sans for everything that must be read quickly. Hindi
  * and Telugu headings keep a matching serif register (Noto Serif), and their
  * body text a clear Noto Sans. */
-const displayLatin = Instrument_Serif({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
+// The font files are kept here, not fetched from Google while building: Google's answers changed
+// (25 Dec 2026) and could stop every build. An Indian script's file is loaded only when a page shows it.
+const displayLatin = localFont({
+  src: [
+    { path: './fonts/instrument-serif.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/instrument-serif-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-display',
   display: 'swap',
 });
-const displayDevanagari = Noto_Serif_Devanagari({
-  subsets: ['devanagari'],
-  weight: ['500', '600', '700'],
+const displayDevanagari = localFont({
+  src: './fonts/noto-serif-devanagari.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-display-devanagari',
   display: 'swap',
 });
-const displayTelugu = Noto_Serif_Telugu({
-  subsets: ['telugu'],
-  weight: ['500', '600', '700'],
+const displayTelugu = localFont({
+  src: './fonts/noto-serif-telugu.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-display-telugu',
   display: 'swap',
 });
-const bodyDevanagari = Noto_Sans_Devanagari({
-  subsets: ['devanagari'],
-  weight: ['400', '500', '600', '700'],
+const bodyDevanagari = localFont({
+  src: './fonts/noto-sans-devanagari.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-body-devanagari',
   display: 'swap',
 });
-const bodyTelugu = Noto_Sans_Telugu({
-  subsets: ['telugu'],
-  weight: ['400', '500', '600', '700'],
+const bodyTelugu = localFont({
+  src: './fonts/noto-sans-telugu.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-body-telugu',
   display: 'swap',
 });
 /* [Owner, 2026-10-06] Kannada gets the same pairing (Noto Serif headings,
  * Noto Sans body). Marathi is Devanagari and uses the Devanagari fonts above.
  * Not preloaded: only a Kannada reader's page asks for these files. */
-const displayKannada = Noto_Serif_Kannada({
-  subsets: ['kannada'],
-  weight: ['500', '600', '700'],
+const displayKannada = localFont({
+  src: './fonts/noto-serif-kannada.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C80-0CFF, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+25CC, U+A830-A835' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-display-kannada',
   display: 'swap',
-  preload: false,
 });
-const bodyKannada = Noto_Sans_Kannada({
-  subsets: ['kannada'],
-  weight: ['400', '500', '600', '700'],
+const bodyKannada = localFont({
+  src: './fonts/noto-sans-kannada.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C80-0CFF, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+25CC, U+A830-A835' }],
+  preload: false,
+  adjustFontFallback: false,
   variable: '--font-body-kannada',
   display: 'swap',
-  preload: false,
 });
-const bodyFont = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const bodyFont = localFont({
+  src: './fonts/instrument-sans.woff2',
+  weight: '400 700',
   variable: '--font-body',
   display: 'swap',
 });

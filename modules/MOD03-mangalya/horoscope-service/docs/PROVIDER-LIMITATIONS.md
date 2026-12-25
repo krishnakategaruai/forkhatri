@@ -36,6 +36,10 @@ The owner's goal: every customer gets the correct number, the one they see when 
    - **The rule found:** Mars in house 1, 4, 7, 8 or 12 counted from the ascendant and from the Moon. High when both, low when one.
    - **Not counted:** Venus, the 2nd house, and own-sign cancellation.
 
+5. **Positions against Swiss Ephemeris (2026-12-25):** 4,000 random births, 1960-2009, in 7 cities (India, US, UK), with Swiss Ephemeris in Moshier mode and its own Lahiri value.
+   - **Largest difference:** Moon 0.0055°, Mars 0.0067°, ascendant 0.0052°.
+   - **Placements:** Moon sign, birth star and sign half agree for all 4,000; ascendant and Mars differ for one birth each, exactly on a sign boundary, which changes Mangal Dosha for 2.
+
 ## Where the library differed (why its tables are not used)
 
 Across 200 random pairs, the library's totals differ from AstroSage's rules in most pairs:
@@ -76,7 +80,7 @@ Where a Nadi case applies, Mangaly's profile screen says that some panchangs kee
 
 ## Known limitations
 
-- **Ayanamsha:** the Lahiri value at J2000 is shared by the library and our reference, so it is not independently proven. A nutation inconsistency of up to about 0.005° could flip a result only within about 20 seconds of clock time of a boundary.
+- **Ayanamsha:** checked against Swiss Ephemeris (validation 5). What remains could flip a result only within about 20 seconds of clock time of a boundary.
 - **Porutham variants:** Tamil and Kerala traditions differ on a few poruthams. Mangaly follows ProKerala (Kerala Dashakoota) for nine, and the classical definition for Rajju.
 - **Supported range:** births 1900–2100. Time zones come from the IANA database, and wartime India, daylight saving, skipped and repeated hours, and +05:45 are all tested.
 - **Places:** a village not in the list means choosing the nearest town, which moves the ascendant by a fraction of a degree.
@@ -85,4 +89,3 @@ Where a Nadi case applies, Mangaly's profile screen says that some panchangs kee
 
 1. **Licence:** get the library's licence file or written ISC confirmation (see LICENSES.md).
 2. **Rules maintenance:** re-run `scripts/astrosage-calibrate.ts` and `scripts/astrosage-mangal.ts` periodically, and before any rules change. If AstroSage changes its tables, the replay tests fail.
-3. **Ayanamsha:** check the anchor against a published ephemeris for a few dates.

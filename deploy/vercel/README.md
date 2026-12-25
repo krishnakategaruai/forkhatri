@@ -24,6 +24,8 @@ that module's service key; Vercel does not allow links in both directions.
 | `/requirements.txt` | Python packages for the five APIs |
 | `common.py` | Prepares each API for Vercel: settings, address prefix, uploaded files |
 | `load_data.py` | Copies the local test data into the hosted database |
+| `backup.py` | Saves the hosted database into one encrypted file, checks it and restores it |
+| `latency.py` | Reads the request logs and shows p50, p95 and p99 for each route |
 
 Database: one Supabase database. Each service has its own schemas and its own login, so one module still
 cannot read another's tables. Uploaded files are kept in the `fk_hosting_<service>` schemas.
@@ -48,6 +50,19 @@ and start from an empty database.
 ## Reload the test data
 
 `load_data.py --replace` deletes what QA created on the hosted copy and loads the local data again.
+
+## Backups
+
+`python deploy/vercel/backup.py save <folder>` writes one encrypted file with everything, photos included.
+Set `BACKUP_DATABASE_URL` (Supabase: Connect, Session pooler, port 5432) and `BACKUP_PASSPHRASE` first.
+Keep the file away from both Supabase and this repository, which is public, and keep the passphrase
+separately. Try `restore` into a new, empty database now and then: only a restored backup is proven.
+
+## Going back to an earlier version
+
+Vercel, Deployments, the last good one, **Instant Rollback**. `live check` on GitHub looks at every website
+and API after each deployment and once a day, and GitHub emails the owner when one does not answer.
+A rollback does not change the database.
 
 ## Known limits on Vercel
 

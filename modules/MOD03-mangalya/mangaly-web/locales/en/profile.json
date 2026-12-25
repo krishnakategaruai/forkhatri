@@ -60,15 +60,6 @@
         "hint": "Private until both sides connect. They can change it when they take over."
       }
     },
-    "forWhom": {
-      "title": "Who is this profile for?",
-      "hint": "Families often set up the profile together. Choose whose search this is.",
-      "self": "Myself",
-      "son": "My son",
-      "daughter": "My daughter",
-      "relative": "Someone else in my family",
-      "already": "Does your son or daughter already have a Mangalya profile? Ask them to add you to their Home Circle using your mobile number. The invitation will appear here."
-    },
     "iAm": "I am",
     "theyAre": "They are",
     "lookingForSelf": "You will see {{value}} profiles.",
@@ -260,14 +251,11 @@
       "sentFor": "Request sent for {{name}}",
       "connected": "You are connected",
       "connectedFor": "{{name}} and this match are connected",
-      "accept": "Accept",
-      "decline": "Not now",
       "failed": "Couldn't send that. Try again.",
       "makeProfileFirst": "Make a profile to send a request"
     },
     "outlookTitle": "How {{name}} is, beside you",
     "aboutName": "About {{name}}",
-    "familyChat": "Family chat",
     "similar": "Similar profiles",
     "similarWhy": "Close in city, age and work",
     "similarReason": {
@@ -737,12 +725,16 @@
     "birthTimeUnknown": "No time is saved. Rashi and nakshatra can often still be worked out from the date; the ascendant and Mangal dosha cannot.",
     "birthTimeNeeded": "Add the time of birth, or choose \"Don't know the time\".",
     "place": {
-      "placeholder": "Type the town or city, e.g. Guntur",
+      "placeholder": "Village, town or PIN code",
       "chosen": "Place chosen",
       "repick": "Search and choose this place again from the list so it can be used for the horoscope.",
-      "none": "No match. Try the nearest town or a different spelling.",
-      "credit": "Places: GeoNames (CC BY 4.0)",
-      "help": "Born in a village? Choose the nearest town."
+      "none": "Not found. Check the spelling, or type the PIN code or the latitude and longitude.",
+      "credit": "© OpenStreetMap, GeoNames (CC BY 4.0), India Post",
+      "help": "You can also type the PIN code, or latitude and longitude, like 13.6167, 79.2667.",
+      "more": "Not in this list? Search all places",
+      "searching": "Searching all places…",
+      "down": "All places can’t be searched just now. Try again, or type the PIN code.",
+      "speak": "Speak the place"
     }
   },
   "notes": {
@@ -777,7 +769,9 @@
     "listening": "Listening…",
     "error": "That recording could not be saved. Try again.",
     "noMicrophone": "No microphone available in this browser.",
-    "theirs": "{{name}} recorded an introduction"
+    "theirs": "{{name}} recorded an introduction",
+    "blocked": "The microphone is blocked. Allow it in your browser, or type.",
+    "nothing": "Nothing was heard. Tap and speak again."
   },
   "outlook": {
     "title": "Ten quick choices",
@@ -1038,6 +1032,17 @@
         "nakshatra": "Star (nakshatra)",
         "gotra": "Gotra"
       }
+    },
+    "why": {
+      "title": "What brings you here?",
+      "hint": "Each search is for one person getting married. The family helps.",
+      "waiting": "You have asked to join a Home Circle. It opens here once they confirm.",
+      "self": "I'm looking for my own match",
+      "selfHint": "You make your own profile and decide. Family can help.",
+      "family": "I'm making a profile for someone in my family",
+      "familyHint": "A daughter, son, sister, brother or relative who has no profile yet.",
+      "help": "My family member already has a profile",
+      "helpHint": "Ask to join their Home Circle and help with their search."
     }
   }
 }

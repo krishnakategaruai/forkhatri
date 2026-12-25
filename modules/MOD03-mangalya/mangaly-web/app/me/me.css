@@ -1550,6 +1550,18 @@ html:is([lang='hi'], [lang='te'], [lang='mr'], [lang='kn']) .me-row__label {
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
+.place-search__more {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-align: start;
+}
+.place-search__voice:empty { display: none; }
+.place-search__voice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .place-search__empty {
   padding: 10px 12px;
 }
