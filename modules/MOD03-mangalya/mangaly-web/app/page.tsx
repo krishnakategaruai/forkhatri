@@ -826,7 +826,11 @@ export default function HomePage() {
               <section className="hstrong" aria-labelledby="home-strong">
                 <div className="hstrong__head">
                   <h2 className="hfeed__title" id="home-strong">
-                    {t(allStrong ? "home:strong.title" : "home:strong.titleMore")}
+                    {allStrong
+                      ? t("home:strong.title")
+                      : forName
+                        ? t("home:strong.titleMoreFor", { name: forName })
+                        : t("home:strong.titleMore")}
                   </h2>
                   <Link className="hfeed__all" href="/discover">
                     {matchTotal > row.length ? t("home:matches.seeAllCount", { count: matchTotal }) : t("home:matches.seeAll")}

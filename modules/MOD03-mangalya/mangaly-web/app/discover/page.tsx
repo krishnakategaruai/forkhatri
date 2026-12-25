@@ -649,7 +649,7 @@ export default function DiscoverPage() {
               window.scrollTo({ top: 0 });
             }}
           >
-            {t("discover:tabs.forYou")}
+            {family ? t("discover:tabs.forName", { name: family.candidate_name.split(" ")[0] }) : t("discover:tabs.forYou")}
             {wall.length > 0 && <span className="dlens__n">{wall.length}</span>}
           </button>
           {lenses

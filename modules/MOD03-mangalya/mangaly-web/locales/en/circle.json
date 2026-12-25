@@ -188,7 +188,10 @@
     "youAre": "You are {{name}}'s {{relation}}.",
     "decide": "You can send requests for {{name}} and answer the ones that come in.",
     "send": "You can send requests for {{name}}. The ones that come in are answered by {{name}}, a parent or a guardian.",
-    "suggest": "You can suggest matches. {{name}}, a parent or a guardian decides."
+    "suggest": "You can suggest matches. {{name}}, a parent or a guardian decides.",
+    "decideShort": "You can send and answer requests.",
+    "sendShort": "You can send requests.",
+    "suggestShort": "You can suggest matches."
   },
   "relationHint": {
     "guardian": "A guardian is someone who stands in for a parent."

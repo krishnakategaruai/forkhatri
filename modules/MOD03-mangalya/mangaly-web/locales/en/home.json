@@ -133,6 +133,7 @@
   "strong": {
     "title": "Strong matches",
     "titleMore": "Top matches for you",
-    "tag": "Strong"
+    "tag": "Strong",
+    "titleMoreFor": "Top matches for {{name}}"
   }
 }

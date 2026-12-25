@@ -6575,10 +6575,33 @@ html[data-i18n-pending] body {
 .layoutpick__btn svg { width: 20px; height: 20px; }
 .layoutpick__btn.is-on { background: var(--surface, #fff); color: var(--ink-1, currentColor); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
 .layoutpick__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-@media (max-width: 420px) { .layoutpick__btn { width: 28px; height: 28px; } }
+.layoutnext { display: none; }
+/* 3 across is a phone choice; a wide screen keeps its own number. */
+@media (min-width: 640px) { .dwall[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .layoutpick { display: none; }
+  .layoutnext { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .layoutnext svg { width: 22px; height: 22px; }
+  .layoutnext:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* Several across: portrait photos, not strips as tall as the screen. */
+  .dwall[data-cols="2"] { gap: 10px; }
+  .dwall[data-cols="3"], .dwall[data-cols="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .dwall:is([data-cols="2"], [data-cols="3"], [data-cols="4"]) .dtile__photo { height: auto; min-height: 0; max-height: none; aspect-ratio: 3 / 4; border-radius: 16px; }
+  .dwall[data-cols="2"] .dtile__title { font-size: 1.125rem; }
+  .dwall[data-cols="2"] .dtile__line { font-size: 0.8125rem; }
+  .dwall:is([data-cols="2"], [data-cols="3"], [data-cols="4"]) :is(.dtile__facts, .dtile__quote, .dtile__count) { display: none; }
+  .dwall:is([data-cols="2"], [data-cols="3"], [data-cols="4"]) .dtile__save { width: 36px; height: 36px; right: 4px; top: 4px; }
+  /* Three across: the face, name and age; the rest is one tap away. */
+  .dwall:is([data-cols="3"], [data-cols="4"]) .dtile__photo { border-radius: 12px; }
+  .dwall:is([data-cols="3"], [data-cols="4"]) :is(.dtile__why, .dtile__line, .handledby, .dtile__state) { display: none; }
+  .dwall:is([data-cols="3"], [data-cols="4"]) .dtile__title { font-size: 0.9375rem; }
+}
 
 /* Who you are in a search and what you may do in it. */
 .role-line { margin: 4px 0 0; max-width: 62ch; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.role-line__short { display: none; }
+@media (max-width: 639px) { .role-line { font-size: 0.875rem; } .role-line strong { display: block; } .role-line__full { display: none; } .role-line__short { display: inline; } }
 .role-line strong { font-weight: 650; color: var(--ink); }
 .relpick__hint { margin: 0; }
 

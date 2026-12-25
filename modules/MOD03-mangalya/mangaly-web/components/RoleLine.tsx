@@ -23,7 +23,8 @@ export default function RoleLine({ active }: { active: ActiveContext | null }) {
           relation: relation.toLocaleLowerCase(i18n.language),
         })}
       </strong>{" "}
-      {t(roleCanKey(circle), { name })}
+      <span className="role-line__full">{t(roleCanKey(circle), { name })}</span>
+      <span className="role-line__short">{t(`${roleCanKey(circle)}Short`)}</span>
     </p>
   );
 }
