@@ -202,6 +202,9 @@ export default function AccountSheet({ t, lang, member, photo, onRemovePhoto, on
           <LockIcon size={15} /> {t("privacyQuiet")}
         </p>
         <p className="module-note">{t("moduleDetailsNote")}</p>
+        <a className="agree-link" href="/privacy">
+          {t("privacyPolicy")}
+        </a>
       </div>
 
       <div className="account-signout">

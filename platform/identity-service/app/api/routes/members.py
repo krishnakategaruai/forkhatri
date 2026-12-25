@@ -8,6 +8,7 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import DbSession, RequiredSession
+from app.components.agreement import interface as agreement
 from app.components.identity import interface as identity
 from app.components.identity import photos
 from app.errors import DomainError
@@ -23,8 +24,25 @@ class MemberPatch(BaseModel):
 
 
 @router.get("/session")
-async def current_session(session: RequiredSession) -> dict[str, Any]:
-    return {"member": session.member.public(), "expires_at": session.expires_at.isoformat()}
+async def current_session(session: RequiredSession, db: DbSession) -> dict[str, Any]:
+    return {
+        "member": session.member.public(),
+        "expires_at": session.expires_at.isoformat(),
+        "agreement_needed": await agreement.needed(db, session.member.member_id),
+    }
+
+
+class Agreement(BaseModel):
+    agreed_policy: str = Field(max_length=40)
+    adult: bool
+
+
+@router.post("/me/agreement", status_code=204, response_class=Response)
+async def agree(body: Agreement, session: RequiredSession, db: DbSession) -> None:
+    """The member has read the current privacy policy, agrees, and is 18 or older."""
+    agreement.require(body.agreed_policy, body.adult)
+    await agreement.record(db, session.member.member_id)
+    await db.commit()
 
 
 @router.patch("/me")

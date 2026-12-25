@@ -42,7 +42,7 @@ export default function PhotoPicker({ name, photo, canEdit, onChanged }: { name:
   const [account, setAccount] = useState<{ available: boolean; photo: string | null }>({ available: false, photo: null });
   const [pick, setPick] = useState<{ file: File; url: string } | null>(null);
   const [offer, setOffer] = useState(false);
-  const [share, setShare] = useState(true);
+  const [share, setShare] = useState(false); // consent is never ticked in advance
 
   useEffect(() => {
     if (!canEdit) return;

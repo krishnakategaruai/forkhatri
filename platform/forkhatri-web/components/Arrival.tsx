@@ -10,6 +10,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ApiError, identity, NetworkError, type CodeChallenge, type Lang, type Member } from "@/lib/api";
 import { errorText, LANGUAGES, type Translate } from "@/lib/i18n";
+import { POLICY_VERSION } from "@/lib/policy";
+import Agreement from "./Agreement";
 import { ArrowIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon, OrbCore } from "./ui";
 
 type Step = "identifier" | "code" | "name" | "password";
@@ -20,7 +22,7 @@ type ArrivalProps = {
   onLang: (lang: Lang) => void;
   returnModuleName: string | null;
   notice: string | null;
-  onSignedIn: (member: Member) => void | Promise<void>;
+  onSignedIn: (member: Member, agreementNeeded?: boolean) => void | Promise<void>;
 };
 
 /** Accepts a 10-digit Indian mobile, +E.164, or an email; returns what we send. */
@@ -43,6 +45,7 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
   const [challenge, setChallenge] = useState<CodeChallenge | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
+  const [ticks, setTicks] = useState({ adult: false, policy: false });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -124,7 +127,7 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
     try {
       const result = await identity.verifyCode(challenge.challenge_id, value);
       if (result.outcome === "signed_in") {
-        await onSignedIn(result.member);
+        await onSignedIn(result.member, result.agreement_needed);
         return;
       }
       setStep("name");
@@ -144,6 +147,10 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
     event.preventDefault();
     const displayName = name.trim();
     if (!challenge || busy || !displayName) return;
+    if (!ticks.adult || !ticks.policy) {
+      setError(t("agreeBoth"));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -152,6 +159,8 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
         code,
         display_name: displayName,
         preferred_language: lang,
+        agreed_policy: POLICY_VERSION,
+        adult: true,
       });
       await onSignedIn(result.member);
     } catch (caught) {
@@ -178,7 +187,7 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
     setError(null);
     try {
       const result = await identity.password(normalised, password);
-      await onSignedIn(result.member);
+      await onSignedIn(result.member, result.agreement_needed);
     } catch (caught) {
       fail(caught);
     } finally {
@@ -346,6 +355,14 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
                     ))}
                   </div>
                 </fieldset>
+                <Agreement
+                  t={t}
+                  value={ticks}
+                  onChange={(next) => {
+                    setTicks(next);
+                    setError(null);
+                  }}
+                />
                 <button type="submit" className="btn-primary" disabled={!name.trim() || busy}>
                   {busy ? t("verifying") : t("finish")}
                 </button>
@@ -436,6 +453,9 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
 
       <p className="arrival-promise">{t("arrivalPromise")}</p>
       <p className="arrival-story">{t("arrivalStory")}</p>
+      <a className="agree-link arrival-policy" href="/privacy">
+        {t("privacyPolicy")}
+      </a>
     </main>
   );
 }

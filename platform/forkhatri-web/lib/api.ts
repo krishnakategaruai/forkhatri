@@ -109,7 +109,8 @@ export type Insights = {
   sources: { module: string; ok: boolean; error?: string | null }[];
 };
 
-export type SignedIn = { outcome: "signed_in"; member: Member };
+/** `agreement_needed`: this member has not agreed to the current privacy policy yet. */
+export type SignedIn = { outcome: "signed_in"; member: Member; agreement_needed?: boolean };
 export type VerifyResult = SignedIn | { outcome: "name_required" };
 
 /** Account deletion (docs/ParentApp/ACCOUNT-DELETION.md, kind A). */
@@ -214,7 +215,7 @@ export const identity = {
   verifyCode: (challenge_id: string, code: string) =>
     request<VerifyResult>("/v1/auth/code/verify", { method: "POST", body: { challenge_id, code } }),
 
-  welcome: (input: { challenge_id: string; code: string; display_name: string; preferred_language: Lang }) =>
+  welcome: (input: { challenge_id: string; code: string; display_name: string; preferred_language: Lang; agreed_policy: string; adult: boolean }) =>
     request<SignedIn>("/v1/auth/welcome", { method: "POST", body: input }),
 
   password: (identifier: string, password: string) =>
@@ -225,12 +226,14 @@ export const identity = {
   /** Resolves to `null` when signed out (`401 not_signed_in`). */
   session: async (signal?: AbortSignal) => {
     try {
-      return await request<{ member: Member; expires_at: string }>("/v1/session", { signal });
+      return await request<{ member: Member; expires_at: string; agreement_needed?: boolean }>("/v1/session", { signal });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;
     }
   },
+
+  agree: (agreed_policy: string) => request<void>("/v1/me/agreement", { method: "POST", body: { agreed_policy, adult: true } }),
 
   updateMe: (patch: Partial<Pick<Member, "display_name" | "preferred_language">>) =>
     request<Member>("/v1/me", { method: "PATCH", body: patch }),

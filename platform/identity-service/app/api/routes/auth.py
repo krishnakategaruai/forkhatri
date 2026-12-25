@@ -16,6 +16,7 @@ from fastapi import APIRouter, Request, Response, status
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.api.deps import AppSettings, DbSession, OptionalSession, RequiredSession, SessionFactory, client_ip
+from app.components.agreement import interface as agreement
 from app.components.identity import interface as identity
 from app.config.settings import Settings
 from app.errors import DomainError
@@ -46,6 +47,9 @@ class VerifyRequest(BaseModel):
 class WelcomeRequest(VerifyRequest):
     display_name: DisplayName
     preferred_language: Literal["en", "hi", "te", "mr", "kn"] = "en"
+    # The policy version the member read and ticked, and that they are 18 or older.
+    agreed_policy: str | None = Field(default=None, max_length=40)
+    adult: bool = False
 
 
 class PasswordRequest(BaseModel):
@@ -94,8 +98,12 @@ def _clear_session_cookie(response: Response, settings: Settings) -> None:
     )
 
 
-def _signed_in_body(signed_in: identity.SignedIn) -> dict[str, Any]:
-    return {"outcome": "signed_in", "member": signed_in.member.public()}
+async def _signed_in_body(db: DbSession, signed_in: identity.SignedIn) -> dict[str, Any]:
+    return {
+        "outcome": "signed_in",
+        "member": signed_in.member.public(),
+        "agreement_needed": await agreement.needed(db, signed_in.member.member_id),
+    }
 
 
 @router.post("/code", status_code=status.HTTP_202_ACCEPTED, response_model=CodeResponse, response_model_exclude_none=True)
@@ -129,7 +137,7 @@ async def verify_code(
     if signed_in is None:
         return {"outcome": "name_required"}
     _set_session_cookie(response, settings, signed_in)
-    return _signed_in_body(signed_in)
+    return await _signed_in_body(db, signed_in)
 
 
 @router.post("/welcome", status_code=status.HTTP_201_CREATED)
@@ -141,6 +149,7 @@ async def welcome(
     factory: SessionFactory,
     settings: AppSettings,
 ) -> dict[str, Any]:
+    agreement.require(body.agreed_policy, body.adult)
     signed_in = await identity.complete_welcome(
         db,
         factory,
@@ -151,9 +160,10 @@ async def welcome(
         preferred_language=body.preferred_language,
         user_agent=request.headers.get("user-agent"),
     )
+    await agreement.record(db, signed_in.member.member_id)
     await db.commit()
     _set_session_cookie(response, settings, signed_in)
-    return _signed_in_body(signed_in)
+    return await _signed_in_body(db, signed_in)
 
 
 @router.post("/password")
@@ -176,7 +186,7 @@ async def password_sign_in(
     )
     await db.commit()
     _set_session_cookie(response, settings, signed_in)
-    return _signed_in_body(signed_in)
+    return await _signed_in_body(db, signed_in)
 
 
 @router.post("/sign-out", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)

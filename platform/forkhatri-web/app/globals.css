@@ -196,3 +196,17 @@ input {
     visibility: visible;
   }
 }
+
+/* Privacy policy agreement: sign-up, and once for members who joined before it. */
+.agree { display: grid; gap: 4px; text-align: left; }
+.agree-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 44px; padding: 10px 0; color: var(--ink); font-size: 1rem; line-height: 1.45; cursor: pointer; }
+.agree-row input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent-ink); cursor: pointer; }
+.agree-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.agree-link { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--accent-ink); font-size: 0.9375rem; font-weight: 600; text-underline-offset: 3px; }
+.gate { display: grid; place-items: center; min-height: calc(100dvh - var(--header-h)); padding: 32px 20px; }
+.gate-form { width: 100%; max-width: 460px; }
+.gate-form h1 { margin: 0 0 12px; font-family: var(--font-display); font-size: clamp(1.75rem, 6vw, 2.25rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.gate-form > p { margin: 0 0 16px; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.55; }
+.gate-form > .gate-error { min-height: 1.5em; margin: 4px 0 12px; color: var(--danger); font-size: 0.9375rem; }
+.gate-form .btn-primary { width: 100%; }
+.gate-other { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

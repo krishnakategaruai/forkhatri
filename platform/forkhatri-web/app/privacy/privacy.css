@@ -1,0 +1,29 @@
+.policy { max-width: 1040px; margin: 0 auto; padding: 0 20px 96px; color: var(--ink); font-size: 1.0625rem; line-height: 1.65; }
+.policy-top { padding: 20px 0; }
+.policy-top a { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; color: var(--ink); text-decoration: none; }
+.policy h1 { margin: 32px 0 4px; font-family: var(--font-display); font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
+.policy-date { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+.policy h2 { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.policy section { scroll-margin-top: 24px; padding: 32px 0; border-top: 1px solid var(--line); }
+.policy p { margin: 0 0 12px; max-width: 68ch; text-wrap: pretty; }
+.policy ul { margin: 0 0 12px; padding-left: 20px; max-width: 66ch; }
+.policy li { margin: 8px 0; padding-left: 4px; }
+.policy li::marker { color: var(--accent); }
+.policy dl { margin: 20px 0; }
+.policy dt { font-weight: 650; }
+.policy dd { margin: 4px 0 20px; max-width: 68ch; color: var(--ink-2); }
+.policy section a, .policy-nav a, .agree-link { color: var(--accent-ink); text-underline-offset: 3px; }
+.policy mark { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); }
+.policy-draft { margin: 8px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); }
+.policy .policy-short { margin-top: 32px; }
+.policy-short ul { padding: 0; list-style: none; font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.4; }
+.policy-short li { padding: 0; }
+.policy-nav { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 12px 0 28px; }
+.policy-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; }
+.policy a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (min-width: 860px) {
+  .policy section { display: grid; grid-template-columns: 260px minmax(0, 1fr); column-gap: 48px; }
+  .policy section > :not(h2) { grid-column: 2; }
+  .policy section > h2 { grid-column: 1; grid-row: 1 / span 9; }
+}
+@media print { .policy-nav { display: none; } }

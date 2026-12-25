@@ -20,6 +20,7 @@ import { loadCachedRegistry, loadStoredLang, saveCachedRegistry, saveStoredLang 
 import { useThemeSync } from "@/lib/theme";
 import { withViewTransition } from "@/lib/view-transition";
 import AccountSheet from "./AccountSheet";
+import AgreementGate from "./AgreementGate";
 import DeleteAccount from "./DeleteAccount";
 import Arrival from "./Arrival";
 import Hub, { EnteringOverlay, HubSkeleton } from "./Hub";
@@ -43,6 +44,7 @@ type Phase =
   | { kind: "boot" }
   | { kind: "offline" }
   | { kind: "signedOut" }
+  | { kind: "agreement"; member: Member }
   | { kind: "signedIn"; member: Member }
   | { kind: "redirecting" };
 
@@ -114,6 +116,12 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
       const rawReturn = readReturnTo();
       const target = safeReturnTo(rawReturn, registry.modules);
 
+      // The address to go back to is kept: agreeing continues there.
+      if (session?.agreement_needed) {
+        setLang(nextLang);
+        setPhase({ kind: "agreement", member: session.member });
+        return;
+      }
       if (session && target && !isBounceLoop(target)) {
         markBounce(target);
         setPhase({ kind: "redirecting" });
@@ -215,12 +223,19 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
   );
 
   const onSignedIn = useCallback(
-    async (signedIn: Member) => {
+    async (signedIn: Member, agreementNeeded = false) => {
       // A new sign-in starts clean: the "account deleted" notice (and a half-finished
       // delete) from the previous person must never follow the new session.
       setNotice(null);
       setDeleteStarted(false);
       const nextLang = signedIn.preferred_language;
+      if (agreementNeeded) {
+        withViewTransition(() => {
+          setLang(nextLang);
+          setPhase({ kind: "agreement", member: signedIn });
+        });
+        return;
+      }
       const registry = await fetchRegistry(nextLang);
       const target = safeReturnTo(readReturnTo(), registry.modules);
       if (target) {
@@ -398,7 +413,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
                   <Avatar name={member.display_name} photo={photo} />
                 </button>
               </>
-            ) : phase.kind === "boot" || phase.kind === "redirecting" ? (
+            ) : phase.kind === "agreement" ? null : phase.kind === "boot" || phase.kind === "redirecting" ? (
               <span className="skeleton sk-actions" aria-hidden="true" />
             ) : (
               <div className="lang-switch" role="group" aria-label={t("languageLabel")}>
@@ -428,6 +443,16 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
             </span>
             <span className="sr-only">{t("loadingLabel")}</span>
           </main>
+        )}
+
+        {phase.kind === "agreement" && (
+          <AgreementGate
+            t={t}
+            member={phase.member}
+            onAgreed={() => void onSignedIn(phase.member)}
+            onSignOut={() => void signOut(false)}
+            onDelete={() => openSheet("delete")}
+          />
         )}
 
         {phase.kind === "offline" && (
@@ -467,25 +492,27 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
               <AccountSheet t={t} lang={lang} member={member} photo={photo} onRemovePhoto={removePhoto} onLang={changeLang} onUpdate={updateMember} onSignOut={signOut} onDelete={() => openSheet("delete")} />
               {DevActAs && <DevActAs lang={lang} currentMemberId={member.member_id} variant="sheet" />}
             </Sheet>
-
-            <Sheet
-              open={sheet === "delete"}
-              onClose={() => (deleteStarted ? undefined : closeSheet())}
-              title={t("deleteTitle")}
-              closeLabel={t("close")}
-            >
-              {sheet === "delete" && (
-                <DeleteAccount
-                  t={t}
-                  onStarted={() => setDeleteStarted(true)}
-                  onFinished={() => {
-                    setDeleteStarted(false);
-                    sessionEnded(t("deleteDoneTitle"));
-                  }}
-                />
-              )}
-            </Sheet>
           </>
+        )}
+
+        {(member || phase.kind === "agreement") && (
+          <Sheet
+            open={sheet === "delete"}
+            onClose={() => (deleteStarted ? undefined : closeSheet())}
+            title={t("deleteTitle")}
+            closeLabel={t("close")}
+          >
+            {sheet === "delete" && (
+              <DeleteAccount
+                t={t}
+                onStarted={() => setDeleteStarted(true)}
+                onFinished={() => {
+                  setDeleteStarted(false);
+                  sessionEnded(t("deleteDoneTitle"));
+                }}
+              />
+            )}
+          </Sheet>
         )}
 
         {entering && <EnteringOverlay t={t} module={entering} />}

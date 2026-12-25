@@ -15,6 +15,8 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from app.components.agreement.interface import POLICY_VERSION
+
 BASE_URL = os.environ.get("IDENTITY_LIVE_URL")
 pytestmark = pytest.mark.skipif(not BASE_URL, reason="IDENTITY_LIVE_URL is not set")
 # Behind the deployment edge (e.g. http://localhost:8080/api/identity) the public API
@@ -102,6 +104,11 @@ def test_new_member_code_flow_entry_and_sign_out(client: httpx.Client) -> None:
         "display_name": "  Live Test Member  ",
         "preferred_language": "hi",
     }
+    refused = client.post("/v1/auth/welcome", json=welcome_body)
+    assert refused.status_code == 422 and error_code(refused) == "adult_required"
+    refused = client.post("/v1/auth/welcome", json=welcome_body | {"adult": True})
+    assert refused.status_code == 422 and error_code(refused) == "agreement_required"
+    welcome_body |= {"adult": True, "agreed_policy": POLICY_VERSION}
     welcomed = client.post("/v1/auth/welcome", json=welcome_body)
     assert welcomed.status_code == 201, welcomed.text
     set_cookie = welcomed.headers["set-cookie"].lower()
@@ -111,7 +118,11 @@ def test_new_member_code_flow_entry_and_sign_out(client: httpx.Client) -> None:
     assert member["phone_hint"].endswith(mobile[-4:]) and mobile not in welcomed.text
     cookie = session_header(welcomed, client)
 
-    assert client.get("/v1/session", headers=cookie).status_code == 200
+    current = client.get("/v1/session", headers=cookie)
+    assert current.status_code == 200 and current.json()["agreement_needed"] is False
+    assert client.post("/v1/me/agreement", json={"adult": True, "agreed_policy": "old"}, headers=cookie).status_code == 422
+    again = client.post("/v1/me/agreement", json={"adult": True, "agreed_policy": POLICY_VERSION}, headers=cookie)
+    assert again.status_code == 204
     taglines = client.get("/v1/modules", headers=cookie).json()
     assert any("ऀ" <= ch <= "ॿ" for ch in taglines[0]["tagline"]), "member language drives taglines"
 
