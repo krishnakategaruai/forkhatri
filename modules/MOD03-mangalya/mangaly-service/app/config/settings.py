@@ -102,6 +102,10 @@ class Settings(BaseSettings):
     horoscope_service_url: str = "http://127.0.0.1:8013"
     horoscope_service_token: str = "CHANGE_ME"
 
+    # --- Live place search (components/places/live.py) -------------------------
+    # A Nominatim server: OpenStreetMap's public one, or our own. Empty = off.
+    places_live_url: str = "https://nominatim.openstreetmap.org"
+
     # --- AI matchmaker (DEC-V1-031) -------------------------------------------
     # Reads a family's own words about the partner they want. Without a real
     # key the matchmaker uses its built-in keyword reader instead.

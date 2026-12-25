@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Avatar } from "@/components/Avatar";
 import { getSession, type Session } from "@/lib/auth";
 import { getMemberProfile } from "@/lib/profile";
-import { relationKey } from "@/lib/homeCircle";
+import {
+  contextKey,
+  firstName,
+  pickContext,
+  readStoredContext,
+  switchContext,
+  type ActiveContext,
+} from "@/lib/activeContext";
+import { getContexts, relationKey, type CircleContext, type Contexts } from "@/lib/homeCircle";
 import { entranceUrl, signOutOfForKhatri } from "@/lib/platform";
 
 /* Who is signed in, always visible: the right-most item of every top-level
@@ -16,12 +25,24 @@ import { entranceUrl, signOutOfForKhatri } from "@/lib/platform";
  * a parent and a candidate may share a phone needs that answer on every
  * screen, not buried in a settings page.
  *
- * The menu names the person and every role they hold — their own candidate
- * profile and each circle they help in, with the relation (roles are per
- * relation, never per account) — then the account actions. */
+ * The menu names the person and every search they are in — their own and each
+ * one they help with — saying who they are to that person and what they may do
+ * (roles are per relation, never per account). Tapping a search opens it. Then
+ * the account actions. */
+
+function capabilityKey(c: CircleContext): string {
+  if (c.can_answer) return "circle:members.can.parent";
+  if (c.can_send) return "circle:members.can.send";
+  return c.acting_status === "requested"
+    ? "circle:members.can.requested"
+    : "circle:members.can.suggest";
+}
 
 export default function AccountButton() {
-  const { t } = useTranslation(["common", "circle", "profile"]);
+  const router = useRouter();
+  // What this person may do in each search; read when the menu is opened.
+  const [contexts, setContexts] = useState<Contexts | null>(null);
+  const { t, i18n } = useTranslation(["common", "circle", "profile"]);
   const [session, setSession] = useState<Session | null>(null);
   const [open, setOpen] = useState(false);
   const [memberPhoto, setMemberPhoto] = useState<string | null>(null);
@@ -67,6 +88,42 @@ export default function AccountButton() {
   const name = session.display_name || session.own_profile?.name || "";
   const photo = session.own_profile?.primary_photo_url ?? memberPhoto;
 
+  const active = open && contexts ? pickContext(contexts, readStoredContext()) : null;
+  const activeKey = active ? contextKey(active) : null;
+
+  function searchRow(row: {
+    key: string;
+    title: string;
+    relation?: string;
+    can?: string;
+    next: ActiveContext | null;
+  }) {
+    const isOpen = row.key === activeKey;
+    return (
+      <button
+        key={row.key}
+        type="button"
+        role="menuitemradio"
+        aria-checked={isOpen}
+        className={`account__search${isOpen ? " is-open" : ""}`}
+        disabled={!row.next}
+        onClick={() => {
+          if (!row.next) return;
+          switchContext(row.next);
+          setOpen(false);
+          router.push("/");
+        }}
+      >
+        <span className="account__search-title">
+          {row.title}
+          {isOpen && <span className="account__search-now">{t("common:account.current")}</span>}
+        </span>
+        {row.relation && <span>{row.relation}</span>}
+        {row.can && <span className="caption">{row.can}</span>}
+      </button>
+    );
+  }
+
   return (
     <div className="account" ref={root}>
       <button
@@ -76,7 +133,10 @@ export default function AccountButton() {
         aria-expanded={open}
         aria-label={t("common:account.menu", { name })}
         title={name}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) void getContexts().then(setContexts);
+          setOpen(!open);
+        }}
       >
         <Avatar name={name} photoUrl={photo} size={34} />
         {/* First name under the picture, small — whose screen this is, at a glance. */}
@@ -94,26 +154,29 @@ export default function AccountButton() {
           </div>
 
           <div className="account__roles">
-            <span className="account__label">{t("common:account.roles")}</span>
-            {session.own_profile && (
-              <span className="account__role">
-                {t("common:account.candidateRole", {
-                  lookingFor: session.own_profile.looking_for
-                    ? t(
-                        `profile:option.looking_for.${session.own_profile.looking_for}`,
-                      )
-                    : "—",
-                })}
-              </span>
-            )}
-            {session.circles.map((c) => (
-              <span key={c.candidate_profile_id} className="account__role">
-                {t("common:account.helperRole", {
-                  relationship: t(relationKey(c.relation, c.relationship)),
-                  name: c.candidate_name,
-                })}
-              </span>
-            ))}
+            <span className="account__label">{t("common:account.searches")}</span>
+            {session.own_profile &&
+              searchRow({
+                key: "self",
+                title: t("common:account.mine"),
+                can: t("common:account.selfCan"),
+                next: contexts?.own_profile ? { kind: "self" } : null,
+              })}
+            {session.circles.map((c) => {
+              const circle = contexts?.circles.find(
+                (x) => x.candidate_account_id === c.candidate_account_id,
+              );
+              return searchRow({
+                key: c.candidate_account_id,
+                title: c.candidate_name,
+                relation: t("circle:roleLine.youAre", {
+                  name: firstName(c.candidate_name),
+                  relation: t(relationKey(c.relation, c.relationship)).toLocaleLowerCase(i18n.language),
+                }),
+                can: circle ? t(capabilityKey(circle)) : undefined,
+                next: circle ? { kind: "family", circle } : null,
+              });
+            })}
             {!session.own_profile && session.circles.length === 0 && (
               <span className="account__role account__role--muted">
                 {t("common:account.noRole")}
@@ -122,19 +185,9 @@ export default function AccountButton() {
           </div>
 
           <nav className="account__links">
-            {session.own_profile ? (
-              <Link href="/me" role="menuitem" onClick={() => setOpen(false)}>
-                {t("common:account.myProfile")}
-              </Link>
-            ) : (
-              <Link
-                href="/profile/create"
-                role="menuitem"
-                onClick={() => setOpen(false)}
-              >
-                {t("common:account.createProfile")}
-              </Link>
-            )}
+            <Link href="/me" role="menuitem" onClick={() => setOpen(false)}>
+              {t("common:account.myProfile")}
+            </Link>
             {session.managed_profiles.map((m) => (
               <Link
                 key={m.account_id}
@@ -145,15 +198,17 @@ export default function AccountButton() {
                 {t("common:account.fillIn", { name: m.name.split(" ")[0] })}
               </Link>
             ))}
+            <Link href="/circle" role="menuitem" onClick={() => setOpen(false)}>
+              {t("common:account.homeCircle")}
+            </Link>
+            {/* One way in for every new search: your own, one you make for
+                someone, or one you ask to join. */}
             <Link
-              href="/profile/create?for=child"
+              href="/profile/create?start=1"
               role="menuitem"
               onClick={() => setOpen(false)}
             >
-              {t("common:account.createForChild")}
-            </Link>
-            <Link href="/circle" role="menuitem" onClick={() => setOpen(false)}>
-              {t("common:account.homeCircle")}
+              {t("common:account.start")}
             </Link>
             {/* [DEC-V1-030] The way back to ForKhatri lives here on a phone
                 (and in the sidebar on a desktop) instead of taking a slot in

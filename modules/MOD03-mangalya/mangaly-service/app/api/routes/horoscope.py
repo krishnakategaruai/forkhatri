@@ -23,6 +23,17 @@ from app.components.horoscope import interface as horoscope
 router = APIRouter(prefix="/horoscope", tags=["horoscope"])
 
 
+class MoonSide(BaseModel):
+    """What one side was matched on, and what their biodata says if it differs."""
+
+    rashi: int | None = None
+    nakshatra: int | None = None
+    pada: int | None = None
+    # Set only when the family wrote a different sign or star in the biodata.
+    stated_rashi: str | None = None
+    stated_nakshatra: str | None = None
+
+
 class MatchResponse(BaseModel):
     # One of: the match result, or why there is none (NO_CHART_SELF, NO_CHART_OTHER, SAME_GENDER, NO_BIRTH_PLACE).
     available: bool
@@ -31,6 +42,7 @@ class MatchResponse(BaseModel):
     # Which traditional matching the candidate's family follows: "ashtakoota",
     # "porutham" or "both" — their own choice, else by mother tongue.
     preferred_system: str = "both"
+    moons: dict[str, MoonSide] | None = None
 
 
 _SOUTH_INDIAN = {"telugu", "tamil", "kannada", "malayalam"}
@@ -55,6 +67,25 @@ async def _preferred_system(session: DbSession, candidate: UUID, viewer: UUID) -
     if chosen_value in ("ashtakoota", "porutham", "both"):
         return str(chosen_value)
     return "porutham" if str(tongue_value or "").lower() in _SOUTH_INDIAN else "ashtakoota"
+
+
+async def _moon_side(session: DbSession, moon: dict[str, int | None], account: UUID, viewer: UUID) -> MoonSide:
+    """The calculated sign and star, with the family's own written ones when they
+    disagree: usually a mistyped birth time or place, which the family can see."""
+    from app.components.profile import interface as profile
+    from app.components.profile.horoscope_fields import NAKSHATRAS, RASHIS
+
+    if account == viewer:
+        own = await profile.get_category(session, account_id=viewer, category="horoscope") or {}
+        written = {k: v for k, (state, v) in own.items() if str(state) == "value"}
+    else:
+        written = (await profile.public_biodata(session, account_id=account)).get("horoscope") or {}
+    side = MoonSide(**moon)
+    if side.rashi and written.get("rashi") in RASHIS and RASHIS[side.rashi - 1] != written["rashi"]:
+        side.stated_rashi = written["rashi"]
+    if side.nakshatra and written.get("nakshatra") in NAKSHATRAS and NAKSHATRAS[side.nakshatra - 1] != written["nakshatra"]:
+        side.stated_nakshatra = written["nakshatra"]
+    return side
 
 
 @router.get("/match/{other_account_id}", response_model=MatchResponse)
@@ -86,7 +117,13 @@ async def get_match(
     preferred = await _preferred_system(session, candidate, account_id)
     if outcome.result is None:
         return MatchResponse(available=False, missing=outcome.missing, preferred_system=preferred)
-    return MatchResponse(available=True, match=outcome.result, preferred_system=preferred)
+    moons = {
+        side: await _moon_side(
+            session, moon, candidate if side == outcome.candidate_side else other_account_id, account_id
+        )
+        for side, moon in (outcome.moons or {}).items()
+    }
+    return MatchResponse(available=True, match=outcome.result, preferred_system=preferred, moons=moons)
 
 
 # ---------------------------------------------------------------------------
@@ -96,7 +133,11 @@ async def get_match(
 
 
 class CheckPerson(BaseModel):
-    birth_date: str
+    # [Owner, 2026-12-25] Either the birth star and pada, as the family's kundli or
+    # purohit gives them (gunas and poruthams need nothing else), or birth details.
+    nakshatra: str | None = None
+    pada: int | None = None
+    birth_date: str = ""
     birth_time: str | None = None
     # exact | about_15 | about_30 | about_60 | about_120 | unknown
     accuracy: str = "exact"
@@ -121,10 +162,21 @@ async def check(body: CheckRequest, account_id: AuthenticatedAccount) -> MatchRe
     from datetime import date
 
     from app.components.places import interface as places
-    from app.components.profile.horoscope_fields import ACCURACY
+    from app.components.profile.horoscope_fields import ACCURACY, NAKSHATRAS
 
     charts = []
     for side, person in (("groom", body.groom), ("bride", body.bride)):
+        if person.nakshatra is not None:
+            if person.nakshatra not in NAKSHATRAS or person.pada not in (1, 2, 3, 4):
+                raise HTTPException(status_code=422, detail={"code": "invalid_value", "key": f"{side}.nakshatra"})
+            star = {"nakshatra": NAKSHATRAS.index(person.nakshatra) + 1, "pada": person.pada}
+            try:
+                charts.append(await horoscope._call("/horoscope/calculate/star", star))
+            except horoscope.HoroscopeUnavailable as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="horoscope_unavailable"
+                ) from exc
+            continue
         try:
             date.fromisoformat(person.birth_date)
         except ValueError as exc:
@@ -169,4 +221,7 @@ async def check(body: CheckRequest, account_id: AuthenticatedAccount) -> MatchRe
         match = await horoscope._call("/horoscope/calculate/match", {"groom": charts[0], "bride": charts[1]})
     except horoscope.HoroscopeUnavailable as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="horoscope_unavailable") from exc
-    return MatchResponse(available=True, match=match, preferred_system="both")
+    return MatchResponse(
+        available=True, match=match, preferred_system="both",
+        moons={side: MoonSide(**horoscope.moon_of(c)) for side, c in zip(("groom", "bride"), charts, strict=True)},
+    )

@@ -39,6 +39,13 @@ KINDS: Final[frozenset[str]] = frozenset(
     {
         "request_received",
         "request_accepted",
+        # [DEC-V1-038] Asked of the candidate alone: a family member sent or liked
+        # a match, or the other person has said yes. And, to the sending side: the
+        # other family is interested.
+        "request_sent_for_you",
+        "family_likes_match",
+        "match_awaits_your_yes",
+        "request_family_interested",
         "invitation_received",
         # The inviter hears back when their Home Circle invitation is accepted.
         "invitation_accepted",

@@ -187,6 +187,12 @@ export type CircleContext = {
   can_decide?: boolean;
 };
 
+/** What this member may do in this search, in words, from the server's own answer. */
+export function roleCanKey(circle: Pick<CircleContext, 'can_send' | 'can_answer'>): string {
+  if (circle.can_answer) return 'circle:roleLine.decide';
+  return circle.can_send ? 'circle:roleLine.send' : 'circle:roleLine.suggest';
+}
+
 export type Contexts = {
   own_profile: OwnProfileContext | null;
   circles: CircleContext[];

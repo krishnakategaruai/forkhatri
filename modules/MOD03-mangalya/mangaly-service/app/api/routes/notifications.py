@@ -63,6 +63,8 @@ def _render(
             else "notifications.request_received.body"
         )
         return translate("notifications.request_received.title", lang), translate(body_key, lang, **p)
+    if n.kind in ("request_sent_for_you", "family_likes_match") and not p["relationship_text"]:
+        p["relationship_text"] = translate("home_circle.relationship.relative", lang)
     if n.kind == "request_accepted":
         p["other_name"] = p.get("other_name") or translate("notifications.someone", lang)
     if n.kind == "invitation_received":

@@ -12,6 +12,7 @@ import {
   getJson,
   query,
 } from "./api";
+import type { HandledByInfo } from './profile';
 import type { LookingFor } from "./auth";
 
 /** Matches the backend's own `page_size` default (`discovery.search()`), which is
@@ -30,6 +31,8 @@ export type VerifiedLayer = {
 };
 
 export type SearchResult = {
+  /** [DEC-V1-038] Who handles this profile. */
+  handled_by?: HandledByInfo | null;
   /** Contract id for shortlist/safety/profile calls. Falls back to the account id. */
   profile_id: string;
   candidate_account_id: string;

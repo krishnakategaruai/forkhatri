@@ -45,7 +45,7 @@ export function sameContext(
   return contextKey(a) === contextKey(b);
 }
 
-function readStored(): string | null {
+export function readStoredContext(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
@@ -59,6 +59,15 @@ function writeStored(context: ActiveContext): void {
   } catch {
     // Remembering the choice is a convenience; the screen works without it.
   }
+}
+
+const CONTEXT_EVENT = "mangaly:context";
+
+/** Remember the choice and tell every mounted screen, so choosing a search in
+ *  the account menu changes the page behind it too. */
+export function switchContext(next: ActiveContext): void {
+  writeStored(next);
+  window.dispatchEvent(new CustomEvent(CONTEXT_EVENT, { detail: contextKey(next) }));
 }
 
 /** The remembered choice if it is still one of this account's contexts;
@@ -129,7 +138,7 @@ export function useActiveContext(): UseActiveContext {
       }
       if (!alive) return;
       setContexts(fetched);
-      setActive(fetched ? pickContext(fetched, readStored()) : null);
+      setActive(fetched ? pickContext(fetched, readStoredContext()) : null);
       setLoaded(true);
     })();
     return () => {
@@ -137,9 +146,20 @@ export function useActiveContext(): UseActiveContext {
     };
   }, []);
 
+  // The search was switched somewhere else on the page (the account menu).
+  useEffect(() => {
+    if (!contexts) return;
+    const onSwitch = (e: Event) => {
+      const next = pickContext(contexts, (e as CustomEvent<string>).detail);
+      setActive((prev) => (sameContext(prev, next) ? prev : next));
+    };
+    window.addEventListener(CONTEXT_EVENT, onSwitch);
+    return () => window.removeEventListener(CONTEXT_EVENT, onSwitch);
+  }, [contexts]);
+
   const choose = useCallback((next: ActiveContext) => {
     setActive(next);
-    writeStored(next);
+    switchContext(next);
   }, []);
 
   return { contexts, active, choose, loaded };

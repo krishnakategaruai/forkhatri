@@ -2,7 +2,8 @@
   "layout": {
     "label": "Cards per row",
     "auto": "Auto",
-    "n": "{{count}} per row"
+    "n": "{{count}} per row",
+    "next": "Show {{count}} per row"
   },
   "title": "Discover",
   "blurb": "Ranked by evidence you can check, never a score.",
@@ -113,7 +114,8 @@
   "tabs": {
     "forYou": "For you",
     "all": "All matches",
-    "saved": "Saved"
+    "saved": "Saved",
+    "forName": "For {{name}}"
   },
   "count": {
     "forYou_one": "{{count}} match",

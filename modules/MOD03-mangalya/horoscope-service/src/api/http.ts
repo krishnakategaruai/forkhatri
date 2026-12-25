@@ -21,6 +21,7 @@ import type { BirthDetails, CanonicalHoroscope } from '../domain/types.ts';
  * Stateless routes for mangaly-service, which keeps charts in its own
  * database (append-only, versioned) and does its own authorisation:
  *   POST /horoscope/calculate/chart   {birthDetails} → canonical chart
+ *   POST /horoscope/calculate/star    {nakshatra, pada} → chart holding only the Moon, for matching by star
  *   POST /horoscope/calculate/match   {groom, bride} (canonical charts) → match
  *   POST /horoscope/calculate/scores  {pairs:[{groom,bride}]} (Moon placements) → totals, for filtering
  *
@@ -118,6 +119,11 @@ export function createHandler(service: HoroscopeService, serviceToken: string, l
         throw new HoroscopeError('INVALID_INPUT', 'birthDetails is required', ['birthDetails']);
       }
       return { status: 200, body: engine.calculateChart(body.birthDetails as BirthDetails) };
+    }
+
+    if (engine && req.method === 'POST' && path === '/horoscope/calculate/star') {
+      const body = (await readJson(req)) as { nakshatra?: unknown; pada?: unknown };
+      return { status: 200, body: engine.starChart(body.nakshatra as number, body.pada as number) };
     }
 
     if (engine && req.method === 'POST' && path === '/horoscope/calculate/match') {

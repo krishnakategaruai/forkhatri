@@ -232,11 +232,20 @@ export default function ThreadPage() {
     }
   }
 
-  const starters = [
-    t("messages:thread.starter1"),
-    t("messages:thread.starter2", { name: first(other?.display_name) }),
-    t("messages:thread.starter3"),
-  ];
+  // Two families writing to each other are not two candidates getting to know
+  // each other: a mother is never offered "your profile made me smile".
+  const starters =
+    kind === "direct"
+      ? [
+          t("messages:thread.starter1"),
+          t("messages:thread.familyStarter2"),
+          t("messages:thread.familyStarter3"),
+        ]
+      : [
+          t("messages:thread.starter1"),
+          t("messages:thread.starter2", { name: first(other?.display_name) }),
+          t("messages:thread.starter3"),
+        ];
 
   return (
     <div className={`chat chat--${kind}`}>

@@ -293,6 +293,7 @@ export default function CircleInvite({
           </div>
           ),
         )}
+        <p className="caption relpick__hint">{t("circle:relationHint.guardian")}</p>
       </fieldset>
 
       {error && (

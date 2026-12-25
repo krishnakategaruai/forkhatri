@@ -73,7 +73,8 @@
   },
   "note": {
     "bhakootSameLord": "Both Moon signs have the same lord ({{lord}}); the points still count as 0.",
-    "nadiSameSign": "Same Nadi. Both Moons are in the same sign with different birth stars; some panchangs (for example Drik Panchang) keep the 8 points here."
+    "nadiSameSign": "Same Nadi. Both Moons are in the same sign with different birth stars; some panchangs (for example Drik Panchang) keep the 8 points here.",
+    "withExceptions": "With the exceptions many purohits accept: {{score}} out of {{max}}"
   },
   "mangal": {
     "title": "Mangal (Kuja) Dosha",
@@ -167,23 +168,48 @@
     "yourDetails": "Your details",
     "calculate": "Match kundlis",
     "calculating": "Matching…",
-    "incomplete": "Add the date, place and time of birth (or choose “Don’t know the time”) for both.",
+    "incomplete": "For both, add the date, place and time of birth (or choose “Don’t know the time”), or the birth star and pada.",
     "invalid": "One of the birth details can’t be used. Check the date and time, and choose the place from the list.",
     "notSaved": "Details entered here are not saved.",
     "link": "Match any two kundlis",
     "homeBody": "Guna Milan and Porutham for any two people",
     "name": "Name (optional)",
     "dateTimeOfBirth": "Date and time of birth",
-    "haveCoords": "I have latitude and longitude",
-    "coords": "Latitude, longitude",
-    "coordsHint": "For example 16.3067, 80.4365. You can copy them from a map.",
-    "coordsNear": "Location found: near {{place}}",
-    "coordsBad": "Check the latitude and longitude.",
-    "coordsNone": "No time zone could be found for these coordinates."
+    "mode": {
+      "birth": "Birth details",
+      "star": "Birth star"
+    },
+    "modeLabel": "Match by",
+    "choose": "Choose",
+    "pada": "Pada",
+    "starHint": "Take these from the family's own kundli or purohit. Mangal Dosha needs the birth details.",
+    "afterMidnight": "Born after midnight? Use the date of the new day.",
+    "change": "Change details",
+    "speakDate": "Speak the date",
+    "speakDateTime": "Speak date and time",
+    "heard": "Heard: “{{said}}”.",
+    "ask": {
+      "example": "Say it like: 11 February 1994, 6:15 in the morning.",
+      "part": "Was that morning, afternoon, evening or night? Say the time again with it.",
+      "time": "Now say the time, like: 6:15 in the morning."
+    }
   },
   "details": "How each one is worked out",
   "provisional": {
     "label": "Provisional — birth time not known",
     "short": "provisional"
+  },
+  "moon": {
+    "title": "Birth star used",
+    "help": "Check these with your own panchang. If a star is different, the birth date or time is usually wrong.",
+    "pada": "Pada {{n}}",
+    "differs": "The biodata says {{stated}}. Check the birth date, time and place."
+  },
+  "halfUnknown": "With this star and pada, one koota (Vashya) also needs the birth time. Use the birth details to see the gunas.",
+  "why": {
+    "title": "A different number elsewhere?",
+    "star": "Compare the two birth stars above first. If either is different from your purohit's, the gunas will be different too. Choose “Birth star” and enter your purohit's stars.",
+    "time": "If a star is different, check morning or evening, the date for a birth after midnight, and who is the groom and who is the bride.",
+    "rules": "If both stars are the same, the tables differ: panchangs do not agree on some Yoni, Vashya and Gana points, and some return the Nadi or Bhakoot points. We use the same tables as AstroSage."
   }
 }

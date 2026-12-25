@@ -78,6 +78,7 @@ export default function RelationChips({
           </div>
         </div>
       ))}
+      <p className="caption relpick__hint">{t("circle:relationHint.guardian")}</p>
     </div>
   );
 }

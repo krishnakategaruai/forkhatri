@@ -51,7 +51,7 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
+		Permissions-Policy "geolocation=(self), camera=(self), microphone=(self)"
 		-Server
 		-X-Powered-By
 	}

@@ -157,7 +157,7 @@ def main() -> int:
 
     # -- FR043/FR044: accept -----------------------------------------------------------------
     s, b = call_json(rahul, "POST", f"/connections/{connection_id}/accept")
-    check("FR043 accept succeeds (204)", s == 204, f"{s} {b}")
+    check("FR043 accept succeeds and connects them (200)", s == 200 and b == {"connected": True}, f"{s} {b}")
 
     s, b = call_json(rahul, "POST", f"/connections/{connection_id}/accept")
     check("Re-accepting an already-decided connection is rejected (404)", s == 404, f"{s} {b}")
