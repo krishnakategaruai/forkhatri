@@ -235,6 +235,7 @@ def _include_feature_routers(app: FastAPI) -> None:
         "events",  # [054] agenda, speakers, stalls, tournament teams, online join, recording
         "circle_social",  # [053] albums, per-circle notification setting, co-hosting circles
         "listings",  # [060] "List your event" (public), reviewer queue, main events
+        "classes",  # classes near me, starting one with set days and batches
     ):
         try:
             module = __import__(f"app.api.routes.{name}", fromlist=["router"])

@@ -33,6 +33,7 @@ export default function SideNav() {
           {TABS.filter((tab) => tab.key !== 'profile').map((tab) => (
             <Link key={tab.href} href={tab.href} aria-current={(tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href)) ? 'page' : undefined}>{t(`nav.${tab.key}`)}</Link>
           ))}
+          <Link href="/classes" aria-current={pathname.startsWith('/classes') ? 'page' : undefined}>{t('classes.title')}</Link>
         </nav>
         <span className="tnav__end">
           <button type="button" className="tnav__make" onClick={() => setMake(true)}>{t('home.makeSomething')}</button>

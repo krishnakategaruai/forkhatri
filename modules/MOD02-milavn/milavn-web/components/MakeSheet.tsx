@@ -26,6 +26,7 @@ export default function MakeSheet({ circles: given, start = 'choose', onClose }:
   const choices = [
     ...(circles.length > 0 ? [{ k: 'post', emo: '✏️', go: () => (circles.length === 1 ? write(circles[0].id) : setStep('post')) }] : []),
     { k: 'plan', emo: '📅', go: () => go('/create') },
+    { k: 'class', emo: '🎓', go: () => go('/classes/new') },
     { k: 'circle', emo: '👥', go: () => go('/circles?create=1') },
   ];
   return (

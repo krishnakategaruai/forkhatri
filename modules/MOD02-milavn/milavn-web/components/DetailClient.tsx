@@ -42,6 +42,7 @@ import { appUrl } from '@/lib/base-path';
 import { daySpan, type Provider } from '@/lib/event-formats';
 import { formatDateLong, formatInr, formatRelative, formatTime, formatWhen, intlLocale } from '@/lib/format';
 import { buildIcs, icsDataUrl } from '@/lib/ics';
+import { inClass, scheduleLine, shortDay } from '@/lib/classes';
 import { useIdentity } from '@/lib/identity';
 import { entranceSignInUrl } from '@/lib/platform';
 import { renderPoster } from '@/lib/poster';
@@ -158,6 +159,8 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const [thanksText, setThanksText] = useState('');
   const [fbText, setFbText] = useState('');
   const [icsHref, setIcsHref] = useState<string | null>(null);
+  // The same class at other times (classes only): each batch has its own seats.
+  const [batches, setBatches] = useState<Card[]>([]);
   const [pay, setPay] = useState<TicketInfo | null>(null);
   const [payAsk, setPayAsk] = useState(false);
   const [tix, setTix] = useState<Tix | null>(null); // [052] ticket types, organizer contact, Counsel link
@@ -241,10 +244,14 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   useEffect(() => {
     if (!card) return;
     const minutes = card.time_end ? Math.max(15, Math.round((Date.parse(card.time_end) - Date.parse(card.time_start)) / 60_000)) : undefined;
-    const ics = buildIcs({ uid: card.id, title: card.title, start: card.time_start, durationMinutes: minutes, location: card.location_label, description: description ?? undefined, url: appUrl(`/a/${card.slug}`) });
+    const ics = buildIcs({ uid: card.id, title: card.title, start: card.time_start, durationMinutes: minutes, times: card.schedule?.times, location: card.location_label, description: description ?? undefined, url: appUrl(`/a/${card.slug}`) });
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIcsHref(icsDataUrl(ics));
   }, [card?.id, card?.time_start, card?.time_end, card?.title, card?.location_label, description]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!identity || !card?.event_format || !['bootcamp', 'workshop', 'masterclass', 'skill_share'].includes(card.event_format)) return;
+    api<Card[]>(`/classes/${card.id}/batches`).then(setBatches).catch(() => setBatches([]));
+  }, [identity, card?.id, card?.event_format]);
   const safety = detail?.safety_guidelines ?? pub?.safety_guidelines ?? [];
   const isOrganizer = detail?.viewer_role === 'organizer' || detail?.viewer_role === 'co_organizer';
   const cancelled = card?.status === 'cancelled';
@@ -514,7 +521,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const endMs = card.time_end ? Date.parse(card.time_end) : startMs + 3 * 3600_000;
   // An activity has ended at its end time, or three hours after the start when no end was given (same rule as the chat context).
   const ended = openedAt >= endMs;
-  const live = now >= startMs && now < endMs;
+  const live = card.schedule ? inClass(card.schedule, now) : now >= startMs && now < endMs;
   const tk = pay?.ticket ?? null;
   // [060] An outside event's entry is the organiser's own note ("₹100 at the gate"); paying happens with them, not here.
   const priceLabel = card.listed_by ? (card.price_note || t('evp.free')) : paidActivity ? formatInr(card.price_paise as number, lang) : t('evp.free');
@@ -531,11 +538,12 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   // "Sat 11 Oct, 6:30–8:30 pm" — one line, the end time included (D9). Multi-day events say until when.
   const sameDay = !card.time_end || daySpan(card.time_start, card.time_end) === 1;
-  const whenLine = card.time_end
+  const whenLine = card.schedule ? scheduleLine(card, lang, t) : card.time_end
     ? sameDay ? `${dayShort(card.time_start, lang)}, ${formatTime(card.time_start, lang)} – ${formatTime(card.time_end, lang)}` : `${dayShort(card.time_start, lang)}, ${formatTime(card.time_start, lang)} – ${dayShort(card.time_end, lang)}, ${formatTime(card.time_end, lang)}`
     : `${dayShort(card.time_start, lang)}, ${formatTime(card.time_start, lang)}`;
   // "Today · in 2 hours", "Tomorrow", "in 5 days", "Happening now".
   const untilLabel = (() => {
+    if (card.schedule) return live ? t('classes.inClass') : `${t('classes.countFrom', { count: card.schedule.classes, date: shortDay(card.time_start, lang) })}${card.schedule.next_at && startMs < now ? `. ${t('classes.next', { when: formatWhen(card.schedule.next_at, lang) })}` : ''}`;
     if (live) return t('evp.happeningNow');
     if (now >= endMs) return null;
     const mins = Math.round((startMs - now) / 60_000);
@@ -649,6 +657,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       <div className="grow stack" style={{ minWidth: 0, gap: 2 }}>
         <b>{t('outside.listedBy', { name: card.listed_by })}</b>
         <span className="caption">{t('outside.reviewed')}</span>
+        <span className="caption"><b>{t('outside.bookWithThem')}</b></span>
         {card.daily_hours && <span className="caption"><Glyph e="🕘" /> {card.daily_hours}</span>}
         <span className="caption"><Glyph e="🎟" /> {card.price_note || t('listEvent.free')}</span>
         {card.ticket_url && <a className="btn btn--secondary btn--sm" style={{ alignSelf: 'flex-start', marginTop: 6 }} href={card.ticket_url} target="_blank" rel="noopener noreferrer">{t('outside.tickets')} ↗</a>}
@@ -673,6 +682,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   const kicker = (
     <div className="evp-kicker">
+      {card.listed_by && <span className="outtag">{t('outside.label')}</span>}
       <CategoryIcon category={card.intent_category} size={16} />
       <span>{card.category_label}{card.event_format ? ` · ${t(`evt.format.${card.event_format}`)}` : ''}{card.is_recurring ? ` · ${t('card.recurring')}` : ''}</span>
       {(card.audience_tags ?? []).map((a) => <span key={a} className="pill pill--trust">{t(`fit.audience.${a}`)}</span>)}
@@ -1128,6 +1138,14 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
           <>
             {hostLine}{trustPanel}
             {facts}
+            {batches.length > 1 && (
+              <div className="stack" style={{ gap: 8 }}>
+                <span className="label">{t('classes.batches')}</span>
+                <div className="chips">
+                  {batches.map((b) => <Link key={b.id} href={`/a/${b.slug}`} replace className="chip" aria-current={b.id === card.id || undefined} aria-pressed={b.id === card.id}>{formatTime(b.time_start, lang)}{b.spots_left === 0 ? `, ${t('card.full')}` : ''}</Link>)}
+                </div>
+              </div>
+            )}
             {paidActivity && tix && identity && !cancelled && !tk?.hold_active && tk?.status !== 'paid' && status !== 'waitlisted' && (
               <TicketPicker eventId={card.id} tix={tix} basePaise={card.price_paise ?? null} onChange={setChoice} />
             )}

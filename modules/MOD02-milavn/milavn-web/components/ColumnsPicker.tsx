@@ -19,10 +19,11 @@ function read(key: string): Columns {
   } catch {
     /* storage blocked: Auto, and a new choice lasts for this visit */
   }
-  return (memory[key] = CHOICES.find((c) => c === saved) ?? "auto");
+  // Classes open two across, so several can be compared at a glance.
+  return (memory[key] = CHOICES.find((c) => c === saved) ?? (key.endsWith(".classes") ? "2" : "auto"));
 }
 
-export function useColumns(list: "plans" | "circles"): [Columns, (c: Columns) => void] {
+export function useColumns(list: "plans" | "circles" | "classes"): [Columns, (c: Columns) => void] {
   const key = `milavn.columns.${list}`;
   const value = useSyncExternalStore(
     (on) => {
@@ -64,7 +65,7 @@ function Glyph({ n }: { n: Columns }) {
   );
 }
 
-export default function ColumnsPicker({ list }: { list: "plans" | "circles" }) {
+export default function ColumnsPicker({ list }: { list: "plans" | "circles" | "classes" }) {
   const { t } = useTranslation();
   const [value, choose] = useColumns(list);
   return (

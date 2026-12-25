@@ -99,6 +99,7 @@ class Card:
     daily_hours: str | None = None  # [060] e.g. "10 am – 8 pm every day"
     featured: bool = False  # [060] a main event of the day
     matches_interest: bool = False  # the member's own interests name this plan (a real match, not just the same category)
+    schedule: dict | None = None  # a course on set days: weekdays, time, number of classes (activity/classes.py)
     score: float = field(default=0.0, repr=False)
 
 
@@ -354,6 +355,9 @@ async def build_cards(
     from app.components.activity import listing as listings
 
     outside = await listings.public_info(session, ids)
+    from app.components.activity import classes
+
+    course = await classes.schedules(session, [o.id for o in occurrences if o.event_format == classes.COURSE_FORMAT], now)
     returning: dict[UUID, int] = {}
     track_record: dict[UUID, int] = {}  # activities each host has already held (0 = new host)
     hidden_occ: set[UUID] = set()
@@ -453,6 +457,7 @@ async def build_cards(
                 daily_hours=outside[occ.id].daily_hours if occ.id in outside else None,
                 featured=outside[occ.id].featured if occ.id in outside else False,
                 matches_interest=bool(viewer and _interest_factor(occ, viewer)[0] >= 1.0),
+                schedule=course.get(occ.id),
                 score=score,
             )
         )
@@ -576,7 +581,7 @@ NEARBY_KM = 200.0
 WIDER_LIMIT = 6
 
 
-def pick_wider(occs: list[Occurrence], viewer: ViewerProfile, *, exclude_ids: set[UUID] | None = None) -> tuple[list[tuple[Occurrence, float]], list[Occurrence]]:
+def pick_wider(occs: list[Occurrence], viewer: ViewerProfile, *, exclude_ids: set[UUID] | None = None, limit: int = WIDER_LIMIT) -> tuple[list[tuple[Occurrence, float]], list[Occurrence]]:
     """Split a listing into (nearby-city events with their distance, online events elsewhere), soonest first."""
     exclude_ids = exclude_ids or set()
     home = (viewer.city or "").lower()
@@ -595,7 +600,7 @@ def pick_wider(occs: list[Occurrence], viewer: ViewerProfile, *, exclude_ids: se
             nearby.append((o, km))
     nearby.sort(key=lambda x: x[0].time_start)
     online.sort(key=lambda o: o.time_start)
-    return nearby[:WIDER_LIMIT], online[:WIDER_LIMIT]
+    return nearby[:limit], online[:limit]
 
 
 async def around_you_wider(session: AsyncSession, viewer: ViewerProfile, *, exclude_ids: set[UUID], lang: str | None = None) -> dict[str, list[Card]]:

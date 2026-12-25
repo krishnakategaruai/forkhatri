@@ -138,6 +138,11 @@ EVENT_FORMATS = (
     "expo", "cultural_night", "tournament", "festival", "satsang", "darshan_stream", "town_hall", "volunteering", "trip", "meetup",
 )
 MAX_EVENT_DAYS = 31  # a multi-day event (one booking covers every day) lasts at most this long
+MAX_COURSE_DAYS = 92  # a course or camp ("bootcamp") may run a whole term
+
+
+def max_days(event_format: str | None) -> int:
+    return MAX_COURSE_DAYS if event_format == "bootcamp" else MAX_EVENT_DAYS
 TEAM_SIZE_RANGE = (2, 50)
 
 
@@ -148,7 +153,7 @@ def invalid_format(event_format: str | None, team_size_max: int | None, time_sta
         bad.append("event_format")
     if team_size_max is not None and (event_format != "tournament" or not TEAM_SIZE_RANGE[0] <= team_size_max <= TEAM_SIZE_RANGE[1]):
         bad.append("team_size_max")
-    if time_start is not None and time_end is not None and not (time_start < time_end <= time_start + timedelta(days=MAX_EVENT_DAYS)):
+    if time_start is not None and time_end is not None and not (time_start < time_end <= time_start + timedelta(days=max_days(event_format))):
         bad.append("time_end")
     return bad
 VENUE_FIELDS = ("venue_address", "venue_notes", "join_link")

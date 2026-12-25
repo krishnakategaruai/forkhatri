@@ -415,6 +415,18 @@ async def update_occurrence(occurrence_id: UUID, body: UpdateOccurrenceRequest, 
         )
         if changed and await ticketing.open_ticket_count(session, occurrence_id) > 0:
             raise HTTPException(status_code=409, detail=translate("payments.priceLocked", lang))
+    if "time_start" in changes or "time_end" in changes:
+        try:
+            before = await activity.get(session, occurrence_id=occurrence_id)
+        except activity.OccurrenceNotFound as exc:
+            raise _404(lang) from exc
+        moved = any(
+            k in changes and (changes[k] is None) != (getattr(before, k) is None)
+            or changes.get(k) is not None and abs((changes[k] - getattr(before, k)).total_seconds()) >= 60
+            for k in ("time_start", "time_end")
+        )
+        if moved and before.event_format == "bootcamp" and len(await events.sessions(session, occurrence_id)) > 1:
+            raise HTTPException(status_code=409, detail=translate("classes.daysFixed", lang))
     try:
         occ, material = await activity.update(session, occurrence_id=occurrence_id, actor_member_id=member.member_id, changes=changes)
     except activity.InvalidInput as exc:

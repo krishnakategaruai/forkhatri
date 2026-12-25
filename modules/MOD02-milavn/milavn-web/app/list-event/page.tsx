@@ -14,12 +14,13 @@ import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import { api, ApiError } from '@/lib/api';
 
-const FORMATS = ['expo', 'festival', 'cultural_night', 'conference', 'workshop', 'talk', 'tournament', 'satsang', 'volunteering', 'meetup'] as const;
+const FORMATS = ['expo', 'festival', 'cultural_night', 'conference', 'workshop', 'talk', 'tournament', 'satsang', 'volunteering', 'meetup', 'bootcamp', 'masterclass'] as const;
 
 export default function ListEventPage() {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
-  const [format, setFormat] = useState<string>('expo');
+  // /classes sends trainers here with the kind already chosen.
+  const [format, setFormat] = useState<string>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('kind') === 'bootcamp' ? 'bootcamp' : 'expo'));
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [hours, setHours] = useState('');

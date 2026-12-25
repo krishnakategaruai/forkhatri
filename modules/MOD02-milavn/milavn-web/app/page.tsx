@@ -32,6 +32,7 @@ import SlideTabs from '@/components/SlideTabs';
 import { CardSkeleton, ErrorState } from '@/components/States';
 import { api, ApiError, resolveMediaUrl, type AroundYou, type Card, type Circle, type Profile } from '@/lib/api';
 import { formatTime, intlLocale } from '@/lib/format';
+import { scheduleLine } from '@/lib/classes';
 import { useIdentity } from '@/lib/identity';
 import { GROUP_ICONS, interestLabel } from '@/lib/interests';
 
@@ -133,6 +134,8 @@ export default function HomePage() {
 
   // [060] Main events the Samaj reviewers picked count among what is on, even from outside the member's area.
   const [highlights, setHighlights] = useState<Card[]>([]);
+  const [classes, setClasses] = useState<Card[]>([]);
+  useEffect(() => { if (signedIn) api<{ near: Card[]; online: Card[] }>('/classes').then((r) => setClasses([...r.near, ...r.online].slice(0, 8))).catch(() => setClasses([])); }, [signedIn]);
   useEffect(() => { if (signedIn) api<Card[]>('/discovery/main-events').then(setHighlights).catch(() => setHighlights([])); }, [signedIn]);
   const { hero, heroIsPlan, all } = useMemo(() => {
     if (!data || !mine) return { hero: null, heroIsPlan: false, all: [] as Card[] };
@@ -252,7 +255,7 @@ export default function HomePage() {
         {!loaded && !error && <CardSkeleton count={2} />}
 
         {loaded && stage.length > 0 && (
-          <HeroPager label={t('homeMore.showPlans')} slides={stage.map((c) => ({ card: bumped(c), label: c.id === hero?.id && heroIsPlan ? heroLabel : c.featured ? t('stage.main') : null, when: whenOf(c.time_start), who: say(c), action: joinAction(c) }))} />
+          <HeroPager label={t('homeMore.showPlans')} slides={stage.map((c) => ({ card: bumped(c), label: c.id === hero?.id && heroIsPlan ? heroLabel : c.listed_by ? t('outside.label') : c.featured ? t('stage.main') : null, when: scheduleLine(c, i18n.language, t) ?? whenOf(c.time_start), who: say(c), action: joinAction(c) }))} />
         )}
         {loaded && stage.length === 0 && <><p className="hm-none" role="status">{t('homeMore.nothingYet', { locality: placeName })}</p>{startOne}</>}
 
@@ -296,6 +299,13 @@ export default function HomePage() {
           <section className="hsec">
             <header className="hsec__head"><div><h2>{t('homeMore.further')}</h2></div></header>
             <PlanRail cards={further} action={joinAction} />
+          </section>
+        )}
+
+        {loaded && classes.length > 0 && (
+          <section className="hsec">
+            <header className="hsec__head"><div><h2>{t('homeMore.classes')}</h2></div><Link href="/classes" className="hsec__all">{t('circles.all')}</Link></header>
+            <PlanRail cards={classes} />
           </section>
         )}
 

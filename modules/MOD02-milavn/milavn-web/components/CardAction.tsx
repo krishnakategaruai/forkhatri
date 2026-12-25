@@ -23,6 +23,7 @@ export default function CardAction({ card }: { card: Card }) {
   const mine = card.viewer_status && card.viewer_status !== 'cancelled' && card.viewer_status !== 'interested' ? card.viewer_status : null;
   const page = `/a/${card.slug}`;
   if (card.status === 'cancelled' || over(card)) return null;
+  if ((card.batches?.length ?? 0) > 1 && !mine) return <Link href={page} className="bk">{t('classes.chooseTime')}</Link>;
   if (identity && card.host_member_id === identity.member_id && !card.listed_by) return <span className="pcd__you">{t('evp.youreHosting')}</span>;
   if (mine) return <span className="pcd__you">✓ {t(`card.youAre.${mine}`)}</span>;
   if (card.listed_by) return <Link href={page} className="bk">{t('book.see')}</Link>;

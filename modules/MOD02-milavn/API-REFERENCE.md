@@ -355,3 +355,10 @@ Common headers: `X-Milavn-Language` (en/hi/te/mr/kn), `Idempotency-Key` (mutatio
 | API-216 | POST | `/internal/v1/members/{member_id}/erase` | Kind A. Service key `X-ForKhatri-Service-Key` (hub also sends `X-ForKhatri-Service: identity`); 401 without it; not in OpenAPI. 200 `{module:"milavn", status: done / nothing_to_delete / partial, deleted, retained, files_removed}`; idempotent. |
 
 The hub's own endpoints (`/v1/account/delete/*`, `/v1/admin/deletions/*`) are in the identity service reference, not here.
+
+## Classes (25 Dec 2026)
+| Method and path | What it does |
+|---|---|
+| `GET /classes` | Coaching, camps, workshops and courses: near the member, in nearby cities and online. Batches of one class come as one entry. |
+| `GET /classes/{occurrence_id}/batches` | The other times the same class is offered. |
+| `POST /classes` | Offer a class: set weekdays for 1 to 12 weeks, up to four batches. One plan per batch, one agenda row per class day. No new tables. |

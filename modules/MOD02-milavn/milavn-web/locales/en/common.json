@@ -1262,7 +1262,7 @@
       "book_club": "Book club",
       "skill_share": "Skill-share",
       "office_hours": "Office hours",
-      "bootcamp": "Bootcamp (multi-day)",
+      "bootcamp": "Course or camp",
       "conference": "Conference",
       "expo": "Expo",
       "cultural_night": "Concert / cultural night",
@@ -1542,7 +1542,8 @@
     "yourPeople": "Your people",
     "yourPeopleSub": "Swipe on for more circles you may like",
     "allCircles": "See all",
-    "exploreMap": "See it on the map"
+    "exploreMap": "See it on the map",
+    "classes": "Classes near you"
   },
   "evp": {
     "hostedBy": "Hosted by {{name}}",
@@ -1715,7 +1716,9 @@
   "outside": {
     "listedBy": "Listed by {{name}}",
     "reviewed": "An outside event, checked by the Samaj team",
-    "tickets": "Tickets and details"
+    "tickets": "Tickets and details",
+    "label": "Outside organiser",
+    "bookWithThem": "Joining here only saves it to your plans. Book your seat and pay with the organiser."
   },
   "listInvite": {
     "title": "Know an expo or event?",
@@ -1739,7 +1742,9 @@
     "plan": "Plan an event",
     "planHint": "Pick a day and place, people join",
     "circle": "Start a circle",
-    "circleHint": "Bring people together around one interest"
+    "circleHint": "Bring people together around one interest",
+    "class": "Offer a class",
+    "classHint": "Coaching, a workshop or a course people can book"
   },
   "findPeople": {
     "title": "Meet your kind of people",
@@ -1816,5 +1821,66 @@
     "nextCircle": "Next: {{name}}",
     "allReplies_one": "Show {{count}} reply",
     "allReplies_other": "Show all {{count}} replies"
+  },
+  "classes": {
+    "title": "Classes",
+    "lead": "Coaching, camps, workshops and courses you can join.",
+    "offer": "Offer a class",
+    "near": "Near {{place}}",
+    "nearby": "In nearby cities",
+    "online": "Online",
+    "filter": "Show",
+    "subject": {
+      "all": "All",
+      "sports": "Sports",
+      "arts": "Dance, music and art",
+      "food": "Cooking",
+      "health": "Yoga and health",
+      "study": "Study and work",
+      "other": "Something else"
+    },
+    "none": "No classes around {{place}} yet. Teach something? Offer the first one.",
+    "noneMatch": "No class matches that.",
+    "academy": "Run an academy and not a member?",
+    "listIt": "List your class",
+    "everyDay": "Every day",
+    "or": "or",
+    "fromTo": "{{from}} to {{to}}",
+    "count_one": "{{count}} class",
+    "count_other": "{{count}} classes",
+    "countFrom_one": "{{count}} class, from {{date}}",
+    "countFrom_other": "{{count}} classes, from {{date}}",
+    "next": "Next class {{when}}",
+    "chooseTime": "Choose a time",
+    "batches": "Choose your batch",
+    "inClass": "In class now",
+    "name": "What will you teach?",
+    "namePh": "e.g. Badminton coaching for beginners",
+    "about": "Subject",
+    "first": "Starts on",
+    "days": "Which days",
+    "daysHint": "Leave all unpicked for a single session on that date.",
+    "weeks": "For how many weeks",
+    "fewerWeeks": "Fewer weeks",
+    "moreWeeks": "More weeks",
+    "time": "Time",
+    "to": "to",
+    "addBatch": "+ Add another batch",
+    "summary_one": "{{count}} class in all",
+    "summary_other": "{{count}} classes in all",
+    "seats": "Seats",
+    "seatsEach": "Seats in each batch",
+    "price": "Price in rupees",
+    "priceNote": "People cannot pay inside Milavn yet. They will see the price, and paid booking opens once payments are switched on.",
+    "descPh": "What they will learn, who it is for, what to bring.",
+    "publish": "Publish class",
+    "need": {
+      "name": "Write what you will teach.",
+      "subject": "Pick a subject.",
+      "date": "Pick a start date from today on.",
+      "fewer": "Choose fewer days or weeks: 80 classes is the most.",
+      "time": "Each batch needs its own start time, and an end after it.",
+      "seats": "Seats must be a whole number."
+    }
   }
 }

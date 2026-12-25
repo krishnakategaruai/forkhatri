@@ -12,27 +12,26 @@ function escapeText(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
-export function buildIcs(opts: { uid: string; title: string; start: string; durationMinutes?: number; location?: string; description?: string; url?: string }): string {
-  const start = new Date(opts.start);
-  const end = new Date(start.getTime() + (opts.durationMinutes ?? 120) * 60 * 1000);
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//ForKhatri//Milavn//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${opts.uid}@milavn.forkhatri`,
-    `DTSTAMP:${stamp(new Date())}`,
-    `DTSTART:${stamp(start)}`,
-    `DTEND:${stamp(end)}`,
-    `SUMMARY:${escapeText(opts.title)}`,
-    opts.location ? `LOCATION:${escapeText(opts.location)}` : '',
-    opts.description ? `DESCRIPTION:${escapeText(opts.description)}` : '',
-    opts.url ? `URL:${opts.url}` : '',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].filter(Boolean);
+export function buildIcs(opts: { uid: string; title: string; start: string; durationMinutes?: number; times?: [string, string | null][]; location?: string; description?: string; url?: string }): string {
+  // A course puts each class day in the calendar, not one block from the first day to the last.
+  const slots: [string, string | null][] = opts.times?.length ? opts.times : [[opts.start, null]];
+  const events = slots.flatMap(([from, to], i) => {
+    const start = new Date(from);
+    const end = to ? new Date(to) : new Date(start.getTime() + (opts.durationMinutes ?? 120) * 60 * 1000);
+    return [
+      'BEGIN:VEVENT',
+      `UID:${opts.uid}${slots.length > 1 ? `-${i + 1}` : ''}@milavn.forkhatri`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(start)}`,
+      `DTEND:${stamp(end)}`,
+      `SUMMARY:${escapeText(opts.title)}`,
+      opts.location ? `LOCATION:${escapeText(opts.location)}` : '',
+      opts.description ? `DESCRIPTION:${escapeText(opts.description)}` : '',
+      opts.url ? `URL:${opts.url}` : '',
+      'END:VEVENT',
+    ];
+  });
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ForKhatri//Milavn//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...events, 'END:VCALENDAR'].filter(Boolean);
   return lines.join(CRLF) + CRLF;
 }
 

@@ -19,11 +19,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.components.activity import interface as activity
 
 # The kinds of event an outsider may list. Everyday plans (walks, chai) are for members to make themselves.
-LISTING_FORMATS = ("expo", "festival", "cultural_night", "conference", "workshop", "talk", "tournament", "satsang", "volunteering", "meetup")
+LISTING_FORMATS = ("expo", "festival", "cultural_night", "conference", "workshop", "talk", "tournament", "satsang", "volunteering", "meetup", "bootcamp", "masterclass")
 # A listing's kind decides the category it is filed under in Milavn.
 FORMAT_CATEGORY = {
     "expo": "explore", "festival": "celebrate", "cultural_night": "celebrate", "conference": "professional", "workshop": "learn",
-    "talk": "learn", "tournament": "play", "satsang": "celebrate", "volunteering": "help", "meetup": "meet",
+    "talk": "learn", "tournament": "play", "satsang": "celebrate", "volunteering": "help", "meetup": "meet", "bootcamp": "learn", "masterclass": "learn",
 }
 FEATURABLE = LISTING_FORMATS  # any approved listing can be a highlight at the top of Home
 MAX_PER_PHONE_PER_DAY = 3
@@ -91,7 +91,7 @@ def validate(i: ListingInput, now: datetime | None = None) -> list[str]:
     # An expo already running can still be listed; one that is over cannot.
     if (i.time_end or i.time_start) < now:
         bad.append("time_end" if i.time_end else "time_start")
-    if i.time_end is not None and not (i.time_start < i.time_end <= i.time_start + timedelta(days=activity.MAX_EVENT_DAYS)):
+    if i.time_end is not None and not (i.time_start < i.time_end <= i.time_start + timedelta(days=activity.max_days(i.event_format))):
         bad.append("time_end")
     if not 2 <= len(i.venue_name.strip()) <= 160:
         bad.append("venue_name")

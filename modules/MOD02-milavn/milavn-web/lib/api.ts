@@ -1,3 +1,4 @@
+import type { Batch, Schedule } from '@/lib/classes';
 /* Thin REST/JSON client for the Milavn service (ADR-014).
  *
  * Every call carries the acting member (dev stand-in for the ForKhatri
@@ -81,6 +82,8 @@ export type Card = {
   daily_hours?: string | null; // [060]
   featured?: boolean; // [060] a main event of the day
   matches_interest?: boolean; // the member's own interests name this plan
+  schedule?: Schedule | null; // a course on set days (lib/classes.ts)
+  batches?: Batch[]; // the Classes page: the same class at other times
 };
 
 export type Profile = {
