@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-import { CATEGORY_EMOJI } from '@/components/CategoryIcon';
+import { circlePhoto } from '@/lib/photos';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 
 const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string);
@@ -67,8 +67,8 @@ export default function MapView({ cards, onSelect, selectedId = null, height = '
       const c = group[Math.max(0, picked)];
       const on = picked >= 0;
       const size = on ? 64 : 50;
-      const cover = resolveMediaUrl(c.cover_image_url);
-      const face = cover ? `<img src="${esc(cover)}" alt="" />` : `<span>${(c.intent_category && CATEGORY_EMOJI[c.intent_category]) || '✨'}</span>`;
+      const cover = resolveMediaUrl(c.cover_image_url || circlePhoto({ name: c.title }));
+      const face = `<img src="${esc(cover ?? '')}" alt="" />`;
       const more = group.length > 1 ? `<b class="ppin__more">+${group.length - 1}</b>` : '';
       const tilt = ((n * 37) % 11) - 5;
       const icon = L.divIcon({ className: '', html: `<div class="ppin${on ? ' ppin--on' : ''}" style="--tilt:${tilt}deg">${face}</div>${more}`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });

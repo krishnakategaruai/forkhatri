@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { api } from '@/lib/api';
 import { GROUP_ICONS, OTHER_MAX_CHARS, OTHER_MAX_COUNT, OTHER_PREFIX, groupLabel, interestLabel, isOwnInterest, type Taxonomy } from '@/lib/interests';
 
@@ -54,7 +55,7 @@ export default function InterestPicker({ value, onChange }: { value: string[]; o
               key={key} type="button" className={`itile${picked ? ' itile--on' : ''}`}
               aria-expanded={open === key} aria-controls={`itile-${key}`} onClick={() => show(open === key ? null : key)}
             >
-              <span className="itile__icon" aria-hidden="true">{GROUP_ICONS[key] ?? '✦'}</span>
+              <span className="itile__icon" aria-hidden="true"><Glyph e={GROUP_ICONS[key] ?? '✨'} /></span>
               <span className="itile__name">{groupLabel(t, g)}</span>
               {picked > 0 && <span className="itile__count" aria-label={t('interest.pickedCount', { count: picked })}>{picked}</span>}
             </button>

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import { api, ApiError } from '@/lib/api';
@@ -73,13 +74,13 @@ export default function ListEventPage() {
     return (
       <main className="screen le">
         <div className="le-done fade-in">
-          <span className="le-done__emo" aria-hidden="true">🎪</span>
+          <span className="le-done__emo" aria-hidden="true"><Glyph e="🎪" /></span>
           <h1 className="h1">{t('listEvent.sentTitle')}</h1>
           {/* What happens next, shown as three steps lighting up one after another. */}
           <ol className="le-steps" aria-label={t('listEvent.stepsLabel')}>
-            <li className="le-step le-step--1"><span aria-hidden="true">📨</span>{t('listEvent.step1')}</li>
-            <li className="le-step le-step--2"><span aria-hidden="true">🔎</span>{t('listEvent.step2')}</li>
-            <li className="le-step le-step--3"><span aria-hidden="true">👥</span>{t('listEvent.step3')}</li>
+            <li className="le-step le-step--1"><span aria-hidden="true"><Glyph e="📨" /></span>{t('listEvent.step1')}</li>
+            <li className="le-step le-step--2"><span aria-hidden="true"><Glyph e="🔎" /></span>{t('listEvent.step2')}</li>
+            <li className="le-step le-step--3"><span aria-hidden="true"><Glyph e="👥" /></span>{t('listEvent.step3')}</li>
           </ol>
           <p className="caption">{t('listEvent.sentBody')}</p>
           <button type="button" className="btn btn--secondary" onClick={() => { setSent(false); setTitle(''); setPoster(null); }}>{t('listEvent.another')}</button>
@@ -91,7 +92,7 @@ export default function ListEventPage() {
   return (
     <main className="screen le">
       <header className="le-head">
-        <span className="le-head__emo" aria-hidden="true">🎪</span>
+        <span className="le-head__emo" aria-hidden="true"><Glyph e="🎪" /></span>
         <h1 className="h1">{t('listEvent.title')}</h1>
         <p className="caption">{t('listEvent.lead')}</p>
       </header>
@@ -178,7 +179,7 @@ export default function ListEventPage() {
       </div>
       {!!phone && !phoneOk && <span className="field__error" role="alert">{t('listEvent.phoneInvalid')}</span>}
 
-      {asked > 0 && missing && <p key={asked} className="mk-missing" role="alert"><span aria-hidden="true">👉</span>{missing}</p>}
+      {asked > 0 && missing && <p key={asked} className="mk-missing" role="alert"><span aria-hidden="true"><Glyph e="👉" /></span>{missing}</p>}
       {err && <p className="field__error" role="alert">{err}</p>}
       <button type="button" className="btn btn--primary btn--block" disabled={busy} onClick={() => (missing ? setAsked((n) => n + 1) : void send())}>{busy ? t('listEvent.sending') : t('listEvent.send')}</button>
       <p className="caption le-foot">{t('listEvent.reviewNote')} <Link href="/" className="link">{t('app.name')}</Link></p>

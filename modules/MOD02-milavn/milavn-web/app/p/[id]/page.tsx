@@ -12,6 +12,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import AgendaRow from '@/components/AgendaRow';
 import { Modal } from '@/components/Sheet';
 import { CardSkeleton, ErrorState, Toast } from '@/components/States';
@@ -80,7 +81,7 @@ export default function PersonPage() {
 
             {!p.is_me && (
               <div className="person__acts">
-                {p.can_message && <button className="btn btn--primary" onClick={message}>💬 {t('chat.message')}</button>}
+                {p.can_message && <button className="btn btn--primary" onClick={message}><Glyph e="💬" /> {t('chat.message')}</button>}
                 <button className="btn btn--secondary" aria-pressed={!!p.following} onClick={() => follow(!p.following)}>
                   {p.following ? `✓ ${t('follow.following')}` : t('follow.follow')}
                 </button>

@@ -7,8 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Plus, X } from 'lucide-react';
-import { ImagePlus } from '@/components/EmojiIcons';
+import { ArrowLeft, ImagePlus, Plus, X } from '@/components/Icons';
 
 import { api, ApiError, resolveMediaUrl } from '@/lib/api';
 

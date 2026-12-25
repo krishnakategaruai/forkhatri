@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 
 import Photo from '@/components/Photo';
 
-import { CATEGORY_EMOJI } from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatInr, formatWhen } from '@/lib/format';
 

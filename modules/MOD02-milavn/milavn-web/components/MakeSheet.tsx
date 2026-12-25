@@ -7,10 +7,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import CircleCover from '@/components/CircleCover';
 import { Sheet } from '@/components/Sheet';
 import { api, type Circle } from '@/lib/api';
-import { circleEmoji } from '@/lib/circle-emoji';
 
 export default function MakeSheet({ circles: given, start = 'choose', onClose }: { circles?: Circle[]; start?: 'choose' | 'post'; onClose: () => void }) {
   const { t } = useTranslation();
@@ -34,7 +34,7 @@ export default function MakeSheet({ circles: given, start = 'choose', onClose }:
         <h2 className="h2" style={{ margin: 0 }}>{label}</h2>
         {step === 'choose' ? choices.map((c) => (
           <button key={c.k} type="button" className="mkc" onClick={c.go}>
-            <span className="mkc__emo" aria-hidden="true">{c.emo}</span>
+            <span className="mkc__emo" aria-hidden="true"><Glyph e={c.emo} size={26} /></span>
             <span><b>{t(`make.${c.k}`)}</b><small>{t(`make.${c.k}Hint`)}</small></span>
           </button>
         )) : circles.map((c) => (

@@ -7,7 +7,7 @@
  * so settings never crowd the profile. Deletion itself is a ForKhatri
  * platform action. */
 
-import { Bell, Camera, Globe, HelpCircle, LayoutGrid, LogOut, MapPin, Settings, SunMoon, Trash2, Wallet } from '@/components/EmojiIcons';
+import { Bell, Camera, Globe, Glyph, HelpCircle, LayoutGrid, LogOut, MapPin, Settings, SunMoon, Trash2, Wallet } from '@/components/Icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -217,7 +217,7 @@ export default function MePage() {
             </div></div>
           <button className="setrow setrow--tap" onClick={() => { setSettings(false); void openPayments(); }}><span className="setrow__icon"><Wallet size={18} aria-hidden="true" /></span><span className="grow">{t('pay.mine.title')}</span><span className="muted">›</span></button>
           <Link href="/notifications" className="setrow setrow--tap" onClick={() => setSettings(false)}><span className="setrow__icon"><Bell size={18} aria-hidden="true" /></span><span className="grow">{t('notifications.settings')}</span><span className="muted">›</span></Link>
-          {identity.scopes.includes('milavn.moderate') && <Link href="/admin/moderation" className="setrow setrow--tap"><span className="setrow__icon">🛡️</span><span className="grow">{t('moderation.title')}</span><span className="muted">›</span></Link>}
+          {identity.scopes.includes('milavn.moderate') && <Link href="/admin/moderation" className="setrow setrow--tap"><span className="setrow__icon"><Glyph e="🛡" /></span><span className="grow">{t('moderation.title')}</span><span className="muted">›</span></Link>}
           <a href={`${FORKHATRI_ENTRANCE_URL}/`} className="setrow setrow--tap"><span className="setrow__icon"><LayoutGrid size={18} aria-hidden="true" /></span><span className="grow">{t('platform.backToHub')}</span><span className="muted">›</span></a>
           <button className="setrow setrow--tap" onClick={() => { setSettings(false); setHelp(true); }}><span className="setrow__icon"><HelpCircle size={18} aria-hidden="true" /></span><span className="grow">{t('profile.help')}</span><span className="muted">›</span></button>
           <button className="setrow setrow--tap" onClick={() => { void signOut(); }}><span className="setrow__icon"><LogOut size={18} aria-hidden="true" /></span><span className="grow">{t('profile.signOut')}</span></button>

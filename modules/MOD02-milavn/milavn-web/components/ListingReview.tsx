@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { EmptyState, ErrorState, Toast } from '@/components/States';
 import { api, ApiError, resolveMediaUrl } from '@/lib/api';
 import { formatRelative, formatWhen } from '@/lib/format';
@@ -63,13 +64,13 @@ export default function ListingReview() {
             <div className="stack" style={{ gap: 6, padding: 16 }}>
               <span className="caption">{t(`evt.format.${l.event_format}`)} · {formatRelative(l.created_at)}</span>
               <h2 className="h2" style={{ margin: 0 }}>{l.title}</h2>
-              <span>📅 {formatWhen(l.time_start, i18n.language)}{l.time_end ? ` → ${formatWhen(l.time_end, i18n.language)}` : ''}{l.daily_hours ? ` · ${l.daily_hours}` : ''}</span>
-              <span>📍 {[l.venue_name, l.venue_address, l.locality_locality, l.locality_city].filter(Boolean).join(', ')}</span>
-              <span>🎟️ {l.is_free ? t('listEvent.free') : (l.price_note || t('listEvent.paid'))}{l.ticket_url ? <> · <a className="link" href={l.ticket_url} target="_blank" rel="noopener noreferrer">{t('listReview.ticketLink')}</a></> : null}</span>
+              <span><Glyph e="📅" /> {formatWhen(l.time_start, i18n.language)}{l.time_end ? ` → ${formatWhen(l.time_end, i18n.language)}` : ''}{l.daily_hours ? ` · ${l.daily_hours}` : ''}</span>
+              <span><Glyph e="📍" /> {[l.venue_name, l.venue_address, l.locality_locality, l.locality_city].filter(Boolean).join(', ')}</span>
+              <span><Glyph e="🎟" /> {l.is_free ? t('listEvent.free') : (l.price_note || t('listEvent.paid'))}{l.ticket_url ? <> · <a className="link" href={l.ticket_url} target="_blank" rel="noopener noreferrer">{t('listReview.ticketLink')}</a></> : null}</span>
               {l.description && <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{l.description}</p>}
               <div className="lrv__who">
                 <b>{l.organiser_name}</b>
-                <span className="caption">📞 <a className="link" href={`tel:${l.organiser_phone}`}>{l.organiser_phone}</a>{l.organiser_email ? <> · ✉️ <a className="link" href={`mailto:${l.organiser_email}`}>{l.organiser_email}</a></> : null}</span>
+                <span className="caption"><Glyph e="📞" /> <a className="link" href={`tel:${l.organiser_phone}`}>{l.organiser_phone}</a>{l.organiser_email ? <> · <Glyph e="✉" /> <a className="link" href={`mailto:${l.organiser_email}`}>{l.organiser_email}</a></> : null}</span>
               </div>
               {l.similar.length > 0 && (
                 <div className="lrv__similar">
@@ -77,7 +78,7 @@ export default function ListingReview() {
                   {l.similar.map((s) => <Link key={s.id} className="link caption" href={`/a/${s.slug}`}>{s.title} · {formatWhen(s.time_start, i18n.language)}</Link>)}
                 </div>
               )}
-              {l.review_note && <p className="caption" style={{ margin: 0 }}>📝 {l.review_note}</p>}
+              {l.review_note && <p className="caption" style={{ margin: 0 }}><Glyph e="📝" /> {l.review_note}</p>}
               {l.status === 'pending' && (
                 <>
                   {canFeature && (

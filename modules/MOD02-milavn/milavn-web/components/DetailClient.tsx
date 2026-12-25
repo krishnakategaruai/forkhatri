@@ -24,6 +24,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import Photo from '@/components/Photo';
 
 import { TrustPill } from '@/components/ActivityCard';
@@ -593,17 +594,17 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   const saveButton = identity && !isOrganizer && !confirmed && !ended && !cancelled && status !== 'waitlisted' && !tk?.hold_active ? (
     <button type="button" className="evp-save" aria-pressed={status === 'interested'} aria-label={status === 'interested' ? t('evp.saved') : t('evp.save')} title={status === 'interested' ? t('evp.saved') : t('evp.save')} onClick={() => setRsvp(status === 'interested' ? 'cancelled' : 'interested')} disabled={busy}>
-      <span className="emo" aria-hidden="true">⭐</span>
+      <Glyph e="⭐" size={22} on={status === 'interested'} />
     </button>
   ) : null;
   const shareButton = (
     <button className="evp-save" aria-label={t('detail.share')} title={t('detail.share')} onClick={() => setShare(true)}>
-      <span className="emo" aria-hidden="true">📤</span>
+      <Glyph e="📤" size={22} />
     </button>
   );
   const chatButton = activityChat?.conversation_id ? (
     <Link className="evp-save" href={`/chats/${activityChat.conversation_id}`} aria-label={t('evp.groupChat')} title={t('evp.groupChat')} style={{ position: 'relative' }}>
-      <span className="emo" aria-hidden="true">💬</span>
+      <Glyph e="💬" size={22} />
       {activityChat.unread > 0 && <span className="evp-dot" style={{ position: 'absolute', top: -4, right: -4 }}>{activityChat.unread > 9 ? '9+' : activityChat.unread}</span>}
     </Link>
   ) : null;
@@ -639,12 +640,12 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   // [060] An outside event from "List your event": who listed it, its hours, entry and ticket page, instead of a member host.
   const hostLine = card.listed_by ? (
     <div className="evp-host evp-outside">
-      <span className="evp-outside__emo" aria-hidden="true">🎪</span>
+      <span className="evp-outside__emo" aria-hidden="true"><Glyph e="🎪" /></span>
       <div className="grow stack" style={{ minWidth: 0, gap: 2 }}>
         <b>{t('outside.listedBy', { name: card.listed_by })}</b>
         <span className="caption">{t('outside.reviewed')}</span>
-        {card.daily_hours && <span className="caption">🕘 {card.daily_hours}</span>}
-        <span className="caption">🎟️ {card.price_note || t('listEvent.free')}</span>
+        {card.daily_hours && <span className="caption"><Glyph e="🕘" /> {card.daily_hours}</span>}
+        <span className="caption"><Glyph e="🎟" /> {card.price_note || t('listEvent.free')}</span>
         {card.ticket_url && <a className="btn btn--secondary btn--sm" style={{ alignSelf: 'flex-start', marginTop: 6 }} href={card.ticket_url} target="_blank" rel="noopener noreferrer">{t('outside.tickets')} ↗</a>}
       </div>
     </div>
@@ -736,7 +737,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
     <section className="stack" style={{ gap: 8 }}>
       <span className="label">{t('evp.groupChat')}</span>
       <Link href={`/chats/${activityChat.conversation_id}`} className="card evp-chat card--tap" style={{ padding: '10px 14px' }}>
-        <span className="avatar avatar--lg avatar--group" aria-hidden="true">💬</span>
+        <span className="avatar avatar--lg avatar--group" aria-hidden="true"><Glyph e="💬" /></span>
         <span className="grow" style={{ minWidth: 0 }}>
           {activityChat.last_preview ? (
             <><b className="truncate" style={{ display: 'block' }}>{activityChat.last_by ?? ''}</b><span className="caption truncate" style={{ display: 'block' }}>{activityChat.last_preview}</span></>
@@ -803,7 +804,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
     return (
       <div className="evp-going">
         <span className="evp-fact__i" aria-hidden="true">
-          👥
+          <Glyph e="👥" />
         </span>
         <div className="grow">{count}{(detail?.guest_total ?? 0) > 0 && <span className="muted"> · {t('guest.total', { count: detail?.guest_total ?? 0 })}</span>}{spots && <div className="caption">{spots}</div>}</div>
       </div>
@@ -814,12 +815,12 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const facts = (
     <div className="evp-facts">
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true">📅</span>
+        <span className="evp-fact__i" aria-hidden="true"><Glyph e="📅" /></span>
         <div className="evp-fact__t"><b>{whenLine}</b>{untilLabel && <span className="caption">{untilLabel}</span>}</div>
         {icsHref && !ended && <a className="evp-fact__a" href={icsHref} download={`${card.slug}.ics`}>{t('detail.addToCalendar')}</a>}
       </div>
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true">{mode === 'online' ? '💻' : '📍'}</span>
+        <span className="evp-fact__i" aria-hidden="true"><Glyph e={mode === 'online' ? '💻' : '📍'} /></span>
         <div className="evp-fact__t">
           <b>{mode === 'online' ? (providerLabel ? t('evp.onlineOn', { provider: providerLabel }) : t('evp.online')) : card.location_label}</b>
           {mode !== 'online' && whereSub && <span className="caption">{whereSub}</span>}
@@ -827,7 +828,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         </div>
       </div>
       <div className="evp-fact">
-        <span className="evp-fact__i" aria-hidden="true">🎟️</span>
+        <span className="evp-fact__i" aria-hidden="true"><Glyph e="🎟" /></span>
         <div className="evp-fact__t">
           <b>{tix?.tiered ? t('tix.fromPrice', { amount: priceLabel }) : priceLabel}</b>
           {paidActivity && pay && <span className="caption">{pay.refund_cutoff_hours === 0 ? t('pay.refundUntilStart') : t('pay.refundUntil', { time: formatDateLong(pay.refund_deadline, lang) })}</span>}
@@ -1088,7 +1089,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
     <>
       {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
       <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
-        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} animated />}
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -1275,7 +1276,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
       {notifAsk && (
         <div className="prime fade-in" role="dialog" aria-label={t('detail.notifyPrompt')}>
-          <span className="grow">🔔 {t('detail.notifyPrompt')}</span>
+          <span className="grow"><Glyph e="🔔" /> {t('detail.notifyPrompt')}</span>
           <button className="btn btn--sm btn--primary" onClick={() => primeNotifications(true)}>{t('detail.notifyYes')}</button>
           <button className="btn btn--sm btn--ghost" onClick={() => primeNotifications(false)}>{t('detail.notifyNo')}</button>
         </div>

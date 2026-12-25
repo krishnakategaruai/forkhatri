@@ -18,8 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import ActivityCard from '@/components/ActivityCard';
 import AgendaRow from '@/components/AgendaRow';
-import { ArrowLeft, ChevronLeft, ChevronRight, Ellipsis, X } from 'lucide-react';
-import { BarChart3, Bell, BellOff, BellRing, FileText, Image as ImageIcon, Megaphone, MessageCircle, Paperclip, Pin, Settings2, SmilePlus, UserPlus } from '@/components/EmojiIcons';
+import { ArrowLeft, BarChart3, Bell, BellOff, BellRing, ChevronLeft, ChevronRight, Ellipsis, FileText, Image as ImageIcon, Megaphone, MessageCircle, Paperclip, Pin, Settings2, SmilePlus, UserPlus, X } from '@/components/Icons';
 
 import CircleAlbums from '@/components/CircleAlbums';
 import CircleCover from '@/components/CircleCover';
@@ -27,19 +26,11 @@ import GenderAsk from '@/components/GenderAsk';
 import InvitePeopleSheet from '@/components/InvitePeopleSheet';
 import { Sheet } from '@/components/Sheet';
 import { CardSkeleton, ErrorState, Toast } from '@/components/States';
-import { api, ApiError, resolveMediaUrl, type Card, type Circle } from '@/lib/api';
+import { api, ApiError, resolveMediaUrl, type Card, type Circle, type Post, type PostComment } from '@/lib/api';
 import { formatDateLong, formatRelative, formatWhen, initials, intlLocale } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
+import { markSeen } from '@/lib/seen';
 
-type Post = {
-  id: string; member_id: string; display_name: string; avatar: string | null; body: string; created_at: string; mine: boolean;
-  photo_url: string | null; doc_url: string | null; doc_name: string | null;
-  // [053] Every photo and file on the post.
-  photos?: string[]; docs?: { url: string; name: string | null; size: number | null }[];
-  // [049] Announcements (organizers' voice, react-only), pins, reactions and one level of comments.
-  is_announcement?: boolean; pinned?: boolean; reactions?: Record<string, string[]>; comments?: PostComment[];
-};
-type PostComment = { id: string; member_id: string; display_name: string; avatar: string | null; body: string; created_at: string; mine: boolean };
 
 type Tab = 'posts' | 'events' | 'photos' | 'members';
 
@@ -201,6 +192,10 @@ export default function CircleDetailPage() {
     if (target) { setTab('posts'); setTabChosen(true); setAllFeed(true); setTimeout(() => document.getElementById(`post-${target}`)?.scrollIntoView({ block: 'center' }), 80); }
     else if (new URLSearchParams(window.location.search).has('write')) { setTab('posts'); setTabChosen(true); setComposing(true); setTimeout(() => document.querySelector('.cx-composer')?.scrollIntoView({ block: 'center' }), 80); }
   }, [d, posts]);
+
+  // Reading the circle's posts here puts out its ring on Home (CircleStories).
+  const newestPost = (posts ?? []).reduce((a, p) => (Date.parse(p.created_at) > Date.parse(a || '1970-01-01') ? p.created_at : a), '');
+  useEffect(() => { if (identity && newestPost && d?.viewer_role) markSeen(identity.member_id, { [id]: newestPost }); }, [identity, id, newestPost, d?.viewer_role]);
 
   const resetComposer = () => { setDraft(''); setPhotoFiles([]); setDocFiles([]); setPollMode(false); setPollOptions(['', '']); setAnnounce(false); setComposing(false); };
 

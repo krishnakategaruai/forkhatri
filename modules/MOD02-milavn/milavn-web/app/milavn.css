@@ -302,11 +302,8 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 }
 
 
-/* ---- 7. Emoji instead of line icons ---- */
-.emo { display: inline-grid; place-items: center; flex: none; width: 1.25em; height: 1.25em; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-style: normal; letter-spacing: 0; }
-/* Tabs: quiet until chosen, then full colour. */
-.nav__tab .emo { filter: grayscale(1); opacity: 0.6; transition: transform 320ms var(--ease-spring), filter 200ms, opacity 200ms; }
-.nav__tab[aria-current='page'] .emo { filter: none; opacity: 1; transform: translateY(-1px) scale(1.1); }
+/* ---- 7. Icons (components/Icons.tsx) ---- */
+.ic { display: inline-block; flex: none; vertical-align: -0.2em; }
 
 /* Telugu and Kannada letters reach below the line; the label must not clip them. */
 .fab__label { line-height: 1.7; }
@@ -353,7 +350,6 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 .backdrop { display: none; }
 .evp-hero { box-shadow: none; }
 .evp-hero .icon-btn, .evp-hero .evp-save { width: 44px; height: 44px; border: 0; background: rgba(255, 255, 255, 0.94); color: #18181a; backdrop-filter: none; font-size: var(--t-lg); }
-.evp-hero .evp-save[aria-pressed='false'] .emo { filter: grayscale(1); opacity: 0.55; }
 .evp-title { font-size: var(--t-2xl); line-height: 1.12; text-wrap: balance; }
 .evp-fact { padding: 16px 0; align-items: center; }
 .evp-fact__i { width: 40px; height: 40px; background: none; font-size: var(--t-xl); }
@@ -370,7 +366,7 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
   .evp-hero__top { top: max(12px, env(safe-area-inset-top, 0px)); }
 }
 @media (min-width: 900px) { .evp-hero--invite { max-height: 440px; } .evp-invite .evp-title { font-size: 2.75rem; } }
-@media (prefers-reduced-motion: reduce) { .np, .emo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .np { transition: none; } }
 
 /* ---- 10. Home refresh (owner, 2026-12-19: "proper designs… animations, motion"): swipeable photo row
    with stretching dots, a sliding highlight on the filters, a list you can swipe between filters, a Join
@@ -406,7 +402,7 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 .jbx__b:disabled { opacity: 0.7; }
 .jbx__b--on, :root[data-theme='dark'] .jbx__b--on { background: var(--accent-primary); color: var(--text-on-accent); animation: mvJoinPop 420ms var(--ease-spring); }
 .jbx__b--on:disabled { opacity: 1; }
-.jbx__bit { position: absolute; left: 50%; top: 50%; font-size: var(--t-md); pointer-events: none; animation: mvBit 750ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+.jbx__bit { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: #e8562f; pointer-events: none; animation: mvBit 750ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
 @keyframes mvJoinPop { 0% { transform: scale(0.86); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
 @keyframes mvBit { from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15); opacity: 0; } }
 
@@ -533,15 +529,7 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 .mw--play .mw__word { animation: mwWord 600ms 650ms var(--ease-standard) both; }
 @keyframes mwWord { from { opacity: 0; transform: translateX(-10px); } }
 
-.aemo { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 1; }
-.aemo__anim { position: absolute; inset: 0; opacity: 0; transition: opacity 200ms; }
-.aemo__anim svg { width: 100% !important; height: 100% !important; }
-.aemo__still { transition: opacity 200ms; }
-.aemo--ready .aemo__anim { opacity: 1; }
-.aemo--ready .aemo__still { opacity: 0; }
 
-.jbx__party { position: absolute; left: 50%; bottom: 60%; pointer-events: none; animation: jbxParty 1.25s var(--ease-standard) forwards; }
-@keyframes jbxParty { 0% { transform: translate(-50%, 20px) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.05); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -26px) scale(0.95); opacity: 0; } }
 .pcard__count { display: inline-block; animation: mvRoll 450ms var(--ease-standard); }
 @keyframes mvRoll { from { transform: translateY(60%); opacity: 0; } }
 
@@ -573,7 +561,8 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mm--play .mm__l, .mm--play .mm__r, .mw--play .mw__word, .jbx__party, .pcard__count, .prail__row > .pcard, .pin--drop, .mm-area, .le-step,
+  .mm--play .mm__l, .mm--play .mm__r, .mw--play .mw__word, .pcard__count, .prail__row > .pcard, .pin--drop, .mm-area, .le-step,
   .hm-top .hm-place h1, .hm-top .hm-crumb, .hm-top .herechip { animation: none; }
   .hrail__slide .np__img { transform: none; transition: none; }
 }
+.jbx__bit:nth-of-type(3n) { background: #f2a33a; } .jbx__bit:nth-of-type(3n + 1) { background: #c2327a; }

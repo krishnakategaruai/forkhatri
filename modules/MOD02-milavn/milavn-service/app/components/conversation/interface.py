@@ -269,18 +269,20 @@ async def request_photo_removal(session: AsyncSession, *, occurrence_id: UUID, p
 # --- Circle board -------------------------------------------------------------
 
 
-async def recent_posts(session: AsyncSession, *, viewer_member_id: UUID, limit: int = 8, days: int = 60) -> list[Message]:
-    """The newest posts from every circle the member is in, for Home. It has an end: no endless feed."""
+async def recent_posts(session: AsyncSession, *, viewer_member_id: UUID, per_circle: int = 5, days: int = 60) -> list[Message]:
+    """The newest few posts of each circle the member is in, for Home. Counted per circle, so a busy circle
+    does not push out a quiet one, and it has an end: no endless feed."""
     rows = (
         await session.execute(
             text(
-                "SELECT p.id, p.member_id, p.body, p.created_at, p.photo_ref, p.doc_ref, p.doc_name, p.is_announcement, p.pinned_at, p.circle_id "
+                "SELECT id, member_id, body, created_at, photo_ref, doc_ref, doc_name, is_announcement, pinned_at, circle_id FROM ("
+                "SELECT p.*, row_number() OVER (PARTITION BY p.circle_id ORDER BY p.created_at DESC) AS nth "
                 "FROM milavn_circle.circle_post p "
                 "JOIN milavn_circle.circle_membership m ON m.circle_id = p.circle_id AND m.member_id = :me AND m.left_at IS NULL "
-                "WHERE p.deleted_at IS NULL AND p.created_at > now() - make_interval(days => :d) "
-                "ORDER BY p.created_at DESC LIMIT :l"
+                "WHERE p.deleted_at IS NULL AND p.created_at > now() - make_interval(days => :d)"
+                ") recent WHERE nth <= :n ORDER BY created_at DESC LIMIT 100"
             ),
-            {"me": str(viewer_member_id), "d": days, "l": limit},
+            {"me": str(viewer_member_id), "d": days, "n": per_circle},
         )
     ).all()
     return await _posts_from(session, rows, viewer_member_id)

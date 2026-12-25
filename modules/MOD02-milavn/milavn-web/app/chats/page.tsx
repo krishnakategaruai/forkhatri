@@ -6,7 +6,7 @@
  * unread counts. New chats start from people you already share an activity
  * or a circle with. */
 
-import { MessageSquarePlus } from '@/components/EmojiIcons';
+import { Glyph, MessageSquarePlus } from '@/components/Icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -63,7 +63,7 @@ export default function ChatsPage() {
                   {c.kind === 'direct' && solo ? (
                     <MoodAvatar seed={solo.member_id} expression={(c.expression as Expression) ?? 'neutral'} size={52} active={c.active} label={c.title} />
                   ) : (
-                    <span className="chat__pic" aria-hidden="true">{c.cover_url ? <img src={resolveMediaUrl(c.cover_url) ?? ''} alt="" loading="lazy" /> : '👥'}</span>
+                    <span className="chat__pic" aria-hidden="true">{c.cover_url ? <img src={resolveMediaUrl(c.cover_url) ?? ''} alt="" loading="lazy" /> : <Glyph e="👥" />}</span>
                   )}
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="row row--between"><b className="truncate">{c.title}</b>{c.last_preview && c.last_message_at && <span className="caption">{formatRelative(c.last_message_at)}</span>}</span>

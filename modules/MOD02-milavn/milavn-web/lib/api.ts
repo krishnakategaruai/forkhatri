@@ -116,3 +116,14 @@ export const getUnread = () => {
   unreadAsk ??= api<{ unread: number }>('/notifications/unread-count').finally(() => { setTimeout(() => { unreadAsk = null; }, 500); });
   return unreadAsk;
 };
+
+/* A post on a circle's board. */
+export type Post = {
+  id: string; member_id: string; display_name: string; avatar: string | null; body: string; created_at: string; mine: boolean;
+  photo_url: string | null; doc_url: string | null; doc_name: string | null;
+  // [053] Every photo and file on the post.
+  photos?: string[]; docs?: { url: string; name: string | null; size: number | null }[];
+  // [049] Announcements (organizers' voice, react-only), pins, reactions and one level of comments.
+  is_announcement?: boolean; pinned?: boolean; reactions?: Record<string, string[]>; comments?: PostComment[];
+};
+export type PostComment = { id: string; member_id: string; display_name: string; avatar: string | null; body: string; created_at: string; mine: boolean };

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { useTaxonomy } from '@/components/InterestPicker';
 import { useIdentity } from '@/lib/identity';
 import { GROUP_ICONS, OTHER_MAX_CHARS, OTHER_PREFIX, groupLabel, interestLabel } from '@/lib/interests';
@@ -45,12 +46,12 @@ export default function TopicPicker({ value, onChange, label }: { label?: string
         <div className="card stack" style={{ maxHeight: 260, overflowY: 'auto', padding: 12, gap: 12 }}>
           {needle && !exact && (
             <button type="button" className="chip chip--sm" style={{ alignSelf: 'flex-start' }} onClick={() => pick(`${OTHER_PREFIX}${q.trim().replace(/\s+/g, ' ')}`, null)}>
-              ➕ {t('topic.addOwn', { words: q.trim() })}
+              <Glyph e="➕" /> {t('topic.addOwn', { words: q.trim() })}
             </button>
           )}
           {groups.map((g) => (
             <div key={g.key} className="stack" style={{ gap: 6 }}>
-              <span className="caption">{GROUP_ICONS[g.key] ?? '⭐'} {g.name}</span>
+              <span className="caption"><Glyph e={GROUP_ICONS[g.key] ?? '✨'} /> {g.name}</span>
               <div className="chips">
                 {g.items.map((i) => (
                   <button key={i.tag} type="button" className="chip chip--sm" onClick={() => pick(i.tag, i.intent_category ?? null)}>{interestLabel(t, i.tag, i.label)}</button>

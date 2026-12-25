@@ -15,8 +15,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Plus } from 'lucide-react';
-import { Lock, MapPin, Search } from '@/components/EmojiIcons';
+import { Lock, MapPin, Plus, Search } from '@/components/Icons';
 
 import CircleCover from '@/components/CircleCover';
 import GenderAsk from '@/components/GenderAsk';

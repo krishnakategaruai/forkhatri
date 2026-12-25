@@ -17,6 +17,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { usePlaceSearch, type PickedPlace } from '@/components/PlacePicker';
 import { api, ApiError, type Profile } from '@/lib/api';
 import { CITIES, citiesFor, safeNext } from '@/lib/first-run';
@@ -89,7 +90,7 @@ function FirstRun() {
           <h1 className="display firstrun__title">{t('firstRun.nearTitle', { place: placeName(found) })}</h1>
           <p className="muted" style={{ margin: 0 }}>{t('firstRun.keepAreaOnly')}</p>
           <div className="picker" aria-hidden="true">
-            <span className="picker__icon">📍</span>
+            <span className="picker__icon"><Glyph e="📍" /></span>
             <span className="grow"><b>{placeName(found)}</b><span className="caption" style={{ display: 'block' }}>{placeContext(found)}</span></span>
           </div>
           {error && <p className="field__error" role="alert" style={{ margin: 0 }}>{error}</p>}
@@ -110,7 +111,7 @@ function FirstRun() {
         </div>
 
         <button className="btn btn--primary btn--block" onClick={useLocation} disabled={locating || !!saving}>
-          📍 {locating ? t('onboarding.locating') : t('firstRun.useWhereIAm')}
+          <Glyph e="📍" /> {locating ? t('onboarding.locating') : t('firstRun.useWhereIAm')}
         </button>
         {gpsProblem && <p className="firstrun__note" role="alert">{t(gpsProblem === 'denied' ? 'firstRun.gpsDenied' : 'firstRun.gpsNotFound')}</p>}
 

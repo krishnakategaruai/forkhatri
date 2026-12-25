@@ -4,7 +4,7 @@
  * [Search] · [People] · [Alerts bell with unread count] · [Profile avatar — always last].
  * Alerts are not a navigation destination; they live here. */
 
-import { Bell, People, Search } from '@/components/EmojiIcons';
+import { Bell, Glyph, People, Search } from '@/components/Icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -37,18 +37,18 @@ export default function TopActions({ people = false, search = false }: { people?
       {/* [ParentApp TR16] The way back to the ForKhatri hub lives beside the Milavn wordmark (home), in the
           profile settings sheet and in the desktop rail — not here, where it crowded the bell/avatar row. */}
       {search && (
-        <Link href="/discover?mode=search" className="icon-btn" aria-label={t('home.modes.search')}><Search size={20} /></Link>
+        <Link href="/discover?mode=search" className="icon-btn" aria-label={t('home.modes.search')}><Search size={22} /></Link>
       )}
       {people && (
-        <Link href="/people" className="icon-btn" aria-label={t('people.title')}><People size={20} /></Link>
+        <Link href="/people" className="icon-btn" aria-label={t('people.title')}><People size={22} /></Link>
       )}
       <Link href="/notifications" className="icon-btn bell" aria-label={unread > 0 ? `${t('nav.notifications')} · ${unread}` : t('nav.notifications')}>
-        <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
+        <Bell size={22} />
         {unread > 0 && <span className="bell__badge">{unread > 9 ? '9+' : unread}</span>}
       </Link>
       {identity && (
         <Link href="/me" className="avatar-btn" aria-label={t('nav.profile')} aria-current={pathname === '/me' ? 'page' : undefined}>
-          {avatar ? <img className="avatar avatar--lg" src={avatar} alt="" /> : <span className="avatar avatar--lg avatar--none">{(identity.display_name ?? '').trim().charAt(0).toUpperCase() || '🙂'}</span>}
+          {avatar ? <img className="avatar avatar--lg" src={avatar} alt="" /> : <span className="avatar avatar--lg avatar--none">{(identity.display_name ?? '').trim().charAt(0).toUpperCase() || <Glyph e="🙂" />}</span>}
         </Link>
       )}
     </div>

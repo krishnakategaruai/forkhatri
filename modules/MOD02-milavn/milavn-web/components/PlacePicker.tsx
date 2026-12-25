@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { Sheet } from '@/components/Sheet';
 import { api } from '@/lib/api';
 
@@ -57,7 +58,7 @@ export default function PlacePicker({ city, locality, state, onChange, label, se
   return (
     <>
       <button type="button" className="picker" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label ?? t('place.label')}>
-        <span className="picker__icon" aria-hidden="true">📍</span>
+        <span className="picker__icon" aria-hidden="true"><Glyph e="📍" /></span>
         <span className="grow" style={{ textAlign: 'left' }}>
           {city ? <><b>{locality || city}</b>{(context || (!locality && state)) && <span className="caption" style={{ display: 'block' }}>{locality ? context : state}</span>}</> : <span className="muted">{t('place.choose')}</span>}
         </span>

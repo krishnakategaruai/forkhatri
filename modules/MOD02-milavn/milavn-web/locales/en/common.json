@@ -1734,16 +1734,6 @@
     "circle": "Start a circle",
     "circleHint": "Bring people together around one interest"
   },
-  "homePosts": {
-    "title": "From your circles",
-    "write": "Share something with your circles",
-    "announcement": "Announcement",
-    "replies_one": "{{count}} reply",
-    "replies_other": "{{count}} replies",
-    "more_one": "Show {{count}} more",
-    "more_other": "Show {{count}} more",
-    "caughtUp": "You're all caught up"
-  },
   "findPeople": {
     "title": "Meet your kind of people",
     "pick": "Tap what you love, then swipe",
@@ -1798,5 +1788,19 @@
   "hostOne": {
     "title": "Have people over",
     "line": "A dinner, a match, a morning walk. Say what and when, and Milavn brings the people."
+  },
+  "stories": {
+    "label": "New in your circles",
+    "yours": "Your post",
+    "open": "{{name}}: messages and plans",
+    "openNew": "{{name}}: something new",
+    "openCircle": "Open circle",
+    "coming": "Coming up",
+    "none": "Nobody has written yet. Say hello.",
+    "new": "New",
+    "write": "Write to the circle",
+    "nextCircle": "Next: {{name}}",
+    "allReplies_one": "Show {{count}} reply",
+    "allReplies_other": "Show all {{count}} replies"
   }
 }

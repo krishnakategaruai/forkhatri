@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ViewTransition, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { useLiveStatus } from '@/components/ActivityCard';
 import CategoryIcon from '@/components/CategoryIcon';
 import Photo from '@/components/Photo';
@@ -42,7 +43,7 @@ export default function AgendaRow({ card, showDay = false, past = false, action,
         {why && !status && !past && !cancelled && card.why_reason ? <span className="ag__line ag__why">{card.why_reason}</span> : null}
       </span>
       {cancelled ? <span className="ag__tag" data-tone="off">{t('card.cancelled')}</span>
-        : status && !past ? <span className="ag__tag">{status === 'interested' ? '⭐' : '✓'} {t(`card.youAre.${status}`)}</span> : null}
+        : status && !past ? <span className="ag__tag">{status === 'interested' ? <Glyph e="⭐" on /> : '✓'} {t(`card.youAre.${status}`)}</span> : null}
     </Link>
   );
   // A quick action (the map's Join) sits outside the link, so a tap on it never opens the page.

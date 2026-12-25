@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { appUrl } from '@/lib/base-path';
 
 export default function ListYourEvent() {
@@ -22,7 +23,7 @@ export default function ListYourEvent() {
 
   return (
     <section className="lye fade-in" aria-labelledby="lye-title">
-      <span className="lye__emo" aria-hidden="true">🎪</span>
+      <span className="lye__emo" aria-hidden="true"><Glyph e="🎪" /></span>
       <div className="grow stack" style={{ gap: 4, minWidth: 0 }}>
         <h2 id="lye-title" className="hm-h">{t('listInvite.title')}</h2>
         <p className="caption" style={{ margin: 0 }}>{t('listInvite.body')}</p>

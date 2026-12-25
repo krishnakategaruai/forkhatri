@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import QrCode from '@/components/QrCode';
@@ -319,7 +320,7 @@ function CreateInner() {
           <div className="mk-kinds" role="radiogroup" aria-labelledby="kind-label">
             {CATEGORIES.map(([c, icon]) => (
               <button key={c} type="button" role="radio" aria-checked={category === c} aria-pressed={category === c} className={`cat${category === c ? ' pop' : ''}`} data-cat={c} onClick={() => pickCategory(c)}>
-                <span>{icon}</span><span>{t(`create.categories.${c}`)}</span>
+                <span><Glyph e={icon} size={26} on={category === c} /></span><span>{t(`create.categories.${c}`)}</span>
               </button>
             ))}
           </div>
@@ -491,7 +492,7 @@ function CreateInner() {
         )}
 
         {err && <p className="field__error" role="alert">{err}</p>}
-        {shakeKey > 0 && missing && <p key={`m${shakeKey}`} className="mk-missing" role="alert"><span aria-hidden="true">👉</span>{missing}</p>}
+        {shakeKey > 0 && missing && <p key={`m${shakeKey}`} className="mk-missing" role="alert"><span aria-hidden="true"><Glyph e="👉" /></span>{missing}</p>}
         <button key={shakeKey} className={`btn btn--primary btn--block${shakeKey ? ' shake' : ''}`} disabled={busy} onClick={submit}>{busy ? t('state.loading') : editId ? t('create.save') : t('create.create')}</button>
         {editId && <button className="btn btn--danger-outline btn--block" onClick={() => setCancelAsk(true)}>{t('create.cancelActivity')}</button>}
       </main>

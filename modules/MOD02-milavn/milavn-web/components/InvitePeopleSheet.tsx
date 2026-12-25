@@ -6,8 +6,7 @@
  * (shared circles, activities, connections, chats) come first; anyone else on Milavn can be
  * found by name. A share link covers people who aren't on Milavn yet. */
 
-import { Check } from 'lucide-react';
-import { Link2, Search } from '@/components/EmojiIcons';
+import { Check, Link2, Search } from '@/components/Icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

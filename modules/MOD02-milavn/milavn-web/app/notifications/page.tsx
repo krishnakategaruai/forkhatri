@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { Sheet } from '@/components/Sheet';
 import { EmptyState, ErrorState } from '@/components/States';
 import { api } from '@/lib/api';
@@ -60,7 +61,7 @@ export default function NotificationsPage() {
         {entries && entries.length === 0 && <EmptyState message={t('notifications.empty')} />}
         {entries && entries.map((e) => (
           <div key={e.id} className={`notif fade-in${e.read_at ? '' : ' notif--unread'}`}>
-            <span className={`notif__cls cls-${e.class}`} aria-label={t(`notifications.classes.${e.class}`)}>{ICON[e.class]}</span>
+            <span className={`notif__cls cls-${e.class}`} aria-label={t(`notifications.classes.${e.class}`)}>{e.class === 'important' ? '!' : <Glyph e={ICON[e.class]} />}</span>
             <Link href={e.deep_link ?? '#'} className="grow" onClick={() => open(e)}>
               <div className="title" style={{ fontSize: 'var(--t-md)' }}>{e.title}</div>
               <div className="caption">{e.body}</div>

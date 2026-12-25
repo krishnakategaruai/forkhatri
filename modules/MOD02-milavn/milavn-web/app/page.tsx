@@ -4,7 +4,8 @@
  * [25 Dec 2026, owner: "people connect to Milavn, and its simpleness"] Milavn is a community app, so Home is
  * about the member's people, in one order that never changes:
  *   1. one photograph, the whole screen: my next plan, and a swipe to the next   2. my circles, and ones I may like
- *   3. what's on near me   4. what my circles are saying   5. things to do together   6. an invitation to host.
+ *      (what they are saying is a row of ringed photographs above the stack, CircleStories.tsx)
+ *   3. what's on near me   4. things to do together   5. an invitation to host.
  * The photograph is the design; everything else is words and space.
  * A quiet city still widens to nearby and online plans, each labelled (Q5 2026-10-06). */
 
@@ -13,16 +14,16 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Glyph } from '@/components/Icons';
 import { TEMPLATES, TEMPLATE_FILL } from '@/lib/first-run';
 import TopActions from '@/components/TopActions';
 import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 import CircleDeck from '@/components/CircleDeck';
+import CircleStories, { type HomePost } from '@/components/CircleStories';
 import HeroPager from '@/components/HeroPager';
 import { useTaxonomy } from '@/components/InterestPicker';
-import HomePosts, { type HomePost } from '@/components/HomePosts';
 import MakeSheet from '@/components/MakeSheet';
 import JoinBurst from '@/components/JoinBurst';
-import AnimatedEmoji from '@/components/AnimatedEmoji';
 import ExposToExplore from '@/components/ExposToExplore';
 import Photo from '@/components/Photo';
 import PhotoWall from '@/components/PhotoWall';
@@ -201,7 +202,7 @@ export default function HomePage() {
       <div className="hm-start">
         {TEMPLATES.map((k) => (
           <Link key={k} href={`/create?template=${k}`}>
-            <span aria-hidden="true">{TEMPLATE_FILL[k].icon}</span>{t(`homeMore.tpl.${k}`)}
+            <Glyph e={TEMPLATE_FILL[k].icon} />{t(`homeMore.tpl.${k}`)}
           </Link>
         ))}
       </div>
@@ -239,7 +240,7 @@ export default function HomePage() {
           <h1 className="truncate">{firstName ? t('homeMore.hello', { name: firstName }) : t('app.name')}</h1>
           {data && (
             <button type="button" className="herechip" onClick={here ? clearHere : locateHere} disabled={locating} aria-live="polite" aria-label={`${placeName}. ${t('home.useHere')}`}>
-              📍 {locating ? t('home.locating') : here ? `${placeName} · ${t('home.hereNow')} ×` : placeName}
+              <Glyph e="📍" /> {locating ? t('home.locating') : here ? `${placeName} · ${t('home.hereNow')} ×` : placeName}
             </button>
           )}
         </div>
@@ -259,10 +260,11 @@ export default function HomePage() {
           <section className="hsec hsec--split" aria-labelledby="ppl-title">
             <div className="hsec__side">
             <header className="hsec__head"><div><h2 id="ppl-title">{t(newcomer ? 'findPeople.title' : 'homeMore.yourPeople')}</h2><p>{t(newcomer ? 'findPeople.pick' : 'homeMore.yourPeopleSub')}</p></div><Link href="/circles" className="hsec__all">{t('homeMore.allCircles')}</Link></header>
+            {!newcomer && <CircleStories posts={feed.posts} plans={[...(hero ? [hero] : []), ...all, ...further]} reactions={feed.reactions} circles={tileCircles} me={memberKey} myName={identity?.display_name ?? ''} myPhoto={resolveMediaUrl(profile?.photo_url ?? identity?.avatar ?? null)} onWrite={() => (tileCircles.length === 1 ? router.push(`/circles/${tileCircles[0].id}?write=1`) : setMake('post'))} />}
             {newcomer && taxonomy.length > 0 && (
               <div className="love" role="group" aria-label={t('findPeople.pick')}>
                 {taxonomy.flatMap((g) => g.interests.slice(0, 2).map((x) => (
-                  <button key={x.tag} type="button" aria-pressed={picks.includes(x.tag)} onClick={() => void togglePick(x.tag)}><span aria-hidden="true">{GROUP_ICONS[g.key ?? g.group] ?? '✦'}</span>{interestLabel(t, x.tag, x.label)}</button>
+                  <button key={x.tag} type="button" aria-pressed={picks.includes(x.tag)} onClick={() => void togglePick(x.tag)}><Glyph e={GROUP_ICONS[g.key ?? g.group] ?? '✨'} />{interestLabel(t, x.tag, x.label)}</button>
                 )))}
               </div>
             )}
@@ -279,7 +281,7 @@ export default function HomePage() {
             <div key={filter} className={`hm-list hm-list--${dir}`}>
               {shown.length === 0 && (
                 <div className="row hm-empty" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <AnimatedEmoji emoji="✨" size={28} />
+                  <Glyph e="✨" size={28} />
                   <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : filter === 'foryou' ? t('homeMore.nothingForYou') : t('homeMore.filterEmpty')}</p>
                   {nextFilled && <button type="button" className="link" onClick={() => setFilter(nextFilled.f)}>{filterLabel[nextFilled.f]} ({nextFilled.n}) ›</button>}
                 </div>
@@ -288,8 +290,6 @@ export default function HomePage() {
             </div>
           </section>
         )}
-
-        {loaded && tileCircles.length > 0 && <HomePosts posts={feed.posts} reactions={feed.reactions} circles={tileCircles} me={memberKey} myPhoto={resolveMediaUrl(profile?.photo_url ?? identity?.avatar ?? null)} onWrite={() => (tileCircles.length === 1 ? router.push(`/circles/${tileCircles[0].id}?write=1`) : setMake('post'))} />}
 
         {/* [Q5] A quiet Home widens; each card says where it is. */}
         {loaded && further.length > 0 && (

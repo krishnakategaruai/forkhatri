@@ -26,8 +26,7 @@
  *    not started typing, worded for the shared activity when there is one.
  */
 
-import { ChevronLeft, Send } from 'lucide-react';
-import { CalendarDays, Camera, ImagePlus, Trash2, Users } from '@/components/EmojiIcons';
+import { CalendarDays, Camera, ChevronLeft, ImagePlus, Send, Trash2, Users } from '@/components/Icons';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
