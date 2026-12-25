@@ -60,15 +60,6 @@
         "hint": "Private until both sides connect. They can change it when they take over."
       }
     },
-    "forWhom": {
-      "title": "Who is this profile for?",
-      "hint": "Families often set up the profile together. Choose whose search this is.",
-      "self": "Myself",
-      "son": "My son",
-      "daughter": "My daughter",
-      "relative": "Someone else in my family",
-      "already": "Does your son or daughter already have a Mangalya profile? Ask them to add you to their Home Circle using your mobile number. The invitation will appear here."
-    },
     "iAm": "I am",
     "theyAre": "They are",
     "lookingForSelf": "You will see {{value}} profiles.",
@@ -1038,6 +1029,17 @@
         "nakshatra": "Star (nakshatra)",
         "gotra": "Gotra"
       }
+    },
+    "why": {
+      "title": "What brings you here?",
+      "hint": "Each search is for one person getting married. The family helps.",
+      "waiting": "You have asked to join a Home Circle. It opens here once they confirm.",
+      "self": "I'm looking for my own match",
+      "selfHint": "You make your own profile and decide. Family can help.",
+      "family": "I'm making a profile for someone in my family",
+      "familyHint": "A daughter, son, sister, brother or relative who has no profile yet.",
+      "help": "My family member already has a profile",
+      "helpHint": "Ask to join their Home Circle and help with their search."
     }
   }
 }

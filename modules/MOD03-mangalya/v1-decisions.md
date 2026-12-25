@@ -878,6 +878,17 @@ Owner: "they need to sign up properly in ForKhatri and log into Mangaly, then on
 
 **Still to apply (needs the owner's hand).** The two-line change to `POST /profile/managed` itself — making `child_phone` optional (managed account via `create_managed_account` when absent or already taken; `set_pending_phone` after the circle is made) and dropping the `is_face_verified` refusal — was refused by the build session's permission system as a security weakening, twice. Until it is applied the wizard asks the child's number and the maker's check on the "Check and publish" step (D4/D5 as first written), after all the work is done, so the parent is no longer stopped at the first tap; the owner's Q1/Q2 answers take effect the moment that endpoint change lands. The rollback of the unused 065 objects was likewise refused, so they stay in place, unused and harmless.
 
+### DEC-V1-037 — Every screen says who you are in a search and what you may do (2026-12-25)
+
+**Date:** 2026-12-25 · **Decided by:** Product owner · **Status:** Accepted
+
+**Why.** Owner: "I am not understanding the persona"; "everywhere I see create a profile". One search belongs to one candidate; everyone else helps, and what they may do follows their relation and the family's permission. The rules (DEC-V1-019, DEC-V1-020, migration 069) are unchanged; only the screens change.
+
+- The wizard first asks "What brings you here?": my own match, a profile for someone in my family, or helping someone who already has one (ask to join their Home Circle).
+- Making a profile for someone asks the maker's relation on the first step, not at publish.
+- Home, Discover and Circle carry one role line ("You are Priya's brother. You can suggest matches. ..."). Its words, Home's button, Home's request count and the request popup read `can_send` / `can_answer` from `GET /home-circle/contexts`, never the relation alone.
+- The account menu lists each search with the relation and permission; tapping one opens it. One entry, "Start or join a search", replaces the two "create a profile" entries.
+
 ## Definition of Done
 
 - Every open item from `01-business-requirements.md`/`02-functional-requirements.md`'s

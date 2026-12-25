@@ -6467,7 +6467,6 @@ img {
   .chat__starter { flex: none; white-space: nowrap; padding: 6px 12px; font-size: 0.8125rem; }
 }
 
-.forwhom__already { margin: var(--space-3) 0 0; text-align: center; }
 
 /* The story of Mangalya (first launch) and the Help page. */
 .story__top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) 0 0; }
@@ -6577,3 +6576,36 @@ html[data-i18n-pending] body {
 .layoutpick__btn.is-on { background: var(--surface, #fff); color: var(--ink-1, currentColor); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
 .layoutpick__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 @media (max-width: 420px) { .layoutpick__btn { width: 28px; height: 28px; } }
+
+/* Who you are in a search and what you may do in it. */
+.role-line { margin: 4px 0 0; max-width: 62ch; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.role-line strong { font-weight: 650; color: var(--ink); }
+.relpick__hint { margin: 0; }
+
+/* First question: what brings you here. */
+.forwhom__opt--why { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.forwhom__look { flex-wrap: wrap; gap: 4px 20px; }
+.forwhom__draft { text-align: center; }
+.forwhom__waiting { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 0.9375rem; line-height: 1.45; }
+
+/* Account menu: each search is a row that opens it. */
+.account__menu { max-height: calc(100dvh - 96px); overflow-y: auto; }
+.account__search {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 48px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 0.875rem; line-height: 1.35; text-align: left;
+}
+.account__search:hover:not(:disabled) { background: var(--surface-2); }
+.account__search:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.account__search:disabled { color: var(--ink); opacity: 1; }
+.account__search.is-open { border-color: var(--gold); background: var(--surface-2); }
+.account__search-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.9375rem; font-weight: 650; }
+.account__search-now { flex: none; font-size: 0.75rem; font-weight: 600; color: var(--accent-ink); }
+/* Solid: page text showed through the glass and mixed with the menu's own. */
+:root .account__menu { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* On a phone the request popup would sit on top of the open menu. */
+@media (max-width: 1023px) { body:has(.account__menu) .reqpop { visibility: hidden; } }
+
+/* A long button or name must not push the circle's cards past a small phone. */
+.circle-grid > * { min-width: 0; }
+.member-act .btn { white-space: normal; text-align: left; }

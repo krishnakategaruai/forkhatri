@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import AccountButton from "@/components/AccountButton";
 import ContextChip from "@/components/ContextChip";
+import RoleLine from "@/components/RoleLine";
 import DiscoverFiltersSheet from "@/components/DiscoverFilters";
 import LayoutPicker, { useWallColumns } from "@/components/LayoutPicker";
 import ForKhatriHubLink from "@/components/ForKhatriHubLink";
@@ -534,6 +535,9 @@ export default function DiscoverPage() {
     </div>
   ) : null;
 
+  const showContext =
+    contexts !== null && active !== null && (active.kind === "family" || contexts.circles.length > 0);
+
   return (
     <>
       <header className="topbar dhead">
@@ -541,9 +545,10 @@ export default function DiscoverPage() {
             a parent sees the candidate's name — instead of taking its own
             line between the title and the photos. */}
         <div className="dhead__text">
-          {/* A parent's header already carries the candidate chip, so the
-              eyebrow is only for one's own search: what it looks for. */}
-          {!family && lookingFor && (
+          {/* With more than one search, or when helping someone, the line above
+              the results says whose search this is; the eyebrow is for a
+              person with only their own. */}
+          {!showContext && !family && lookingFor && (
             <p className="dhead__for">
               {t("discover:lookingForLine", {
                 value: t(`profile:option.looking_for.${lookingFor}`),
@@ -563,13 +568,6 @@ export default function DiscoverPage() {
           <MotionTitle as="h1" className="royal-title" text={t("discover:title")} />
         </div>
         <div className="topbar__actions">
-          {contexts && active && (
-            <ContextChip
-              contexts={contexts}
-              active={active}
-              onChoose={choose}
-            />
-          )}
           <LayoutPicker value={wallCols} onChange={setWallCols} />
           <ForKhatriHubLink />
           <AccountButton />
@@ -577,6 +575,14 @@ export default function DiscoverPage() {
       </header>
 
       <main className="screen dscreen">
+        {/* On its own line, as on Home and Circle: beside the layout picker a
+            phone squeezed it to a dot. */}
+        {showContext && (
+          <div className="page-context">
+            <ContextChip contexts={contexts} active={active} onChoose={choose} />
+            <RoleLine active={active} />
+          </div>
+        )}
         <div className="discover__bar">
           <label className="dsearch">
             <svg viewBox="0 0 24 24" aria-hidden="true">

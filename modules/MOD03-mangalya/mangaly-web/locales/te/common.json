@@ -111,16 +111,17 @@
   "account": {
     "menu": "ఖాతా: {{name}}",
     "signedIn": "ForKhatriలో సైన్ ఇన్ అయ్యారు",
-    "roles": "మీరు ఇక్కడ",
-    "candidateRole": "అభ్యర్థి · {{lookingFor}} కోసం వెతుకుతున్నారు",
-    "helperRole": "{{name}} {{relationship}}",
     "noRole": "ఇంకా ఏ వెతుకులాటలోనూ లేరు",
     "myProfile": "నా ప్రొఫైల్",
-    "createProfile": "నా సొంత ప్రొఫైల్ సృష్టించు",
     "homeCircle": "హోమ్ సర్కిల్",
     "signOut": "సైన్ అవుట్",
     "fillIn": "{{name}} ప్రొఫైల్ నింపండి",
-    "createForChild": "కుటుంబ సభ్యుల ప్రొఫైల్ సృష్టించండి"
+    "createForChild": "కుటుంబ సభ్యుల ప్రొఫైల్ సృష్టించండి",
+    "searches": "మీ వెతుకులాటలు",
+    "selfCan": "ఇది మీ వెతుకులాట. నిర్ణయం మీదే.",
+    "current": "ఇప్పుడు తెరిచి ఉంది",
+    "start": "వెతుకులాట ప్రారంభించండి లేదా చేరండి",
+    "mine": "నా సొంత సంబంధం"
   },
   "requestPrompt": {
     "forYou": "మీ కోసం ఒక అభ్యర్థన",

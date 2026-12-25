@@ -12,11 +12,12 @@ import { requireSession } from "@/lib/auth";
 import Icon from "@/components/Icon";
 import PhotoChoice from "@/components/PhotoChoice";
 import PlaceSearch, { type PlaceValue } from "@/components/PlaceSearch";
+import CircleInvite from "@/components/CircleInvite";
 import RelationChips from "@/components/RelationChips";
 import { setManaging } from "@/lib/api";
 import { writeBrowseLookingFor } from "@/lib/activeContext";
 import { clearDraft, listDrafts, loadDraft, newDraftKey, saveDraft, type DraftFile, type ProfileDraft } from "@/lib/draft";
-import { RELATION_ROLE, invite, type Relation } from "@/lib/homeCircle";
+import { RELATION_ROLE, invite, listSentInvitations, type Relation } from "@/lib/homeCircle";
 import {
   attachDocument,
   biodataReaderAvailable,
@@ -44,9 +45,11 @@ import { getVerification } from "@/lib/verification";
  *  - Every answer, photo and attached biodata is saved ON THIS DEVICE at each
  *    step and resumed on return (D12) — nothing about a child reaches the
  *    server before the family publishes.
- *  - A parent is no longer stopped at the first tap: the child's number, the
- *    relation and the one-minute check that it's you are asked on "Check and
- *    publish", after the work is done (D4, D5). The server rules are
+ *  - The first question is what brings you here: your own match, a profile for
+ *    someone in the family, or helping someone who already has one. Making one
+ *    for someone asks your relation to them straight away.
+ *  - A parent is no longer stopped at the first tap: the child's number and
+ *    the one-minute check that it's you are asked on "Check and publish", after the work is done (D4, D5). The server rules are
  *    unchanged: one photo to save a profile (DEC-V1-001), the child's number
  *    (DEC-V1-019), and the maker's face check before anything is provisioned
  *    (DEC-V1-025).
@@ -89,7 +92,7 @@ export default function CreateProfilePage() {
   );
 }
 
-type Screen = "who" | "biodata" | "biodataCheck" | "form" | "drafts";
+type Screen = "why" | "help" | "who" | "biodata" | "biodataCheck" | "form" | "drafts";
 
 function CreateProfileWizard() {
   const { t, i18n } = useTranslation(["profile", "common", "circle", "verify"]);
@@ -103,7 +106,7 @@ function CreateProfileWizard() {
   // The first paint is in the member's own language, read in the browser:
   // rendering nothing on the server keeps its English out of hydration.
   const mounted = useMounted();
-  const [screen, setScreen] = useState<Screen>(initialWho ? "form" : "who");
+  const [screen, setScreen] = useState<Screen>(initialWho ? "form" : forParam ? "who" : "why");
   const [forWhom, setForWhom] = useState<ForWhom | null>(initialWho);
   const [showStory, setShowStory] = useState(false);
   const [step, setStep] = useState<Step>("about");
@@ -137,6 +140,10 @@ function CreateProfileWizard() {
   const [askState, setAskState] = useState<"idle" | "sending" | "sent">("idle");
   const [askError, setAskError] = useState<string | null>(null);
   const [ownName, setOwnName] = useState("");
+  // Someone with a profile is not offered a second one of their own; `null` until known.
+  const [hasOwn, setHasOwn] = useState<boolean | null>(null);
+  const [joinWaiting, setJoinWaiting] = useState(false);
+  const [biodataFrom, setBiodataFrom] = useState<Screen>("who");
   // The key this draft is saved under: one per profile being made.
   const [memberKey, setMemberKey] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<{ key: string; draft: ProfileDraft }[]>([]);
@@ -159,7 +166,11 @@ function CreateProfileWizard() {
     void (async () => {
       const s = await requireSession();
       if (!alive || !s) return;
+      setHasOwn(!!s.own_profile);
       if (s.display_name) setOwnName(s.display_name);
+      void listSentInvitations().then((sent) => {
+        if (alive) setJoinWaiting(sent.some((i) => i.direction === "to_candidate"));
+      }).catch(() => undefined);
       const base = s.account_id || "member";
       const all = await listDrafts(base);
       if (!alive) return;
@@ -168,6 +179,8 @@ function CreateProfileWizard() {
       let d: ProfileDraft | null = null;
       if (params.get("start") === "1") {
         key = all.length > 0 ? newDraftKey(base) : base;
+        // Offered on the first screen, so starting something new hides nothing.
+        setDrafts(all);
       } else if (wanted && all.some((x) => x.key === wanted)) {
         key = wanted;
         d = await loadDraft(wanted);
@@ -202,6 +215,8 @@ function CreateProfileWizard() {
         setBiodata(d.biodata);
         setAttachBiodata(d.attachBiodata);
         setExtras(d.extras ?? {});
+        // A draft from before the relation was asked first: ask it now.
+        if (d.forWhom !== "self" && !d.relation) setStep("about");
         setScreen("form");
         setResumed(true);
       } else if (!forParam && !storySeen()) {
@@ -275,6 +290,7 @@ function CreateProfileWizard() {
   useEffect(() => () => thumbs.forEach((u) => URL.revokeObjectURL(u)), [thumbs]);
 
   function applyWho(who: ForWhom) {
+    if (who !== forWhom) setRelation(null);
     setForWhom(who);
     if (who === "self") setName((n) => n || ownName);
     else setName("");
@@ -287,6 +303,12 @@ function CreateProfileWizard() {
     applyWho(who);
     setStep("about");
     setScreen("form");
+    window.history.pushState({ wizard: true }, "");
+  }
+
+  function open(to: Screen) {
+    if (to === "biodata") setBiodataFrom(screen);
+    setScreen(to);
     window.history.pushState({ wizard: true }, "");
   }
 
@@ -306,14 +328,15 @@ function CreateProfileWizard() {
     window.location.replace(`${window.location.pathname}?start=1`);
   }
 
-  /** One step back; from the first step, back to "who is this for". */
+  /** One step back; from the first step, back to the choice that led here. */
   function goBack() {
     setError(null);
     setNotice(null);
     if (screen === "biodataCheck") return setScreen("biodata");
-    if (screen === "biodata") return setScreen("who");
+    if (screen === "biodata") return setScreen(biodataFrom);
+    if (screen === "help" || (screen === "who" && !forParam)) return setScreen("why");
     if (screen === "form" && stepIndex > 0) return setStep(steps[stepIndex - 1]);
-    if (screen === "form" && initialWho === null) return setScreen("who");
+    if (screen === "form" && initialWho === null) return setScreen(forWhom === "self" ? "why" : "who");
     router.back();
   }
   const goBackRef = useRef(goBack);
@@ -333,7 +356,7 @@ function CreateProfileWizard() {
   const requiredAge = REQUIRED_AGE[(gender || "other") as Gender];
   const tooYoung = age !== null && gender !== "" && age < requiredAge;
 
-  const aboutValid = name.trim().length > 0 && dob !== "" && gender !== "" && lookingFor !== "" && !tooYoung;
+  const aboutValid = (!forChild || relation !== null) && name.trim().length > 0 && dob !== "" && gender !== "" && lookingFor !== "" && !tooYoung;
   const whereValid = !!place?.label;
   const workDone = educationLevel !== "" && occupation.trim() !== "" && maritalStatus !== "" && relocation !== "";
   const workValid = workDone && (educationLevel !== "other" || educationOther.trim() !== "");
@@ -609,12 +632,91 @@ function CreateProfileWizard() {
     );
   }
 
-  if (screen === "who") {
-    const options: ForWhom[] = forParam
-      ? ["daughter", "son", "sibling", "relative"]
-      : ["self", "daughter", "son", "sibling", "relative"];
+  if (screen === "why") {
     return (
       <main className="screen screen--form">
+        <div className="form wizard-step">
+          <Vignette id="family" className="wizard-step__art" />
+          <div className="wizard-step__head">
+            <h1 className="h2">{t("profile:onboard.why.title")}</h1>
+            <p className="caption">{t("profile:onboard.why.hint")}</p>
+          </div>
+          {joinWaiting && <p className="forwhom__waiting" role="status">{t("profile:onboard.why.waiting")}</p>}
+          {hasOwn !== null && (
+            <div className="forwhom">
+              {(hasOwn ? (["family", "help"] as const) : (["self", "family", "help"] as const)).map((why) => (
+                <button
+                  key={why}
+                  type="button"
+                  className="forwhom__opt forwhom__opt--why"
+                  onClick={() => (why === "self" ? chooseForWhom("self") : open(why === "family" ? "who" : "help"))}
+                >
+                  {t(`profile:onboard.why.${why}`)}
+                  <small className="forwhom__sub">{t(`profile:onboard.why.${why}Hint`)}</small>
+                </button>
+              ))}
+            </div>
+          )}
+          {drafts.map(({ key, draft: d }) => (
+            <a key={key} className="link forwhom__draft" href={`${window.location.pathname}?draft=${encodeURIComponent(key)}`}>
+              {t("circle:drafts.continue")}: {d.name.trim() || t("circle:drafts.unnamed")}
+            </a>
+          ))}
+          <div className="forwhom__look">
+            {lookAroundOpen ? (
+              <div className="forwhom__lookask" role="group" aria-label={t("profile:onboard.who.lookAroundAsk")}>
+                <span className="caption">{t("profile:onboard.who.lookAroundAsk")}</span>
+                <div className="segmented">
+                  {(["bride", "groom"] as const).map((v) => (
+                    <button key={v} type="button" className="segmented__opt" onClick={() => lookAround(v)}>
+                      {t(`profile:onboard.who.see_${v}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                <button type="button" className="link link--button" onClick={() => open("biodata")}>
+                  {t("profile:onboard.who.biodata")}
+                </button>
+                {hasOwn === false && (
+                  <button type="button" className="link link--button" onClick={() => setLookAroundOpen(true)}>
+                    {t("profile:onboard.who.lookAround")}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const backRow = (title: string) => (
+    <div className="wizard-top">
+      <div className="wizard-top__row">
+        <button type="button" className="icon-btn wizard-back" onClick={() => window.history.back()} aria-label={t("common:action.back")}>
+          <Icon name="back" />
+        </button>
+        <span className="caption">{title}</span>
+      </div>
+    </div>
+  );
+
+  if (screen === "help") {
+    return (
+      <main className="screen screen--form">
+        {backRow(t("profile:onboard.why.help"))}
+        <CircleInvite mode="join" onSent={() => setJoinWaiting(true)} />
+      </main>
+    );
+  }
+
+  if (screen === "who") {
+    const options: ForWhom[] = ["daughter", "son", "sibling", "relative"];
+    return (
+      <main className="screen screen--form">
+        {backRow(t("profile:onboard.why.family"))}
         <div className="form wizard-step">
           <Vignette id="family" className="wizard-step__art" />
           <div className="wizard-step__head">
@@ -630,36 +732,12 @@ function CreateProfileWizard() {
             <button
               type="button"
               className="forwhom__opt forwhom__opt--biodata"
-              onClick={() => {
-                setScreen("biodata");
-                window.history.pushState({ wizard: true }, "");
-              }}
+              onClick={() => open("biodata")}
             >
               {t("profile:onboard.who.biodata")}
               <small className="forwhom__sub">{t("profile:onboard.who.biodataHint")}</small>
             </button>
           </div>
-          {!forParam && (
-            <div className="forwhom__look">
-              {lookAroundOpen ? (
-                <div className="forwhom__lookask" role="group" aria-label={t("profile:onboard.who.lookAroundAsk")}>
-                  <span className="caption">{t("profile:onboard.who.lookAroundAsk")}</span>
-                  <div className="segmented">
-                    {(["bride", "groom"] as const).map((v) => (
-                      <button key={v} type="button" className="segmented__opt" onClick={() => lookAround(v)}>
-                        {t(`profile:onboard.who.see_${v}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <button type="button" className="link link--button" onClick={() => setLookAroundOpen(true)}>
-                  {t("profile:onboard.who.lookAround")}
-                </button>
-              )}
-            </div>
-          )}
-          <p className="caption forwhom__already">{t("profile:wizard.forWhom.already")}</p>
         </div>
       </main>
     );
@@ -689,7 +767,7 @@ function CreateProfileWizard() {
               onChange={(e) => applyWho(e.target.value as ForWhom)}
             >
               <option value="">{t("profile:wizard.pick")}</option>
-              {((forParam ? [] : ["self"]) as ForWhom[]).concat(["daughter", "son", "sibling", "relative"]).map((w) => (
+              {((forParam || hasOwn || biodataFrom === "who" ? [] : ["self"]) as ForWhom[]).concat(["daughter", "son", "sibling", "relative"]).map((w) => (
                 <option key={w} value={w}>{t(`profile:onboard.who.${w}`)}</option>
               ))}
             </select>
@@ -877,6 +955,19 @@ function CreateProfileWizard() {
 
         {step === "about" && (
           <>
+            {/* Who YOU are to them, asked first: it is what decides what you
+                may do in this search. */}
+            {forChild && (
+              <>
+                <span className="relpick__q">{t("circle:invite.askJoin")}</span>
+                <RelationChips
+                  value={relation}
+                  busy={busy}
+                  role={forWhom === "son" || forWhom === "daughter" ? "parent" : forWhom === "sibling" ? "sibling" : undefined}
+                  onPick={setRelation}
+                />
+              </>
+            )}
             <Field
               label={t(`profile:onboard.about.name_${kin}`)}
               value={name}
@@ -1086,13 +1177,6 @@ function CreateProfileWizard() {
               required
             />
             <p className="caption onb-publish__hint">{t(`profile:onboard.publish.phoneHint_${kin === "self" ? "other" : kin}`)}</p>
-            <span className="relpick__q">{t("circle:invite.askJoin")}</span>
-            <RelationChips
-              value={relation}
-              busy={busy}
-              role={forWhom === "son" || forWhom === "daughter" ? "parent" : forWhom === "sibling" ? "sibling" : undefined}
-              onPick={setRelation}
-            />
             <div className="onb-check">
               <span className={`onb-check__dot${verified ? " is-done" : ""}`} aria-hidden="true" />
               <span>

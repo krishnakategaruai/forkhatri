@@ -13,14 +13,15 @@ import {
   listIncoming,
   type Connection,
 } from "@/lib/connections";
-import { listMembers, relationKey } from "@/lib/homeCircle";
+import { getContexts, listMembers, relationKey } from "@/lib/homeCircle";
 
 /* [Owner, 2026-09-21] "A profile request always gets a popup for the parent
  * and the candidate — mother, father, candidate — and any one can accept."
  *
- * Shown on every screen to the candidate and to each mother, father or
- * guardian in their circle (siblings and relatives see requests on the Circle
- * screen but do not decide). Whoever answers first answers for the family:
+ * Shown on every screen to the candidate and to each member of their circle
+ * the server says may answer: a mother, father or guardian, or whoever made the
+ * profile while no parent is in the circle. Other siblings and relatives see
+ * requests on the Circle screen but do not decide. Whoever answers first answers for the family:
  * the request is no longer pending, so it disappears from everyone else's
  * popup. "Not now" hides it for this sitting only — a request never lapses
  * silently (FR043).
@@ -30,7 +31,7 @@ import { listMembers, relationKey } from "@/lib/homeCircle";
  * sent it. "View profile" opens the profile in the reader's own lens — the
  * biodata for a parent, the candidate view for the candidate. */
 
-type Pending = { request: Connection; forCandidate?: string; forName?: string; asRelation?: string };
+type Pending = { request: Connection; forCandidate?: string; forName?: string; asRelationKey?: string };
 
 const DISMISSED_KEY = "mangaly.requestPrompt.dismissed";
 
@@ -57,8 +58,9 @@ async function collect(session: Session): Promise<Pending[]> {
   if (session.own_profile) {
     jobs.push(listIncoming().then((rows) => rows.map((request) => ({ request }))));
   }
-  for (const c of session.circles) {
-    if (c.relationship !== "parent" && c.relationship !== "guardian") continue;
+  const contexts = session.circles.length > 0 ? await getContexts() : null;
+  for (const c of contexts?.circles ?? []) {
+    if (!c.can_answer) continue;
     const id = c.candidate_account_id;
     jobs.push(
       listIncoming(id).then((rows) =>
@@ -66,7 +68,7 @@ async function collect(session: Session): Promise<Pending[]> {
           request,
           forCandidate: id,
           forName: c.candidate_name,
-          asRelation: c.relation ?? undefined,
+          asRelationKey: relationKey(c.relation, c.relationship_type),
         })),
       ),
     );
@@ -173,9 +175,7 @@ export default function RequestPrompt() {
         {current.forName
           ? t("common:requestPrompt.forCandidate", {
               name: current.forName.split(" ")[0],
-              relation: current.asRelation
-                ? t(relationKey(current.asRelation, "parent"))
-                : t("circle:invite.relationshipOption.parent"),
+              relation: t(current.asRelationKey ?? "circle:invite.relationshipOption.parent"),
             })
           : t("common:requestPrompt.forYou")}
       </span>

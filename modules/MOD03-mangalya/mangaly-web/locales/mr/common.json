@@ -111,16 +111,17 @@
   "account": {
     "menu": "खाते: {{name}}",
     "signedIn": "ForKhatri मध्ये साइन इन केले",
-    "roles": "तुम्ही इथे या नात्याने आहात",
-    "candidateRole": "उमेदवार · {{lookingFor}} शोधत आहेत",
-    "helperRole": "{{name}} यांचे {{relationship}}",
     "noRole": "अजून कोणत्याही शोधात नाही",
     "myProfile": "माझे प्रोफाइल",
-    "createProfile": "माझे स्वतःचे प्रोफाइल बनवा",
     "homeCircle": "होम सर्कल",
     "signOut": "साइन आउट",
     "fillIn": "{{name}} यांचे प्रोफाइल भरा",
-    "createForChild": "कुटुंबातील सदस्यासाठी प्रोफाइल बनवा"
+    "createForChild": "कुटुंबातील सदस्यासाठी प्रोफाइल बनवा",
+    "searches": "तुमचे शोध",
+    "selfCan": "हा तुमचा शोध आहे. निर्णय तुमचा.",
+    "current": "आता उघडे आहे",
+    "start": "शोध सुरू करा किंवा सामील व्हा",
+    "mine": "माझे स्वतःचे स्थळ"
   },
   "requestPrompt": {
     "forYou": "तुमच्यासाठी विनंती",

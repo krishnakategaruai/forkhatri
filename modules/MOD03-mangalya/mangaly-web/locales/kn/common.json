@@ -111,16 +111,17 @@
   "account": {
     "menu": "ಖಾತೆ: {{name}}",
     "signedIn": "ForKhatri ಗೆ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ",
-    "roles": "ನೀವು ಇಲ್ಲಿ ಇರುವುದು",
-    "candidateRole": "ಅಭ್ಯರ್ಥಿ · {{lookingFor}} ಹುಡುಕುತ್ತಿದ್ದಾರೆ",
-    "helperRole": "{{name}} ಅವರ {{relationship}}",
     "noRole": "ಇನ್ನೂ ಯಾವುದೇ ಹುಡುಕಾಟದಲ್ಲಿ ಇಲ್ಲ",
     "myProfile": "ನನ್ನ ಪ್ರೊಫೈಲ್",
-    "createProfile": "ನನ್ನ ಸ್ವಂತ ಪ್ರೊಫೈಲ್ ತಯಾರಿಸಿ",
     "homeCircle": "ಹೋಮ್ ಸರ್ಕಲ್",
     "signOut": "ಸೈನ್ ಔಟ್",
     "fillIn": "{{name}} ಅವರ ಪ್ರೊಫೈಲ್ ಭರ್ತಿ ಮಾಡಿ",
-    "createForChild": "ಕುಟುಂಬದ ಸದಸ್ಯರಿಗೆ ಪ್ರೊಫೈಲ್ ತಯಾರಿಸಿ"
+    "createForChild": "ಕುಟುಂಬದ ಸದಸ್ಯರಿಗೆ ಪ್ರೊಫೈಲ್ ತಯಾರಿಸಿ",
+    "searches": "ನಿಮ್ಮ ಹುಡುಕಾಟಗಳು",
+    "selfCan": "ಇದು ನಿಮ್ಮ ಹುಡುಕಾಟ. ನಿರ್ಧಾರ ನಿಮ್ಮದು.",
+    "current": "ಈಗ ತೆರೆದಿದೆ",
+    "start": "ಹುಡುಕಾಟ ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ಸೇರಿ",
+    "mine": "ನನ್ನ ಸ್ವಂತ ಸಂಬಂಧ"
   },
   "requestPrompt": {
     "forYou": "ನಿಮಗೊಂದು ವಿನಂತಿ",

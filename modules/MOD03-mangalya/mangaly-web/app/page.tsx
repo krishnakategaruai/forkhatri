@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import { getJson, query, resolveMediaUrl } from "@/lib/api";
 import ContextChip from "@/components/ContextChip";
+import RoleLine from "@/components/RoleLine";
 import { useActiveContext, contextKey, firstName as firstOf, readBrowseLookingFor } from "@/lib/activeContext";
 import { isProvisional, type HoroscopeMatchResponse } from "@/components/HoroscopeMatch";
 import HowYouFit, { type Fit } from "@/components/HowYouFit";
@@ -30,6 +31,7 @@ import {
   invitationText,
   listMembers,
   listPendingInvitations,
+  type Contexts,
   type Member,
   type PendingInvitation,
 } from "@/lib/homeCircle";
@@ -129,18 +131,18 @@ type Progress = {
   suggestedTotal: number;
 };
 
-/* Requests this person may answer: their own, and — as a parent or guardian —
-   each candidate's they help (the same set the request popup offers). Home
+/* Requests this person may answer: their own, and each candidate's the server
+   says they may answer for (the same set the request popup offers). Home
    used to count only their own, so a father with a request waiting for his
    son read "None waiting right now" beside the popup asking him to answer. */
 async function waitingOnThisFamily(
-  session: { circles?: { relationship: string; candidate_account_id: string }[] },
+  contexts: Contexts | null,
   ownProfile: boolean,
 ): Promise<Connection[]> {
   const jobs: Promise<Connection[]>[] = [];
   if (ownProfile) jobs.push(listIncoming());
-  for (const c of session.circles ?? []) {
-    if (c.relationship === "parent" || c.relationship === "guardian") {
+  for (const c of contexts?.circles ?? []) {
+    if (c.can_answer) {
       jobs.push(listIncoming(c.candidate_account_id));
     }
   }
@@ -243,7 +245,7 @@ export default function HomePage() {
         profile ? getCompleteness().catch(() => null) : Promise.resolve(null),
         search({}, { page: 1, forCandidate: forId }).catch(() => null),
         getShelves({ forCandidate: forId }).catch(() => null),
-        waitingOnThisFamily(session, !!profile),
+        waitingOnThisFamily(contexts, !!profile),
         listMembers(forId).catch(() => [] as Member[]),
         listConversations(forId).catch(() => [] as ConversationSummary[]),
         forId ? Promise.resolve(null) : getBrief().catch(() => null),
@@ -393,11 +395,10 @@ export default function HomePage() {
     state;
   // [Owner, 2026-09-28] Home reads by role. Someone searching for their child
   // or relative reads the formal view (biodata facts first, larger type);
-  // parents and guardians also get the request button — they decide. A
+  // whoever may send requests also gets the request button; others suggest. A
   // candidate reads the photo-and-words view. Nothing else changes by role.
   const familyView = active?.kind === "family";
-  const decides =
-    active?.kind === "family" && ["parent", "guardian"].includes(active.circle.relationship_type);
+  const maySend = active?.kind === "family" && active.circle.can_send === true;
   const forName = active?.kind === "family" ? firstOf(active.circle.candidate_name) : null;
   const fmtGunas = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   // What the family told the matchmaker, as a few words for the card.
@@ -474,6 +475,7 @@ export default function HomePage() {
           {contexts && active && (
             <div className="home-head__context">
               <ContextChip contexts={contexts} active={active} onChoose={choose} />
+              <RoleLine active={active} />
             </div>
           )}
         </div>
@@ -736,17 +738,17 @@ export default function HomePage() {
                       disabled={introAction === "busy" || introAction === "done"}
                       onClick={async () => {
                         setIntroAction("busy");
-                        const outcome = decides
+                        const outcome = maySend
                           ? await sendRequest(hero.person.candidate_account_id, active.circle.candidate_account_id)
                           : await suggestProfile(active.circle.membership_id, hero.person.candidate_account_id);
                         setIntroAction(outcome.ok ? "done" : "error");
                       }}
                     >
                       {introAction === "done"
-                        ? decides
+                        ? maySend
                           ? t("home:intro.requestSent")
                           : t("home:intro.suggested")
-                        : decides
+                        : maySend
                           ? t("home:intro.requestFor", { name: forName })
                           : t("home:intro.suggestTo", { name: forName })}
                     </button>

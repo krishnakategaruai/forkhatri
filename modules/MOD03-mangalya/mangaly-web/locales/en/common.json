@@ -111,16 +111,17 @@
   "account": {
     "menu": "Account: {{name}}",
     "signedIn": "Signed in to ForKhatri",
-    "roles": "You are here as",
-    "candidateRole": "Candidate · looking for {{lookingFor}}",
-    "helperRole": "{{relationship}} of {{name}}",
     "noRole": "Not in any search yet",
     "myProfile": "My profile",
-    "createProfile": "Create my own profile",
     "homeCircle": "Home Circle",
     "signOut": "Sign out",
     "fillIn": "Fill in {{name}}'s profile",
-    "createForChild": "Create a profile for a family member"
+    "createForChild": "Create a profile for a family member",
+    "searches": "Your searches",
+    "selfCan": "This is your search. You decide.",
+    "current": "Open now",
+    "start": "Start or join a search",
+    "mine": "My own match"
   },
   "requestPrompt": {
     "forYou": "A request for you",
