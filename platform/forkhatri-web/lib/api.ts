@@ -159,7 +159,7 @@ export class NetworkError extends Error {
 }
 
 type RequestOptions = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   lang?: Lang;
   signal?: AbortSignal;
@@ -234,6 +234,17 @@ export const identity = {
 
   updateMe: (patch: Partial<Pick<Member, "display_name" | "preferred_language">>) =>
     request<Member>("/v1/me", { method: "PATCH", body: patch }),
+
+  /** The member's own account photo; null when there is none or it cannot be read (initials show instead). */
+  photo: async (): Promise<Blob | null> => {
+    try {
+      const response = await fetch(`${IDENTITY_API}/v1/me/photo`, { credentials: "include", cache: "no-store" });
+      return response.status === 200 ? await response.blob() : null;
+    } catch {
+      return null;
+    }
+  },
+  removePhoto: () => request<void>("/v1/me/photo", { method: "DELETE" }),
 
   modules: (lang: Lang, signal?: AbortSignal) => request<ModuleEntry[]>("/v1/modules", { lang, signal }),
 

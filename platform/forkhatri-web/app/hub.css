@@ -122,6 +122,10 @@
     font-weight: 600;
     letter-spacing: 0.02em;
   }
+  .avatar-photo {
+    display: block;
+    object-fit: cover;
+  }
   .avatar-btn:hover .avatar {
     border-color: var(--ink-3);
   }
@@ -997,6 +1001,19 @@
     align-items: center;
     gap: 14px;
     padding: 6px 0 2px;
+  }
+  .account-photo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .account-photo .module-note {
+    margin: 0;
+    padding: 0;
+  }
+  .account-photo .btn-ghost {
+    flex: none;
   }
   .account-name {
     margin: 0;

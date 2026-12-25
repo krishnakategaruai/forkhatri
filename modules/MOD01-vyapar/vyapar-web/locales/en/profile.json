@@ -69,6 +69,16 @@
     "saved": "Saved. People now see your photo on your profile.",
     "removed": "Your photo is removed.",
     "notPhoto": "This file could not be opened as a photo. Choose a JPG or PNG.",
-    "alt": "Photo of {{name}}"
+    "alt": "Photo of {{name}}",
+    "sheetTitle": "Your photo",
+    "accountHas": "This is the photo on your ForKhatri account.",
+    "useAccount": "Use this photo",
+    "chooseOther": "Choose another photo",
+    "previewHelp": "This is how people will see you in Vyapar.",
+    "alsoAccount": "Also use it on my ForKhatri account",
+    "alsoAccountHelp": "Your other ForKhatri apps can then offer it to you. You can remove it there any time.",
+    "save": "Save photo",
+    "savedBoth": "Saved here and on your ForKhatri account.",
+    "savedHereOnly": "Saved in Vyapar. It could not be added to your ForKhatri account just now."
   }
 }

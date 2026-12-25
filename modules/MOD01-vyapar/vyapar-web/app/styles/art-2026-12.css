@@ -155,3 +155,13 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 .vy-trustfacts li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
 .vy-trustfacts svg { flex-shrink: 0; margin-top: 1px; }
 .vy-trustfacts li[data-good] { color: var(--success, var(--text-primary)); font-weight: 600; }
+
+/* ---- Your photo: see it, then save it ------------------------------------------ */
+.vy-photo-sheet { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.vy-photo-sheet > img { width: 148px; height: 148px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--surface-raised), 0 10px 28px rgb(20 24 40 / 0.18); animation: vy-mark 420ms var(--ease-out) backwards; }
+.vy-photo-sheet > .vy-btn { width: 100%; }
+.vy-photo-share { display: flex; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--border-control); border-radius: 16px; text-align: left; cursor: pointer; }
+.vy-photo-share:has(:checked) { background: var(--selected-bg); }
+.vy-photo-share input { flex-shrink: 0; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--brand); }
+.vy-photo-share small { display: block; margin-top: 2px; font-size: var(--type-sm); color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .vy-photo-sheet > img { animation: none; } }

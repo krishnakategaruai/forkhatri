@@ -18,6 +18,8 @@ type AccountSheetProps = {
   t: Translate;
   lang: Lang;
   member: Member;
+  photo: string | null;
+  onRemovePhoto: () => Promise<void>;
   onLang: (lang: Lang) => void;
   onUpdate: (patch: Partial<Pick<Member, "display_name">>) => Promise<Member>;
   onSignOut: (everywhere: boolean) => Promise<void>;
@@ -30,7 +32,7 @@ const THEME_OPTIONS: { value: ThemeChoice; label: MessageKey }[] = [
   { value: "dark", label: "themeDark" },
 ];
 
-export default function AccountSheet({ t, lang, member, onLang, onUpdate, onSignOut, onDelete }: AccountSheetProps) {
+export default function AccountSheet({ t, lang, member, photo, onRemovePhoto, onLang, onUpdate, onSignOut, onDelete }: AccountSheetProps) {
   const [theme, setTheme] = useThemeChoice();
   const [editingName, setEditingName] = useState(false);
   const [draft, setDraft] = useState("");
@@ -60,6 +62,16 @@ export default function AccountSheet({ t, lang, member, onLang, onUpdate, onSign
     }
   }
 
+  async function removePhoto() {
+    setStatus({ kind: "saving", text: t("saving") });
+    try {
+      await onRemovePhoto();
+      setStatus({ kind: "saved", text: t("photoRemoved") });
+    } catch (caught) {
+      setStatus({ kind: "error", text: caught instanceof NetworkError ? t("err_network") : t("saveFailed") });
+    }
+  }
+
   async function signOut(everywhere: boolean) {
     setSigningOut(true);
     try {
@@ -72,7 +84,7 @@ export default function AccountSheet({ t, lang, member, onLang, onUpdate, onSign
   return (
     <div className="account">
       <div className="account-id">
-        <Avatar name={member.display_name} size={64} />
+        <Avatar name={member.display_name} size={64} photo={photo} />
         <div>
           <p className="account-name">{member.display_name}</p>
           <p className="account-hints" dir="ltr">
@@ -80,6 +92,15 @@ export default function AccountSheet({ t, lang, member, onLang, onUpdate, onSign
           </p>
         </div>
       </div>
+
+      {photo && (
+        <div className="account-photo">
+          <p className="module-note">{t("photoFrom")}</p>
+          <button type="button" className="btn-ghost btn-small" disabled={status?.kind === "saving"} onClick={() => void removePhoto()}>
+            {t("photoRemove")}
+          </button>
+        </div>
+      )}
 
       <ul className="account-rows">
         <li className="account-row">

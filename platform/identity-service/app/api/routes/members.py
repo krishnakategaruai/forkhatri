@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import DbSession, RequiredSession
 from app.components.identity import interface as identity
+from app.components.identity import photos
 from app.errors import DomainError
 
 router = APIRouter(prefix="/v1", tags=["member"])
@@ -39,3 +40,17 @@ async def update_me(body: MemberPatch, session: RequiredSession, db: DbSession) 
     member = await identity.update_member(db, session.member.member_id, changes)
     await db.commit()
     return member.public()
+
+
+@router.get("/me/photo", response_class=Response)
+async def my_photo(session: RequiredSession, db: DbSession) -> Response:
+    """The member's own account photo, for them alone; 204 when there is none."""
+    photo = await photos.read(db, session.member.member_id)
+    if photo is None:
+        return Response(status_code=204)
+    return Response(photo[1], media_type=photo[0], headers={"X-Content-Type-Options": "nosniff"})
+
+
+@router.delete("/me/photo", status_code=204)
+async def remove_my_photo(session: RequiredSession, db: DbSession) -> None:
+    await photos.remove(db, session.member.member_id)

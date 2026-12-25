@@ -143,9 +143,10 @@ export class VyaparClient {
    * must not carry a JSON Content-Type — the browser sets its own with the
    * correct boundary.
    */
-  async upload<T = { url: string; size: number }>(path: string, file: File, field = "file"): Promise<T> {
+  async upload<T = { url: string; size: number }>(path: string, file: File, field = "file", extra: Record<string, string> = {}): Promise<T> {
     const form = new FormData();
     form.append(field, file);
+    for (const [name, value] of Object.entries(extra)) form.append(name, value);
     const { headers, init } = await this.prepare(undefined, false);
     const doFetch = this.config.fetch ?? fetch;
     const res = await doFetch(`${this.baseUrl}${path}`, { ...init, method: "POST", headers, body: form });

@@ -137,7 +137,9 @@ export function initials(name: string): string {
   return letters.join("").toUpperCase();
 }
 
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 36, photo }: { name: string; size?: number; photo?: string | null }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a small picture already in memory
+  if (photo) return <img className="avatar avatar-photo" src={photo} alt="" width={size} height={size} />;
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">
       {initials(name)}

@@ -290,6 +290,28 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
     [sessionEnded, t],
   );
 
+  // The account photo, kept in memory only. No photo, or no answer: initials.
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    if (!memberId) return;
+    let url: string | null = null;
+    let gone = false;
+    void identity.photo().then((blob) => {
+      if (!blob || gone) return;
+      url = URL.createObjectURL(blob);
+      setPhoto(url);
+    });
+    return () => {
+      gone = true;
+      setPhoto(null);
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [memberId]);
+  const removePhoto = useCallback(async () => {
+    await identity.removePhoto();
+    setPhoto(null);
+  }, []);
+
   const signOut = useCallback(
     async (everywhere: boolean) => {
       try {
@@ -373,7 +395,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
                   aria-expanded={sheet === "account"}
                   onClick={() => openSheet("account")}
                 >
-                  <Avatar name={member.display_name} />
+                  <Avatar name={member.display_name} photo={photo} />
                 </button>
               </>
             ) : phase.kind === "boot" || phase.kind === "redirecting" ? (
@@ -442,7 +464,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
             </Sheet>
 
             <Sheet open={sheet === "account"} onClose={closeSheet} title={t("accountTitle")} closeLabel={t("close")}>
-              <AccountSheet t={t} lang={lang} member={member} onLang={changeLang} onUpdate={updateMember} onSignOut={signOut} onDelete={() => openSheet("delete")} />
+              <AccountSheet t={t} lang={lang} member={member} photo={photo} onRemovePhoto={removePhoto} onLang={changeLang} onUpdate={updateMember} onSignOut={signOut} onDelete={() => openSheet("delete")} />
               {DevActAs && <DevActAs lang={lang} currentMemberId={member.member_id} variant="sheet" />}
             </Sheet>
 

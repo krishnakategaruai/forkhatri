@@ -85,7 +85,10 @@ export function uploadsApi(c: VyaparClient) {
   return {
     upload: (file: File) => c.upload<{ url: string; size: number }>("/v1/uploads", file),
     /** The photo on the member's own profile. */
-    setPhoto: (file: File) => c.upload<{ photo_url: string }>("/v1/me/profile/photo", file),
+    setPhoto: (file: File, shareWithAccount = false) =>
+      c.upload<{ photo_url: string; shared: boolean | null }>("/v1/me/profile/photo", file, "file", { share_with_account: String(shareWithAccount) }),
+    /** The photo on the member's ForKhatri account; `available` is false when there is no such account at hand. */
+    accountPhoto: () => c.get<{ available: boolean; photo: string | null }>("/v1/me/account-photo"),
     removePhoto: () => c.delete<unknown>("/v1/me/profile/photo"),
     resolveUrl: (url: string) => c.resolveUrl(url),
   };

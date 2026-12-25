@@ -6,16 +6,19 @@ Called only by module services, never by browsers. In deployed environments the
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hmac
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app.api.deps import AppSettings, DbSession
 from app.components.governance import interface as governance
 from app.components.identity import interface as identity
+from app.components.identity import photos
 from app.errors import DomainError
 
 
@@ -69,6 +72,35 @@ async def resolve_session(
     # Console (e.g. "milavn.moderate"). Modules map them onto their own chokepoint.
     claims["admin_scopes"] = await governance.module_scopes_for(db, member.member_id)
     return claims
+
+
+async def _member_of(db: DbSession, token: str) -> UUID:
+    resolved = await identity.resolve_session(db, token)
+    if resolved is None:
+        raise DomainError("session_invalid", "The session is not valid.", 401)
+    return resolved[0].member_id
+
+
+class PhotoShareRequest(ResolveRequest):
+    # 400 KB of picture as base64
+    photo: str = Field(min_length=1, max_length=560_000)
+
+
+@router.post("/sessions/photo/read", response_class=Response)
+async def read_account_photo(body: ResolveRequest, service: CallingService, db: DbSession) -> Response:
+    """The account photo of the member whose live session the module holds; 204 when none."""
+    photo = await photos.read(db, await _member_of(db, body.session_token))
+    return Response(photo[1], media_type=photo[0]) if photo else Response(status_code=204)
+
+
+@router.post("/sessions/photo", status_code=204)
+async def share_account_photo(body: PhotoShareRequest, service: CallingService, db: DbSession) -> None:
+    """The member asked, inside a module, to use this photo on their account too."""
+    try:
+        data = base64.b64decode(body.photo, validate=True)
+    except binascii.Error:
+        raise DomainError("photo_type", "The photo must be base64.", 422) from None
+    await photos.save(db, await _member_of(db, body.session_token), data, service)
 
 
 class ProvisionRequest(BaseModel):
