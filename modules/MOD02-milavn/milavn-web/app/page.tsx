@@ -318,7 +318,7 @@ export default function HomePage() {
               <div className="row row--between"><h2 className="hm-h">{t('homeMore.onMap')}</h2><Link href="/discover?mode=map" className="link caption">{t('homeMore.openMap')} ›</Link></div>
               <p className="caption" style={{ margin: 0 }}>{t('homeMore.onMapHint')}</p>
               <MapView cards={mapCards} selectedId={mapPick?.id ?? null} onSelect={setMapPick} height={300} minHeight={260} label={t('homeMore.onMap')} />
-              {mapPick && <div key={mapPick.id} className="hm-mappick"><AgendaRow card={mapPick} showDay morph={false} action={joinAction(mapPick)} /></div>}
+              {mapPick && <div key={mapPick.id} className="hm-mappick"><AgendaRow card={mapPick} showDay why morph={false} action={joinAction(mapPick)} /></div>}
             </section>
           )}
         </div>

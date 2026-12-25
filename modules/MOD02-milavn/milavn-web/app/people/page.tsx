@@ -1,14 +1,16 @@
 'use client';
 
 /* People discovery (FR042-FR045 · UX14 · UI14): a plain list, every person
- * with a real reason, no swipe/match, activity-framed copy only. Block is
- * reachable from here (FR062). */
+ * with a real reason, no swipe/match, activity-framed copy only. Block is on
+ * the person's own page (FR062), where it asks first: here it was the one
+ * button on every row and blocked at a single tap. */
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState, ErrorState, Toast } from '@/components/States';
+import TopActions from '@/components/TopActions';
 import { api, ApiError, resolveMediaUrl } from '@/lib/api';
 
 type Person = { member_id: string; display_name: string; avatar: string | null; reason: string; reason_kind: string; location_label: string | null; reputation: string[] };
@@ -31,11 +33,6 @@ export default function PeoplePage() {
   }, []);
   useEffect(load, [load]);
 
-  const block = async (p: Person) => {
-    try { await api('/safety/blocks', { body: { member_id: p.member_id } }); setToast(t('safety.blocked')); setTimeout(() => setToast(null), 2000); load(); }
-    catch (e) { setToast(e instanceof ApiError ? e.message : t('state.error')); }
-  };
-
   const setFree = async (minutes: number | null) => {
     try {
       if (minutes === null) await api('/people/free-now', { method: 'DELETE' });
@@ -46,7 +43,7 @@ export default function PeoplePage() {
 
   return (
     <>
-      <header className="topbar"><h1>{t('people.title')}</h1></header>
+      <header className="topbar"><h1>{t('people.title')}</h1><TopActions /></header>
       <main className="screen">
         <p className="caption" style={{ margin: 0 }}>{t('people.body')}</p>
         <section className="card stack" style={{ gap: 8 }}>
@@ -87,21 +84,21 @@ export default function PeoplePage() {
         {error && <ErrorState onRetry={load} />}
         {!people && !error && <div className="stack">{[0, 1, 2].map((i) => <div key={i} className="sk" style={{ height: 72 }} />)}</div>}
         {people && people.length === 0 && <EmptyState message={t('people.empty')} />}
-        {people && people.map((p) => (
-          <div key={p.member_id} className="lrow fade-in">
-            <Link href={`/p/${p.member_id}`} className="row grow" style={{ gap: 12 }}>
-              {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
-              <div className="grow">
-                <div className="title">{p.display_name}</div>
-                <div className="whyline">✦ {p.reason}</div>
-                <div className="caption">{[p.location_label, ...p.reputation].filter(Boolean).join(' · ')}</div>
-              </div>
-            </Link>
-            <button className="icon-btn" aria-label={t('safety.block', { name: p.display_name })} onClick={() => block(p)} title={t('safety.blockConfirm')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" /></svg>
-            </button>
+        {people && people.length > 0 && (
+          <div className="ppl">
+            {people.map((p) => (
+              <Link key={p.member_id} href={`/p/${p.member_id}`} className="lrow lrow--tap fade-in" style={{ gap: 12 }}>
+                {p.avatar ? <img className="avatar avatar--lg" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--lg" />}
+                <span className="grow">
+                  <span className="title" style={{ display: 'block' }}>{p.display_name}</span>
+                  <span className="whyline" style={{ display: 'block' }}>✦ {p.reason}</span>
+                  <span className="caption">{[p.location_label, ...p.reputation].filter(Boolean).join(' · ')}</span>
+                </span>
+                <span className="muted" aria-hidden="true">›</span>
+              </Link>
+            ))}
           </div>
-        ))}
+        )}
       </main>
       <Toast text={toast} />
     </>

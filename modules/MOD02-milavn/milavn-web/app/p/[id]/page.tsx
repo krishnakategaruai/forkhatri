@@ -4,14 +4,15 @@
  * to show (bio, photo, interests, locality at their own precision) or what
  * the community already knows (reputation labels, circles you share, public
  * activities they host). Attendance history is never listed (FR040).
- * No follow, no like, no message button — you meet people at activities. */
+ * [25 Dec 2026] Message (when the two may talk) and Follow come first; Block is a
+ * quiet line at the end that asks before it acts. */
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import ActivityCard from '@/components/ActivityCard';
+import AgendaRow from '@/components/AgendaRow';
 import { Modal } from '@/components/Sheet';
 import { CardSkeleton, ErrorState, Toast } from '@/components/States';
 import { api, API_BASE, ApiError, resolveMediaUrl, type Card } from '@/lib/api';
@@ -43,6 +44,11 @@ export default function PersonPage() {
   };
   useEffect(load, [load]);
 
+  const message = async () => {
+    if (!p) return;
+    try { const r = await api<{ id: string }>('/chats/direct', { body: { member_id: p.member_id } }); router.push(`/chats/${r.id}`); }
+    catch (e) { say(e instanceof ApiError ? e.message : t('state.error')); }
+  };
   const block = async () => {
     if (!p) return;
     try { await api('/safety/blocks', { body: { member_id: p.member_id } }); setBlockAsk(false); say(t('safety.blocked')); router.push('/people'); }
@@ -73,9 +79,10 @@ export default function PersonPage() {
             </div>
 
             {!p.is_me && (
-              <div className="row" style={{ gap: 8 }}>
-                <button className="btn btn--secondary btn--sm" onClick={() => follow(!p.following)}>
-                  {p.following ? t('follow.following') : t('follow.follow')}
+              <div className="person__acts">
+                {p.can_message && <button className="btn btn--primary" onClick={message}>💬 {t('chat.message')}</button>}
+                <button className="btn btn--secondary" aria-pressed={!!p.following} onClick={() => follow(!p.following)}>
+                  {p.following ? `✓ ${t('follow.following')}` : t('follow.follow')}
                 </button>
                 {p.following && (
                   <a className="link" href={`${API_BASE}/public/hosts/${p.member_id}/calendar.ics`} target="_blank" rel="noopener">
@@ -114,15 +121,10 @@ export default function PersonPage() {
 
             <section className="section">
               <div className="section__head"><h2>{t('person.hosting')}</h2></div>
-              {p.hosting.length === 0 ? <p className="caption" style={{ margin: 0 }}>{t('person.noHosting')}</p> : <div className="rail">{p.hosting.map((c) => <ActivityCard key={c.id} card={c} compact />)}</div>}
+              {p.hosting.length === 0 ? <p className="caption" style={{ margin: 0 }}>{t('person.noHosting')}</p> : <div className="person__plans">{p.hosting.map((c) => <AgendaRow key={c.id} card={c} showDay />)}</div>}
             </section>
 
-            {!p.is_me && (
-              <div className="row" style={{ gap: 8 }}>
-                {p.can_message && <button className="btn btn--primary btn--sm" onClick={async () => { try { const r = await api<{ id: string }>('/chats/direct', { body: { member_id: p.member_id } }); router.push(`/chats/${r.id}`); } catch (e) { say(e instanceof ApiError ? e.message : t('state.error')); } }}>{t('chat.message')}</button>}
-                <button className="btn btn--danger-outline btn--sm" onClick={() => setBlockAsk(true)}>{t('safety.block', { name: p.display_name })}</button>
-              </div>
-            )}
+            {!p.is_me && <button className="quiet-act" onClick={() => setBlockAsk(true)}>{t('safety.block', { name: p.display_name })}</button>}
             {p.is_me && <Link href="/me" className="btn btn--secondary btn--sm" style={{ alignSelf: 'flex-start' }}>{t('profile.edit')}</Link>}
           </>
         )}

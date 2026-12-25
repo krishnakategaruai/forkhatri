@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import { api, ApiError } from '@/lib/api';
 
@@ -44,6 +45,9 @@ export default function ListEventPage() {
   const phoneOk = /^(\+?91)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ''));
   const ready = title.trim().length >= 3 && !!start && endOk && !over && venue.trim().length >= 2 && !!place && ticketOk && name.trim().length >= 2 && phoneOk;
 
+  const [asked, setAsked] = useState(0);
+  const missing = ready ? null : title.trim().length < 3 ? t('listEvent.need.name') : !start ? t('listEvent.need.start') : !endOk ? t('evt.create.endInvalid') : over ? t('listEvent.over')
+    : venue.trim().length < 2 ? t('listEvent.need.venue') : !place ? t('listEvent.need.area') : !ticketOk ? t('create.joinLinkInvalid') : name.trim().length < 2 ? t('listEvent.need.you') : t('listEvent.phoneInvalid');
   const send = async () => {
     if (!ready || !place) return;
     setBusy(true); setErr(null);
@@ -151,10 +155,10 @@ export default function ListEventPage() {
         <span className="field__label">{t('listEvent.about')}</span>
         <textarea className="field__input" rows={4} maxLength={2000} value={about} onChange={(e) => setAbout(e.target.value)} placeholder={t('listEvent.aboutPh')} />
       </label>
-      <label className="field">
+      <div className="field">
         <span className="field__label">{t('listEvent.poster')}</span>
-        <input className="field__input" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPoster(e.target.files?.[0] ?? null)} />
-      </label>
+        <FilePick label={t('create.coverPick')} chosen={poster?.name} accept="image/jpeg,image/png,image/webp" onPick={setPoster} />
+      </div>
 
       <h2 className="h2 le-sub">{t('listEvent.you')}</h2>
       <p className="caption" style={{ margin: 0 }}>{t('listEvent.youNote')}</p>
@@ -174,8 +178,9 @@ export default function ListEventPage() {
       </div>
       {!!phone && !phoneOk && <span className="field__error" role="alert">{t('listEvent.phoneInvalid')}</span>}
 
+      {asked > 0 && missing && <p key={asked} className="mk-missing" role="alert"><span aria-hidden="true">👉</span>{missing}</p>}
       {err && <p className="field__error" role="alert">{err}</p>}
-      <button type="button" className="btn btn--primary btn--block" disabled={!ready || busy} onClick={send}>{busy ? t('listEvent.sending') : t('listEvent.send')}</button>
+      <button type="button" className="btn btn--primary btn--block" disabled={busy} onClick={() => (missing ? setAsked((n) => n + 1) : void send())}>{busy ? t('listEvent.sending') : t('listEvent.send')}</button>
       <p className="caption le-foot">{t('listEvent.reviewNote')} <Link href="/" className="link">{t('app.name')}</Link></p>
     </main>
   );

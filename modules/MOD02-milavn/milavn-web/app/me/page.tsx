@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import ActivityCard from '@/components/ActivityCard';
+import AgendaRow from '@/components/AgendaRow';
 import InterestPicker from '@/components/InterestPicker';
 import { Modal, Sheet } from '@/components/Sheet';
 import { Toast } from '@/components/States';
@@ -29,6 +29,8 @@ import { FORKHATRI_ACCOUNT_URL, FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 import { readThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 
 type MyTicket = { id: string; status: string; amount_paise: number; refund_amount_paise: number | null; title: string; slug: string; time_start: string };
+
+const isOver = (c: Card) => new Date(c.time_end ?? new Date(c.time_start).getTime() + 7200000).getTime() < Date.now();
 
 export default function MePage() {
   const { t } = useTranslation();
@@ -113,6 +115,9 @@ export default function MePage() {
   if (!identity || !profile) return <main className="screen" />;
   const lang = (profile.language_preference as Language) ?? 'en';
   const place = profile.locality_locality ?? profile.locality_city;
+  // What is ahead first, soonest on top; what has been is its own quieter list.
+  const ahead = (l: Card[]) => l.filter((c) => !isOver(c)).sort((a, b) => a.time_start.localeCompare(b.time_start));
+  const been = [...new Map([...(mine?.participating ?? []), ...(mine?.hosting ?? [])].filter(isOver).map((c) => [c.id, c])).values()].sort((a, b) => b.time_start.localeCompare(a.time_start));
 
   return (
     <>
@@ -148,8 +153,8 @@ export default function MePage() {
         </div>
 
         <div className="row" style={{ gap: 8 }}>
-          <div className="stat"><b>{mine?.hosting.length ?? 0}</b><span>{t('profile.hosting')}</span></div>
-          <div className="stat"><b>{mine?.participating.length ?? 0}</b><span>{t('profile.attending')}</span></div>
+          <div className="stat"><b>{ahead(mine?.hosting ?? []).length}</b><span>{t('profile.hosting')}</span></div>
+          <div className="stat"><b>{ahead(mine?.participating ?? []).length}</b><span>{t('profile.attending')}</span></div>
           <Link href="/people" className="stat" style={{ textDecoration: 'none' }}><b>→</b><span>{t('people.title')}</span></Link>
         </div>
 
@@ -175,14 +180,24 @@ export default function MePage() {
 
         {mine && mine.participating.length > 0 && (
           <section className="stack" style={{ gap: 10 }}>
-            <div className="section__head"><h2>{t('profile.attending')}</h2><span className="count-chip">{mine.participating.length}</span></div>
-            <div className="rail">{mine.participating.slice(0, 6).map((c) => <ActivityCard key={c.id} card={c} compact />)}</div>
+            <div className="section__head"><h2>{t('profile.attending')}</h2><Link href="/calendar" className="link caption">{t('nav.calendar')} ›</Link></div>
+            {ahead(mine.participating).length > 0
+              ? <div className="person__plans">{ahead(mine.participating).slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay />)}</div>
+              : <p className="caption" style={{ margin: 0 }}>{t('calendar.empty')}</p>}
           </section>
         )}
         {mine && mine.hosting.length > 0 && (
           <section className="stack" style={{ gap: 10 }}>
-            <div className="section__head"><h2>{t('profile.hosting')}</h2><span className="count-chip">{mine.hosting.length}</span></div>
-            <div className="rail">{mine.hosting.slice(0, 6).map((c) => <ActivityCard key={c.id} card={c} compact />)}</div>
+            <div className="section__head"><h2>{t('profile.hosting')}</h2><span className="count-chip">{ahead(mine.hosting).length}</span></div>
+            {ahead(mine.hosting).length > 0
+              ? <div className="person__plans">{ahead(mine.hosting).slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay />)}</div>
+              : <p className="caption" style={{ margin: 0 }}>{t('person.noHosting')}</p>}
+          </section>
+        )}
+        {mine && been.length > 0 && (
+          <section className="stack" style={{ gap: 10 }}>
+            <div className="section__head"><h2>{t('profile.been')}</h2></div>
+            <div className="person__plans">{been.slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay past />)}</div>
           </section>
         )}
       </main>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import './milavn.css';
+import './polish-2026-12.css';
 import AppChrome from '@/components/AppChrome';
 import { IdentityProvider } from '@/lib/identity';
 import { I18nProvider } from '@/lib/i18n/provider';

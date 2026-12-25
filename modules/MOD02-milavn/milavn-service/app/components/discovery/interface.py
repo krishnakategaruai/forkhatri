@@ -500,13 +500,18 @@ _COVER_PATTERNS = [(name, re.compile(rf"\b(?:{pattern})\b", re.IGNORECASE)) for 
 
 
 def cover_url(occ: Occurrence) -> str | None:
-    if occ.cover_image_ref:
-        return f"/media/covers/{occ.cover_image_ref}.jpg"
-    haystack = f"{occ.title} {occ.description or ''}"
-    for name, pattern in _COVER_PATTERNS:
-        if pattern.search(haystack) and (_ASSETS_DIR / f"{name}.jpg").exists():
-            return f"/assets/covers/{name}.jpg"
-    return f"/assets/covers/{occ.intent_category}.jpg"
+    return cover_for(occ.title, occ.description, occ.intent_category, occ.cover_image_ref)
+
+
+def cover_for(title: str, description: str | None, category: str, uploaded: object | None) -> str:
+    if uploaded:
+        return f"/media/covers/{uploaded}.jpg"
+    # The title says what it is; the description may only mention breakfast after a clean-up drive.
+    for words in (title, description or ""):
+        for name, pattern in _COVER_PATTERNS:
+            if pattern.search(words) and (_ASSETS_DIR / f"{name}.jpg").exists():
+                return f"/assets/covers/{name}.jpg"
+    return f"/assets/covers/{category}.jpg"
 
 
 def _day_bounds(now_ist: datetime) -> dict[str, tuple[datetime, datetime]]:

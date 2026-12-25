@@ -640,10 +640,11 @@ export default function CircleDetailPage() {
       {d.viewer_role ? (
         <>
           <Link href={`/create?circle=${d.id}`} className={`cx-btn ${d.viewer_role === 'organizer' ? 'cx-btn--primary' : 'cx-btn--quiet'} cx-btn--lg grow`}>{t('circles.newActivity')}</Link>
-          {(d.is_open || canManage) && <button className="cx-iconbtn" aria-label={t('circles.invite')} onClick={openInvite}><UserPlus size={20} strokeWidth={1.75} /></button>}
-          {d.viewer_role === 'organizer' && <button className="cx-iconbtn" aria-label={t('manage.button')} onClick={openManage}><Settings2 size={20} strokeWidth={1.75} /></button>}
-          <button className="cx-iconbtn" aria-label={`${t('cs.notifyButton')}: ${t(d.notify_level === 'off' ? 'cs.notifyOff' : d.notify_level === 'highlights' ? 'cs.notifyHighlights' : 'cs.notifyAll')}`} onClick={() => setNotifyOpen(true)}>
-            {d.notify_level === 'off' ? <BellOff size={20} strokeWidth={1.75} /> : d.notify_level === 'highlights' ? <Bell size={20} strokeWidth={1.75} /> : <BellRing size={20} strokeWidth={1.75} />}
+          {(d.is_open || canManage) && <button className="cx-act" onClick={openInvite}><UserPlus size={22} />{t('circles.actInvite')}</button>}
+          {d.viewer_role === 'organizer' && <button className="cx-act" onClick={openManage}><Settings2 size={22} />{t('circles.actManage')}</button>}
+          <button className="cx-act" aria-label={`${t('cs.notifyButton')}: ${t(d.notify_level === 'off' ? 'cs.notifyOff' : d.notify_level === 'highlights' ? 'cs.notifyHighlights' : 'cs.notifyAll')}`} onClick={() => setNotifyOpen(true)}>
+            {d.notify_level === 'off' ? <BellOff size={22} /> : d.notify_level === 'highlights' ? <Bell size={22} /> : <BellRing size={22} />}
+            {t(d.notify_level === 'off' ? 'circles.actAlertsOff' : 'circles.actAlertsOn')}
           </button>
                   </>
       ) : d.is_open && d.entry_state === 'ask' ? (

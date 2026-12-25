@@ -18,13 +18,13 @@ import { EmptyState, ErrorState, Toast } from '@/components/States';
 import TopActions from '@/components/TopActions';
 import { api, ApiError, resolveMediaUrl } from '@/lib/api';
 import { type Expression } from '@/lib/expressions';
-import { formatRelative } from '@/lib/format';
+import { formatRelative, formatWhen } from '@/lib/format';
 
-type Conv = { id: string; kind: string; title: string; avatar: string | null; active: boolean; expression: string | null; last_message_at: string | null; last_preview: string | null; unread: number; members: { member_id: string; display_name: string; avatar: string | null; active: boolean }[] };
+type Conv = { id: string; kind: string; title: string; avatar: string | null; active: boolean; expression: string | null; last_message_at: string | null; cover_url?: string | null; starts_at?: string | null; last_preview: string | null; unread: number; members: { member_id: string; display_name: string; avatar: string | null; active: boolean }[] };
 type Person = { member_id: string; display_name: string; avatar: string | null; reason: string };
 
 export default function ChatsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const [convs, setConvs] = useState<Conv[] | null>(null);
   const [error, setError] = useState(false);
@@ -63,10 +63,11 @@ export default function ChatsPage() {
                   {c.kind === 'direct' && solo ? (
                     <MoodAvatar seed={solo.member_id} expression={(c.expression as Expression) ?? 'neutral'} size={52} active={c.active} label={c.title} />
                   ) : (
-                    <span className="avatar avatar--lg avatar--group" style={{ width: 52, height: 52, fontSize: '1.3rem' }}>👥</span>
+                    <span className="chat__pic" aria-hidden="true">{c.cover_url ? <img src={resolveMediaUrl(c.cover_url) ?? ''} alt="" loading="lazy" /> : '👥'}</span>
                   )}
                   <span className="grow" style={{ minWidth: 0 }}>
-                    <span className="row row--between"><b className="truncate">{c.title}</b>{c.last_message_at && <span className="caption">{formatRelative(c.last_message_at)}</span>}</span>
+                    <span className="row row--between"><b className="truncate">{c.title}</b>{c.last_preview && c.last_message_at && <span className="caption">{formatRelative(c.last_message_at)}</span>}</span>
+                    {c.starts_at && <span className="caption chat__day">{formatWhen(c.starts_at, i18n.language)}</span>}
                     <span className="caption truncate" style={{ display: 'block' }}>{c.last_preview ?? (c.kind === 'activity' ? t('activityChat.listHint') : c.active ? t('chat.activeNow') : t('chat.sayHello'))}</span>
                   </span>
                   {c.unread > 0 && <span className="nav__badge nav__badge--inline">{c.unread > 9 ? '9+' : c.unread}</span>}

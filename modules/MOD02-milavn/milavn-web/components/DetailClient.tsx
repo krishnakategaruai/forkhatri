@@ -976,7 +976,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         <section className="card stack fade-in" style={{ gap: 10, borderColor: 'var(--accent-primary)' }} aria-label={t('show.stillComingTitle')}>
           <b className="title">{t('show.stillComingTitle')}</b>
           <span className="caption">{t('show.stillComingBody')}</span>
-          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <div className="row evp-ask" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button className="btn btn--primary grow" onClick={stillComing}>{t('show.stillComing')}</button>
             <button className="btn btn--secondary grow" onClick={() => (paidActivity && tk?.status === 'paid' ? setPayAsk(true) : void setRsvp('cancelled'))}>{t('show.freeSpot')}</button>
           </div>

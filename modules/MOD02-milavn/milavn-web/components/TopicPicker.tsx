@@ -10,7 +10,7 @@ import { useTaxonomy } from '@/components/InterestPicker';
 import { useIdentity } from '@/lib/identity';
 import { GROUP_ICONS, OTHER_MAX_CHARS, OTHER_PREFIX, groupLabel, interestLabel } from '@/lib/interests';
 
-export default function TopicPicker({ value, onChange }: { value: string; onChange: (topic: string, category: string | null) => void }) {
+export default function TopicPicker({ value, onChange, label }: { label?: string; value: string; onChange: (topic: string, category: string | null) => void }) {
   const { t } = useTranslation();
   const taxonomy = useTaxonomy();
   const { profile } = useIdentity();
@@ -30,7 +30,7 @@ export default function TopicPicker({ value, onChange }: { value: string; onChan
 
   return (
     <div className="stack" style={{ gap: 6 }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-      <span className="field__label">{t('topic.label')}</span>
+      <span className="field__label">{label ?? t('topic.label')}</span>
       {value ? (
         <div className="chips">
           <button type="button" className="chip chip--sm chip--on" aria-label={`${t('topic.remove')} ${interestLabel(t, value)}`} onClick={() => pick('', null)}>
@@ -38,7 +38,7 @@ export default function TopicPicker({ value, onChange }: { value: string; onChan
           </button>
         </div>
       ) : (
-        <input className="field__input" name="topic" value={q} maxLength={OTHER_MAX_CHARS} placeholder={t('topic.search')} aria-label={t('topic.label')} aria-expanded={open}
+        <input className="field__input" name="topic" value={q} maxLength={OTHER_MAX_CHARS} placeholder={t('topic.search')} aria-label={label ?? t('topic.label')} aria-expanded={open}
           onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }} />
       )}
       {open && !value && (

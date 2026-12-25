@@ -88,6 +88,8 @@ def _conv(c: chat.Conversation, me: UUID) -> dict:
         "context": _context(c.context),
         "occurrence_id": str(c.occurrence_id) if c.occurrence_id else None,
         "closed": c.closed,
+        "cover_url": c.cover_url,
+        "starts_at": c.starts_at.isoformat() if c.starts_at else None,
         "closes_at": c.closes_at.isoformat() if c.closes_at else None,
     }
 

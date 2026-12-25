@@ -23,6 +23,7 @@ from fastapi import UploadFile
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.components.discovery import interface as discovery
 from app.components.identity_bridge import interface as identity
 
 EXPRESSIONS = ("smile", "laugh", "surprised", "wink", "thinking", "love", "neutral")
@@ -131,6 +132,9 @@ class Conversation:
     occurrence_id: UUID | None = None
     closed: bool = False
     closes_at: datetime | None = None
+    # An activity's chat is told apart by its photo and its day.
+    cover_url: str | None = None
+    starts_at: datetime | None = None
 
 
 @dataclass(slots=True)
@@ -231,6 +235,13 @@ async def list_conversations(session: AsyncSession, *, me: UUID) -> list[Convers
             {"me": str(me)},
         )
     ).all()
+    plans = {}
+    if occ_ids := [str(r[4]) for r in rows if r[4]]:
+        found = await session.execute(
+            text("SELECT id, title, description, intent_category::text, cover_image_media_id, time_start FROM milavn_activity.occurrence WHERE id = ANY(CAST(:ids AS uuid[]))"),
+            {"ids": occ_ids},
+        )
+        plans = {r[0]: (discovery.cover_for(r[1], r[2], r[3], r[4]), r[5]) for r in found}
     out: list[Conversation] = []
     for cid, kind, title, last_at, occ in rows:
         ids = await member_ids(session, cid)
@@ -246,7 +257,7 @@ async def list_conversations(session: AsyncSession, *, me: UUID) -> list[Convers
         if prev:
             preview = prev[1] if prev[0] == "text" else ("📷" if prev[0] == "photo" else f"· {prev[2]}")
         unread = int((await session.execute(text("SELECT milavn_connect.unread_count(:c, :m)"), {"c": str(cid), "m": str(me)})).scalar_one() or 0)
-        out.append(Conversation(cid, kind, title, await _person_rows(others, pres), last_at, preview, unread, occurrence_id=occ))
+        out.append(Conversation(cid, kind, title, await _person_rows(others, pres), last_at, preview, unread, occurrence_id=occ, cover_url=plans.get(occ, (None, None))[0], starts_at=plans.get(occ, (None, None))[1]))
     return out
 
 

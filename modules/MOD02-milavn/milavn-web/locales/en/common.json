@@ -259,7 +259,20 @@
     },
     "smartLabel": "Smart fill",
     "smartPlaceholder": "Describe it in one line… “badminton tomorrow 7pm at Madhapur for 8”",
-    "smartGo": "Fill it in"
+    "smartGo": "Fill it in",
+    "titleLabel": "What's the plan?",
+    "kindLabel": "What kind is it?",
+    "coverPick": "Choose a photo",
+    "coverChange": "Change the photo",
+    "need": {
+      "title": "Give your plan a name first.",
+      "kind": "Pick what kind it is.",
+      "when": "Pick a day and time.",
+      "where": "Choose the place.",
+      "price": "Enter a price from ₹1 to ₹1,00,000.",
+      "circle": "Choose which circle it is for."
+    },
+    "topicLabel": "Which one exactly? (optional)"
   },
   "circles": {
     "title": "Circles",
@@ -286,7 +299,7 @@
     "emptyMine": "You’re not in any circle yet. Circles form around things you keep doing — or start one.",
     "emptyDiscover": "No open circles to show yet.",
     "inviteOnly": "Invite only",
-    "newActivity": "New activity in this circle",
+    "newActivity": "Plan something together",
     "searchPlaceholder": "Search circles",
     "nearYou": "Near you",
     "elsewhere": "Elsewhere",
@@ -335,15 +348,29 @@
     "removeConfirm": "Tap to remove",
     "removed": "{{name}} is no longer in the circle",
     "openToAll": "Open to all",
-    "nearOnlyOn": "Near me only"
+    "nearOnlyOn": "Near me only",
+    "actInvite": "Invite",
+    "actManage": "Manage",
+    "actAlertsOn": "Alerts on",
+    "actAlertsOff": "Alerts off"
   },
   "calendar": {
     "title": "Calendar",
     "personal": "Mine",
     "community": "Community",
     "circle": "Circle",
-    "empty": "Nothing here yet. Things you’re going to will show up here.",
-    "emptyCommunity": "Nothing community-wide in this window."
+    "empty": "When you join something, it shows here with its day and time.",
+    "emptyCommunity": "Nothing is planned for everyone yet. Be the one who starts it.",
+    "twoWeeks": "The next two weeks",
+    "plans_one": "{{count}} plan",
+    "plans_other": "{{count}} plans",
+    "emptyTitle": "Your days are open",
+    "emptyCircleTitle": "Nothing planned in this circle",
+    "emptyCircle": "Suggest a day and see who can come.",
+    "findPlan": "See what's on near me",
+    "start": "Plan something",
+    "findCircle": "Find a circle",
+    "tomorrow": "Tomorrow"
   },
   "notifications": {
     "title": "Alerts",
@@ -396,7 +423,8 @@
     "saved": "Saved",
     "hosting": "Hosting",
     "attending": "Going to",
-    "settings": "Settings"
+    "settings": "Settings",
+    "been": "Been to"
   },
   "help": {
     "title": "Help & support",
@@ -1624,7 +1652,14 @@
     "stepsLabel": "What happens next",
     "step1": "You sent it",
     "step2": "The Samaj team checks it",
-    "step3": "Members see it near them"
+    "step3": "Members see it near them",
+    "need": {
+      "name": "Write the event's name.",
+      "start": "Pick when it starts.",
+      "venue": "Write the venue.",
+      "area": "Choose the place on the list.",
+      "you": "Write your name or organisation."
+    }
   },
   "listReview": {
     "reports": "Reports",

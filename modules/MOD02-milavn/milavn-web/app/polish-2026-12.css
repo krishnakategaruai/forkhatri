@@ -1,0 +1,103 @@
+/* 25 Dec 2026: one pass over the screens people scan (calendar, chats, people, a person, a circle, the
+ * create form) and the desktop layout. Loaded last; tokens only, so dark mode follows. */
+
+/* ---- A plan as one line ---- */
+.ag { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px; border-radius: 20px; background: var(--surface-raised); border: var(--card-border); color: inherit; text-decoration: none; transition: transform 180ms var(--ease-standard), box-shadow 180ms; }
+.ag:active { transform: scale(0.985); }
+@media (hover: hover) { .ag:hover { box-shadow: var(--elevation-2); } }
+.ag__pic { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 14px; overflow: hidden; background: var(--surface-sunken); }
+.ag__pic img { width: 100%; height: 100%; object-fit: cover; }
+.ag__body { display: grid; gap: 3px; min-width: 0; }
+.ag__when { display: flex; gap: 8px; font-size: 0.8125rem; color: var(--accent-pressed); }
+.ag__now { display: inline-flex; align-items: center; gap: 6px; color: var(--danger); }
+.ag__title { font-size: 1rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ag__line { font-size: 0.8125rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag__why { color: var(--accent-pressed); }
+.ag__tag { align-self: start; padding: 4px 10px; border-radius: 999px; background: var(--success-tint); color: var(--success-trust); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.ag__tag[data-tone='off'] { background: var(--danger-tint); color: var(--danger); }
+.ag[data-off] .ag__pic img { filter: grayscale(0.7); opacity: 0.75; }
+.ag[data-off] .ag__when { color: var(--text-secondary); }
+@media (max-width: 420px) { .ag { grid-template-columns: 72px minmax(0, 1fr); } .ag__tag { grid-column: 2; justify-self: start; margin-top: -8px; } }
+
+.ag-wrap { display: grid; gap: 8px; }
+
+/* ---- Calendar ---- */
+.cal__strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(48px, 1fr); gap: 4px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.cal__strip::-webkit-scrollbar { display: none; }
+.cal__strip button { display: grid; justify-items: center; gap: 2px; padding: 8px 0 6px; border: 0; border-radius: 16px; background: none; color: var(--text-secondary); font: inherit; }
+.cal__strip small { font-size: 0.6875rem; }
+.cal__strip b { font-size: 1.0625rem; font-weight: 600; }
+.cal__strip i { display: flex; gap: 3px; height: 6px; }
+.cal__strip u { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); }
+.cal__strip [data-has] { background: var(--surface-sunken); color: var(--text-primary); cursor: pointer; }
+.cal__strip [data-today] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--accent-primary); }
+.cal__day { display: grid; gap: 10px; scroll-margin-top: 84px; }
+.cal__date { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-display); }
+.cal__date b { font-size: 1.75rem; line-height: 1; min-width: 36px; }
+.cal__date span { display: grid; font-size: 1rem; font-weight: 600; line-height: 1.25; }
+.cal__date small { font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 400; color: var(--text-secondary); }
+.cal__date[data-today] b { color: var(--accent-pressed); }
+.cal__plans { display: grid; gap: 10px; }
+@media (min-width: 900px) {
+  .cal__strip { margin: 0; padding: 0 0 6px; }
+  .cal__day { grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: start; padding-top: 18px; border-top: 1px solid var(--border-hairline); }
+  .cal__date { padding-top: 18px; }
+  .cal__plans { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+}
+
+/* ---- An empty place that leads somewhere ---- */
+.nudge { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border-radius: 28px; background: var(--surface-sunken); text-align: center; }
+.nudge__emo { font-size: 2.75rem; line-height: 1.1; animation: nudge-in 520ms var(--ease-spring) both; }
+.nudge b { font-family: var(--font-display); font-size: 1.1875rem; }
+.nudge > span:not(.nudge__emo) { max-width: 36ch; color: var(--text-secondary); }
+.nudge .btn { margin-top: 10px; }
+@keyframes nudge-in { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
+
+/* ---- Photo cards: the host's name gives way before a badge is cut ---- */
+.poster__top { align-items: flex-start; }
+.poster__top .glasspill { flex: 0 1 auto; min-width: 0; max-width: none; }
+.poster__top > .row { flex: 0 0 auto; }
+.poster__why { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+
+/* ---- Chats ---- */
+.chat__pic { position: relative; flex: none; width: 56px; height: 56px; border-radius: 16px; overflow: hidden; background: var(--surface-sunken); display: grid; place-items: center; font-size: 1.4rem; }
+.chat__pic img { width: 100%; height: 100%; object-fit: cover; }
+.chat__day { color: var(--accent-pressed); font-weight: 600; }
+
+/* ---- People ---- */
+.ppl { display: grid; gap: 12px; }
+@media (min-width: 900px) { .ppl { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } }
+.ppl .lrow { color: inherit; text-decoration: none; }
+.person__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.person__acts .btn { flex: 1 1 140px; }
+@media (min-width: 900px) { .person__acts .btn { flex: 0 0 auto; min-width: 160px; } .person__plans { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); } }
+.person__plans { display: grid; gap: 10px; }
+.quiet-act { align-self: flex-start; padding: 12px 0; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---- A circle's actions say what they do ---- */
+.cx-actions:has(.cx-act) { flex-wrap: wrap; align-items: stretch; }
+.cx-actions:has(.cx-act) > .cx-btn--lg { flex: 1 1 100%; }
+.cx-act { flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 8px 4px; border: 0; border-radius: 16px; background: var(--surface-sunken); color: var(--text-primary); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease-standard); }
+.cx-act:active { transform: scale(0.96); }
+
+/* ---- Event page: buttons on one line; on desktop the photo lines up with what it belongs to ---- */
+.btn { white-space: nowrap; }
+.btn--wrap { white-space: normal; }
+@media (max-width: 420px) { .evp-ask .btn { flex: 1 1 100%; } }
+@media (min-width: 900px) {
+  .evp-hero { width: min(calc(100% - 80px), 1040px); aspect-ratio: auto; height: clamp(260px, 32vh, 380px); max-height: none; }
+  .evp-hero--short { height: clamp(200px, 24vh, 260px); }
+}
+
+/* ---- Create ---- */
+.mk-title .field__input { min-height: 60px; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; }
+.mk-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (min-width: 900px) { .mk-kinds { grid-template-columns: repeat(9, 1fr); } .mk-kinds .cat { font-size: 0.75rem; } }
+.mk-missing { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-tint); color: var(--text-primary); font-weight: 600; animation: rise 260ms var(--ease-standard); }
+.filepick { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed var(--border-default); border-radius: 16px; cursor: pointer; }
+.filepick:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.filepick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.filepick > span:first-child { font-size: 1.5rem; }
+.filepick b { display: block; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { .nudge__emo, .mk-missing { animation: none; } .ag, .cx-act { transition: none; } }

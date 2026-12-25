@@ -343,22 +343,6 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 .np__title { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .np__sub { opacity: 0.86; font-size: 0.875rem; }
 
-.ag { display: grid; grid-template-columns: 70px minmax(0, 1fr) 68px; gap: 12px; align-items: start; margin: 0 -8px; padding: 10px 8px; border-radius: 18px; color: inherit; transition: background-color 160ms, transform 260ms var(--ease-spring); }
-.ag:active { transform: scale(0.985); }
-@media (hover: hover) { .ag:hover { background: var(--surface-sunken); } }
-.ag__time { display: grid; white-space: nowrap; font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
-.ag__time small { color: var(--text-secondary); font-size: 0.75rem; }
-.ag__now { color: var(--accent-pressed); }
-.ag__body { display: grid; gap: 1px; justify-items: start; min-width: 0; }
-.ag__title { font-size: 1rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.ag__line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: 0.8125rem; }
-.ag__why { color: var(--accent-pressed); }
-.ag__tag { margin-top: 2px; color: var(--success-trust); font-size: 0.8125rem; font-weight: 600; }
-.ag__tag--off { color: var(--danger); }
-.ag--off .ag__title { text-decoration: line-through; }
-.ag__pic { width: 68px; height: 68px; border-radius: 18px; overflow: hidden; background: var(--surface-sunken); display: grid; place-items: center; }
-.ag__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
 @media (min-width: 900px) {
   .topbar { padding-top: 26px; }
   .hm-crumb { display: none; }
@@ -391,7 +375,7 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
   .evp-hero__top { top: max(12px, env(safe-area-inset-top, 0px)); }
 }
 @media (min-width: 900px) { .evp-hero--invite { max-height: 440px; } .evp-invite .evp-title { font-size: 2.75rem; } }
-@media (prefers-reduced-motion: reduce) { .np, .ag, .emo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .np, .emo { transition: none; } }
 
 /* ---- 10. Home refresh (owner, 2026-12-19: "proper designs… animations, motion"): swipeable photo row
    with stretching dots, a sliding highlight on the filters, a list you can swipe between filters, a Join
@@ -418,8 +402,6 @@ html:lang(te) body, html:lang(hi) body { line-height: 1.6; }
 @keyframes mvSlideNext { from { opacity: 0; transform: translateX(40px); } }
 @keyframes mvSlidePrev { from { opacity: 0; transform: translateX(-40px); } }
 
-.ag-wrap { display: grid; }
-.ag-act { padding: 0 0 6px 82px; margin-top: -4px; }
 .jbx { position: relative; display: inline-flex; }
 .jbx--wide { display: flex; }
 .jbx__b { min-width: 84px; height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid var(--accent-primary); background: transparent; color: var(--accent-pressed); font: 600 0.875rem var(--font-ui); white-space: nowrap; cursor: pointer; transition: background-color 250ms, color 250ms, transform 260ms var(--ease-spring); -webkit-tap-highlight-color: transparent; }

@@ -6,16 +6,17 @@
  * an immediately shareable link + QR. Also handles Edit (?edit=<id>). */
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import QrCode from '@/components/QrCode';
 import TopicPicker from '@/components/TopicPicker';
 import WhenPicker from '@/components/WhenPicker';
 import { Modal } from '@/components/Sheet';
 import { Toast } from '@/components/States';
-import { api, ApiError, type Card, type Circle, type Profile } from '@/lib/api';
+import { api, ApiError, resolveMediaUrl, type Card, type Circle, type Profile } from '@/lib/api';
 import { appUrl } from '@/lib/base-path';
 import { toLocalInputValue } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
@@ -46,6 +47,7 @@ function CreateInner() {
 
   const [category, setCategory] = useState<string | null>(null);
   const [topic, setTopic] = useState('');
+  const titleRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
   const [when, setWhen] = useState('');
   const [city, setCity] = useState(profile?.locality_city ?? '');
@@ -199,6 +201,10 @@ function CreateInner() {
   const teamOk = format !== 'tournament' || !teamSize || (Number.isInteger(Number(teamSize)) && Number(teamSize) >= 2 && Number(teamSize) <= 50);
   const canSubmit = endOk && teamOk && linkOk && !!category && title.trim().length > 0 && !!when && !!city && (scope !== 'circle' || !!circleId) && priceOk;
 
+  // The button always answers: a tap with something missing says what, in the order of the form.
+  const missing = !title.trim() ? t('create.need.title') : !category ? t('create.need.kind') : !when ? t('create.need.when') : !endOk ? t('evt.create.endInvalid') : !city ? t('create.need.where')
+    : !linkOk ? t('create.joinLinkInvalid') : !priceOk ? t('create.need.price') : !teamOk ? t('evt.create.teamSizeHint') : scope === 'circle' && !circleId ? t('create.need.circle') : null;
+
   const uploadCover = async (file: File | undefined) => {
     if (!file) return;
     const form = new FormData(); form.append('photo', file);
@@ -207,7 +213,7 @@ function CreateInner() {
   };
 
   const submit = async () => {
-    if (!canSubmit) { setShakeKey((k) => k + 1); return; }
+    if (!canSubmit) { setShakeKey((k) => k + 1); if (!title.trim()) titleRef.current?.focus(); return; }
     setBusy(true); setErr(null);
     const body = {
       title: title.trim(), topic: topic || null, intent_category: category, time_start: new Date(when).toISOString(), time_end: endIso,
@@ -302,9 +308,12 @@ function CreateInner() {
           </section>
         )}
         <section className="stack" style={{ gap: 8 }}>
-          <TopicPicker value={topic} onChange={(next, c) => { setTopic(next); if (c) pickCategory(c); }} />
-          <span className="label">{topic.startsWith('other:') ? t('topic.category') : t('create.what')}</span>
-          <div className="grid-4" role="radiogroup" aria-label={t('create.what')}>
+          <label className="field mk-title">
+            <span className="field__label">{t('create.titleLabel')}</span>
+            <input ref={titleRef} className="field__input" placeholder={t('create.titlePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} />
+          </label>
+          <span className="field__label" id="kind-label">{t('create.kindLabel')}</span>
+          <div className="mk-kinds" role="radiogroup" aria-labelledby="kind-label">
             {CATEGORIES.map(([c, icon]) => (
               <button key={c} type="button" role="radio" aria-checked={category === c} aria-pressed={category === c} className={`cat${category === c ? ' pop' : ''}`} data-cat={c} onClick={() => pickCategory(c)}>
                 <span>{icon}</span><span>{t(`create.categories.${c}`)}</span>
@@ -312,14 +321,7 @@ function CreateInner() {
             ))}
           </div>
           {category === 'professional' && <p className="caption fade-in" style={{ margin: 0 }}>{t('tix.professionalHint')}</p>}
-          <label className="field"><input className="field__input" placeholder={t('create.titlePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} /></label>
-          <label className="field">
-            <span className="field__label">{t('evt.create.format')}</span>
-            <select className="field__input" value={format} onChange={(e) => pickFormat(e.target.value)}>
-              <option value="">{t('evt.create.formatNone')}</option>
-              {EVENT_FORMATS.map((f) => <option key={f} value={f}>{t(`evt.format.${f}`)}</option>)}
-            </select>
-          </label>
+          <TopicPicker label={t('create.topicLabel')} value={topic} onChange={(next, c) => { setTopic(next); if (c) pickCategory(c); }} />
           {format === 'tournament' && (
             <label className="field fade-in">
               <span className="field__label">{t('evt.create.teamSize')}</span>
@@ -455,6 +457,13 @@ function CreateInner() {
         </button>
         {more && (
           <section id="more-options" className="stack fade-in" style={{ gap: 16 }}>
+            <label className="field">
+              <span className="field__label">{t('evt.create.format')}</span>
+              <select className="field__input" value={format} onChange={(e) => pickFormat(e.target.value)}>
+                <option value="">{t('evt.create.formatNone')}</option>
+                {EVENT_FORMATS.map((f) => <option key={f} value={f}>{t(`evt.format.${f}`)}</option>)}
+              </select>
+            </label>
             <label className="field"><span className="field__label">{t('create.description')}</span><textarea value={description} onChange={(e) => setDescription(e.target.value)} /></label>
             <div className="stack" style={{ gap: 8 }}>
               <span className="field__label">{t('create.visibility')}</span>
@@ -470,16 +479,17 @@ function CreateInner() {
             </div>
             {!editId && <div className="row row--between"><span>{t('create.recurring')}</span><button type="button" className="switch" role="switch" aria-checked={recurring} onClick={() => setRecurring((v) => !v)} aria-label={t('create.recurring')} /></div>}
             <div className="row row--between"><span style={{ maxWidth: '75%' }}>{t('create.highRisk')}</span><button type="button" className="switch" role="switch" aria-checked={highRisk} onClick={() => setHighRisk((v) => !v)} aria-label={t('create.highRisk')} /></div>
-            <label className="field">
+            <div className="field">
               <span className="field__label">{t('create.cover')}</span>
-              <input className="field__input" type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} />
-              {cover && <img src={`${process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8001'}${cover.url}`} alt="" style={{ borderRadius: 12, marginTop: 8, aspectRatio: '16/9', objectFit: 'cover' }} />}
-            </label>
+              <FilePick label={t('create.coverPick')} chosen={cover ? t('create.coverChange') : null} accept="image/*" onPick={(f) => void uploadCover(f ?? undefined)} />
+              {cover && <img src={resolveMediaUrl(cover.url) ?? ''} alt="" style={{ borderRadius: 12, marginTop: 8, aspectRatio: '16/9', objectFit: 'cover' }} />}
+            </div>
           </section>
         )}
 
         {err && <p className="field__error" role="alert">{err}</p>}
-        <button key={shakeKey} className={`btn btn--primary btn--block${shakeKey ? ' shake' : ''}`} disabled={busy || !canSubmit} onClick={submit}>{busy ? t('state.loading') : editId ? t('create.save') : t('create.create')}</button>
+        {shakeKey > 0 && missing && <p key={`m${shakeKey}`} className="mk-missing" role="alert"><span aria-hidden="true">👉</span>{missing}</p>}
+        <button key={shakeKey} className={`btn btn--primary btn--block${shakeKey ? ' shake' : ''}`} disabled={busy} onClick={submit}>{busy ? t('state.loading') : editId ? t('create.save') : t('create.create')}</button>
         {editId && <button className="btn btn--danger-outline btn--block" onClick={() => setCancelAsk(true)}>{t('create.cancelActivity')}</button>}
       </main>
       <Modal open={cancelAsk} onClose={() => setCancelAsk(false)} label={t('create.cancelActivity')}>
