@@ -10,7 +10,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ApiError, identity, NetworkError, type CodeChallenge, type Lang, type Member } from "@/lib/api";
 import { errorText, LANGUAGES, type Translate } from "@/lib/i18n";
-import { POLICY_VERSION } from "@/lib/policy";
+import { IS_PREVIEW, POLICY_VERSION } from "@/lib/policy";
 import Agreement from "./Agreement";
 import { ArrowIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon, OrbCore } from "./ui";
 
@@ -447,7 +447,7 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
         </div>
 
         <p className="privacy-cue">
-          <LockIcon size={15} /> {t("privacyNumber")}
+          <LockIcon size={15} /> {t(IS_PREVIEW ? "previewNote" : "privacyNumber")}
         </p>
       </div>
 

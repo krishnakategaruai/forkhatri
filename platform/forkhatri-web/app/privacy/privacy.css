@@ -13,7 +13,6 @@
 .policy dt { font-weight: 650; }
 .policy dd { margin: 4px 0 20px; max-width: 68ch; color: var(--ink-2); }
 .policy section a, .policy-nav a, .agree-link { color: var(--accent-ink); text-underline-offset: 3px; }
-.policy mark { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); }
 .policy-draft { margin: 8px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); }
 .policy .policy-short { margin-top: 32px; }
 .policy-short ul { padding: 0; list-style: none; font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.4; }

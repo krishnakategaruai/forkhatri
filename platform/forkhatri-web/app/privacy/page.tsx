@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { OPERATOR, POLICY_IS_DRAFT, POLICY_VERSION } from "@/lib/policy";
+import { OPERATOR, IS_PREVIEW, POLICY_VERSION } from "@/lib/policy";
 import "./privacy.css";
 
 /**
@@ -11,25 +11,26 @@ import "./privacy.css";
 export const metadata: Metadata = {
   title: "Privacy policy | ForKhatri",
   description: "What ForKhatri keeps about you, why, who sees it, and how to delete it.",
-  robots: POLICY_IS_DRAFT ? { index: false } : undefined,
+  robots: IS_PREVIEW ? { index: false } : undefined,
 };
 
 const updated = new Date(`${POLICY_VERSION}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-function Fill({ value, label }: { value: string; label: string }) {
-  return value ? <>{value}</> : <mark>[{label}]</mark>;
-}
-
-const contactEmail = OPERATOR.email ? <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> : <mark>[contact email]</mark>;
+const contactEmail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
 const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
     id: "who",
     title: "Who we are",
-    body: (
+    body: IS_PREVIEW ? (
       <p>
-        ForKhatri is run by <Fill value={OPERATOR.legalName} label="legal name" />, <Fill value={OPERATOR.address} label="address" />. Write to us at{" "}
-        {contactEmail}. This policy covers your ForKhatri account and its four apps: Mangalya, Vyapar, Milavn and Counsel.
+        ForKhatri is a project that is still being prepared. It is not a registered company yet and is not open to members. The company&rsquo;s name,
+        address and contact will be here before it opens. This policy covers the ForKhatri account and its four apps: Mangalya, Vyapar, Milavn and
+        Counsel.
+      </p>
+    ) : (
+      <p>
+        ForKhatri is run by {OPERATOR.legalName}, {OPERATOR.address}. Write to us at {contactEmail}. This policy covers your ForKhatri account and its four apps: Mangalya, Vyapar, Milavn and Counsel.
       </p>
     ),
   },
@@ -195,9 +196,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
     id: "grievance",
     title: "Grievance officer",
-    body: (
+    body: IS_PREVIEW ? (
+      <p>The name and contact of the person who handles complaints will be here before ForKhatri opens to members.</p>
+    ) : (
       <p>
-        <Fill value={OPERATOR.grievanceOfficer} label="grievance officer's name" />, {contactEmail}. We confirm your complaint within 24 hours and aim to
+        {OPERATOR.grievanceOfficer}, {contactEmail}. We confirm your complaint within 24 hours and aim to
         settle it within 7 days.
       </p>
     ),
@@ -221,9 +224,10 @@ export default function PrivacyPage() {
         <Link href="/">ForKhatri</Link>
       </header>
       <main id="main">
-        {POLICY_IS_DRAFT && (
+        {IS_PREVIEW && (
           <p className="policy-draft" role="note">
-            <strong>Draft.</strong> The marked details are still to be added, and a lawyer still has to check the text.
+            <strong>ForKhatri is a preview.</strong> The people, businesses, events and photos you see are samples. Please do not add real personal
+            details. This policy shows how ForKhatri will work when it opens.
           </p>
         )}
         <h1>Privacy policy</h1>

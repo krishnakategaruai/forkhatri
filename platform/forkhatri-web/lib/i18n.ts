@@ -160,6 +160,7 @@ const en = {
 
   // Privacy policy and agreement (English everywhere for now)
   privacyPolicy: "Privacy policy",
+  previewNote: "Preview: everything here is sample data.",
   readPolicy: "Read the privacy policy",
   agreeAdult: "I am 18 or older.",
   agreePolicy: "I have read the privacy policy and agree to how ForKhatri uses my details.",
@@ -379,6 +380,7 @@ const hi: Dictionary = {
 
   // Privacy policy and agreement (English everywhere for now)
   privacyPolicy: "Privacy policy",
+  previewNote: "Preview: everything here is sample data.",
   readPolicy: "Read the privacy policy",
   agreeAdult: "I am 18 or older.",
   agreePolicy: "I have read the privacy policy and agree to how ForKhatri uses my details.",
@@ -594,6 +596,7 @@ const te: Dictionary = {
 
   // Privacy policy and agreement (English everywhere for now)
   privacyPolicy: "Privacy policy",
+  previewNote: "Preview: everything here is sample data.",
   readPolicy: "Read the privacy policy",
   agreeAdult: "I am 18 or older.",
   agreePolicy: "I have read the privacy policy and agree to how ForKhatri uses my details.",
@@ -809,6 +812,7 @@ const mr: Dictionary = {
 
   // Privacy policy and agreement (English everywhere for now)
   privacyPolicy: "Privacy policy",
+  previewNote: "Preview: everything here is sample data.",
   readPolicy: "Read the privacy policy",
   agreeAdult: "I am 18 or older.",
   agreePolicy: "I have read the privacy policy and agree to how ForKhatri uses my details.",
@@ -1024,6 +1028,7 @@ const kn: Dictionary = {
 
   // Privacy policy and agreement (English everywhere for now)
   privacyPolicy: "Privacy policy",
+  previewNote: "Preview: everything here is sample data.",
   readPolicy: "Read the privacy policy",
   agreeAdult: "I am 18 or older.",
   agreePolicy: "I have read the privacy policy and agree to how ForKhatri uses my details.",

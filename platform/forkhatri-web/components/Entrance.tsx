@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, identity, NetworkError, orderModules, type Lang, type Member, type ModuleEntry } from "@/lib/api";
 import { errorText, langFromNavigator, LANGUAGES, translator, type Translate } from "@/lib/i18n";
+import { IS_PREVIEW } from "@/lib/policy";
 import { clearReturnTo, goSignedIn, isBounceLoop, markBounce, moduleForTarget, readReturnTo, safeReturnTo } from "@/lib/return-to";
 import { loadCachedRegistry, loadStoredLang, saveCachedRegistry, saveStoredLang } from "@/lib/storage";
 import { useThemeSync } from "@/lib/theme";
@@ -117,7 +118,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
       const target = safeReturnTo(rawReturn, registry.modules);
 
       // The address to go back to is kept: agreeing continues there.
-      if (session?.agreement_needed) {
+      if (session?.agreement_needed && !IS_PREVIEW) {
         setLang(nextLang);
         setPhase({ kind: "agreement", member: session.member });
         return;
@@ -229,7 +230,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
       setNotice(null);
       setDeleteStarted(false);
       const nextLang = signedIn.preferred_language;
-      if (agreementNeeded) {
+      if (agreementNeeded && !IS_PREVIEW) {
         withViewTransition(() => {
           setLang(nextLang);
           setPhase({ kind: "agreement", member: signedIn });
