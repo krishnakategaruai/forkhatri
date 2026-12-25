@@ -46,12 +46,12 @@
 }
 
 /* ---- An empty place that leads somewhere ---- */
-.nudge { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border-radius: 28px; background: var(--surface-sunken); text-align: center; }
-.nudge__emo { font-size: 2.75rem; line-height: 1.1; animation: nudge-in 520ms var(--ease-spring) both; }
-.nudge b { font-family: var(--font-display); font-size: 1.1875rem; }
-.nudge > span:not(.nudge__emo) { max-width: 36ch; color: var(--text-secondary); }
-.nudge .btn { margin-top: 10px; }
-@keyframes nudge-in { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
+.emptyway { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border-radius: 28px; background: var(--surface-sunken); text-align: center; }
+.emptyway__emo { font-size: 2.75rem; line-height: 1.1; animation: emptyway-in 520ms var(--ease-spring) both; }
+.emptyway b { font-family: var(--font-display); font-size: 1.1875rem; }
+.emptyway > span:not(.emptyway__emo) { max-width: 36ch; color: var(--text-secondary); }
+.emptyway .btn { margin-top: 10px; }
+@keyframes emptyway-in { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
 
 /* ---- Photo cards: the host's name gives way before a badge is cut ---- */
 .poster__top { align-items: flex-start; }
@@ -100,4 +100,4 @@
 .filepick > span:first-child { font-size: 1.5rem; }
 .filepick b { display: block; overflow: hidden; text-overflow: ellipsis; }
 
-@media (prefers-reduced-motion: reduce) { .nudge__emo, .mk-missing { animation: none; } .ag, .cx-act { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .emptyway__emo, .mk-missing { animation: none; } .ag, .cx-act { transition: none; } }

@@ -82,8 +82,8 @@ export default function CalendarPage() {
         {error && <ErrorState onRetry={load} />}
         {!cards && !error && <div className="stack" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="sk" style={{ height: 84 }} />)}</div>}
         {cards && cards.length === 0 && (
-          <section className="nudge">
-            <span className="nudge__emo" aria-hidden="true">🗓️</span>
+          <section className="emptyway">
+            <span className="emptyway__emo" aria-hidden="true">🗓️</span>
             <b>{t(tab === 'circle' ? 'calendar.emptyCircleTitle' : 'calendar.emptyTitle')}</b>
             <span>{t(tab === 'personal' ? 'calendar.empty' : tab === 'community' ? 'calendar.emptyCommunity' : circles.length ? 'calendar.emptyCircle' : 'circles.emptyMine')}</span>
             {tab === 'circle' && circles.length === 0
