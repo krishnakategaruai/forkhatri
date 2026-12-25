@@ -13,12 +13,13 @@ import { Glyph } from '@/components/Icons';
 import FilePick from '@/components/FilePick';
 import PlacePicker, { type PickedPlace } from '@/components/PlacePicker';
 import QrCode from '@/components/QrCode';
-import Photo from '@/components/Photo';
+import EventPoster from '@/components/EventPoster';
+import { circlePhoto } from '@/lib/photos';
 import TopicPicker from '@/components/TopicPicker';
 import WhenPicker from '@/components/WhenPicker';
 import { Modal } from '@/components/Sheet';
 import { Toast } from '@/components/States';
-import { api, ApiError, resolveMediaUrl, type Card, type Circle, type Profile } from '@/lib/api';
+import { api, ApiError, type Card, type Circle, type Profile } from '@/lib/api';
 import { appUrl } from '@/lib/base-path';
 import { toLocalInputValue } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
@@ -158,6 +159,13 @@ function CreateInner() {
   const [areaState, setAreaState] = useState<'ask' | 'saving' | 'done'>('ask');
   const [areaErr, setAreaErr] = useState<string | null>(null);
   const eventPlaceName = locality || city;
+  // The poster people will see, live while the form is filled in: their own, or one like Milavn will make.
+  const stockCover = circlePhoto({ name: title });
+  const posterCard = {
+    id: 'preview', title: title.trim() || t('create.posterTitle'), time_start: when ? `${when}:00+05:30` : new Date(0).toISOString(),
+    location_label: mode === 'online' ? t('evp.online') : eventPlaceName, intent_category: category ?? 'meet',
+    cover_image_url: cover?.url ?? (stockCover.endsWith('/meet.jpg') ? `/assets/covers/${category ?? 'kw-dinner'}.jpg` : stockCover),
+  };
   const adoptEventPlace = async () => {
     setAreaState('saving'); setAreaErr(null);
     try {
@@ -300,7 +308,7 @@ function CreateInner() {
       </header>
       <main className="screen frm">
         {/* Wide screens: the picture beside the form is the one people will see, and changes with the kind picked. */}
-        <aside className="frm__pic" aria-hidden="true"><span key={category ?? 'none'}><Photo src={`/assets/covers/${category ?? 'kw-dinner'}.jpg`} sizes="480px" /></span></aside>
+        <aside className="frm__pic" aria-hidden="true"><span key={category ?? 'none'}><EventPoster card={posterCard} sizes="480px" /></span></aside>
         {!editId && (
           <section className="stack" style={{ gap: 8 }}>
             <form className="ask" onSubmit={(e) => { e.preventDefault(); void smartFill(); }} aria-label={t('create.smartLabel')}>
@@ -486,7 +494,7 @@ function CreateInner() {
             <div className="field">
               <span className="field__label">{t('create.cover')}</span>
               <FilePick label={t('create.coverPick')} chosen={cover ? t('create.coverChange') : null} accept="image/*" onPick={(f) => void uploadCover(f ?? undefined)} />
-              {cover && <img src={resolveMediaUrl(cover.url) ?? ''} alt="" style={{ borderRadius: 12, marginTop: 8, aspectRatio: '16/9', objectFit: 'cover' }} />}
+              <span className="mk-poster"><EventPoster card={posterCard} sizes="200px" /><span className="caption">{t('create.coverHelp')}</span></span>
             </div>
           </section>
         )}

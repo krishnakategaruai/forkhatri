@@ -9,9 +9,11 @@ import { useRef, ViewTransition, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Deck from '@/components/Deck';
+import EventPoster from '@/components/EventPoster';
 import Photo from '@/components/Photo';
 import type { Card } from '@/lib/api';
 import { formatInr } from '@/lib/format';
+import { artFor, isStock } from '@/lib/posterArt';
 
 export type Slide = { card: Card; label: string | null; when: string; who: string; action?: ReactNode };
 
@@ -55,15 +57,15 @@ export default function HeroPager({ slides, label }: { slides: Slide[]; label: s
         </div>
       )}>
         {slides.map(({ card, label: tag, when, who, action }, i) => (
-          <article key={card.id} className="opn__pg">
+          <article key={card.id} className="opn__pg" data-face={artFor(card).face} data-own={!isStock(card.cover_image_url) || undefined}>
             <Link href={`/a/${card.slug}`} className="opn__pic" aria-label={card.title}>
-              {i === 0 ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <Photo src={card.cover_image_url} sizes="100vw" eager={i === 1} />}
+              {!isStock(card.cover_image_url) ? <EventPoster card={card} eager={i < 2} /> : i === 0 ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <Photo src={card.cover_image_url} sizes="100vw" eager={i === 1} />}
             </Link>
             <div className="opn__txt">
               {tag && <span className="opn__tag">{tag}</span>}
               <Link href={`/a/${card.slug}`} className="opn__title">{card.title}</Link>
-              <span className="opn__line">{when}<br />{card.location_label}{card.price_paise != null ? `, ${formatInr(card.price_paise, i18n.language)}` : ''}</span>
-              <span className="opn__act">{action ?? <Link href={`/a/${card.slug}`} className="opn__btn">{t('poster.open')}</Link>}<span key={who} className="opn__who">{who}</span></span>
+              <span className="opn__line">{when}<br />{card.location_label}</span>
+              <span className="opn__act">{action ?? <Link href={`/a/${card.slug}`} className="opn__btn">{card.price_paise != null && !card.viewer_status && card.spots_left !== 0 ? `${t('book.book')} ${formatInr(card.price_paise, i18n.language)}` : t('poster.open')}</Link>}<span key={who} className="opn__who">{who}</span></span>
             </div>
           </article>
         ))}

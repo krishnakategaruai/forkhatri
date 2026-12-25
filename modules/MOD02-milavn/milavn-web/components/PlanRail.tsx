@@ -1,8 +1,7 @@
 'use client';
 
-/* A sideways row of plan cards (owner, 2026-12-19: "can it be a swipe carousel?"): each a photograph
- * with its words underneath (PlanCard.tsx) and an optional action (Home's Join). The first is wider, like the
- * lead picture on a magazine page; a mouse gets arrows. Swiping on past the last card calls onEdge(+1), back past the first onEdge(-1),
+/* A sideways row of plan cards (owner, 2026-12-19: "can it be a swipe carousel?"): each a poster
+ * with its words underneath (PlanCard.tsx) and one button. A mouse gets arrows. Swiping on past the last card calls onEdge(+1), back past the first onEdge(-1),
  * so Home can move to the next or previous filter. */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -11,8 +10,8 @@ import { useTranslation } from 'react-i18next';
 import PlanCard from '@/components/PlanCard';
 import type { Card } from '@/lib/api';
 
-export default function PlanRail({ cards, action, onEdge }: {
-  cards: Card[]; action?: (c: Card) => ReactNode; onEdge?: (step: 1 | -1) => void;
+export default function PlanRail({ cards, action, note, onEdge }: {
+  cards: Card[]; action?: (c: Card) => ReactNode; note?: (c: Card) => string | null; onEdge?: (step: 1 | -1) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
@@ -56,7 +55,7 @@ export default function PlanRail({ cards, action, onEdge }: {
   return (
     <div className="prail">
       <div className="prail__row" ref={ref} onScroll={onScroll} onTouchStart={down} onTouchEnd={up} onPointerDown={(e) => { if (e.pointerType === 'mouse') down(e); }} onPointerUp={(e) => { if (e.pointerType === 'mouse') up(e); }}>
-        {cards.map((c) => <PlanCard key={c.id} card={c} action={action?.(c)} />)}
+        {cards.map((c) => <PlanCard key={c.id} card={c} action={action?.(c)} note={note?.(c)} />)}
       </div>
       {cards.length > 1 && !(at === 0 && end) && (
         <div className="deck__nav prail__nav">

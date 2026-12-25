@@ -229,7 +229,9 @@
     "visibility": "Who can see this",
     "highRisk": "Physically demanding or higher-risk (shows safety basics)",
     "recurring": "Repeats weekly",
-    "cover": "Cover photo (optional)",
+    "cover": "Poster or photo (optional)",
+    "coverHelp": "Your poster is shown whole, never cropped. No poster? Milavn makes one like this.",
+    "posterTitle": "Your event’s name",
     "circle": "Post to a circle",
     "noCircle": "Not in a circle",
     "create": "Create",
@@ -1751,6 +1753,13 @@
   "deck": {
     "prev": "Previous card",
     "next": "Next card"
+  },
+  "book": {
+    "book": "Book",
+    "see": "Details",
+    "soldOut": "Sold out",
+    "few_one": "Last {{count}} place",
+    "few_other": "Only {{count}} left"
   },
   "poster": {
     "open": "Open"

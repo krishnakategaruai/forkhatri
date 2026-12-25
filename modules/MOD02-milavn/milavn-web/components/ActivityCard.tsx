@@ -1,20 +1,18 @@
 'use client';
 
-/* The six-question card (FR006): what / when / where / who / how many / why —
- * as a poster. The photograph *is* the card: a full-bleed image, the host as
- * a glass pill, the trust badge always paired with text, a big title and a
- * glass info tray with the category's accent line. Real time, on the device:
- * a LIVE pulse while the activity is on, and "in 40 min" when it is close.
- * The why-reason is grounded in a real ranking factor (FR008). */
+/* The six-question card (FR006): what, when, where, who, how many and why, led by the event's poster. The price and
+ * one button in the poster's own colour sit under it. Real time, on the device: live while the event is on, and
+ * "in 40 min" when it is close. The why-reason is grounded in a real ranking factor (FR008). */
 
 import Link from 'next/link';
 import { useEffect, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Photo from '@/components/Photo';
-
-import { resolveMediaUrl, type Card } from '@/lib/api';
-import { formatInr, formatWhen } from '@/lib/format';
+import CardAction, { CardPrice } from '@/components/CardAction';
+import EventPoster from '@/components/EventPoster';
+import type { Card } from '@/lib/api';
+import { formatWhen } from '@/lib/format';
+import { artFor, isStock, toneVars, type Tone } from '@/lib/posterArt';
 
 const DEFAULT_DURATION_MS = 2 * 60 * 60 * 1000;
 
@@ -42,27 +40,26 @@ export function useLiveStatus(start: string, end: string | null): { state: 'live
   return st;
 }
 
-export default function ActivityCard({ card, compact = false, hero = false }: { card: Card; compact?: boolean; hero?: boolean }) {
+export default function ActivityCard({ card, compact = false }: { card: Card; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const when = formatWhen(card.time_start, i18n.language);
   const live = useLiveStatus(card.time_start, card.time_end);
   const label = `${card.title}, ${when}, ${card.location_label}${card.distance_label ? `, ${card.distance_label}` : ''}, ${t('card.hostedBy')} ${card.host_name}, ${t('card.going', { count: card.going_count })}, ${card.why_reason}`;
   const cancelled = card.status === 'cancelled';
-  const status = card.viewer_status && card.viewer_status !== 'cancelled' ? card.viewer_status : null;
-  const facts = [
-    card.price_paise != null ? formatInr(card.price_paise, i18n.language) : t('evp.free'),
-    card.going_count > 0 ? t('card.going', { count: card.going_count }) : null,
-    card.spots_left !== null && card.capacity !== null ? (card.spots_left > 0 ? t('card.spotsLeft', { count: card.spots_left }) : t('card.full')) : null,
-  ].filter(Boolean).join(', ');
+  const [tone, setTone] = useState<Tone | null>(null);
   const now = cancelled ? t('card.cancelled') : live.state === 'live' ? t('card.now') : live.state === 'soon' ? t('card.startsIn', { minutes: live.minutes }) : when;
   return (
-    <Link href={`/a/${card.slug}`} className={`acd${compact ? ' acd--compact' : ''}${hero ? ' acd--hero' : ''}`} data-cat={card.intent_category} data-off={cancelled || undefined} aria-label={label}>
-      <span className="acd__pic"><ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes={hero ? '90vw' : '(min-width: 900px) 340px, 80vw'} /></ViewTransition></span>
-      <span className="pcd__when" data-live={live.state === 'live' || undefined}>{now}{status ? `, ${t(`card.youAre.${status}`)}` : ''}</span>
-      <h3 className="acd__title">{card.title}</h3>
-      <span className="pcd__line">{card.location_label}{card.distance_label ? `, ${card.distance_label}` : ''}</span>
-      <span className="pcd__line">{facts}</span>
-      {!compact && <span className="acd__host"><span className="pcd__line">{t('card.hostedBy')} {card.host_name}</span><TrustPill level={card.trust_level} label={card.trust_label} positive={card.trust_positive} /></span>}
-    </Link>
+    <article className={`acd${compact ? ' acd--compact' : ''}`} data-off={cancelled || undefined} style={toneVars(isStock(card.cover_image_url) ? artFor(card).tone : tone)}>
+      <Link href={`/a/${card.slug}`} className="acd__link" aria-label={label}>
+        <span className="acd__pic"><ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><EventPoster card={card} sizes="(min-width: 900px) 340px, 80vw" onTone={setTone} /></ViewTransition></span>
+        <span className="acd__body">
+          <span className="pcd__when" data-live={live.state === 'live' || undefined}>{now}</span>
+          <h3 className="acd__title">{card.title}</h3>
+          <span className="pcd__line">{card.location_label}{card.distance_label ? `, ${card.distance_label}` : ''}</span>
+          {!compact && <span className="acd__host"><span className="pcd__line">{t('card.hostedBy')} {card.host_name}</span><TrustPill level={card.trust_level} label={card.trust_label} positive={card.trust_positive} /></span>}
+        </span>
+      </Link>
+      <div className="acd__foot"><CardPrice card={card} /><CardAction card={card} /></div>
+    </article>
   );
 }

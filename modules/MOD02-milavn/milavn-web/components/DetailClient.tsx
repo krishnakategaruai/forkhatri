@@ -45,6 +45,8 @@ import { buildIcs, icsDataUrl } from '@/lib/ics';
 import { useIdentity } from '@/lib/identity';
 import { entranceSignInUrl } from '@/lib/platform';
 import { renderPoster } from '@/lib/poster';
+import { artFor, isStock, toneVars, type Tone } from '@/lib/posterArt';
+import EventPoster from '@/components/EventPoster';
 
 const MiniMap = dynamic(() => import('@/components/MiniMap'), { ssr: false, loading: () => <div className="sk" style={{ height: 150 }} /> });
 
@@ -273,6 +275,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   // [D12] A visitor tapped "Join · Free", signed in at the ForKhatri entrance and came back with ?join=1: finish the join
   // in one step. Paid events come back to the page with the Join button ready (the checkout is its own step).
   const [autoJoined, setAutoJoined] = useState(false);
+  const [tone, setTone] = useState<Tone | null>(null); // the page takes its colour from the poster
   useEffect(() => {
     if (!ready || !identity || !detail || autoJoined) return;
     if (new URLSearchParams(window.location.search).get('join') !== '1') return;
@@ -520,7 +523,9 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const view: 'recap' | 'host' | 'going' | 'deciding' = ended ? 'recap' : isOrganizer ? 'host' : confirmed ? 'going' : 'deciding';
   const coverUrl = resolveMediaUrl(card.cover_image_url);
   // Family and festive events open as a full-photo invitation while someone is deciding; everything else leads with the facts.
-  const invite = view === 'deciding' && !cancelled && !!coverUrl
+  const own = !isStock(card.cover_image_url);
+  const art = artFor(card);
+  const invite = view === 'deciding' && !cancelled && !!coverUrl && !own
     && (card.intent_category === 'celebrate' || (card.audience_tags ?? []).includes('family_friendly') || FESTIVE_FORMATS.includes(card.event_format ?? ''));
   const spots = card.capacity !== null && spotsLeft !== null ? (spotsLeft > 0 ? t('evp.spotsOf', { left: spotsLeft, total: card.capacity }) : t('card.full')) : null;
 
@@ -1087,9 +1092,9 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   return (
     <>
-      {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
-      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
-        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
+      <div className="wash" aria-hidden="true" style={toneVars(own ? tone : art.tone)} />
+      <div data-face={art.face} className={`evp-hero${own ? ' evp-hero--own' : ''}${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none">{own ? <EventPoster card={card} eager onTone={setTone} /> : <Photo src={card.cover_image_url} sizes="100vw" eager />}</ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -1113,7 +1118,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         )}
       </div>
 
-      <div className="detail__grid">
+      <div className="detail__grid" data-face={art.face}>
       <main className="screen has-footer">
         {strip}
         {kicker}
