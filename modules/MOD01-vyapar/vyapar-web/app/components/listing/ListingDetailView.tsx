@@ -26,7 +26,6 @@ import GoButton from "@/app/components/GoButton";
 import { Morph } from "@/app/components/Screen";
 import { BadgeList } from "@/app/components/trust/Badges";
 import { useRoutes } from "@/app/host/HostProvider";
-import { KindTile } from "@/app/components/account/AccountProfileCard";
 import SwitchRow from "@/app/components/account/SwitchRow";
 // [Trust pack] profession rules, council registrations, paid on time, restrictions
 import { NoPromotionNote, ProfessionInfo, ProfessionOwnerNote, pricesBlocked, promotionBlocked, photoBlocked, restrictedProfession, reviewsBlocked } from "@/app/components/trust/Profession";
@@ -34,9 +33,7 @@ import { CouncilBadges } from "@/app/components/trust/Council";
 import { PaidOnTimeLine } from "@/app/components/trust/PaidOnTime";
 import RestrictionCard from "@/app/components/trust/RestrictionCard";
 import "@/app/styles/account-2026.css";
-import { railCategory } from "@/app/components/discover/trades";
-import Face from "@/app/components/Face";
-import Scene, { pictureFor, sceneFor } from "@/app/components/art/Scene";
+import Portrait from "@/app/components/Portrait";
 import { withBasePath } from "@/lib/base-path";
 import SaveMark from "@/app/components/SaveMark";
 
@@ -113,8 +110,8 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
   // Live is the normal state and the badges say what is checked; readers only
   // need a word when a profile is not live. Its owner always sees the state.
   const showState = listing.is_owner || !listing.state.startsWith("active");
-  // A category and a skill can share a label ("Legal advice"): show it once.
-  const skills = [...new Set(listing.category_labels.concat(listing.capability_labels))];
+  // The skills already say the trade, so its category stands in only when there are none.
+  const skills = [...new Set(listing.capability_labels.length > 0 ? listing.capability_labels : listing.category_labels)];
   // [Trust pack §4] A council that forbids advertising (advocates, architects):
   // no reviews, badges, prices, packages, promotion or "Sponsored" — and a
   // neutral "Contact". The API already strips these for other readers; the
@@ -132,85 +129,50 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
 
   return (
     <>
-      <header className={`vy-acct-detail-head vy-pagehero vy-trade-${business ? "indigo" : "teal"}`}>
-        <Scene name={pictureFor(id, sceneFor(listing.capabilities, railCategory, listing.kind))} className="vy-pagehero-art" />
-        {listing.photo_url && !photoBlocked(listing.profession) ? <Face name={listing.name} photo={listing.photo_url} className="vy-face-lg" /> : business ? <KindTile kind={listing.kind} size={48} /> : <Face name={listing.name} className="vy-head-face" />}
-        {/* [IMP33] Shared-element target: the card the person tapped on
-            Businesses morphs into this heading. */}
-        <Morph name={`listing-${id}`}>
-          <h1>{listing.name}</h1>
-        </Morph>
-        <div className="vy-acct-detail-badges">
-          {showState && <span className="vy-badge vy-badge-member-provided">{t(`listings:mine.${LISTING_STATE_KEY[listing.state] ?? "stateDraft"}` as "mine.stateDraft")}</span>}
-          {/* [FR10] One shared badge for all eight states. */}
-          {/* [Trust pack §5] a checked council entry says it better: don't repeat it as a second badge */}
-          {!councilChecked && <VerificationBadge listing={listing} onOpenTrustSheet={() => setShowTrustSheet(true)} />}
-          {listing.sponsored && !profession && <SponsoredBadge />}
-          {listing.contact_verified && (
-            <span className="vy-badge vy-badge-verified">
-              <BadgeCheck size={14} strokeWidth={2.25} aria-hidden="true" /> {t("listings:mine.contactVerified")}
-            </span>
-          )}
+      {/* [Owner, 25 Dec 2026] The tile that was tapped, opened: who (the photo),
+          what they do, where, what is checked. Contact comes straight after. */}
+      <header className="vy-who vy-facehead" data-tone={business ? "indigo" : "teal"}>
+        <Portrait id={id} kind={listing.kind} name={listing.name} photo={photoBlocked(listing.profession) ? null : listing.photo_url} skills={listing.capabilities.length > 0 ? listing.capabilities : listing.categories} />
+        <div className="vy-facehead-text">
+          {/* [IMP33] Shared-element target: the card the person tapped on
+              Businesses morphs into this heading. */}
+          <Morph name={`listing-${id}`}>
+            <h1>{listing.name}</h1>
+          </Morph>
+          {listing.headline && <p className="vy-facehead-what">{listing.headline}</p>}
+          <p className="vy-facehead-place">
+            <MapPin size={16} strokeWidth={2} aria-hidden="true" />
+            {listing.locality}
+          </p>
+          {/* [FR28] counts only, kept apart from the verification badge */}
+          {!noReviews && <ReputationFacts rep={listing.reputation} />}
+          <div className="vy-facehead-trust">
+            {showState && <span className="vy-badge vy-badge-member-provided">{t(`listings:mine.${LISTING_STATE_KEY[listing.state] ?? "stateDraft"}` as "mine.stateDraft")}</span>}
+            {/* [FR10] One shared badge for all eight states. */}
+            {/* [Trust pack §5] a checked council entry says it better: don't repeat it as a second badge */}
+            {!councilChecked && <VerificationBadge listing={listing} onOpenTrustSheet={() => setShowTrustSheet(true)} />}
+            {listing.sponsored && !profession && <SponsoredBadge />}
+            {listing.contact_verified && (
+              <span className="vy-badge vy-badge-verified">
+                <BadgeCheck size={14} strokeWidth={2.25} aria-hidden="true" /> {t("listings:mine.contactVerified")}
+              </span>
+            )}
+          </div>
         </div>
       </header>
       {/* [Trust pack §3] the owner sees why the profile is restricted, and can appeal */}
       {listing.is_owner && listing.restriction && <RestrictionCard item={listing.restriction} compact />}
-      <div className="vy-stack" style={{ gap: 6 }}>
-        {listing.headline && <p style={{ color: "var(--text-secondary)" }}>{listing.headline}</p>}
+      <div className="vy-facehead-more">
         {/* [Trust pack §5] council register entries under the name */}
         <CouncilBadges badges={listing.council_badges} />
-        {/* [FR28] reputation line — counts only, kept apart from the verification badge */}
-        {!noReviews && <ReputationFacts rep={listing.reputation} />}
         {/* [Trust pack §2] "Paid on time: 2 of 3", only once three people answered */}
         <PaidOnTimeLine value={listing.paid_on_time} />
         {/* [FE2] earned, count-based badges — never a score */}
         <BadgeList badges={badges} />
-        {listing.state_reason && <p className="vy-acct-hint" style={{ marginTop: 6 }}>{t("listings:detail.reason", { reason: humanizeReason(listing.state_reason) })}</p>}
+        {listing.state_reason && <p className="vy-acct-hint">{t("listings:detail.reason", { reason: humanizeReason(listing.state_reason) })}</p>}
       </div>
 
       <div className="vy-detail">
-        <div className="vy-detail-main">
-          <section className="vy-plain" aria-label={t("listings:detail.aboutTitle")}>
-            <p className="vy-acct-meta">
-              <span>
-                <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-                {listing.locality}
-              </span>
-            </p>
-            {skills.length > 0 ? (
-              <div className="vy-acct-chips">
-                {skills.map((s) => (
-                  <span key={s} className="vy-acct-chip">
-                    <span>{s}</span>
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="vy-acct-hint">{t("listings:detail.noCategoriesYet")}</p>
-            )}
-            {listing.description && <p>{listing.description}</p>}
-            {listing.verification_state !== "verified" && <p className="vy-acct-hint">{t("listings:detail.unverifiedNotice")}</p>}
-          </section>
-
-          {/* [FR06/TR006] Read-only VerifiedCredential reference — never
-              MOD04 Counsel data, never evidence, just {claim, issuer, date}. */}
-          {listing.credential_ref && (
-            <div className="vy-acct-note" role="note">
-              <BadgeCheck size={18} strokeWidth={2} aria-hidden="true" style={{ color: "var(--verified-text)" }} />
-              <span>{t("listings:detail.credentialVerifiedBy", { claim: listing.credential_ref.claim })}</span>
-            </div>
-          )}
-          {listing.is_owner && listing.kind === "professional" && !listing.credential_ref && (
-            <button className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={props.onAttachCredential}>
-              {t("listings:detail.attachCredential")}
-            </button>
-          )}
-
-          {profession && (listing.is_owner ? <ProfessionOwnerNote profession={profession} /> : <ProfessionInfo profession={profession} />)}
-          {notice && <p className="vy-error" role="status">{notice}</p>}
-          {!noPrices && props.packagesSlot}
-        </div>
-
         {/* [IMP33] The sticky action column (desktop ≥900px). On phones this
             is the next block in the single-column flow. */}
         <div className="vy-detail-aside vy-detail-aside-full">
@@ -261,6 +223,43 @@ export default function ListingDetailView(props: ListingDetailViewProps) {
               )}
             </div>
           )}
+        </div>
+
+        <div className="vy-detail-main">
+          <section className="vy-plain" aria-labelledby="about-title">
+            <h2 id="about-title" className="vy-section-title">{t("listings:detail.aboutTitle")}</h2>
+            {listing.description && <p>{listing.description}</p>}
+            {skills.length > 0 ? (
+              <div className="vy-acct-chips">
+                {skills.map((s) => (
+                  <span key={s} className="vy-acct-chip">
+                    <span>{s}</span>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="vy-acct-hint">{t("listings:detail.noCategoriesYet")}</p>
+            )}
+            {listing.verification_state !== "verified" && <p className="vy-acct-hint">{t("listings:detail.unverifiedNotice")}</p>}
+          </section>
+
+          {/* [FR06/TR006] Read-only VerifiedCredential reference — never
+              MOD04 Counsel data, never evidence, just {claim, issuer, date}. */}
+          {listing.credential_ref && (
+            <div className="vy-acct-note" role="note">
+              <BadgeCheck size={18} strokeWidth={2} aria-hidden="true" style={{ color: "var(--verified-text)" }} />
+              <span>{t("listings:detail.credentialVerifiedBy", { claim: listing.credential_ref.claim })}</span>
+            </div>
+          )}
+          {listing.is_owner && listing.kind === "professional" && !listing.credential_ref && (
+            <button className="vy-btn vy-btn-secondary" style={{ alignSelf: "flex-start" }} disabled={busy} onClick={props.onAttachCredential}>
+              {t("listings:detail.attachCredential")}
+            </button>
+          )}
+
+          {profession && (listing.is_owner ? <ProfessionOwnerNote profession={profession} /> : <ProfessionInfo profession={profession} />)}
+          {notice && <p className="vy-error" role="status">{notice}</p>}
+          {!noPrices && props.packagesSlot}
         </div>
 
         <div className="vy-detail-main">

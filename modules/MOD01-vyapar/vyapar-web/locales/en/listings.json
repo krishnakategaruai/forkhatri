@@ -93,7 +93,7 @@
     "reasonProhibitedContent": "This profile's text matched content we don't allow.",
     "reasonSpamPattern": "This profile's text looked like spam (repeated links or characters).",
     "memberProvided": "Member-provided",
-    "unverifiedNotice": "Details given by the business, not checked by Vyapar yet.",
+    "unverifiedNotice": "Vyapar has not checked these details yet.",
     "noCategoriesYet": "No skills added yet",
     "verifyPhoneTitle": "Verify your phone number",
     "verifyPhoneHelp": "Needed once before this profile goes live. Not a login, just a contact check.",
