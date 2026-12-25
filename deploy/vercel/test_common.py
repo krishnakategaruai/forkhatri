@@ -90,3 +90,14 @@ def test_latency_report_reads_plain_and_exported_logs(tmp_path, capsys, monkeypa
         latency.main()
         out = capsys.readouterr().out
         assert "950" in out and "<- slow" in out
+
+
+def test_vyapar_never_runs_hosted_with_the_keys_written_in_its_code(monkeypatch):
+    monkeypatch.setenv("FK_SECRET", "s" * 40)
+    monkeypatch.setenv("FK_DB_HOST", "db.example")
+    monkeypatch.setenv("PLATFORM_IDENTITY_URL", SITE)
+    values = common.settings_for(common.SERVICES["vyapar"])
+    keys = [values["VERIFICATION_IDENTIFIER_ENCRYPTION_KEY"], values["PAYMENT_WEBHOOK_SECRET"]]
+    assert len(set(keys)) == 2 and all(len(k) == 64 for k in keys)
+    monkeypatch.setenv("VYAPAR__PAYMENT_WEBHOOK_SECRET", "from-the-payment-company")
+    assert common.settings_for(common.SERVICES["vyapar"])["PAYMENT_WEBHOOK_SECRET"] == "from-the-payment-company"

@@ -158,6 +158,9 @@ def settings_for(service: Service) -> dict[str, str]:
                 "DATABASE_URL": f"postgresql://{db_user}:{db_password}@{host}:{port}/{database}",
                 "INTEGRATION_SECRET_KEY": derive(secret, "vyapar-integrations"),
                 "ANALYTICS_PSEUDONYM_SECRET": derive(secret, "vyapar-analytics"),
+                # Without these the service would use the placeholder values written in its public code.
+                "VERIFICATION_IDENTIFIER_ENCRYPTION_KEY": derive(secret, "vyapar-verification"),
+                "PAYMENT_WEBHOOK_SECRET": derive(secret, "vyapar-payment-webhook"),
                 "WEBHOOK_ALLOW_PRIVATE_TARGETS": "false",
             }
 
