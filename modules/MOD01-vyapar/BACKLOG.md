@@ -91,3 +91,9 @@ Asked whether Vyapar looks world class, the honest answer was "mostly, not yet".
 - A member can add, change or remove their own photo on "You" (`PhotoPicker.tsx`, `app/services/photos.py`, migration 038). It leads their card, their profile and the "about the poster" box. It is cropped and shrunk on the phone, which also drops where it was taken, and is kept in the database because the hosted site has no lasting disk. Seeded stock pictures are never shown as a member's photo. Advocates get none: their council's list of allowed details has no photo.
 - Not built: using the ForKhatri account photo (owner, 24 Dec 2026). The account has no photo today; `003-member-basic-identity-only.sql` left photos to each module. It needs a photo on the account first, then a "Use my ForKhatri photo" choice here.
 - Fixed on the way: a delete with an empty reply was reported as "Action failed", and two people loading the feed at the same moment could deadlock on the badge refresh (`app/reputation.py`).
+
+## Compared with Upwork and WorkIndia (25 Dec 2026)
+
+Done: on wide screens the search stands on the street's edge and the doubled tabs are gone, so the first jobs are on the first screen; on a phone a job's pay, Apply and who posted it (verified, how fast they reply, how many have responded) fit one screen, and Apply stays in reach while reading; "Why this / More like this / Not interested" moved below the job.
+
+Open: neither app could be opened side by side here, so the comparison rests on published pages and reviews. A timed test with five real people (find a job, apply, post a job) is the proof still missing.

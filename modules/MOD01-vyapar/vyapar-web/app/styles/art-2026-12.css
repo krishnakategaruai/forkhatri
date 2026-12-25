@@ -106,8 +106,9 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 .vy-hero-find { display: contents; }
 .vy-hero-filter { display: none; }
 .vy-seeall-posts { justify-self: center; align-self: center; }
+/* The side menu (wide) and the bar below (phone) already have both places. */
+.vy-hero-tabs { display: none; }
 @media (max-width: 899px) {
-  .vy-hero-tabs { display: none; }
   .vy-hero-find { display: flex; gap: 8px; align-items: center; }
   .vy-hero-find > .vy-hero-search { flex: 1; min-width: 0; }
   .vy-hero-filter { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border: 1px solid var(--border-control); border-radius: 50%; background: var(--surface-raised); color: var(--text-primary); }
@@ -133,3 +134,24 @@ html[data-vy-welcome="end"] .vy-wl { animation: wl-out 400ms ease-out 400ms forw
 .vy-pagehero.vy-acct-detail-head:has(.vy-face-lg) h1 { align-self: center; overflow-wrap: anywhere; }
 .vy-pagehero.vy-acct-detail-head:has(.vy-face-lg) .vy-acct-detail-badges { grid-column: 1 / -1; }
 .vy-biz-head.vy-streethead { align-content: start; justify-content: flex-start; }
+
+/* ---- Wide screens: the first job is on the first screen ------------------------
+   The search stands on the street's edge, and the rows below sit closer. */
+@media (min-width: 900px) {
+  .vy-hero .vy-hero-search { position: relative; z-index: 1; width: min(880px, calc(100% - 64px)); margin: -40px auto 0; box-shadow: 0 10px 30px rgb(20 24 40 / 0.14); }
+  .vy-discover2, .vy-biz { gap: 16px; }
+  .vy-dgrid2 { grid-auto-flow: dense; }
+  .vy-pagehero.vy-acct-detail-head { align-content: center; row-gap: 8px; }
+}
+
+/* ---- A post on a phone: pay and Apply on the first screen ---------------------- */
+@media (max-width: 899px) {
+  .vy-pagehero:has(> .vy-byline) { padding-bottom: 18px; }
+  .vy-pagehero:has(> .vy-byline) > .vy-byline { padding-right: 136px; min-height: 66px; align-content: end; }
+  .vy-pagehero:has(> .vy-byline) > .vy-pagehero-art { right: 6px; bottom: -6px; width: 140px; height: 96px; }
+  .vy-byline .vy-byline-sep { display: none; }
+}
+.vy-trustfacts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-secondary); }
+.vy-trustfacts li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.vy-trustfacts svg { flex-shrink: 0; margin-top: 1px; }
+.vy-trustfacts li[data-good] { color: var(--success, var(--text-primary)); font-weight: 600; }

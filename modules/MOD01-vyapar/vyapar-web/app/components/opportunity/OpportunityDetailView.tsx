@@ -31,7 +31,7 @@ import NotInterestedSheet from "@/app/components/reco/NotInterestedSheet";
 import { structuredFacts, type T as LabelT } from "@/app/components/composer/labels";
 import { formatDayMonth, formatMonthYear } from "@/lib/format";
 import { payLines } from "@/app/components/discover/DiscoverCard";
-import { BadgeIndianRupee, Building2, CalendarClock, CircleCheck, Clock, GraduationCap, Info, Languages, MapPin, ThumbsDown, ThumbsUp, TrendingUp, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BadgeIndianRupee, Building2, CalendarClock, CircleCheck, Clock, GraduationCap, Info, Languages, MapPin, MessageCircleReply, ThumbsDown, ThumbsUp, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { cardVisual, railCategory } from "@/app/components/discover/trades";
 import SaveMark from "@/app/components/SaveMark";
 // [Trust pack] paid on time, close the loop, restrictions
@@ -309,9 +309,12 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
           )}
 
           {viewerCanAct && (
-            <div className="vy-card vy-stack vy-card-actions" ref={actionCardRef}>
-              {props.primaryActionSlot ?? primaryAction}
-              {props.precallSlot}
+            <div className="vy-card vy-stack vy-card-actions">
+              {/* The pinned phone bar takes over the moment this button leaves the screen. */}
+              <div className="vy-stack" style={{ gap: 8 }} ref={actionCardRef}>
+                {props.primaryActionSlot ?? primaryAction}
+                {props.precallSlot}
+              </div>
 
               {/* Decision context at the moment of acting: how many others
                   have responded and whether this person replies, the
@@ -319,10 +322,11 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
               {isPublic && opp.source_url ? (
                 <p className="vy-muted vy-icon-line" style={{ fontSize: 12 }}><Icon name="lock" size={14} /> {t("opportunities:detail.leavingVyaparNotice")}</p>
               ) : (
-                (opp.response_bucket || replyHabit) && (
-                  <ul className="vy-signal-list">
-                    {opp.response_bucket && <li>{t(`opportunities:detail.responses.${opp.response_bucket}` as "detail.responses.none")}</li>}
-                    {replyHabit && <li>{replyHabit}</li>}
+                (opp.response_bucket || replyHabit || opp.poster?.verified_listing_id) && (
+                  <ul className="vy-trustfacts">
+                    {opp.poster?.verified_listing_id && <li data-good><BadgeCheck size={17} strokeWidth={2} aria-hidden="true" />{t("opportunities:detail.verifiedPoster")}</li>}
+                    {replyHabit && <li><MessageCircleReply size={17} strokeWidth={2} aria-hidden="true" />{replyHabit}</li>}
+                    {opp.response_bucket && <li><Users size={17} strokeWidth={2} aria-hidden="true" />{t(`opportunities:detail.responses.${opp.response_bucket}` as "detail.responses.none")}</li>}
                   </ul>
                 )
               )}
@@ -347,55 +351,6 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
                   {t("opportunities:detail.freeToRespond")}{" "}
                   <a className="vy-tap-link" href="#report-opportunity">{t("opportunities:detail.reportIfAsked")}</a>
                 </p>
-              )}
-
-              {/* [Recommendations 2026-09-30] Why this? · More like this · Not
-                  interested — quiet text buttons; Not interested opens the
-                  same five-reason sheet as the card's "…" menu. */}
-              <div className="vy-row vy-reco-detail-actions">
-                <button
-                  className="vy-btn vy-btn-ghost"
-                  onClick={() => {
-                    setShowWhy((v) => !v);
-                    if (!why) props.onRequestWhy();
-                  }}
-                  aria-expanded={showWhy}
-                >
-                  <Info size={16} strokeWidth={2} aria-hidden="true" />
-                  {t("opportunities:detail.whyThis")}
-                </button>
-                <button className="vy-btn vy-btn-ghost" disabled={busy} onClick={props.onMoreLikeThis}>
-                  <ThumbsUp size={16} strokeWidth={2} aria-hidden="true" />
-                  {t("explore:reco.moreLikeThis")}
-                </button>
-                <button className="vy-btn vy-btn-ghost" onClick={() => setShowReasons(true)} aria-haspopup="dialog">
-                  <ThumbsDown size={16} strokeWidth={2} aria-hidden="true" />
-                  {t("common:action.notInterested")}
-                </button>
-              </div>
-
-              {showWhy && why && (
-                <div className="vy-card vy-card-nested">
-                  {why.sponsored_note && <p className="vy-muted" style={{ marginBottom: 6 }}>{t("commercial:why.sponsored")}</p>}
-                  <ul style={{ margin: 0, paddingLeft: 18 }}>
-                    {why.signals.map((s) => <li key={s}>{signalLabel(t, s)}</li>)}
-                  </ul>
-                  {why.gap && (
-                    <p className="vy-muted" style={{ marginTop: 6 }}>
-                      {t(`ranking:gap.${why.gap}` as "gap.missingSkills", { skills: why.gap_skills })}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {showReasons && (
-                <NotInterestedSheet
-                  onClose={() => setShowReasons(false)}
-                  onPick={(reason) => {
-                    setShowReasons(false);
-                    props.onNotInterested(reason);
-                  }}
-                />
               )}
             </div>
           )}
@@ -524,6 +479,61 @@ export default function OpportunityDetailView(props: OpportunityDetailViewProps)
           {opp.is_poster && ["active", "paused", "stale"].includes(opp.state) && props.matchingProfilesSlot}
 
           {opp.is_poster && opp.state !== "draft" && props.performanceSlot}
+
+          {/* Tuning the feed is not part of deciding to apply, so it stands after the job. */}
+          {viewerCanAct && (
+            <section className="vy-stack" style={{ gap: 10 }}>
+              <h2 className="vy-section-title">{t("opportunities:detail.tuneTitle")}</h2>
+              {/* [Recommendations 2026-09-30] Why this? · More like this · Not
+                  interested — quiet text buttons; Not interested opens the
+                  same five-reason sheet as the card's "…" menu. */}
+              <div className="vy-row vy-reco-detail-actions">
+                <button
+                  className="vy-btn vy-btn-ghost"
+                  onClick={() => {
+                    setShowWhy((v) => !v);
+                    if (!why) props.onRequestWhy();
+                  }}
+                  aria-expanded={showWhy}
+                >
+                  <Info size={16} strokeWidth={2} aria-hidden="true" />
+                  {t("opportunities:detail.whyThis")}
+                </button>
+                <button className="vy-btn vy-btn-ghost" disabled={busy} onClick={props.onMoreLikeThis}>
+                  <ThumbsUp size={16} strokeWidth={2} aria-hidden="true" />
+                  {t("explore:reco.moreLikeThis")}
+                </button>
+                <button className="vy-btn vy-btn-ghost" onClick={() => setShowReasons(true)} aria-haspopup="dialog">
+                  <ThumbsDown size={16} strokeWidth={2} aria-hidden="true" />
+                  {t("common:action.notInterested")}
+                </button>
+              </div>
+
+              {showWhy && why && (
+                <div className="vy-card vy-card-nested">
+                  {why.sponsored_note && <p className="vy-muted" style={{ marginBottom: 6 }}>{t("commercial:why.sponsored")}</p>}
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {why.signals.map((s) => <li key={s}>{signalLabel(t, s)}</li>)}
+                  </ul>
+                  {why.gap && (
+                    <p className="vy-muted" style={{ marginTop: 6 }}>
+                      {t(`ranking:gap.${why.gap}` as "gap.missingSkills", { skills: why.gap_skills })}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {showReasons && (
+                <NotInterestedSheet
+                  onClose={() => setShowReasons(false)}
+                  onPick={(reason) => {
+                    setShowReasons(false);
+                    props.onNotInterested(reason);
+                  }}
+                />
+              )}
+            </section>
+          )}
 
           {!opp.is_poster && similar.length > 0 && (
             <section className="vy-stack" style={{ gap: 12 }}>

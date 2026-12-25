@@ -121,6 +121,8 @@
       "10_to_20": "10 to 20 people have responded",
       "20_plus": "More than 20 people have responded"
     },
+    "verifiedPoster": "Posted by a verified business",
+    "tuneTitle": "Is this the kind of work you want?",
     "aboutPoster": "About the person who posted",
     "memberSince": "On Vyapar since {{date}}",
     "activeOpportunities_one": "{{count}} open post",
