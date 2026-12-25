@@ -42,7 +42,7 @@ export default function TopicPicker({ value, onChange, label }: { label?: string
           onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }} />
       )}
       {open && !value && (
-        <div className="card stack" style={{ maxHeight: 260, overflowY: 'auto', padding: 12, gap: 10 }}>
+        <div className="card stack" style={{ maxHeight: 260, overflowY: 'auto', padding: 12, gap: 12 }}>
           {needle && !exact && (
             <button type="button" className="chip chip--sm" style={{ alignSelf: 'flex-start' }} onClick={() => pick(`${OTHER_PREFIX}${q.trim().replace(/\s+/g, ' ')}`, null)}>
               ➕ {t('topic.addOwn', { words: q.trim() })}

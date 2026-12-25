@@ -22,7 +22,7 @@ export default function GenderAsk({ onAnswered }: { onAnswered: (gender: 'woman'
   };
 
   return (
-    <div className="stack" style={{ gap: 10 }}>
+    <div className="stack" style={{ gap: 12 }}>
       <span className="cx-strong">{t('group.askTitle')}</span>
       <span className="cx-caption">{t('group.askBody')}</span>
       <div className="cx-chips cx-chips--wrap">

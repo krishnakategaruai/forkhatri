@@ -4,7 +4,6 @@
  * platform session — see lib/identity.tsx) and the resolved UI language.
  * Client-queueable mutations send an Idempotency-Key (TR-CROSSCUT-01). */
 
-import { isMisfit } from '@/lib/art';
 import { withBasePath } from './base-path';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8001';
@@ -55,7 +54,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
 }
 
 export function resolveMediaUrl(path: string | null | undefined): string | null {
-  if (!path || isMisfit(path)) return null; // a stock photo of something else: the plan's own art shows instead
+  if (!path) return null;
   if (path.startsWith('http')) return path;
   if (path.startsWith('/media/')) return `${API_BASE}${path}`;
   return withBasePath(path); // /assets/... served by this web app (under its zone prefix)

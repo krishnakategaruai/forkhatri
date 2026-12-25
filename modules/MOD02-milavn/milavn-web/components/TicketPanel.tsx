@@ -69,7 +69,7 @@ export function TicketPicker({ eventId, tix, basePaise, onChange }: { eventId: s
 
   if (!tix.tiered && !tix.has_codes) return null;
   return (
-    <section className="stack fade-in" style={{ gap: 10 }} aria-label={t('tix.title')}>
+    <section className="stack fade-in" style={{ gap: 12 }} aria-label={t('tix.title')}>
       {tix.tiered && (
         <>
           <span className="label">{t('tix.chooseType')}</span>
@@ -137,7 +137,7 @@ export function TicketQrCard({ code, typeName, savedPaise, checkedIn }: { code: 
     <section className="card stack fade-in" style={{ gap: 8, alignItems: 'center', textAlign: 'center' }} aria-label={t('tix.yourTicket')}>
       <span className="label">{t('tix.yourTicket')}{typeName ? ` · ${typeName}` : ''}</span>
       {checkedIn ? (
-        <b style={{ fontSize: '1.1rem' }}>✓ {t('tix.checkedIn')}</b>
+        <b style={{ fontSize: 'var(--t-md)' }}>✓ {t('tix.checkedIn')}</b>
       ) : (
         <>
           {/* The QR carries only the ticket code (no web address), so a stranger's phone camera learns nothing from it. */}

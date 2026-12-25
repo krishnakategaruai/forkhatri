@@ -1,13 +1,13 @@
 'use client';
 
-/* A sideways row of plan cards (owner, 2026-12-19: "can it be a swipe carousel?"): each a poster
- * (Poster.tsx) with an optional action on it (Home's Join). Dots show
+/* A sideways row of plan cards (owner, 2026-12-19: "can it be a swipe carousel?"): each a photograph
+ * with its words underneath (PlanCard.tsx) and an optional action (Home's Join). Dots show
  * which card you are on. Swiping on past the last card calls onEdge(+1), back past the first onEdge(-1),
  * so Home can move to the next or previous filter. */
 
 import { useRef, useState, type ReactNode } from 'react';
 
-import Poster from '@/components/Poster';
+import PlanCard from '@/components/PlanCard';
 import type { Card } from '@/lib/api';
 
 export default function PlanRail({ cards, action, onEdge }: {
@@ -21,7 +21,7 @@ export default function PlanRail({ cards, action, onEdge }: {
     const row = ref.current;
     const first = row?.firstElementChild as HTMLElement | null;
     if (!row || !first) return;
-    const i = Math.max(0, Math.min(cards.length - 1, Math.round(row.scrollLeft / (first.offsetWidth + 12))));
+    const i = Math.max(0, Math.min(cards.length - 1, Math.round(row.scrollLeft / (first.offsetWidth + 16))));
     if (i !== at) setAt(i);
   };
   // Touch and mouse both: a touch pan that scrolls the row cancels its pointer events, so touches are read from touch events.
@@ -47,7 +47,7 @@ export default function PlanRail({ cards, action, onEdge }: {
   return (
     <div className="prail">
       <div className="prail__row" ref={ref} onScroll={onScroll} onTouchStart={down} onTouchEnd={up} onPointerDown={(e) => { if (e.pointerType === 'mouse') down(e); }} onPointerUp={(e) => { if (e.pointerType === 'mouse') up(e); }}>
-        {cards.map((c) => <Poster key={c.id} card={c} action={action?.(c)} />)}
+        {cards.map((c) => <PlanCard key={c.id} card={c} action={action?.(c)} />)}
       </div>
       {cards.length > 1 && (
         <div className="hrail__dots" aria-hidden="true">

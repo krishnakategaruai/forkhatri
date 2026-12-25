@@ -70,7 +70,7 @@ export default function OrganizerPage() {
         <button className="icon-btn" aria-label={t('common.back')} onClick={() => router.back()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
-        <h1 style={{ fontSize: '1.25rem' }}>{t('detail.manage')}</h1>
+        <h1 style={{ fontSize: 'var(--t-lg)' }}>{t('detail.manage')}</h1>
         <span style={{ width: 44 }} />
       </header>
       <main className="screen" style={{ gap: 20 }}>
@@ -88,7 +88,7 @@ export default function OrganizerPage() {
               {d.capacity !== null && <div className="stat"><b>{d.capacity}</b><span>{t('detail.capacity')}</span></div>}
             </div>
             {d.price_paise != null && money && (
-              <section className="card stack" style={{ gap: 10 }}>
+              <section className="card stack" style={{ gap: 12 }}>
                 <span className="label">{t('pay.organizer.title')} · {formatInr(d.price_paise, i18n.language)}</span>
                 <div className="row">
                   <div className="stat"><b>{formatInr(money.collected_paise - money.refunds_paise, i18n.language)}</b><span>{t('pay.organizer.net')}</span></div>
@@ -107,7 +107,7 @@ export default function OrganizerPage() {
               <Link href={`/a/${d.slug}`} className="btn btn--secondary">{t('create.view')}</Link>
             </div>
 
-            <section className="card stack" style={{ gap: 10 }}>
+            <section className="card stack" style={{ gap: 12 }}>
               <span className="label">{t('detail.announcements')}</span>
               <label className="field"><textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="…" /></label>
               <button className="btn btn--primary" disabled={!msg.trim()} onClick={announce}>{t('detail.sendUpdate')}</button>
@@ -153,7 +153,7 @@ export default function OrganizerPage() {
             </section>
 
             {past && after && (
-              <section className="card stack" style={{ gap: 10 }}>
+              <section className="card stack" style={{ gap: 12 }}>
                 <span className="label">{t('belong.after.title')}</span>
                 <div className="row">
                   <div className="stat"><b>{after.came}</b><span>{t('belong.after.came')}</span></div>

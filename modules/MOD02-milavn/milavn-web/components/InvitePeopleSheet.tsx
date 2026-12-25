@@ -75,7 +75,7 @@ export default function InvitePeopleSheet({
 
   return (
     <Sheet open={open} onClose={onClose} label={t('circles.invite')}>
-      <div className="stack cx" style={{ gap: 14 }}>
+      <div className="stack cx" style={{ gap: 16 }}>
         <h2 className="cx-h2">{t('circles.inviteTitle', { name: circleName })}</h2>
 
         {canShareLink && (

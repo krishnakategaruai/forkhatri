@@ -41,7 +41,7 @@ export default function NotificationsPage() {
   return (
     <>
       <header className="topbar">
-        <div className="row" style={{ gap: 10 }}>
+        <div className="row" style={{ gap: 12 }}>
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -62,7 +62,7 @@ export default function NotificationsPage() {
           <div key={e.id} className={`notif fade-in${e.read_at ? '' : ' notif--unread'}`}>
             <span className={`notif__cls cls-${e.class}`} aria-label={t(`notifications.classes.${e.class}`)}>{ICON[e.class]}</span>
             <Link href={e.deep_link ?? '#'} className="grow" onClick={() => open(e)}>
-              <div className="title" style={{ fontSize: '0.9375rem' }}>{e.title}</div>
+              <div className="title" style={{ fontSize: 'var(--t-md)' }}>{e.title}</div>
               <div className="caption">{e.body}</div>
               <div className="caption" style={{ marginTop: 4 }}>{e.class === 'important' ? <span className="pill pill--important" style={{ marginRight: 6 }}>{t('notifications.classes.important')}</span> : null}{formatRelative(e.created_at)}</div>
             </Link>

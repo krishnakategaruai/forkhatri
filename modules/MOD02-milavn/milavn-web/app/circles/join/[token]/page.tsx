@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import CircleCover, { coverKind } from '@/components/CircleCover';
+import CircleCover from '@/components/CircleCover';
 import { ErrorState } from '@/components/States';
 import { api, ApiError, type Circle } from '@/lib/api';
 
@@ -48,14 +48,14 @@ export default function JoinByLinkPage() {
       {!p && !error && <div className="sk" style={{ height: 220, borderRadius: 20 }} />}
       {p && !p.valid && (
         <div className="stack" style={{ gap: 12, paddingTop: 40 }}>
-          <h1 className="cx-title" style={{ fontSize: '1.75rem' }}>{t('joinLink.invalidTitle')}</h1>
+          <h1 className="cx-title" style={{ fontSize: 'var(--t-xl)' }}>{t('joinLink.invalidTitle')}</h1>
           <p className="cx-caption" style={{ margin: 0 }}>{t('joinLink.invalidBody')}</p>
           <Link href="/circles" className="cx-btn cx-btn--quiet cx-btn--lg">{t('joinLink.browse')}</Link>
         </div>
       )}
       {p && p.valid && c && (
         <div className="stack" style={{ gap: 16 }}>
-          {coverKind(c.cover_url) === 'photo' && (
+          {(
             <div style={{ borderRadius: 20, overflow: 'hidden' }}>
               <CircleCover variant="card" name={c.name} coverUrl={c.cover_url} />
             </div>

@@ -65,7 +65,7 @@ export default function CohostPanel({ occurrenceId, ended }: { occurrenceId: str
   if (accepted.length === 0 && !(canInvite && !ended)) return null;
 
   return (
-    <section className="stack fade-in cohost" style={{ gap: 10 }} aria-label={t('cs.hostedWith')}>
+    <section className="stack fade-in cohost" style={{ gap: 12 }} aria-label={t('cs.hostedWith')}>
       {accepted.length > 0 && <span className="label">{t('cs.hostedWith')}</span>}
       {accepted.map((c) => (
         <div key={c.circle_id} className="row cohost__row" style={{ gap: 12 }}>

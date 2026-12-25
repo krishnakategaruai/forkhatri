@@ -3,10 +3,9 @@
 /* Home (FR004, FR006-FR008, FR038 · UX04 · UI04).
  * [25 Dec 2026, owner: "people connect to Milavn, and its simpleness"] Milavn is a community app, so Home is
  * about the member's people, in one order that never changes:
- *   1. the stage: my next plan and the soonest others as posters to swipe   2. my circles, and ones I may like
- *   3. what my circles are saying   4. what's on near me   5. the map.
- * The art is Milavn's own (lib/art.ts): every circle has its cloth, its plans wear it, and the top of Home
- * takes the colour of the poster in front.
+ *   1. one photograph, the whole screen: my next plan, and a swipe to the next   2. my circles, and ones I may like
+ *   3. what my circles are saying   4. what's on near me.
+ * The photograph is the design; everything else is words and space.
  * A quiet city still widens to nearby and online plans, each labelled (Q5 2026-10-06). */
 
 import Link from 'next/link';
@@ -18,10 +17,8 @@ import { TEMPLATES, TEMPLATE_FILL } from '@/lib/first-run';
 import TopActions from '@/components/TopActions';
 import { FORKHATRI_ENTRANCE_URL } from '@/lib/platform';
 import CircleDeck from '@/components/CircleDeck';
-import Deck from '@/components/Deck';
+import HeroPager from '@/components/HeroPager';
 import { useTaxonomy } from '@/components/InterestPicker';
-import MapTeaser from '@/components/MapTeaser';
-import Poster from '@/components/Poster';
 import HomePosts, { type HomePost } from '@/components/HomePosts';
 import MakeSheet from '@/components/MakeSheet';
 import JoinBurst from '@/components/JoinBurst';
@@ -31,7 +28,6 @@ import PlanRail from '@/components/PlanRail';
 import SlideTabs from '@/components/SlideTabs';
 import { CardSkeleton, ErrorState } from '@/components/States';
 import { api, ApiError, resolveMediaUrl, type AroundYou, type Card, type Circle, type Profile } from '@/lib/api';
-import { artOf, planSeed } from '@/lib/art';
 import { formatTime, intlLocale } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
 import { GROUP_ICONS, interestLabel } from '@/lib/interests';
@@ -56,7 +52,7 @@ export default function HomePage() {
   const [error, setError] = useState(false);
   const [compactFab, setCompactFab] = useState(false);
   const [feed, setFeed] = useState<{ posts: HomePost[]; reactions: string[] } | null>(null);
-  const [frontAt, setFrontAt] = useState(0);
+  const [pastHero, setPastHero] = useState(false);
   const [make, setMake] = useState<'choose' | 'post' | null>(null);
   // "Here, right now": a one-shot device position that changes what you *see*, not your profile (FR038/FR041). No background tracking.
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(() => { try { const v = sessionStorage.getItem('milavn.here'); return v ? JSON.parse(v) : null; } catch { return null; } });
@@ -97,7 +93,7 @@ export default function HomePage() {
   // "Make something happen" (thesis §71) is a principle, so the button says
   // so; it folds to "+" once the person is reading cards.
   useEffect(() => {
-    const onScroll = () => setCompactFab(window.scrollY > 160);
+    const onScroll = () => { setCompactFab(window.scrollY > 160); setPastHero(window.scrollY > (document.querySelector<HTMLElement>('.opn')?.offsetHeight ?? 0) - 96); }
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -198,7 +194,7 @@ export default function HomePage() {
   const filterLabel: Record<Filter, string> = { today: t('home.today'), tomorrow: t('home.tomorrow'), week: t('homeMore.thisWeek'), foryou: t('homeMore.forYou'), all: t('circles.all') };
 
   const startOne = data && (data.quiet || !hero) && (
-    <section className="stack fade-in" style={{ gap: 10 }}>
+    <section className="stack fade-in" style={{ gap: 12 }}>
       <h2 className="hm-h">{t('homeMore.startOne')}</h2>
       <div className="hm-start">
         {TEMPLATES.map((k) => (
@@ -213,11 +209,9 @@ export default function HomePage() {
   const placeName = data?.viewer_locality ?? '';
   const suggested = (nearGroups ?? []).filter((c) => !tileCircles.some((m) => m.id === c.id));
   const newcomer = loaded && tileCircles.length === 0;
-  // The stage: my next plan, then main events and the soonest others. It takes the colour of the poster in front.
+  // The opening pages: my next plan, then main events and the soonest others.
   const stage = hero ? [hero, ...highlights.filter((c) => c.id !== hero.id), ...all.filter((c) => c.status !== 'cancelled' && !highlights.some((h) => h.id === c.id))].filter((c) => endOf(c) > nowMs).slice(0, 6) : [];
-  const front = stage[Math.min(frontAt, stage.length - 1)];
   const isMine = (c: Card) => c.host_member_id === memberKey || ['going', 'checked_in'].includes(c.viewer_status ?? '') || joined[c.id] === 'going';
-  // One sentence about people, not data: it changes with the poster in front.
   const whenOf = (iso: string) => {
     const ist = (ms: number) => Math.floor((ms + 19_800_000) / 86_400_000); // India has no clock changes
     const day = ist(Date.parse(iso)) - ist(nowMs);
@@ -226,13 +220,13 @@ export default function HomePage() {
   };
   const say = (c: Card) => {
     const n = bumped(c).going_count;
-    if (c.host_member_id === memberKey) return t('stage.hosting', { count: n, when: whenOf(c.time_start) });
-    if (isMine(c)) return t(n > 1 ? 'stage.youAnd' : 'stage.you', { count: Math.max(1, n - 1), when: whenOf(c.time_start) });
+    if (c.host_member_id === memberKey) return t('stage.hosting', { count: n });
+    if (isMine(c)) return t(n > 1 ? 'stage.youAnd' : 'stage.you', { count: Math.max(1, n - 1) });
     if (c.spots_left === 0) return t('stage.full', { count: n });
     return n > 0 ? t('stage.room', { count: n }) : t('stage.first');
   };
   return (
-    <div className="hmx" style={front ? { '--st': artOf(planSeed(front)).dye.st, '--si': artOf(planSeed(front)).dye.si } as React.CSSProperties : undefined}>
+    <div className="hmx" data-hero={stage.length > 0 && !pastHero ? '' : undefined} data-hashero={stage.length > 0 ? '' : undefined}>
       <header className="topbar hm-top">
         <div className="hm-place">
           {/* [ParentApp TR16] Milavn sits inside ForKhatri: a breadcrumb-style way back to the hub (phones; the desktop rail has its own). */}
@@ -254,17 +248,10 @@ export default function HomePage() {
         {error && <ErrorState onRetry={load} />}
         {!loaded && !error && <CardSkeleton count={2} />}
 
-        {loaded && front && (
-          <section className="stg" aria-label={t('homeMore.showPlans')}>
-            <span className="stg__cloth" aria-hidden="true" />
-            <p className="stg__say" aria-live="polite" key={front.id}>{say(front)}</p>
-            {stage.length > 1 && <p className="stg__hint">{t('stage.hint')}</p>}
-            <Deck label={t('homeMore.showPlans')} className="deck--stage" onActive={setFrontAt}>
-              {stage.map((c, i) => <Poster key={c.id} card={bumped(c)} big morph={i === 0} action={joinAction(c)} label={c.id === hero?.id && heroIsPlan ? heroLabel : c.featured ? t('stage.main') : null} />)}
-            </Deck>
-          </section>
+        {loaded && stage.length > 0 && (
+          <HeroPager label={t('homeMore.showPlans')} slides={stage.map((c) => ({ card: bumped(c), label: c.id === hero?.id && heroIsPlan ? heroLabel : c.featured ? t('stage.main') : null, when: whenOf(c.time_start), who: say(c), action: joinAction(c) }))} />
         )}
-        {loaded && !front && <><p className="hm-none" role="status">{t('homeMore.nothingYet', { locality: placeName })}</p>{startOne}</>}
+        {loaded && stage.length === 0 && <><p className="hm-none" role="status">{t('homeMore.nothingYet', { locality: placeName })}</p>{startOne}</>}
 
         {loaded && (
           <section className="hsec" aria-labelledby="ppl-title">
@@ -285,11 +272,11 @@ export default function HomePage() {
 
         {loaded && all.length > 0 && (
           <section className="hsec">
-            <header className="hsec__head"><div><h2>{t('homeMore.whatsOn', { place: placeName })}</h2></div></header>
+            <header className="hsec__head"><div><h2>{t('homeMore.whatsOn', { place: placeName })}</h2></div><Link href="/discover?mode=map" className="hsec__all">{t('homeMore.map')}</Link></header>
             <SlideTabs label={t('homeMore.showPlans')} items={filters.map((f) => ({ key: f, label: filterLabel[f] }))} value={filter} onChange={setFilter} />
             <div key={filter} className={`hm-list hm-list--${dir}`}>
               {shown.length === 0 && (
-                <div className="row hm-empty" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div className="row hm-empty" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                   <AnimatedEmoji emoji="✨" size={28} />
                   <p className="caption" role="status" style={{ margin: 0 }}>{filter === 'today' ? t('homeMore.nothingToday') : filter === 'tomorrow' ? t('homeMore.nothingTomorrow') : filter === 'foryou' ? t('homeMore.nothingForYou') : t('homeMore.filterEmpty')}</p>
                   {nextFilled && <button type="button" className="link" onClick={() => setFilter(nextFilled.f)}>{filterLabel[nextFilled.f]} ({nextFilled.n}) ›</button>}
@@ -308,10 +295,9 @@ export default function HomePage() {
           </section>
         )}
 
-        {loaded && <MapTeaser cards={[...(hero ? [hero] : []), ...all]} />}
         {/* [owner 2026-12-19] Expos: big fairs with many stalls; shows only while there is one. */}
         {loaded && <ExposToExplore />}
-        {loaded && <Link href="/list-event" className="hm-list-event"><span aria-hidden="true">🎪</span><span className="grow"><b>{t('homeMore.listEvent')}</b><small>{t('listInvite.title')}</small></span><span aria-hidden="true">→</span></Link>}
+        {loaded && <Link href="/list-event" className="hm-list-event"><span className="grow"><b>{t('homeMore.listEvent')}</b><small>{t('listInvite.title')}</small></span><span aria-hidden="true">→</span></Link>}
       </main>
       {loaded && (
         <button type="button" onClick={() => setMake('choose')} className={`fab fab--extended${compactFab || all.length > 0 ? ' fab--compact' : ''}`} aria-label={t('home.makeSomething')}>

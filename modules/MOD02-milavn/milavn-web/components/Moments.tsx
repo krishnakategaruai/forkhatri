@@ -54,7 +54,7 @@ export default function Moments({ occurrenceId, onError }: { occurrenceId: strin
   if (photos && photos.length === 0 && !canAdd) return null;
 
   return (
-    <section className="stack" style={{ gap: 10 }}>
+    <section className="stack" style={{ gap: 12 }}>
       <div className="row row--between">
         <span className="label">{t('moments.title')}</span>
         {photos && photos.length > 0 && <span className="caption">{t('moments.count', { count: photos.length })}</span>}
@@ -64,7 +64,7 @@ export default function Moments({ occurrenceId, onError }: { occurrenceId: strin
         <div className="moments">
           {canAdd && (
             <button type="button" className="moments__add" onClick={() => fileRef.current?.click()} disabled={uploading}>
-              <span style={{ fontSize: '1.4rem' }}>{uploading ? '…' : '＋'}</span>{t('moments.add')}
+              <span style={{ fontSize: 'var(--t-xl)' }}>{uploading ? '…' : '＋'}</span>{t('moments.add')}
             </button>
           )}
           {photos.map((p) => (

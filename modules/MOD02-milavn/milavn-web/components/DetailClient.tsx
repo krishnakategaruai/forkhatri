@@ -24,9 +24,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Print, { Medal } from '@/components/Print';
-import { artOf, dyeVars, planSeed } from '@/lib/art';
-import { planEmoji } from '@/lib/circle-emoji';
+import Photo from '@/components/Photo';
 
 import { TrustPill } from '@/components/ActivityCard';
 import Avatar from '@/components/Avatar';
@@ -940,7 +938,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       <section className="stack" style={{ gap: 8 }}>
         <div className="row row--between">
           <span className="label">{card.capacity !== null ? t('evp.comingOf', { count: going, total: card.capacity }) : t('evp.comingCount', { count: going })}</span>
-          <Link href={`/organizer/${card.id}`} className="link evp-row44" style={{ fontSize: '0.875rem' }}>{t('evp.checkIn')} ›</Link>
+          <Link href={`/organizer/${card.id}`} className="link evp-row44" style={{ fontSize: 'var(--t-sm)' }}>{t('evp.checkIn')} ›</Link>
         </div>
         <div className="card stack" style={{ gap: 4, padding: '8px 14px' }}>
           {rows.length === 0 && <span className="caption evp-row44">{t('evp.nobodyYet')}</span>}
@@ -977,7 +975,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const myPlan = view === 'going' && !cancelled && (
     <>
       {detail?.still_coming_due && status === 'going' && (
-        <section className="card stack fade-in" style={{ gap: 10, borderColor: 'var(--accent-primary)' }} aria-label={t('show.stillComingTitle')}>
+        <section className="card stack fade-in" style={{ gap: 12, borderColor: 'var(--accent-primary)' }} aria-label={t('show.stillComingTitle')}>
           <b className="title">{t('show.stillComingTitle')}</b>
           <span className="caption">{t('show.stillComingBody')}</span>
           <div className="row evp-ask" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -989,7 +987,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       {((detail?.max_guests_per_member ?? 0) > 0 || detail?.my_plan) && status === 'going' && (
         <section className="stack" style={{ gap: 8 }}>
           <span className="label">{t('show.yourPlan')}</span>
-          <div className="card stack" style={{ gap: 10, padding: 14 }}>
+          <div className="card stack" style={{ gap: 12, padding: 14 }}>
             {(detail?.max_guests_per_member ?? 0) > 0 && (
               <div className="stack" style={{ gap: 6 }}>
                 <b>{t('guest.bringingTitle')}</b>
@@ -1035,7 +1033,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
       {cards && cards.length > 0 && (
         <section className="card stack fade-in" style={{ gap: 8 }}>
           <div className="title">{t('cards.title')}</div>
-          <p style={{ margin: 0, fontSize: '1.05rem' }}>{cards[cardIndex % cards.length]}</p>
+          <p style={{ margin: 0, fontSize: 'var(--t-md)' }}>{cards[cardIndex % cards.length]}</p>
           <button type="button" className="btn btn--secondary btn--sm" style={{ alignSelf: 'flex-start' }} onClick={() => setCardIndex((i) => i + 1)}>{t('cards.another')}</button>
         </section>
       )}
@@ -1046,7 +1044,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   const recap = view === 'recap' && (
     <>
       {ended && ['attended', 'checked_in'].includes(status ?? '') && !isOrganizer && detail?.thanked === false && !thanksSent && organizer && (
-        <section className="card stack fade-in" style={{ gap: 10 }}>
+        <section className="card stack fade-in" style={{ gap: 12 }}>
           <div className="title">{t('belong.thanksTitle', { name: hostFirst })}</div>
           <span className="caption">{t('belong.thanksBody')}</span>
           <div className="chips">
@@ -1059,7 +1057,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         </section>
       )}
       {meet && meet.length > 0 && (
-        <section className="card stack fade-in" style={{ gap: 10 }}>
+        <section className="card stack fade-in" style={{ gap: 12 }}>
           <div className="title">{t('meet.title')}</div>
           <span className="caption">{t('meet.body')}</span>
           <div className="chips">
@@ -1068,7 +1066,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
         </section>
       )}
       {feedback?.eligible && !feedback.already_submitted && (
-        <section className="card stack fade-in" style={{ gap: 10 }}>
+        <section className="card stack fade-in" style={{ gap: 12 }}>
           <div className="title">{t('belong.comeAgainTitle')}</div>
           <span className="caption">{t('belong.privateNote')}</span>
           <div className="row" role="radiogroup" aria-label={t('belong.comeAgainTitle')}>
@@ -1089,8 +1087,8 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
   return (
     <>
       {coverUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${coverUrl})` }} />}
-      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={dyeVars(artOf(planSeed(card)).dye)}>
-        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={coverUrl} alt="" /></ViewTransition> : <><Print seed={planSeed(card)} scale={1.1} /><Medal emoji={planEmoji(card.title, card.intent_category)} /></>}
+      <div className={`evp-hero${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
+        {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes="100vw" eager /></ViewTransition> : <CategoryIcon category={card.intent_category} size={72} animated />}
         <div className="evp-hero__top">
           <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/'))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -1199,7 +1197,7 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
             {spots && !ended && <span className="caption">{spots}</span>}
           </div>
           {untilLabel && !ended && <span className="caption">{whenLine} · {untilLabel}</span>}
-          {bar && <div className="row" style={{ gap: 10 }}>{bar}</div>}
+          {bar && <div className="row" style={{ gap: 12 }}>{bar}</div>}
           {cancelled && <div className="pill pill--danger" style={{ alignSelf: 'flex-start' }}>{t('detail.cancelledBanner')}</div>}
         </div>
       </aside>

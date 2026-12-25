@@ -24,7 +24,6 @@ import { Sheet } from '@/components/Sheet';
 import TopActions from '@/components/TopActions';
 import { ErrorState, Toast } from '@/components/States';
 import { api, ApiError, resolveMediaUrl, type Circle } from '@/lib/api';
-import { circleEmoji } from '@/lib/circle-emoji';
 import { initials } from '@/lib/format';
 import { useIdentity } from '@/lib/identity';
 
@@ -39,7 +38,7 @@ type CircleType = { value: string; label: string; is_open: boolean };
 function CircleTile({ c }: { c: Circle }) {
   return (
     <Link href={`/circles/${c.id}`} className="cx-tile">
-      <CircleCover variant="tile" seed={c.id} emoji={circleEmoji(c)} name={c.name} coverUrl={c.cover_url} faces={c.faces} />
+      <CircleCover variant="tile" name={c.name} coverUrl={c.cover_url} />
       <span className="cx-tile__name">{c.name}</span>
     </Link>
   );
@@ -58,7 +57,7 @@ function CircleCard({ c, onJoin, known }: { c: Circle; onJoin?: (c: Circle) => v
     <article className="cx-card">
       <Link href={`/circles/${c.id}`} className="cx-card__link" aria-label={c.name}>
           <div className="cx-card__media">
-            <CircleCover variant="card" seed={c.id} emoji={circleEmoji(c)} name={c.name} coverUrl={c.cover_url} faces={c.faces} caption={caption} />
+            <CircleCover variant="card" name={c.name} coverUrl={c.cover_url} />
             {!c.is_open && <span className="cx-card__lock" aria-label={t('circles.inviteOnly')}><Lock size={14} strokeWidth={2} /></span>}
           </div>
         <div className="cx-card__body">
@@ -216,7 +215,7 @@ export default function CirclesPage() {
               {invites.map((inv) => (
                 <div key={inv.invite_id} className="cx-row">
                   <Link href={`/circles/${inv.circle.id}`} className="cx-invite__cover" aria-label={inv.circle.name}>
-                    <CircleCover variant="tile" seed={inv.circle.id} name={inv.circle.name} coverUrl={inv.circle.cover_url} />
+                    <CircleCover variant="tile" name={inv.circle.name} coverUrl={inv.circle.cover_url} />
                   </Link>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="cx-strong truncate" style={{ display: 'block' }}>{inv.circle.name}</span>
@@ -265,7 +264,7 @@ export default function CirclesPage() {
           {sugs.map((sg) => (
             <article key={sg.id} className="cx-card cx-card--suggest fade-in">
               <div className="cx-card__media">
-                <CircleCover variant="card" seed={sg.id} name={sg.name} faces={sg.members} caption={t('circles.suggested')} />
+                <CircleCover variant="card" name={sg.name} />
               </div>
               <div className="cx-card__body">
                 <span className="cx-caption">{t('circles.suggested')}</span>

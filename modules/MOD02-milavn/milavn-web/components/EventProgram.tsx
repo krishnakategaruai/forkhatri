@@ -99,7 +99,7 @@ export default function EventProgram({ eventId, start, end, viewerId, confirmed,
       )}
 
       {program.sessions.length > 0 && (
-        <section className="stack" style={{ gap: 10 }} aria-label={t('evt.agenda.title')}>
+        <section className="stack" style={{ gap: 12 }} aria-label={t('evt.agenda.title')}>
           <span className="label">{t('evt.agenda.title')}</span>
           {byDay.map(([n, list]) => (
             <div key={n} className="stack" style={{ gap: 8 }}>
@@ -167,7 +167,7 @@ export default function EventProgram({ eventId, start, end, viewerId, confirmed,
       )}
 
       {teams && (
-        <section className="card stack" style={{ gap: 10 }} aria-label={t('evt.teams.title')}>
+        <section className="card stack" style={{ gap: 12 }} aria-label={t('evt.teams.title')}>
           <div className="row row--between"><span className="label">{t('evt.teams.title')}</span><span className="caption">{t('evt.teams.upTo', { count: teams.team_size_max })}</span></div>
           {teams.list.length === 0 && <span className="caption">{t('evt.teams.none')}</span>}
           {teams.list.map((tm) => {
@@ -275,7 +275,7 @@ export function EventProgramManager({ eventId, start, end, say }: { eventId: str
   const isExpo = program.event_format === 'expo' || program.stalls.length > 0;
 
   return (
-    <section className="card stack" style={{ gap: 14 }} aria-label={t('evt.manage.title')}>
+    <section className="card stack" style={{ gap: 16 }} aria-label={t('evt.manage.title')}>
       <span className="label">{t('evt.manage.title')}</span>
       <span className="caption">{t('evt.manage.hint')}</span>
 

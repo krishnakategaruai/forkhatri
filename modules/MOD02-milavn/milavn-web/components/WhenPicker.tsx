@@ -26,7 +26,7 @@ export default function WhenPicker({ value, onChange }: { value: string; onChang
   const setTime = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); if (Number.isFinite(h)) pickHour(h, m || 0); };
 
   return (
-    <div className="stack" style={{ gap: 10 }}>
+    <div className="stack" style={{ gap: 12 }}>
       <div className="date-strip" role="listbox" aria-label={t('when.day')}>
         {days.map((d, i) => {
           const on = !!current && sameDay(current, d);

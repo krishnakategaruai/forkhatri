@@ -17,6 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 
 import ActivityCard from '@/components/ActivityCard';
+import AgendaRow from '@/components/AgendaRow';
 import { ArrowLeft, ChevronLeft, ChevronRight, Ellipsis, X } from 'lucide-react';
 import { BarChart3, Bell, BellOff, BellRing, FileText, Image as ImageIcon, Megaphone, MessageCircle, Paperclip, Pin, Settings2, SmilePlus, UserPlus } from '@/components/EmojiIcons';
 
@@ -555,7 +556,7 @@ export default function CircleDetailPage() {
     avatar ? <img className={`cx-av cx-av--${size}`} src={resolveMediaUrl(avatar) ?? ''} alt="" /> : <span className={`cx-av cx-av--${size}`}>{initials(name)}</span>
   );
 
-  const hasHero = Boolean(d); // a photo, or the circle's own cloth
+  const hasHero = Boolean(d);
   const typeText = d ? (d.circle_type === 'public' ? t('circles.openToAll') : d.type_label) : '';
   const caption = d ? [typeText, d.women_only ? t('group.womenOnly') : null, d.locality_label, !d.is_open ? t('circles.inviteOnly') : null, d.is_concluded ? t('circles.concluded') : null].filter(Boolean).join(' · ') : '';
 
@@ -659,14 +660,14 @@ export default function CircleDetailPage() {
                   </>
       ) : d.is_open && d.entry_state === 'ask' ? (
         // Answering "I am a woman" goes straight on with the join (no second "Ask to join" tap).
-        <div className="stack grow" style={{ gap: 10 }}><GenderAsk onAnswered={(g) => { load(); if (g === 'woman') void join(); }} /></div>
+        <div className="stack grow" style={{ gap: 12 }}><GenderAsk onAnswered={(g) => { load(); if (g === 'woman') void join(); }} /></div>
       ) : d.is_open && d.entry_state === 'not_eligible' ? (
         <span className="cx-caption grow" role="note">{t('group.notEligible')}</span>
       ) : d.is_open ? (
         d.my_request_status === 'pending' ? (
           <button className="cx-btn cx-btn--quiet cx-btn--lg grow" disabled>{t('join.waiting')}</button>
         ) : answering ? (
-          <div className="stack grow cx-answering" style={{ gap: 10 }}>
+          <div className="stack grow cx-answering" style={{ gap: 12 }}>
             <span className="cx-caption">{t('join.answerHint')}</span>
             {(d.join_questions ?? []).map((q, i) => (
               <label key={i} className="stack" style={{ gap: 6 }}>
@@ -704,7 +705,7 @@ export default function CircleDetailPage() {
         <>
           {hasHero && (
             <div className="cx-hero" ref={heroRef}>
-              <CircleCover variant="hero" seed={d.id} name={d.name} coverUrl={d.cover_url} caption={caption} />
+              <CircleCover variant="hero" name={d.name} coverUrl={d.cover_url} />
             </div>
           )}
 
@@ -713,7 +714,7 @@ export default function CircleDetailPage() {
               <div className="cx-head" ref={hasHero ? undefined : heroRef}>
                 <span className="cx-label">{caption}</span>
                 <h1 className="cx-title">{d.name}</h1>
-                <div className="row" style={{ gap: 10 }}>
+                <div className="row" style={{ gap: 12 }}>
                   {d.members.length > 1 && <span className="cx-stack">{d.members.slice(0, 5).map((m) => <span key={m.member_id}>{face(m.avatar, m.display_name, hasHero ? 'sm' : 'md')}</span>)}</span>}
                   <span className="cx-caption">{[t('circles.members', { count: d.member_count }), sinceYear ? t('circles.sinceYear', { year: sinceYear }) : null].filter(Boolean).join(' · ')}</span>
                 </div>
@@ -737,7 +738,7 @@ export default function CircleDetailPage() {
                   {(d.trip_plan?.length ?? 0) === 0 ? (
                     <span className="cx-caption">{t('group.tripEmpty')}</span>
                   ) : (
-                    <ol className="stack" style={{ gap: 10, margin: 0, paddingLeft: 20 }}>
+                    <ol className="stack" style={{ gap: 12, margin: 0, paddingLeft: 20 }}>
                       {(d.trip_plan ?? []).map((st, i) => (
                         <li key={st.id ?? i}>
                           <span className="cx-strong">{st.place}</span>
@@ -799,8 +800,8 @@ export default function CircleDetailPage() {
 
               {upcomingEvents.length > 0 && (
                 <section className="stack cx-only-narrow" style={{ gap: 12 }}>
-                  <span className="cx-label">{t('circles.nextUp')}</span>
-                  <ActivityCard card={upcomingEvents[0]} />
+                  <span className="label">{t('circles.nextUp')}</span>
+                  <AgendaRow card={upcomingEvents[0]} showDay />
                 </section>
               )}
 
@@ -829,7 +830,7 @@ export default function CircleDetailPage() {
 
                   {mayPost && (
                     <div className={`cx-composer${composing ? ' is-open' : ''}`}>
-                      <div className="row" style={{ gap: 10 }}>
+                      <div className="row" style={{ gap: 12 }}>
                         {myAvatar ? <img className="cx-av cx-av--sm" src={myAvatar} alt="" /> : <span className="cx-av cx-av--sm">{initials(identity?.display_name ?? '')}</span>}
                         {composing ? (
                           <textarea
@@ -1011,7 +1012,7 @@ export default function CircleDetailPage() {
                               <span className="cx-strong">{poll.asked_by}</span>
                               <span className="cx-caption">· {formatWhen(poll.created_at, i18n.language)}{poll.closed ? ` · ${t('poll.closed')}` : ''}</span>
                             </div>
-                            <p className="cx-post__body cx-strong" style={{ fontSize: '1rem' }}>{poll.question}</p>
+                            <p className="cx-post__body cx-strong" style={{ fontSize: 'var(--t-md)' }}>{poll.question}</p>
                             <div className="stack" style={{ gap: 6 }}>
                               {poll.options.map((o) => (
                                 <button key={o.id} type="button" className={`cx-opt${o.voted ? ' is-mine' : ''}`} aria-pressed={o.voted} disabled={poll.closed} onClick={() => votePoll(poll, o)}>
@@ -1037,7 +1038,7 @@ export default function CircleDetailPage() {
               )}
 
               {tab === 'events' && (
-                <section className="stack" style={{ gap: 14, paddingTop: 16 }}>
+                <section className="stack" style={{ gap: 16, paddingTop: 16 }}>
                   <div className="cx-sechead">
                     <span className="cx-label">{t('posts.upcomingEvents')}</span>
                     {d.viewer_role && <Link href={`/create?circle=${d.id}`} className="cx-btn cx-btn--quiet">{t('circles.newActivity')}</Link>}
@@ -1101,8 +1102,8 @@ export default function CircleDetailPage() {
               <section className="cx-aside-block">{actionsBlock}</section>
               {upcomingEvents.length > 0 && (
                 <section className="cx-aside-block">
-                  <span className="cx-label">{t('circles.nextUp')}</span>
-                  <ActivityCard card={upcomingEvents[0]} compact />
+                  <span className="label">{t('circles.nextUp')}</span>
+                  <AgendaRow card={upcomingEvents[0]} showDay morph={false} />
                 </section>
               )}
               {upcomingEvents.length > 1 && (
@@ -1230,7 +1231,7 @@ export default function CircleDetailPage() {
       </Sheet>
 
       <Sheet open={planning} onClose={() => setPlanning(false)} label={t('group.tripTitle')}>
-        <div className="stack cx" style={{ gap: 14 }}>
+        <div className="stack cx" style={{ gap: 16 }}>
           <h2 className="cx-h2">{t('group.tripRoute')}</h2>
           {stops.map((st, i) => (
             <div key={i} className="stack" style={{ gap: 6 }}>
@@ -1251,7 +1252,7 @@ export default function CircleDetailPage() {
       </Sheet>
 
       <Sheet open={reporting !== null} onClose={() => setReporting(null)} label={t('group.reportTitle')}>
-        <div className="stack cx" style={{ gap: 14 }}>
+        <div className="stack cx" style={{ gap: 16 }}>
           <h2 className="cx-h2">{t('group.reportTitle')}</h2>
           <span className="cx-strong">{reporting?.display_name}</span>
           <p className="cx-caption" style={{ margin: 0 }}>{t('group.reportBody')}</p>

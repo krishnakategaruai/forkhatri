@@ -266,7 +266,7 @@ function CreateInner() {
         <button className="btn btn--primary btn--block" onClick={shareNow}>{t('create.shareNow')}</button>
         <button className="btn btn--ghost" onClick={() => router.push(`/a/${created.slug}`)}>{t('create.view')}</button>
         {(profile === null || areaState === 'done') && city && (
-          <section className="card stack" style={{ padding: 16, gap: 10, textAlign: 'left', width: '100%' }} aria-live="polite">
+          <section className="card stack" style={{ padding: 16, gap: 12, textAlign: 'left', width: '100%' }} aria-live="polite">
             {areaState === 'done' ? (
               <p style={{ margin: 0 }}>✓ {t('homeMore.areaSaved', { place: eventPlaceName })}</p>
             ) : (
@@ -293,16 +293,16 @@ function CreateInner() {
         <button className="icon-btn" aria-label={t('common.back')} onClick={() => router.back()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
-        <h1 style={{ fontSize: '1.25rem' }}>{editId ? t('create.edit') : t('create.title')}</h1>
+        <h1 style={{ fontSize: 'var(--t-lg)' }}>{editId ? t('create.edit') : t('create.title')}</h1>
         <span style={{ width: 44 }} />
       </header>
-      <main className="screen" style={{ gap: 20 }}>
+      <main className="screen frm">
         {!editId && (
           <section className="stack" style={{ gap: 8 }}>
             <form className="ask" onSubmit={(e) => { e.preventDefault(); void smartFill(); }} aria-label={t('create.smartLabel')}>
               <span className="ask__spark" aria-hidden="true">✦</span>
               <input value={smart} onChange={(e) => setSmart(e.target.value)} placeholder={t('create.smartPlaceholder')} aria-label={t('create.smartLabel')} />
-              <button type="submit" className="ask__go" aria-label={t('create.smartGo')} disabled={smartBusy || !smart.trim()} style={{ width: 'auto', padding: '0 14px', fontWeight: 700, fontSize: '0.875rem' }}>{smartBusy ? '…' : t('create.smartGo')}</button>
+              <button type="submit" className="ask__go" aria-label={t('create.smartGo')} disabled={smartBusy || !smart.trim()} style={{ width: 'auto', padding: '0 14px', fontWeight: 600, fontSize: 'var(--t-sm)' }}>{smartBusy ? '…' : t('create.smartGo')}</button>
             </form>
             {smartMatched.length > 0 && <div className="ask__understood"><span>{t('ask.understood')}</span>{smartMatched.map((m) => <span key={m} className="pill">{m}</span>)}</div>}
           </section>
@@ -399,7 +399,7 @@ function CreateInner() {
           </div>
         </div>
 
-        <div className="stack" style={{ gap: 10 }}>
+        <div className="stack" style={{ gap: 12 }}>
           <div className="row row--between">
             <span className="field__label">{t('pay.entry')}</span>
             <div className="chips" role="radiogroup" aria-label={t('pay.entry')}>
@@ -452,7 +452,7 @@ function CreateInner() {
           </div>
         )}
 
-        <button type="button" className="row row--between" style={{ background: 'none', border: 0, padding: '8px 0', color: 'var(--accent-pressed)', fontWeight: 600 }} aria-expanded={more} aria-controls="more-options" onClick={() => setMore((v) => !v)}>
+        <button type="button" className="row row--between" style={{ background: 'none', border: 0, padding: '8px 0', color: 'var(--text-primary)', fontWeight: 600 }} aria-expanded={more} aria-controls="more-options" onClick={() => setMore((v) => !v)}>
           <span>{more ? t('create.less') : t('create.more')}</span><span>{more ? '▴' : '▾'}</span>
         </button>
         {more && (

@@ -61,7 +61,7 @@ export default function Thread({ occurrenceId, onError }: { occurrenceId: string
                 <div className="msg__bubble">{m.body}</div>
                 <div className="msg__meta">
                   {!m.mine && <>{m.display_name} · </>}{formatRelative(m.created_at)}
-                  {m.mine && <> · <button className="link" style={{ fontSize: '0.75rem' }} onClick={() => retract(m)}>{t('thread.retract')}</button></>}
+                  {m.mine && <> · <button className="link" style={{ fontSize: 'var(--t-xs)' }} onClick={() => retract(m)}>{t('thread.retract')}</button></>}
                 </div>
               </div>
             </div>

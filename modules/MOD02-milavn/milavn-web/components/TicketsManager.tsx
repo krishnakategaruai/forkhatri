@@ -237,7 +237,7 @@ function Scanner({ eventId, open, onClose, onDone }: { eventId: string; open: bo
   const close = () => { setCam(false); setResult(null); setCode(''); onClose(); };
   return (
     <Sheet open={open} onClose={close} label={t('tix.scan.title')}>
-      <div className="stack" style={{ gap: 10, padding: '4px 4px 12px' }}>
+      <div className="stack" style={{ gap: 12, padding: '4px 4px 12px' }}>
         <h2 className="h2" style={{ margin: 0 }}>{t('tix.scan.title')}</h2>
         <span className="caption">{t('tix.scan.hint')}</span>
         {result && <div className="card" role="status" aria-live="polite" style={{ padding: 12, borderColor: result.ok ? 'var(--accent-primary)' : undefined }}><b>{result.ok ? '✓ ' : ''}{result.text}</b></div>}

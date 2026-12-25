@@ -61,10 +61,10 @@ export default function PersonPage() {
         <button className="icon-btn" aria-label={t('common.back')} onClick={() => (history.length > 1 ? router.back() : router.push('/people'))}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
-        <h1 style={{ fontSize: '1.25rem' }}>{p?.display_name ?? ''}</h1>
+        <h1 style={{ fontSize: 'var(--t-lg)' }}>{p?.display_name ?? ''}</h1>
         <span style={{ width: 44 }} />
       </header>
-      <main className="screen" style={{ gap: 22 }}>
+      <main className="screen" style={{ gap: 24 }}>
         {error && <ErrorState onRetry={load} />}
         {!p && !error && <CardSkeleton count={1} />}
         {p && (
@@ -72,7 +72,7 @@ export default function PersonPage() {
             <div className="person__head fade-in">
               {p.avatar ? <img className="avatar avatar--xl" src={resolveMediaUrl(p.avatar) ?? ''} alt="" /> : <span className="avatar avatar--xl" />}
               <div className="grow">
-                <div className="display" style={{ fontSize: '1.6rem' }}>{p.display_name}</div>
+                <div className="display" style={{ fontSize: 'var(--t-xl)' }}>{p.display_name}</div>
                 <div className="caption">@{p.handle}{p.location_label ? ` · ${p.location_label}` : ''}</div>
                 {p.bio && <p className="muted" style={{ margin: '6px 0 0' }}>{p.bio}</p>}
               </div>

@@ -11,9 +11,8 @@ import Link from 'next/link';
 import { useEffect, useState, ViewTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Print, { Medal } from '@/components/Print';
-import { artOf, dyeVars, planSeed } from '@/lib/art';
-import { planEmoji } from '@/lib/circle-emoji';
+import Photo from '@/components/Photo';
+
 import { CATEGORY_EMOJI } from '@/components/CategoryIcon';
 import { resolveMediaUrl, type Card } from '@/lib/api';
 import { formatInr, formatWhen } from '@/lib/format';
@@ -51,40 +50,20 @@ export default function ActivityCard({ card, compact = false, hero = false }: { 
   const label = `${card.title}, ${when}, ${card.location_label}${card.distance_label ? `, ${card.distance_label}` : ''}, ${t('card.hostedBy')} ${card.host_name}, ${t('card.going', { count: card.going_count })}, ${card.why_reason}`;
   const cancelled = card.status === 'cancelled';
   const status = card.viewer_status && card.viewer_status !== 'cancelled' ? card.viewer_status : null;
+  const facts = [
+    card.price_paise != null ? formatInr(card.price_paise, i18n.language) : t('evp.free'),
+    card.going_count > 0 ? t('card.going', { count: card.going_count }) : null,
+    card.spots_left !== null && card.capacity !== null ? (card.spots_left > 0 ? t('card.spotsLeft', { count: card.spots_left }) : t('card.full')) : null,
+  ].filter(Boolean).join(', ');
+  const now = cancelled ? t('card.cancelled') : live.state === 'live' ? t('card.now') : live.state === 'soon' ? t('card.startsIn', { minutes: live.minutes }) : when;
   return (
-    <Link href={`/a/${card.slug}`} className={`poster${compact ? ' poster--compact' : ''}${hero ? ' poster--hero' : ''}`} data-cat={card.intent_category} aria-label={label}>
-      <div className="poster__media">
-        {resolveMediaUrl(card.cover_image_url) ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><img src={resolveMediaUrl(card.cover_image_url) ?? ''} alt="" loading="lazy" /></ViewTransition> : <span className="poster__print" style={dyeVars(artOf(planSeed(card)).dye)}><Print seed={planSeed(card)} /><Medal emoji={planEmoji(card.title, card.intent_category)} /></span>}
-      </div>
-      <div className="poster__top">
-        <span className="glasspill">
-          {card.host_avatar ? <img className="avatar" src={resolveMediaUrl(card.host_avatar) ?? ''} alt="" /> : <span className="avatar" />}
-          <span className="truncate">{card.host_name}</span>
-        </span>
-        <span className="row" style={{ gap: 6 }}>
-          {live.state === 'live' && !cancelled && <span className="pill pill--live"><span className="live-dot" aria-hidden="true" /> {t('card.live')}</span>}
-          {live.state === 'soon' && !cancelled && <span className="pill pill--onmedia-neutral">{t('card.startsIn', { minutes: live.minutes })}</span>}
-          {status && <span className="pill pill--onmedia">{t(`card.youAre.${status}`)}</span>}
-          {cancelled && <span className="pill pill--danger">{t('card.cancelled')}</span>}
-          <TrustPill level={card.trust_level} label={card.trust_label} positive={card.trust_positive} onMedia />
-        </span>
-      </div>
-      <div className="poster__body">
-        <span className="poster__eyebrow">{CATEGORY_EMOJI[card.intent_category]} {card.category_label}{card.event_format ? ` · ${t(`evt.format.${card.event_format}`)}` : ''}{card.is_recurring ? ` · ${t('card.recurring')}` : ''}</span>
-        <h3 className="poster__title">{card.title}</h3>
-        <div className="poster__meta">
-          <span className="datepill">{live.state === 'live' ? t('card.now') : when}</span>
-          {card.price_paise != null && <span className="datepill datepill--price">{formatInr(card.price_paise, i18n.language)}</span>}
-          <span className="poster__place">{card.location_label}{card.distance_label ? ` · ${card.distance_label}` : ''}</span>
-        </div>
-        <div className="poster__foot">
-          <span className="poster__why"><span aria-hidden="true">✦</span> {card.why_reason}</span>
-          <span className="poster__count">
-            {card.going_count === 0 && !cancelled ? t('card.beFirst') : t('card.going', { count: card.going_count })}
-            {card.capacity !== null && card.spots_left !== null && (card.spots_left > 0 ? ` · ${t('card.spotsLeft', { count: card.spots_left })}` : ` · ${t('card.full')}`)}
-          </span>
-        </div>
-      </div>
+    <Link href={`/a/${card.slug}`} className={`acd${compact ? ' acd--compact' : ''}${hero ? ' acd--hero' : ''}`} data-cat={card.intent_category} data-off={cancelled || undefined} aria-label={label}>
+      <span className="acd__pic"><ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none"><Photo src={card.cover_image_url} sizes={hero ? '90vw' : '(min-width: 900px) 340px, 80vw'} /></ViewTransition></span>
+      <span className="pcd__when" data-live={live.state === 'live' || undefined}>{now}{status ? `, ${t(`card.youAre.${status}`)}` : ''}</span>
+      <h3 className="acd__title">{card.title}</h3>
+      <span className="pcd__line">{card.location_label}{card.distance_label ? `, ${card.distance_label}` : ''}</span>
+      <span className="pcd__line">{facts}</span>
+      {!compact && <span className="acd__host"><span className="pcd__line">{t('card.hostedBy')} {card.host_name}</span><TrustPill level={card.trust_level} label={card.trust_label} positive={card.trust_positive} /></span>}
     </Link>
   );
 }

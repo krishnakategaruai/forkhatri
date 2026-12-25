@@ -59,7 +59,7 @@ export default function PeoplePage() {
             <span className="caption">{t('free.nobody')}</span>
           ) : (
             freeNow.people.map((f) => (
-              <Link key={f.member_id} href={`/p/${f.member_id}`} className="row" style={{ gap: 10 }}>
+              <Link key={f.member_id} href={`/p/${f.member_id}`} className="row" style={{ gap: 12 }}>
                 {f.avatar ? <img className="avatar" src={resolveMediaUrl(f.avatar) ?? ''} alt="" /> : <span className="avatar" />}
                 <span className="grow"><b>{f.display_name}</b><br /><span className="caption">{[f.locality, f.note].filter(Boolean).join(' · ')}</span></span>
               </Link>

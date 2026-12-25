@@ -144,7 +144,7 @@ function DiscoverInner() {
                 ))}
               </div>
             )}
-            {askChips.length > 0 && <div className="ask__understood"><span>{t('ask.filtersFrom')}</span>{askChips.map((c) => <span key={c} className="pill">{c}</span>)}<button className="link" style={{ fontSize: '0.8125rem' }} onClick={() => { setAskChips([]); setQ(''); setWhen(null); setDistance(null); setCategory(null); setFormat(null); setAudience(null); }}>{t('ask.clear')}</button></div>}
+            {askChips.length > 0 && <div className="ask__understood"><span>{t('ask.filtersFrom')}</span>{askChips.map((c) => <span key={c} className="pill">{c}</span>)}<button className="link" style={{ fontSize: 'var(--t-sm)' }} onClick={() => { setAskChips([]); setQ(''); setWhen(null); setDistance(null); setCategory(null); setFormat(null); setAudience(null); }}>{t('ask.clear')}</button></div>}
             <label className="field">
               <input className="field__input" type="search" placeholder={t('discover.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('discover.searchPlaceholder')} />
             </label>
@@ -198,7 +198,7 @@ function DiscoverInner() {
       </Sheet>
 
       <Sheet open={more} onClose={() => setMore(false)} label={t('discover.filters.more')}>
-        <div className="stack" style={{ gap: 18 }}>
+        <div className="stack" style={{ gap: 16 }}>
           <div className="stack" style={{ gap: 8 }}>
             <span className="label">{t('discover.filters.category')}</span>
             <div className="chips">

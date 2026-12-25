@@ -128,11 +128,11 @@ export default function MePage() {
           <TopActions />
         </div>
       </header>
-      <main className="screen" style={{ gap: 22 }}>
+      <main className="screen" style={{ gap: 40 }}>
         <div className="person__head fade-in">
           {profile.photo_url || identity.avatar ? <img className="avatar avatar--xl" src={resolveMediaUrl(profile.photo_url ?? identity.avatar) ?? ''} alt="" /> : <span className="avatar avatar--xl" />}
           <div className="grow">
-            <div className="greeting" style={{ fontSize: '1.7rem' }}>{identity.display_name}</div>
+            <div className="greeting" style={{ fontSize: 'var(--t-xl)' }}>{identity.display_name}</div>
             <div className="caption">@{identity.handle} · <MapPin size={12} aria-hidden="true" style={{ verticalAlign: '-1px' }} /> {[place, profile.locality_locality ? profile.locality_city : null, profile.locality_state].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')}</div>
             {profile.bio && <p className="muted" style={{ margin: '4px 0 0' }}>{profile.bio}</p>}
           </div>
@@ -179,7 +179,7 @@ export default function MePage() {
         </section>
 
         {mine && mine.participating.length > 0 && (
-          <section className="stack" style={{ gap: 10 }}>
+          <section className="stack" style={{ gap: 12 }}>
             <div className="section__head"><h2>{t('profile.attending')}</h2><Link href="/calendar" className="link caption">{t('nav.calendar')} ›</Link></div>
             {ahead(mine.participating).length > 0
               ? <div className="person__plans">{ahead(mine.participating).slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay />)}</div>
@@ -187,7 +187,7 @@ export default function MePage() {
           </section>
         )}
         {mine && mine.hosting.length > 0 && (
-          <section className="stack" style={{ gap: 10 }}>
+          <section className="stack" style={{ gap: 12 }}>
             <div className="section__head"><h2>{t('profile.hosting')}</h2><span className="count-chip">{ahead(mine.hosting).length}</span></div>
             {ahead(mine.hosting).length > 0
               ? <div className="person__plans">{ahead(mine.hosting).slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay />)}</div>
@@ -195,7 +195,7 @@ export default function MePage() {
           </section>
         )}
         {mine && been.length > 0 && (
-          <section className="stack" style={{ gap: 10 }}>
+          <section className="stack" style={{ gap: 12 }}>
             <div className="section__head"><h2>{t('profile.been')}</h2></div>
             <div className="person__plans">{been.slice(0, 6).map((c) => <AgendaRow key={c.id} card={c} showDay past />)}</div>
           </section>
