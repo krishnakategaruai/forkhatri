@@ -15,3 +15,4 @@ html body .mtop, html body .dtabs, html body .inbox__head, html body .app__conte
 html body .menu-btn.menu-btn { top: calc(var(--fkbar) + 12px); }
 :root:has(.thread-top) { --fkbar: 0px; } body:has(.thread-top) .fkbar { display: none; }
 html body .app .sidebar, html body .sidebar.sidebar { top: calc(var(--fkbar) + 10px); }
+html body .fkbar .fkbar__home img { width: 28px; height: 28px; margin-right: 6px; border-radius: 7px; }

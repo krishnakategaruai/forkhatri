@@ -13,3 +13,4 @@ html body { padding-top: var(--fkbar); }
 @media print { .fkbar { display: none; } html body { padding-top: 0; } }
 html body .vy-topbar, html body .vy-topbar-scrim, html body .vy-trpick-search { top: var(--fkbar); }
 html body .vy-rail { top: calc(var(--topbar-h) + var(--fkbar)); }
+html body .fkbar .fkbar__home img { width: 28px; height: 28px; margin-right: 6px; border-radius: 7px; }

@@ -12,3 +12,4 @@ html body { padding-top: var(--fkbar); }
 @media (min-width: 700px) { .fkbar { gap: 6px; padding-inline: 20px; } .fkbar .fkbar__home { margin-right: 20px; } }
 @media print { .fkbar { display: none; } html body { padding-top: 0; } }
 html body .topbar { top: var(--fkbar); }
+html body .fkbar .fkbar__home img { width: 28px; height: 28px; margin-right: 6px; border-radius: 7px; }

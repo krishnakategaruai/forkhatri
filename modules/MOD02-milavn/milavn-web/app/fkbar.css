@@ -14,3 +14,4 @@ html body { padding-top: var(--fkbar); }
 html body .topbar, html body .offline, html body .tnav { top: var(--fkbar); }
 /* A chat fills the screen; its own header says where you are. */
 :root:has(.room__head) { --fkbar: 0px; } body:has(.room__head) .fkbar { display: none; }
+html body .fkbar .fkbar__home img { width: 28px; height: 28px; margin-right: 6px; border-radius: 7px; }

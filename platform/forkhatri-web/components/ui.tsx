@@ -95,18 +95,9 @@ export function Wordmark({ luminous = false }: { luminous?: boolean }) {
   if (luminous) {
     return (
       <span className="wordmark" style={{ viewTransitionName: "fk-wordmark" }}>
-        <svg className="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="fk-mark" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ffd08a" />
-              <stop offset="0.55" stopColor="#ff9a3c" />
-              <stop offset="1" stopColor="#e0689b" />
-            </linearGradient>
-          </defs>
-          <rect x="7" y="7" width="18" height="18" rx="3" fill="none" stroke="url(#fk-mark)" strokeWidth="2.2" />
-          <rect x="7" y="7" width="18" height="18" rx="3" fill="none" stroke="url(#fk-mark)" strokeWidth="2.2" transform="rotate(45 16 16)" />
-          <circle cx="16" cy="16" r="3" fill="url(#fk-mark)" />
-        </svg>
+        {/* Bhagwan Kartavirya Sahasrarjun is ForKhatri's logo (owner, 26 Dec 2026). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="wordmark-mark" src="/assets/logo-forkhatri.png" alt="" width={32} height={32} />
         <span className="wordmark-text">
           For<b>Khatri</b>
         </span>
@@ -116,13 +107,9 @@ export function Wordmark({ luminous = false }: { luminous?: boolean }) {
   return (
     <span className="wordmark">
       {/* An eight-point jaali star in the single ForKhatri accent. */}
-      <svg className="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
-          <rect x="8" y="8" width="16" height="16" rx="2.5" />
-          <rect x="8" y="8" width="16" height="16" rx="2.5" transform="rotate(45 16 16)" />
-        </g>
-        <circle cx="16" cy="16" r="2.6" fill="currentColor" />
-      </svg>
+      {/* Bhagwan Kartavirya Sahasrarjun is ForKhatri's logo (owner, 26 Dec 2026). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="wordmark-mark" src="/assets/logo-forkhatri.png" alt="" width={32} height={32} />
       <span className="wordmark-text">
         For<b>Khatri</b>
       </span>

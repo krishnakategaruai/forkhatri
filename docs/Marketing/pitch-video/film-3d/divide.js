@@ -9,7 +9,7 @@
      s.style.cssText+=';background:radial-gradient(120% 70% at 50% 24%,#ffd27a,#f79a1e 52%,#c8590a)';
      const svg=el(s,'abs','<svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" stroke="#fff6df" stroke-width="7" stroke-linecap="round">'+P.map(p=>`<path pathLength="1" stroke-dasharray="1" d="M540 560 C540 ${p[8]-330},${p[7]} ${p[8]-420},${p[7]} ${p[8]-240}"/>`).join('')+'</svg>','left:0;top:0');
      const ring=[0,1].map(()=>el(s,'abs',null,'left:290px;top:310px;width:500px;height:500px;border-radius:50%;border:5px solid #fff6df;box-sizing:border-box'));
-     const hub=el(s,'abs',MARK,'left:250px;width:580px;top:470px;height:180px;line-height:180px;border-radius:90px;background:#fff8ea;color:#3a1405;text-align:center;font:800 92px Sora;box-shadow:0 30px 60px -20px rgba(80,25,0,.6)');
+     const hub=el(s,'abs',MARK,'left:190px;width:700px;top:470px;height:180px;line-height:180px;border-radius:90px;background:#fff8ea;color:#3a1405;text-align:center;font:800 92px Sora;box-shadow:0 30px 60px -20px rgba(80,25,0,.6)');
      const cards=P.map(p=>el(s,'abs',`${p[6]}<div style="font:${p[2]=='Man'?'400 92px':p[2]=='Vy'?'700 84px':p[2]=='Co'?'500 86px':'800 90px'} ${p[2]};margin-top:18px">${p[1]}</div><div style="display:inline-block;font:700 36px Te;margin-top:16px;padding:6px 26px 10px;border-radius:40px;background:#fff6df;color:${p[5]}">${p[3]}</div>`,
        `left:${p[7]-240}px;top:${p[8]-240}px;width:480px;height:490px;border-radius:52px;box-sizing:border-box;padding-top:46px;text-align:center;color:#fff;background:linear-gradient(165deg,${p[4]},${p[5]});box-shadow:0 40px 70px -28px rgba(70,20,0,.75);border:5px solid rgba(255,240,205,.55)`));
      const f=say(s,['d1'],'top:120px;color:#3a1405;font-size:66px;line-height:1.3');

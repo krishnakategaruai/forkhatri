@@ -13,7 +13,10 @@ const href = (key: string, port: number) => (HOME.includes("localhost") ? `http:
 export default function ForKhatriBar() {
   return (
     <nav className="fkbar" aria-label="ForKhatri">
-      <a className="fkbar__home" href={`${HOME}/`}>For<b>Khatri</b></a>
+      <a className="fkbar__home" href={`${HOME}/`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${HOME}/assets/logo-forkhatri.png`} alt="" width={28} height={28} />For<b>Khatri</b>
+      </a>
       {PARTS.map(([key, name, port]) => (
         <a key={key} href={href(key, port)} data-part={key} aria-current={key === "milavn" ? "page" : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
