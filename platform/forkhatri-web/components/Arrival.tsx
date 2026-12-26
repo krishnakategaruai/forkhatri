@@ -12,6 +12,7 @@ import { ApiError, identity, NetworkError, type CodeChallenge, type Lang, type M
 import { errorText, LANGUAGES, type Translate } from "@/lib/i18n";
 import { IS_PREVIEW, POLICY_VERSION } from "@/lib/policy";
 import Agreement from "./Agreement";
+import SiteSwitch from "./SiteSwitch";
 import { ArrowIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon, OrbCore } from "./ui";
 
 type Step = "identifier" | "code" | "name" | "password";
@@ -214,6 +215,8 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
           <OrbCore className={busy ? "is-thinking" : ""} />
         </div>
         <p className="kicker">{returnModuleName ? t("continueTo", { module: returnModuleName }) : t("arrivalKicker")}</p>
+
+        {step === "identifier" && <SiteSwitch t={t} />}
 
         {notice && (
           <p className="notice" role="status">

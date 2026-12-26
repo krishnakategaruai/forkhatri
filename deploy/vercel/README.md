@@ -40,6 +40,29 @@ Kept in `deploy/secrets/vercel.env` (ignored by git) and in the Vercel project. 
 `<SERVICE>__NAME` sets NAME for one service only, for example `COUNSEL__ADMIN_MEMBER_IDS`.
 `SUPABASE_DB_PASSWORD` is only for `load_data.py` and is never sent to Vercel.
 
+## Test and Live
+
+Two separate Vercel projects from the same code, each with its own database. The first screen has a
+Test / Live choice; a site is **Test** unless `FK_SITE=live` is set.
+
+| Setting | Test (today's site) | Live |
+|---|---|---|
+| `FK_SITE` | `test` (or nothing) | `live` |
+| `FK_OTHER_SITE_URL` | Live's address, once it opens | Test's address |
+| `FK_QA` | `true` | `false` |
+| `FK_SECRET`, `FK_DB_*` | its own | its own, never Test's |
+
+Live starts from an empty database; `load_data.py` refuses to run when `FK_SITE=live`. **Still to build:**
+a loader that creates Live's tables, logins and reference rows without any people. Live cannot open before that,
+nor before a real SMS or email provider sends the sign-in codes. Both settings are
+read when the site is built, so deploy again after changing them.
+
+## Database updates
+
+New code can need new columns. Apply the files in `sql/` **before** the code that needs them goes out
+(26 Dec 2026: Mangalya's Discover and requests answered 500 on the hosted site; the likely cause is
+that 069 to 071 were not applied. `sql/mangalya-069-to-071.sql` applies them).
+
 ## Test mode
 
 `FK_QA=true` shows one-time codes on the sign-in screen with a Fill button, and allows Vyapar's test

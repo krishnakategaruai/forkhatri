@@ -210,3 +210,10 @@ input {
 .gate-form > .gate-error { min-height: 1.5em; margin: 4px 0 12px; color: var(--danger); font-size: 0.9375rem; }
 .gate-form .btn-primary { width: 100%; }
 .gate-other { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Test or Live, on the first screen */
+.site-switch { display: grid; justify-items: center; gap: 6px; margin-block: 4px 12px; }
+.app .site-switch > .segmented.segmented { grid-template-columns: 1fr 1fr; }
+.site-switch .segment { min-width: 96px; }
+.site-switch p { margin: 0; font-size: 0.8125rem; text-align: center; opacity: 0.8; }
+.site-badge { margin-inline: 10px auto; padding: 2px 10px; border-radius: 999px; background: #f6c453; color: #3a2500; font-size: 0.75rem; font-weight: 700; }

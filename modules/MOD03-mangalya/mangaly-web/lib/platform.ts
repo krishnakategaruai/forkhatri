@@ -17,7 +17,7 @@
  * values, with the development ports as fallbacks. */
 
 export const FORKHATRI_ENTRANCE_URL = (
-  process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? 'http://localhost:3100'
+  process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3100')
 ).replace(/\/+$/, '');
 
 export const IDENTITY_API = (

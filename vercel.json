@@ -7,7 +7,7 @@
     "entrance": {
       "root": "platform/forkhatri-web",
       "framework": "nextjs",
-      "buildCommand": "NEXT_PUBLIC_IDENTITY_API=/api/identity npm run build"
+      "buildCommand": "NEXT_PUBLIC_IDENTITY_API=/api/identity NEXT_PUBLIC_FK_SITE=$FK_SITE NEXT_PUBLIC_FK_OTHER_SITE_URL=$FK_OTHER_SITE_URL npm run build"
     },
     "mangaly-web": {
       "root": "modules/MOD03-mangalya/mangaly-web",
@@ -30,7 +30,7 @@
     "vyapar-web": {
       "root": "modules/MOD01-vyapar/vyapar-web",
       "framework": "nextjs",
-      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/vyapar NEXT_PUBLIC_API_URL=/api/vyapar NEXT_PUBLIC_HOST_IDENTITY_API=/api/identity NEXT_PUBLIC_PLATFORM_URL=$FK_PUBLIC_ORIGIN NEXT_PUBLIC_VYAPAR_AUTH=cookie npm run build"
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/vyapar NEXT_PUBLIC_API_URL=/api/vyapar NEXT_PUBLIC_HOST_IDENTITY_API=/api/identity NEXT_PUBLIC_PLATFORM_URL=$FK_PUBLIC_ORIGIN NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL=$FK_PUBLIC_ORIGIN NEXT_PUBLIC_VYAPAR_AUTH=cookie npm run build"
     },
     "counsel-web": {
       "root": "modules/MOD04-counsel/counsel-web",

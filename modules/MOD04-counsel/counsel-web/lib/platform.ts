@@ -1,6 +1,6 @@
 /* ForKhatri platform edges. Counsel never signs anyone in. */
 export const IDENTITY_API = process.env.NEXT_PUBLIC_IDENTITY_API ?? "http://localhost:8100";
-export const FORKHATRI_ENTRANCE_URL = process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? "http://localhost:3100";
+export const FORKHATRI_ENTRANCE_URL = process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:3100");
 
 export function entranceSignInUrl(returnTo?: string): string {
   const target = returnTo ?? (typeof window !== "undefined" ? window.location.href : undefined);

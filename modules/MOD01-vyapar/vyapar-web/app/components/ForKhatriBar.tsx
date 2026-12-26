@@ -1,6 +1,7 @@
 // The same bar in all four parts of ForKhatri (owner, 26 Dec 2026: opening Mangalya felt like leaving for another
 // app). It says where you are, and one tap goes home or to another part. Each part keeps its own copy.
-const HOME = (process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? "http://localhost:3100").replace(/\/+$/, "");
+// A real build that was not told the address uses its own site ("/"), never a developer's machine.
+const HOME = (process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:3100")).replace(/\/+$/, "");
 const PARTS = [
   ["mangaly", "Mangalya", 3000],
   ["milavn", "Milavn", 3001],

@@ -70,6 +70,8 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--replace", action="store_true", help="drop the hosted ForKhatri schemas first")
     args = parser.parse_args()
+    if os.environ.get("FK_SITE", "").strip().lower() == "live":
+        raise SystemExit("FK_SITE=live: test data is never loaded into Live. Nothing was changed.")
     source, target, secret = (os.environ[k] for k in ("SOURCE_ADMIN_URL", "TARGET_ADMIN_URL", "FK_SECRET"))
     if urlsplit(source).netloc.rsplit("@", 1)[-1] == urlsplit(target).netloc.rsplit("@", 1)[-1]:
         raise SystemExit("Source and target are the same server; nothing was changed.")

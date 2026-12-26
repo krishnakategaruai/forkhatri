@@ -98,6 +98,9 @@ def settings_for(service: Service) -> dict[str, str]:
     db_password = derive(secret, f"db:{service.role}")
     # The application keeps its QA aids (one-time codes shown on screen) only when FK_QA=true.
     qa = os.environ.get("FK_QA", "").lower() == "true"
+    if qa and os.environ.get("FK_SITE", "").strip().lower() == "live":
+        # Codes shown on screen would let anyone sign in as any real member.
+        raise RuntimeError("FK_QA=true is not allowed when FK_SITE=live")
 
     if service.name == "identity":
         # Vercel forbids circular private links (the modules already link to identity), so identity

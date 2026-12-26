@@ -28,6 +28,7 @@ import Hub, { EnteringOverlay, HubSkeleton } from "./Hub";
 import NoticesSheet from "./NoticesSheet";
 import Offline from "./Offline";
 import Sheet from "./Sheet";
+import { SITE } from "./SiteSwitch";
 import Splash from "./Splash";
 import { Aurora, Avatar, BellIcon, OrbCore, Wordmark } from "./ui";
 
@@ -385,6 +386,7 @@ export default function Entrance({ initialSheet }: { initialSheet?: SheetKind })
           <Link href="/" className="wordmark-link" aria-label="ForKhatri">
             <Wordmark luminous={arrivalLook} />
           </Link>
+          {member && SITE === "test" && <span className="site-badge">{t("siteTest")}</span>}
           <div className="topbar-actions">
             {member ? (
               <>

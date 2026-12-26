@@ -6,7 +6,7 @@
  * sent to sign in and brought straight back (`return_to`). */
 
 export const IDENTITY_API = process.env.NEXT_PUBLIC_IDENTITY_API ?? 'http://localhost:8100';
-export const FORKHATRI_ENTRANCE_URL = process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? 'http://localhost:3100';
+export const FORKHATRI_ENTRANCE_URL = process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3100');
 
 /** Entrance sign-in URL that returns here afterwards (TR16/TR17). */
 export function entranceSignInUrl(returnTo?: string): string {
