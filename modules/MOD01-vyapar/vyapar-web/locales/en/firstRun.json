@@ -1,6 +1,6 @@
 {
   "step0": {
-    "title": "Welcome to Vyapar",
+    "title": "Welcome to ForKhatri",
     "namePrompt": "What should we call you?",
     "namePlaceholder": "Your name",
     "languagePrompt": "Which language do you read best?"
@@ -44,7 +44,7 @@
   "step3": {
     "title": "You're set, {{name}}.",
     "help": "Add your work profile or business profile next, or explore what others have shared.",
-    "cta": "Go to Vyapar"
+    "cta": "Go to ForKhatri"
   },
   "start": {
     "goal": {
@@ -69,7 +69,7 @@
       "reason": "Pick what you want to do to continue",
       "reasonDob": "Add your date of birth to continue",
       "dobLabel": "Your date of birth",
-      "dobHint": "Asked once. Vyapar is for members 18 and over."
+      "dobHint": "Asked once. Work is for members 18 and over."
     },
     "consent": {
       "line": "By continuing you agree to the",
@@ -101,8 +101,8 @@
     },
     "under18": {
       "title": "Thank you, {{name}}.",
-      "body": "Vyapar is for members who are 18 and over, because it is about paid work and business. We have kept your answer, so you won't be asked again.",
-      "later": "The rest of ForKhatri is open to you. Vyapar will be here when you turn 18."
+      "body": "Work is for members who are 18 and over, because it is about paid work and business. We have kept your answer, so you won't be asked again.",
+      "later": "The rest of ForKhatri is open to you. Work will be here when you turn 18."
     },
     "lookAround": "Look around first",
     "browsing": {
@@ -117,7 +117,7 @@
     "saved": "Saved. Thanks!"
   },
   "outcome": {
-    "work": "You're on Vyapar. Hirers near {{place}} can now find you for {{trades}}.",
+    "work": "You're on ForKhatri. Hirers near {{place}} can now find you for {{trades}}.",
     "visible": "You're visible. Customers near {{place}} can now find you.",
     "draft": {
       "verifyContact": "Your profile is saved. Confirm your phone number on your profile and it goes live.",
@@ -125,6 +125,6 @@
       "review": "Your profile is saved and will be live after a quick check."
     },
     "shareWhatsApp": "Share on WhatsApp",
-    "shareText": "{{name}} is now on Vyapar (ForKhatri): {{trades}} near {{place}}. {{url}}"
+    "shareText": "{{name}} is now on ForKhatri: {{trades}} near {{place}}. {{url}}"
   }
 }

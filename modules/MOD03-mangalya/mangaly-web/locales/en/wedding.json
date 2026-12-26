@@ -38,12 +38,12 @@
     "theirs": "Near them"
   },
   "partners": {
-    "title": "Mangalya partner offers",
+    "title": "Matrimony partner offers",
     "badge": "Partner offer",
     "off": "{{n}}% off",
     "until": "Until {{date}}",
-    "verified": "Checked by Mangalya",
-    "none": "Mangalya is arranging special prices with trusted places in {{city}}. They will appear here, clearly marked as partner offers."
+    "verified": "Checked by ForKhatri",
+    "none": "ForKhatri is arranging special prices with trusted places in {{city}}. They will appear here, clearly marked as partner offers."
   },
   "places": {
     "title": "Places near {{city}}",
@@ -70,7 +70,7 @@
     "title": "Share this place",
     "yourSide": "Your family",
     "candidate": "the one getting married",
-    "noFamily": "No one from your family is on Mangalya yet. Add them in Circle.",
+    "noFamily": "No one from your family is on ForKhatri yet. Add them in Circle.",
     "together": "Together",
     "bothFamilies": "Both families' chat",
     "bothFamiliesSub": "Everyone from both Home Circles",

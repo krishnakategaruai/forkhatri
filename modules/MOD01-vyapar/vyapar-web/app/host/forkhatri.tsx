@@ -11,7 +11,7 @@ import DevMemberSwitcher from "@/app/components/DevMemberSwitcher";
 
 export const forkhatriHost: HostConfig = {
   id: "forkhatri",
-  brand: { name: "Vyapar", qualifier: "ForKhatri" },
+  brand: { name: "Work", qualifier: "ForKhatri" },
   AccountControl: DevMemberSwitcher,
   // No hardcoded fallback (environment values live in .env): without
   // NEXT_PUBLIC_PLATFORM_URL the way-back links are simply not shown.

@@ -55,8 +55,8 @@
     "body": "People looking for someone like you can now find you in Discover."
   },
   "generic": {
-    "title": "Update from Mangalya",
-    "body": "Something changed on your account. Open Mangalya to see it."
+    "title": "Update from ForKhatri",
+    "body": "Something changed on your account. Open ForKhatri to see it."
   },
   "invitation_accepted": {
     "title": "Invitation accepted",
@@ -65,7 +65,7 @@
   },
   "agent_chosen": {
     "title": "A family chose you",
-    "body": "A family connected with you on Mangalya. Open their search to start sharing profiles."
+    "body": "A family connected with you on ForKhatri. Open their search to start sharing profiles."
   },
   "agent_contact_suspended": {
     "title": "Contact access paused",
@@ -73,7 +73,7 @@
   },
   "agent_suspended": {
     "title": "Your agent membership is suspended",
-    "body": "Mangalya has suspended your agent account. Contact support to know more."
+    "body": "ForKhatri has suspended your agent account. Contact support to know more."
   },
   "acting_requested": {
     "title": "Someone asks to help with the search",

@@ -9,7 +9,7 @@
     "alreadyAppealed": "You've already appealed this decision.",
     "permissionRequired": "Operator 'moderation' permission required.",
     "appealNotFound": "Appeal not found.",
-    "seekerChargeNotAllowed": "Vyapar does not allow asking people who apply for any fee, deposit or charge. Remove it and try again."
+    "seekerChargeNotAllowed": "ForKhatri does not allow asking people who apply for any fee, deposit or charge. Remove it and try again."
   },
   "action": {
     "limit": "distribution limited",
@@ -35,7 +35,7 @@
     "removed_by_operator": "removed after review by our team",
     "seeker_charge": "asked applicants for money",
     "seeker_charge_reports": "reported by people who were asked for money",
-    "prohibited_content": "content not allowed on Vyapar",
+    "prohibited_content": "content not allowed on ForKhatri",
     "spam_pattern": "looks like spam",
     "duplicate": "a duplicate of another post",
     "source_unreachable": "the original source can no longer be reached",
@@ -55,7 +55,7 @@
   "scamShield": {
     "rule": {
       "fee_phrase": "It names a charge on the applicant (registration fee, security deposit, kit or uniform charge, training fee and the like). Real employers never charge the people they hire.",
-      "applicant_pays": "It asks the applicant to pay or deposit money. On Vyapar, the person who posted pays; the person who works is never asked to pay.",
+      "applicant_pays": "It asks the applicant to pay or deposit money. On ForKhatri, the person who posted pays; the person who works is never asked to pay.",
       "pay_before": "It asks for money before joining or before the interview. That is the most common job scam.",
       "phone_payment": "It asks people to send money to a phone number or through a payment app (UPI, GPay, PhonePe, Paytm).",
       "job_fee": "It charges for getting a job (a placement fee, or \"pay and get a job\"). A service may have a price; a job may not."
@@ -64,7 +64,7 @@
   "restriction": {
     "kind": {
       "removed": "Removed",
-      "paused": "Paused by Vyapar",
+      "paused": "Paused by ForKhatri",
       "suspended": "Suspended",
       "limited": "Shown to fewer people",
       "held": "Waiting for a check",

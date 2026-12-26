@@ -1,6 +1,6 @@
 {
-  "title": "How Mangalya works",
-  "storyTitle": "The story of Mangalya",
+  "title": "How ForKhatri works",
+  "storyTitle": "The story of ForKhatri",
   "intro": "Two minutes, and everyone in the family knows how this works.",
   "next": "Next",
   "back": "Back",
@@ -9,12 +9,12 @@
   "seeAgain": "Read the story again",
   "story": [
     {
-      "title": "Mangalya is for the whole family",
+      "title": "Matrimony is for the whole family",
       "body": "One search, done together. A profile can be made by the person, or by a mother, father, brother, sister, grandparent or guardian on their behalf."
     },
     {
       "title": "First, whose search is it?",
-      "body": "You choose: myself, my son, my daughter, or someone else in the family. Everything after that is about that person, and Mangalya shows brides or grooms accordingly."
+      "body": "You choose: myself, my son, my daughter, or someone else in the family. Everything after that is about that person, and ForKhatri shows brides or grooms accordingly."
     },
     {
       "title": "Your Home Circle",
@@ -26,7 +26,7 @@
     },
     {
       "title": "Matches work both ways",
-      "body": "Describe the partner you hope for in your own words. Mangalya shows people who fit your wishes and whose wishes you fit. Someone who asked for a different age or place will not appear."
+      "body": "Describe the partner you hope for in your own words. ForKhatri shows people who fit your wishes and whose wishes you fit. Someone who asked for a different age or place will not appear."
     },
     {
       "title": "Chats that suit each person",
@@ -34,7 +34,7 @@
     },
     {
       "title": "A marriage agent, if you want one",
-      "body": "Trusted bureaus on Mangalya can search for you and bring families who are not on the app. You choose the agent; they never see your contact until you allow it."
+      "body": "Trusted bureaus on ForKhatri can search for you and bring families who are not on the app. You choose the agent; they never see your contact until you allow it."
     }
   ],
   "faqTitle": "Common questions",
@@ -45,7 +45,7 @@
     },
     {
       "q": "Why a selfie check when I set up someone else’s profile?",
-      "a": "So every profile on Mangalya is made by a real, known person. It takes a minute; the picture is not kept."
+      "a": "So every profile on ForKhatri is made by a real, known person. It takes a minute; the picture is not kept."
     },
     {
       "q": "Why am I not shown to anyone?",
@@ -53,7 +53,7 @@
     },
     {
       "q": "Why don’t I see some people?",
-      "a": "Mangalya only shows brides to those looking for a bride, grooms to those looking for a groom, and never someone whose own age or place preference leaves you out."
+      "a": "ForKhatri only shows brides to those looking for a bride, grooms to those looking for a groom, and never someone whose own age or place preference leaves you out."
     },
     {
       "q": "How do I add my family?",
@@ -65,7 +65,7 @@
     },
     {
       "q": "Is my chat private?",
-      "a": "The candidates’ chat is deleted when it ends. Family chats are kept, like any messenger, and only the two people in them can read them. Screenshots are blocked across Mangalya."
+      "a": "The candidates’ chat is deleted when it ends. Family chats are kept, like any messenger, and only the two people in them can read them. Screenshots are blocked across Matrimony."
     },
     {
       "q": "How do marriage agents work?",
@@ -74,12 +74,12 @@
   ],
   "storyShort": [
     {
-      "title": "Mangalya is for the whole family",
+      "title": "Matrimony is for the whole family",
       "body": "One search, done together. You can make the profile yourself, or a parent, brother, sister or guardian can make it for you."
     },
     {
       "title": "Both sides agree",
-      "body": "Mangalya shows people whose wishes you fit and who fit yours. Names, contact details and the full profile are shared only after both families accept a request."
+      "body": "ForKhatri shows people whose wishes you fit and who fit yours. Names, contact details and the full profile are shared only after both families accept a request."
     },
     {
       "title": "Help when you want it",

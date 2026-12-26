@@ -49,7 +49,7 @@ export function useOpportunityDetailController(id: string) {
   async function share() {
     if (!opp) return;
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const data = { title: opp.title, text: `${opp.title} · Vyapar`, url };
+    const data = { title: opp.title, text: `${opp.title} · ForKhatri`, url };
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share(data);

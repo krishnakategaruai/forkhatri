@@ -16,6 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config.settings import LANGUAGES
 from app.errors import DomainError
 
+# What members read (owner, 26 Dec 2026: an outsider must understand each part, and feel one app, not several). The
+# registry's own `name` keeps the old product names; this is applied wherever a name is shown, so no SQL is needed.
+PLAIN_NAMES = {"mangaly": "Matrimony", "milavn": "Community", "vyapar": "Work", "counsel": "Advice"}
+
+
+def shown_name(key: str, name: str) -> str:
+    return PLAIN_NAMES.get(key, name)
+
 
 async def list_modules(
     db: AsyncSession, *, language: str, member_id: UUID | None, entry_urls: dict[str, str]
@@ -36,7 +44,7 @@ async def list_modules(
     return [
         {
             "key": r.key,
-            "name": r.name,
+            "name": shown_name(r.key, r.name),
             "tagline": r.tagline,
             "availability": r.availability,
             "entry_url": entry_urls.get(r.key) if r.availability == "available" else None,

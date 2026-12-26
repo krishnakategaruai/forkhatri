@@ -28,6 +28,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.components.registry import interface as registry
 from app.components.governance import interface as governance
 from app.config.settings import Settings
 from app.errors import DomainError
@@ -78,7 +79,7 @@ async def _live_roles(db: AsyncSession, member_id: UUID) -> int:
 async def preview(db: AsyncSession, settings: Settings, member_id: UUID) -> dict[str, Any]:
     names = {r.key: r.name for r in await db.execute(text("SELECT key, name FROM registry.module"))}
     return {
-        "modules": [{"key": k, "name": names.get(k, k)} for k in settings.erase_modules],
+        "modules": [{"key": k, "name": registry.shown_name(k, names.get(k, k))} for k in settings.erase_modules],
         "blocked": "admin_role" if await _live_roles(db, member_id) else None,
         "retained": list(IDENTITY_RETAINED),
     }

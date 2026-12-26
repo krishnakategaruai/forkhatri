@@ -72,7 +72,7 @@ async def host_calendar_feed(host_member_id: UUID, session: DbSession, settings:
         "PRODID:-//ForKhatri//Milavn//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        f"X-WR-CALNAME:{_ics_escape(host.display_name)} on Milavn",
+        f"X-WR-CALNAME:{_ics_escape(host.display_name)} on ForKhatri",
     ]
     for item in items:
         ends = item["time_end"] or (item["time_start"] + timedelta(hours=2))
@@ -139,10 +139,10 @@ async def public_occurrence(slug: str, session: DbSession, member: OptionalMembe
         share={
             "path": share_path,
             "channels": ["whatsapp", "instagram", "sms", "email", "copy", "qr"],
-            "text": f"{occ.title} — {card.location_label}. Join me on Milavn.",
+            "text": f"{occ.title} — {card.location_label}. Join me on ForKhatri.",
         },
         seo={
-            "title": f"{occ.title} · Milavn",
+            "title": f"{occ.title} · ForKhatri",
             "description": (occ.description or f"{card.category_label} in {card.location_label}, hosted by {host.display_name}.")[:160],
             "image": card.cover_image_url,
         },

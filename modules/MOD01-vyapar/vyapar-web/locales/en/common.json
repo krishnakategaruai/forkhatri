@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Vyapar",
+    "name": "Work",
     "tagline": "Jobs, work and trusted businesses from the Khatri community."
   },
   "nav": {
@@ -85,9 +85,9 @@
     "onThisPage": "On this page"
   },
   "shell": {
-    "home": "Vyapar home",
+    "home": "Work home",
     "searchPlaceholder": "Search jobs, skills or businesses",
-    "searchLabel": "Search Vyapar",
+    "searchLabel": "Search ForKhatri",
     "openSearch": "Search",
     "account": "Account",
     "platformHome": "{{name}} home"

@@ -21,11 +21,11 @@
   },
   "digest": {
     "title": "{count} new posts for you",
-    "body": "Open Vyapar to see today's new posts."
+    "body": "Open ForKhatri to see today's new posts."
   },
   "reviewInvite": {
     "title": "How did it go? Leave a review",
-    "body": "You can recommend them within 30 days. Reviews on Vyapar come only from real interactions."
+    "body": "You can recommend them within 30 days. Reviews on ForKhatri come only from real interactions."
   },
   "partnershipReceived": {
     "title": "New partnership request from {name}",
@@ -85,7 +85,7 @@
   },
   "workspaceRoleRevoked": {
     "title": "Your role at {business} was removed",
-    "body": "You no longer act for this business on Vyapar. Your own ForKhatri account is unaffected."
+    "body": "You no longer act for this business on ForKhatri. Your own ForKhatri account is unaffected."
   },
   "workspaceRoleChanged": {
     "title": "Your role at {business} changed",
@@ -117,7 +117,7 @@
   },
   "contractDisputed": {
     "title": "Dispute opened: {title}",
-    "body": "{name} opened a dispute. Advance payments stay with Vyapar until a moderator records the outcome."
+    "body": "{name} opened a dispute. Advance payments stay with ForKhatri until a moderator records the outcome."
   },
   "disputeResolved": {
     "title": "Dispute resolved: {title}",
@@ -125,7 +125,7 @@
   },
   "milestoneFunded": {
     "title": "Stage paid in advance: {milestone}",
-    "body": "{amount} is paid in advance and kept safe by Vyapar. You can start the work."
+    "body": "{amount} is paid in advance and kept safe by ForKhatri. You can start the work."
   },
   "milestoneSubmitted": {
     "title": "Work sent: {milestone}",
@@ -153,11 +153,11 @@
   },
   "savedSearchMatch": {
     "title": "{count} new for your saved search \"{name}\"",
-    "body": "New posts match a search you saved. Open Vyapar to see them."
+    "body": "New posts match a search you saved. Open ForKhatri to see them."
   },
   "opportunityPausedSeekerCharge": {
     "title": "Your post was paused",
-    "body": "Two members reported being asked for money to apply. Vyapar never allows a fee, deposit or kit charge for applicants. Our team is reviewing it; you can appeal from Profile → My moderation outcomes. Grievances: {contact}"
+    "body": "Two members reported being asked for money to apply. ForKhatri never allows a fee, deposit or kit charge for applicants. Our team is reviewing it; you can appeal from Profile → My moderation outcomes. Grievances: {contact}"
   },
   "applicantHired": {
     "title": "You're hired: {title}",
@@ -165,7 +165,7 @@
   },
   "applicantDeclined": {
     "title": "Update on your application: {title}",
-    "body": "The person who posted has chosen other applicants this time. Keep going: there are similar posts on Vyapar."
+    "body": "The person who posted has chosen other applicants this time. Keep going: there are similar posts on ForKhatri."
   },
   "precallContact": {
     "title_call": "{name} called about your {job} job",
@@ -182,11 +182,11 @@
   },
   "applicantPostClosed": {
     "title": "Update on {title}",
-    "body": "This post has closed, so your application won't go further this time. It isn't a judgement of you. There are similar posts on Vyapar."
+    "body": "This post has closed, so your application won't go further this time. It isn't a judgement of you. There are similar posts on ForKhatri."
   },
   "applicantPostFilled": {
     "title": "Update on {title}",
-    "body": "All the openings for this post have been filled, so your application won't go further this time. It isn't a judgement of you. There are similar posts on Vyapar."
+    "body": "All the openings for this post have been filled, so your application won't go further this time. It isn't a judgement of you. There are similar posts on ForKhatri."
   },
   "applicantsWaiting": {
     "title": "People are waiting for your answer: {title}",
@@ -202,11 +202,11 @@
   },
   "promotionCancelledProfession": {
     "title": "Your promotion was stopped",
-    "body": "Your profession's council does not allow advertising, so profiles like yours can't be promoted on Vyapar. Our team will refund any amount paid."
+    "body": "Your profession's council does not allow advertising, so profiles like yours can't be promoted on ForKhatri. Our team will refund any amount paid."
   },
   "directContact": {
     "title": "{name} needs your help now",
-    "body": "They chose to call or message you from Vyapar. Open the request to reply."
+    "body": "They chose to call or message you from ForKhatri. Open the request to reply."
   },
   "postCreditsActive": {
     "title": "Your post credits are ready",

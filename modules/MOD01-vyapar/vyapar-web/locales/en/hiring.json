@@ -220,12 +220,12 @@
     "interview": {
       "walkIn": "Walk in, Monday to Saturday, 11 am – 1 pm, at the work address.",
       "callFirst": "I will call shortlisted people to fix a time.",
-      "chatFirst": "We will chat here on Vyapar first, then meet."
+      "chatFirst": "We will chat here on ForKhatri first, then meet."
     },
     "interviewShort": {
       "walkIn": "Walk-in",
       "callFirst": "I'll call first",
-      "chatFirst": "Chat on Vyapar first"
+      "chatFirst": "Chat on ForKhatri first"
     },
     "questions": {
       "similarWork": "Have you done similar work before? Share a link or a photo.",
@@ -287,7 +287,7 @@
     "how2": "We fill in pay, timings and the rest. Anything we're unsure of is marked for you to check.",
     "how3Title": "Publish",
     "how3": "One-tap tips show what would bring more responses before it goes live.",
-    "freeNote": "Posting on Vyapar is free, and nobody may charge the people who apply.",
+    "freeNote": "Posting on ForKhatri is free, and nobody may charge the people who apply.",
     "step1": "Step 1 of 2 · Details",
     "step2": "Step 2 of 2 · Check & publish",
     "formTitle": {
@@ -475,8 +475,8 @@
     "anHour": "an hour",
     "theirBudget": "Their budget: {{range}}",
     "theirRate": "Their rate: {{range}} an hour",
-    "net": "You receive {{amount}} — Vyapar takes no fee.",
-    "netHourly": "You receive {{amount}} an hour — Vyapar takes no fee.",
+    "net": "You receive {{amount}} — ForKhatri takes no fee.",
+    "netHourly": "You receive {{amount}} an hour — ForKhatri takes no fee.",
     "timeline": "How many days you need",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
@@ -596,7 +596,7 @@
       "best": "Best match"
     },
     "ranking": "Ranking by fit…",
-    "rankedByAi": "Ranked by fit with Vyapar's assistant — scores out of 10.",
+    "rankedByAi": "Ranked by fit with ForKhatri's assistant — scores out of 10.",
     "rankedByRules": "Ranked by fit: skills, distance, experience and timing — scores out of 10.",
     "rankedBySkills": "Ranked by skills matched (the fit score isn't available right now).",
     "empty": {
@@ -701,7 +701,7 @@
       "terms": "Please accept the updated terms of use",
       "both": "Please accept the updated privacy notice and terms of use"
     },
-    "why": "Vyapar updated it. You need to accept it once before sending or publishing.",
+    "why": "ForKhatri updated it. You need to accept it once before sending or publishing.",
     "read": "Read “{{title}}”",
     "acceptAndContinue": "Accept and continue"
   },

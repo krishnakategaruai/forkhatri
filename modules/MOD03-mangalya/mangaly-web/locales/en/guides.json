@@ -15,11 +15,11 @@
   "notFound": "This guide is not available.",
   "error": "We couldn't load the guides. Please try again.",
   "action": {
-    "help": "How Mangalya works",
+    "help": "How ForKhatri works",
     "circle": "Open Circle",
     "edit": "Edit my profile",
     "wedding": "Wedding arrangements",
-    "default": "Open in Mangalya"
+    "default": "Open in ForKhatri"
   },
   "more": "More guides"
 }

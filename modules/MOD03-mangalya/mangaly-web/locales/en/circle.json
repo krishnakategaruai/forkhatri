@@ -25,10 +25,10 @@
     },
     "search": "Name or phone number",
     "searchCandidate": "Their name or phone number",
-    "hasProfile": "has a Mangalya profile",
+    "hasProfile": "has a Matrimony profile",
     "noOne": "No one on ForKhatri matches that. You can type their phone number instead.",
-    "noCandidate": "No Mangalya profile matches that.",
-    "joinByNumber": "If {{number}} is already on ForKhatri, you can still ask to join: the request waits for them in Mangalya.",
+    "noCandidate": "No Matrimony profile matches that.",
+    "joinByNumber": "If {{number}} is already on ForKhatri, you can still ask to join: the request waits for them in ForKhatri.",
     "inviteNumber": "Not on ForKhatri yet — we will invite {{number}} by phone.",
     "change": "Change",
     "youAreTheir": "You are their",
@@ -143,7 +143,7 @@
     "match": "A match"
   },
   "error": {
-    "network": "We couldn't reach Mangalya. Check your connection and try again.",
+    "network": "We couldn't reach ForKhatri. Check your connection and try again.",
     "inviteSelf": "You can't invite yourself.",
     "alreadyInvited": "There's already a pending invitation for that phone number or email."
   },

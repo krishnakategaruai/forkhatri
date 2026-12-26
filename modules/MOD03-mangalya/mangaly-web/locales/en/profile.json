@@ -450,7 +450,7 @@
     "change": "Change photo"
   },
   "error": {
-    "network": "We couldn't reach Mangalya. Check your connection and try again."
+    "network": "We couldn't reach ForKhatri. Check your connection and try again."
   },
   "hub": {
     "title": "My profile",
@@ -585,7 +585,7 @@
       "visibility": "Who can read this",
       "connectedOnly": "Only after you connect",
       "connectedOnlyHint": "The usual choice. Someone has to send a request and have it accepted before they can read this.",
-      "publicOne": "Anyone on Mangalya",
+      "publicOne": "Anyone on ForKhatri",
       "publicOneHint": "Including parents and family members searching for someone else.",
       "limit": "{{count}} of {{max}} written"
     },
@@ -872,8 +872,8 @@
   "safety": {
     "link": "Report or block this profile",
     "reportTitle": "Why are you reporting this profile?",
-    "reportNote": "Your report goes to Mangalya’s safety team. This person is not told who reported.",
-    "blockConfirm": "Block this person? You will not see each other anywhere in Mangalya, and neither of you can send a request or message."
+    "reportNote": "Your report goes to ForKhatri’s safety team. This person is not told who reported.",
+    "blockConfirm": "Block this person? You will not see each other anywhere in Matrimony, and neither of you can send a request or message."
   },
   "onboard": {
     "who": {
@@ -918,8 +918,8 @@
       "year": "Year",
       "age_one": "{{count}} year old",
       "age_other": "{{count}} years old",
-      "tooYoung_female": "A bride must be at least 18 to have a profile on Mangalya.",
-      "tooYoung_male": "A groom must be at least 21 to have a profile on Mangalya.",
+      "tooYoung_female": "A bride must be at least 18 to have a profile on ForKhatri.",
+      "tooYoung_male": "A groom must be at least 21 to have a profile on ForKhatri.",
       "sister": "My sister",
       "brother": "My brother",
       "seesSelf": "You will see {{value}} profiles.",
@@ -993,11 +993,11 @@
       "keepDraft": "Keep my draft",
       "notNow": "Not now: keep my draft",
       "draftKeptTitle": "Your draft is kept on this phone",
-      "draftKept": "Nothing is shown to anyone yet. Open Mangalya again on this phone to carry on; you need at least one photo to publish.",
+      "draftKept": "Nothing is shown to anyone yet. Open ForKhatri again on this phone to carry on; you need at least one photo to publish.",
       "alreadyTitle": "This number is already on ForKhatri",
       "alreadyJoined": "{{name}} already has a ForKhatri account. Ask {{name}} to add you to their Home Circle with your mobile number; the invitation will appear here. Your draft stays on this phone.",
       "askToJoin": "Ask to join {{name}}'s Home Circle",
-      "askSent": "Request sent. It waits for {{name}} in Mangalya and shows under \"Waiting to join\" on your Circle page.",
+      "askSent": "Request sent. It waits for {{name}} in ForKhatri and shows under \"Waiting to join\" on your Circle page.",
       "lookAroundMeanwhile": "Look around meanwhile",
       "backToDraft": "Back to my draft"
     },
@@ -1007,7 +1007,7 @@
       "whose": "Whose biodata is this?",
       "choose": "Choose the biodata",
       "chosen": "Chosen: {{name}}",
-      "consent": "Mangalya will read this file to fill the form for you. The file is deleted after reading unless you choose to attach it.",
+      "consent": "ForKhatri will read this file to fill the form for you. The file is deleted after reading unless you choose to attach it.",
       "attach": "Also keep the file with the profile (only you can open it)",
       "noReader": "Reading a biodata automatically is not available yet. Keep it open beside you and type the details on the next screens.",
       "read": "Read the biodata",

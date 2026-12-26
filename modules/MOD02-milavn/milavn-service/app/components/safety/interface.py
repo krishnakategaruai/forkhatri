@@ -39,7 +39,7 @@ ACTION_TO_STATUS = {"dismiss": "dismissed", "warn": "actioned", "escalate": "in_
 ADMIN_VIEW_DESCRIPTOR = {
     "module_id": "milavn",
     "view_id": "moderation_queue",
-    "title": "Milavn moderation",
+    "title": "Community moderation",
     "nav_group": "moderation",
     "required_permission_scope": "milavn.moderate",
     "list_endpoint": "/milavn/admin/moderation",

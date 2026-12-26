@@ -155,7 +155,7 @@
     "fail": "Simulate a failed payment",
     "done": "This order is already {{state}}.",
     "back": "Back to the promotion",
-    "safety": "Vyapar never asks you to pay anyone in advance outside this screen."
+    "safety": "ForKhatri never asks you to pay anyone in advance outside this screen."
   },
   "credits": {
     "title": "Plan and promotions",

@@ -5,7 +5,7 @@
     "n": "{{n}} per row"
   },
   "app": {
-    "name": "Milavn",
+    "name": "Community",
     "tagline": "Our people, near you"
   },
   "nav": {
@@ -18,7 +18,7 @@
   },
   "welcome": {
     "title": "Continue as",
-    "subtitle": "Sign-in is handled by ForKhatri. While Milavn runs standalone, pick who you are.",
+    "subtitle": "Sign-in is handled by ForKhatri. While ForKhatri runs standalone, pick who you are.",
     "moderator": "Moderator",
     "headline": "Meet our people, near you.",
     "lede": "Groups, trips, sports and Samaj events in your city. Grow your network, with the trust of your community built in.",
@@ -40,7 +40,7 @@
     "interestsTitle": "What are you into?",
     "interestsBody": "Pick at least one. You can change these any time.",
     "languageTitle": "Choose your language",
-    "languageBody": "Milavn will use this everywhere, for you.",
+    "languageBody": "ForKhatri will use this everywhere, for you.",
     "finish": "Show me what’s around",
     "locating": "Finding your locality…",
     "missing": "Still needed: {{fields}}"
@@ -173,8 +173,8 @@
     "feedbackBody": "Optional, private — it only helps organizers improve.",
     "feedbackSend": "Send",
     "feedbackSkip": "Skip",
-    "feedbackThanks": "Thanks — that stays between you and Milavn.",
-    "loginToRsvp": "Open Milavn to RSVP",
+    "feedbackThanks": "Thanks — that stays between you and ForKhatri.",
+    "loginToRsvp": "Open ForKhatri to RSVP",
     "attendeesPrivate": "Who’s going is private — only the organizer sees the list.",
     "beFirst": "Be the first to join",
     "whyThis": "Why this",
@@ -230,7 +230,7 @@
     "highRisk": "Physically demanding or higher-risk (shows safety basics)",
     "recurring": "Repeats weekly",
     "cover": "Poster or photo (optional)",
-    "coverHelp": "Your poster is shown whole, never cropped. No poster? Milavn makes one like this.",
+    "coverHelp": "Your poster is shown whole, never cropped. No poster? ForKhatri makes one like this.",
     "posterTitle": "Your event’s name",
     "circle": "Post to a circle",
     "noCircle": "Not in a circle",
@@ -323,7 +323,7 @@
     "nextUp": "Next up",
     "invite": "Invite",
     "inviteTitle": "Invite to {{name}}",
-    "inviteHint": "People you’ve met through Milavn.",
+    "inviteHint": "People you’ve met through ForKhatri.",
     "inviteEmpty": "No one to invite yet — meet people at activities first.",
     "invited": "{{name}} is in",
     "left": "You left {{name}}",
@@ -417,16 +417,16 @@
     "reputation": "How the community sees you",
     "signOut": "Sign out",
     "deleteAccount": "Delete account",
-    "deleteBody": "Deleting is handled by ForKhatri for every service at once. Milavn will remove its own data about you.",
+    "deleteBody": "Deleting is handled by ForKhatri for every service at once. Community will remove its own data about you.",
     "deleteConfirm": "Delete my account",
-    "deleteData": "Delete my data in Milavn",
-    "deleteDataTitle": "Delete my data in Milavn",
-    "deleteDataWill": "This deletes, right now: your Milavn profile and photos, your interests and settings, your spots and tickets that are unpaid, your messages, chats, posts, comments and photos, your notifications, and your place in circles. Events you host that are still ahead are cancelled and the people coming are told; paid spots are refunded. Circles you run pass to a co-organizer, or are deleted if there is none.",
+    "deleteData": "Delete my data in Community",
+    "deleteDataTitle": "Delete my data in Community",
+    "deleteDataWill": "This deletes, right now: your Community profile and photos, your interests and settings, your spots and tickets that are unpaid, your messages, chats, posts, comments and photos, your notifications, and your place in circles. Events you host that are still ahead are cancelled and the people coming are told; paid spots are refunded. Circles you run pass to a co-organizer, or are deleted if there is none.",
     "deleteDataKept": "What stays, and why: payment records for any money that moved (legal), and a minimal safety record of reports and blocks. Neither has your name, contact or text. Past events you hosted stay for the people who came, showing Deleted member.",
-    "deleteDataAccount": "Your ForKhatri account and other ForKhatri services are not affected. You can join Milavn again later as a new member. This cannot be undone.",
+    "deleteDataAccount": "Your ForKhatri account and other ForKhatri services are not affected. You can join Community again later as a new member. This cannot be undone.",
     "deleteDataType": "Type DELETE to confirm",
-    "deleteDataButton": "Delete my Milavn data",
-    "deleteDataDone": "Your Milavn data is deleted.",
+    "deleteDataButton": "Delete my Community data",
+    "deleteDataDone": "Your Community data is deleted.",
     "saved": "Saved",
     "hosting": "Hosting",
     "attending": "Going to",
@@ -442,7 +442,7 @@
     "faq3q": "I couldn’t make it. Am I penalised?",
     "faq3a": "No. Not showing up is never punished automatically. Reliability is one of several things the community may notice over time.",
     "contact": "Contact support",
-    "contactBody": "Tell us what’s wrong. This goes to the Milavn team.",
+    "contactBody": "Tell us what’s wrong. This goes to the ForKhatri team.",
     "send": "Send"
   },
   "safety": {
@@ -521,8 +521,8 @@
     "save": "Save"
   },
   "ask": {
-    "label": "Ask Milavn",
-    "placeholder": "Ask Milavn… “badminton this weekend near me”",
+    "label": "Ask ForKhatri",
+    "placeholder": "Ask ForKhatri… “badminton this weekend near me”",
     "go": "Search",
     "understood": "Understood:",
     "filtersFrom": "From your ask:",
@@ -662,7 +662,7 @@
     "hub": "ForKhatri",
     "backToHub": "Back to ForKhatri",
     "redirecting": "Taking you to ForKhatri to sign in…",
-    "unavailable": "Milavn can’t reach ForKhatri sign-in right now. Please try again in a moment.",
+    "unavailable": "ForKhatri can’t reach ForKhatri sign-in right now. Please try again in a moment.",
     "signIn": "Sign in with ForKhatri"
   },
   "pay": {
@@ -677,7 +677,7 @@
       "h48": "Until 2 days before",
       "h168": "Until 1 week before"
     },
-    "organizerNote": "Free is the Milavn way. Charge only to cover real costs, like a court booking or food. Money goes through ForKhatri Payments, and nobody sees who has paid.",
+    "organizerNote": "Free is the ForKhatri way. Charge only to cover real costs, like a court booking or food. Money goes through ForKhatri Payments, and nobody sees who has paid.",
     "join": "Join · {{amount}}",
     "completePayment": "Complete payment · {{amount}}",
     "claimSpot": "A spot opened · Pay {{amount}}",
@@ -703,7 +703,7 @@
     "sandbox": {
       "banner": "TEST CHECKOUT · NO REAL MONEY MOVES",
       "payingFor": "You're paying for",
-      "explain": "This is Milavn's development checkout. In the real app, ForKhatri Payments handles this step (UPI, cards).",
+      "explain": "This is ForKhatri's development checkout. In the real app, ForKhatri Payments handles this step (UPI, cards).",
       "pay": "Pay {{amount}} (test)",
       "fail": "Simulate a failed payment",
       "done": "This payment is already complete."
@@ -714,13 +714,13 @@
       "paidSpots": "Paid spots",
       "refunds": "Refunded",
       "holds": "{{count}} people are paying right now",
-      "privacy": "Totals only. Milavn never shows who paid or who didn't.",
+      "privacy": "Totals only. ForKhatri never shows who paid or who didn't.",
       "payoutsPending": "Payouts to you are handled by ForKhatri Payments, which isn't connected yet."
     },
     "mine": {
       "title": "Payments & refunds",
-      "empty": "No payments yet. Most activities on Milavn are free.",
-      "note": "Payments are processed by ForKhatri Payments. Milavn keeps only a reference, never your card or UPI details.",
+      "empty": "No payments yet. Most activities on ForKhatri are free.",
+      "note": "Payments are processed by ForKhatri Payments. ForKhatri keeps only a reference, never your card or UPI details.",
       "status": {
         "awaiting_payment": "Payment pending",
         "paid": "Paid",
@@ -757,10 +757,10 @@
   "belong": {
     "firstTime": "First time",
     "onTheirOwn": "On their own",
-    "firstTitle": "Your first Milavn activity",
+    "firstTitle": "Your first ForKhatri activity",
     "firstBody": "{{host}} will look out for you. Look for the group in {{place}} a few minutes early. Coming on your own is completely normal here.",
     "sharePlan": "Share my plan with family",
-    "planMessage": "I'm going to {{title}} on {{when}} in {{place}}, hosted by {{host}} on Milavn. I'll message you when I'm back.",
+    "planMessage": "I'm going to {{title}} on {{when}} in {{place}}, hosted by {{host}} on ForKhatri. I'll message you when I'm back.",
     "tsafe": "For an evening ride in Telangana, Police T-Safe can watch over the trip: dial 100 and choose option 8.",
     "thanksTitle": "Say thanks to {{name}}",
     "thanksBody": "A short thank-you means more to hosts than people expect.",
@@ -805,7 +805,7 @@
     },
     "foodDefaultNote": "Community activities start as vegetarian and alcohol-free. Change it if yours is different.",
     "notInterested": "Not interested",
-    "notInterestedWhy": "Tell us why, so Milavn shows you better things:",
+    "notInterestedWhy": "Tell us why, so ForKhatri shows you better things:",
     "reasons": {
       "not_my_thing": "Not my thing",
       "too_far": "Too far",
@@ -991,15 +991,15 @@
     "sent": "Invitation sent",
     "sent_other": "{{count}} invitations sent",
     "linkTitle": "Invite with a link",
-    "linkHint": "For people who aren't on Milavn yet. Valid for 14 days.",
+    "linkHint": "For people who aren't on ForKhatri yet. Valid for 14 days.",
     "copyLink": "Copy link",
     "copyAgain": "Copy again",
     "copied": "Copied",
     "searchPlaceholder": "Search people by name",
     "results": "Results",
     "peopleYouKnow": "People you know",
-    "noMatch": "No one on Milavn by that name.",
-    "nobodyYet": "Search for anyone on Milavn by name.",
+    "noMatch": "No one on ForKhatri by that name.",
+    "nobodyYet": "Search for anyone on ForKhatri by name.",
     "alreadyIn": "Already in this circle",
     "alreadyInvited": "Invited",
     "knownVia": {
@@ -1023,7 +1023,7 @@
     "knownMany": "{{name}} and {{count}} other you know",
     "knownMany_other": "{{name}} and {{count}} others you know",
     "nearYou": "Popular near you",
-    "popular": "Popular on Milavn"
+    "popular": "Popular on ForKhatri"
   },
   "joinLink": {
     "invited": "You're invited",
@@ -1138,7 +1138,7 @@
       "showTo": "Who can see them",
       "showConfirmed": "People with a confirmed booking",
       "showAll": "Every signed-in member",
-      "counselOffer": "Show a 'book a one-to-one' link (Counsel)",
+      "counselOffer": "Show a 'book a one-to-one' link",
       "saved": "Saved"
     },
     "scan": {
@@ -1196,11 +1196,11 @@
     },
     "speakers": {
       "title": "Speakers",
-      "profile": "Milavn profile",
+      "profile": "Community profile",
       "name": "Speaker name",
       "bio": "Short introduction",
       "bioPh": "Who they are, in a line or two",
-      "linkMember": "Link their Milavn profile (optional)",
+      "linkMember": "Link their Community profile (optional)",
       "searchPh": "Search members by name",
       "linkedTo": "Linked to {{name}}",
       "linked": "Profile linked",
@@ -1510,7 +1510,7 @@
       "chai": "Chai and conversation",
       "games": "Board games evening"
     },
-    "areaAsk": "Make {{place}} your home area in Milavn?",
+    "areaAsk": "Make {{place}} your home area in ForKhatri?",
     "areaBody": "Home will show what is happening around there. You can change it any time on Profile.",
     "areaYes": "Yes, use {{place}}",
     "areaOther": "Choose a different area",
@@ -1690,7 +1690,7 @@
     "tab": "Listed events",
     "empty": "Nothing here.",
     "ticketLink": "Ticket page",
-    "similar": "Already in Milavn around these dates:",
+    "similar": "Already planned around these dates:",
     "feature": "Show in highlights at the top of Home",
     "unfeature": "Remove from highlights",
     "note": "Note to the organiser",
@@ -1723,7 +1723,7 @@
   "listInvite": {
     "title": "Know an expo or event?",
     "body": "Send the organiser this link. They list it, the Samaj checks it, and everyone here can see it.",
-    "message": "You can list your event for the Khatri community on ForKhatri Milavn: {{url}}",
+    "message": "You can list your event for the Khatri community on ForKhatri Community: {{url}}",
     "whatsapp": "Send on WhatsApp",
     "share": "Share link",
     "copied": "Link copied",
@@ -1806,7 +1806,7 @@
   },
   "hostOne": {
     "title": "Have people over",
-    "line": "A dinner, a match, a morning walk. Say what and when, and Milavn brings the people."
+    "line": "A dinner, a match, a morning walk. Say what and when, and ForKhatri brings the people."
   },
   "stories": {
     "label": "New in your circles",
@@ -1871,7 +1871,7 @@
     "seats": "Seats",
     "seatsEach": "Seats in each batch",
     "price": "Price in rupees",
-    "priceNote": "People cannot pay inside Milavn yet. They will see the price, and paid booking opens once payments are switched on.",
+    "priceNote": "People cannot pay inside ForKhatri yet. They will see the price, and paid booking opens once payments are switched on.",
     "descPh": "What they will learn, who it is for, what to bring.",
     "publish": "Publish class",
     "need": {

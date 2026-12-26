@@ -1,13 +1,13 @@
 {
   "app": {
-    "name": "Mangalya",
+    "name": "Matrimony",
     "tagline": "A family-involved search, built on evidence."
   },
   "platform": {
     "name": "ForKhatri",
     "backToHub": "Back to ForKhatri",
     "redirecting": "Taking you to ForKhatri…",
-    "unavailable": "Mangalya can't be reached right now. Your details are safe — please try again in a moment."
+    "unavailable": "ForKhatri can't be reached right now. Your details are safe — please try again in a moment."
   },
   "nav": {
     "home": "Home",
@@ -19,7 +19,7 @@
     "closeMenu": "Close menu",
     "agentWorkspace": "Workspace",
     "agents": "Marriage agents",
-    "help": "How Mangalya works",
+    "help": "How ForKhatri works",
     "wedding": "Wedding arrangements",
     "guides": "Guides",
     "kundli": "Kundli matching"
@@ -139,7 +139,7 @@
     "skip": "Skip"
   },
   "screenGuard": {
-    "message": "Screenshots are not allowed in Mangalya, to keep every family's photos and details private."
+    "message": "Screenshots are not allowed in ForKhatri, to keep every family's photos and details private."
   },
   "photoChoice": {
     "choose": "Choose a photo",
@@ -147,14 +147,14 @@
     "chooseMany": "Choose photos"
   },
   "deleteData": {
-    "open": "Delete my data in Mangalya",
-    "title": "Delete everything Mangalya holds about you",
+    "open": "Delete my data in Matrimony",
+    "title": "Delete everything Matrimony holds about you",
     "deleted": "This deletes at once, for good: your profile, photos, voice clip, documents, horoscope details, preferences, Home Circle, requests, messages you wrote, shortlist, notes, plan records, and any agent or client lists. Profiles you made for a child who has not taken them over go too.",
     "retained": "Kept without your name, phone or any text: safety reports, moderation records and paid-order records the law or other families' safety require.",
-    "kept": "Your ForKhatri account and your other modules stay. You can come back to Mangalya later as a brand-new member. This cannot be undone.",
+    "kept": "Your ForKhatri account and your other modules stay. You can come back to Matrimony later as a brand-new member. This cannot be undone.",
     "type": "Type DELETE to confirm",
-    "button": "Delete my Mangalya data",
-    "done": "Your Mangalya data is deleted. Taking you back to ForKhatri.",
+    "button": "Delete my Matrimony data",
+    "done": "Your Matrimony data is deleted. Taking you back to ForKhatri.",
     "error": "Could not delete just now. Please try again.",
     "limited": "Too many attempts. Please try again in an hour.",
     "role": "This account holds a moderator role. Ask an owner to remove it first."

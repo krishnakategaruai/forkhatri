@@ -194,7 +194,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <span className="brand-mark" aria-hidden="true">
             m
           </span>
-          {t("common:app.name", { defaultValue: "Mangalya" })}
+          {t("common:app.name", { defaultValue: "Matrimony" })}
         </Link>
 
         <nav className="sidebar__nav" aria-label={t("common:nav.home")}>

@@ -89,7 +89,7 @@
   },
   "precall": {
     "disclosure": {
-      "whatsapp_only": "Anyone who messages you on WhatsApp from this post will see your phone number. They can't ring you from Vyapar.",
+      "whatsapp_only": "Anyone who messages you on WhatsApp from this post will see your phone number. They can't ring you from ForKhatri.",
       "call_and_whatsapp": "Anyone who calls or messages you from this post will see your phone number, and can reach you on it later."
     }
   },

@@ -14,17 +14,17 @@
     },
     "AGENT": {
       "name": "Agent membership",
-      "blurb": "For marriage bureaus and brokers: add and manage many client families, share Mangalya and offline profiles, and export biodata.",
+      "blurb": "For marriage bureaus and brokers: add and manage many client families, share ForKhatri and offline profiles, and export biodata.",
       "feature1": "Add and manage many client families",
-      "feature2": "Share Mangalya and offline biodata with families",
+      "feature2": "Share ForKhatri and offline biodata with families",
       "feature3": "Excel and biodata export"
     },
     "AGENT_CONNECT": {
       "name": "Connect to an agent",
-      "blurb": "Work with a verified marriage bureau: they share suitable profiles from Mangalya and beyond, and you answer each one here.",
+      "blurb": "Work with a verified marriage bureau: they share suitable profiles from ForKhatri and beyond, and you answer each one here.",
       "feature1": "Choose a verified agent near you",
-      "feature2": "Profiles shared by your agent, on Mangalya and offline",
-      "feature3": "Chat with your agent inside Mangalya"
+      "feature2": "Profiles shared by your agent, on ForKhatri and offline",
+      "feature3": "Chat with your agent inside ForKhatri"
     }
   },
   "feature": {

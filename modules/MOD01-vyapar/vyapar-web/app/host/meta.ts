@@ -5,10 +5,10 @@ export const HOST_ID = process.env.NEXT_PUBLIC_VYAPAR_HOST === "standalone" ? "s
 export const hostMetadata =
   HOST_ID === "standalone"
     ? {
-        title: "Vyapar",
+        title: "Work",
         description: "Business, professional and opportunity discovery.",
       }
     : {
-        title: "Vyapar — ForKhatri",
+        title: "Work — ForKhatri",
         description: "Business, professional and opportunity discovery for the Khatri community.",
       };

@@ -25,7 +25,7 @@
   "auth": {
     "signin": "Sign in",
     "signin_title": "Sign in to continue",
-    "signin_body": "Counsel uses your ForKhatri sign-in. One tap, no new password.",
+    "signin_body": "ForKhatri uses your ForKhatri sign-in. One tap, no new password.",
     "unavailable_title": "Can't reach ForKhatri sign-in",
     "unavailable_body": "The sign-in service is not answering right now.",
     "signin_to_save": "Sign in to save people"
@@ -59,7 +59,7 @@
     "rating": "Rated {{value}} out of 5"
   },
   "home": {
-    "eyebrow": "Counsel",
+    "eyebrow": "Advice",
     "title": "What do you need help with?",
     "lede": "Pay for an hour with someone who has already done what you are trying to do. Verified people, clear prices, a proper working room.",
     "placeholder": "Describe it in your own words…",
@@ -77,7 +77,7 @@
     "trusted": "Trusted people",
     "see_all": "See all",
     "provide_title": "Know something people would pay to learn?",
-    "provide_body": "Offer consultations on Counsel. You set the price and the hours; ForKhatri keeps {{pct}}%.",
+    "provide_body": "Offer consultations on ForKhatri. You set the price and the hours; ForKhatri keeps {{pct}}%.",
     "provide_cta": "Become a consultant",
     "n_people_one": "{{count}} person",
     "n_people_other": "{{count}} people"
@@ -100,7 +100,7 @@
     "matches_all_terms": "Matches your words",
     "well_verified": "Well verified",
     "experienced": "Deep experience",
-    "proven": "Proven on Counsel",
+    "proven": "Proven on ForKhatri",
     "reliable": "Reliable"
   },
   "verify": {
@@ -157,7 +157,7 @@
     "not_verified": "No verification completed yet.",
     "verified_note": "Each badge says exactly what was checked. There is no single \"verified\" stamp.",
     "elsewhere": "Elsewhere",
-    "links_note": "External links are supporting evidence, not a substitute for Counsel's checks.",
+    "links_note": "External links are supporting evidence, not a substitute for ForKhatri's checks.",
     "services": "Consultations they offer",
     "no_services": "No consultations listed right now.",
     "reviews": "What people say",
@@ -174,7 +174,7 @@
       "changes_requested": "Changes requested",
       "suspended": "Suspended"
     },
-    "what": "Counsel is private, paid, one-to-one time. You see the price before you book."
+    "what": "ForKhatri is private, paid, one-to-one time. You see the price before you book."
   },
   "rep": {
     "completed": "Completed",
@@ -541,7 +541,7 @@
   },
   "provide": {
     "eyebrow": "Your consulting",
-    "title": "Consult on Counsel",
+    "title": "Give advice on ForKhatri",
     "tab": {
       "overview": "Overview",
       "profile": "Profile",
@@ -795,7 +795,7 @@
     }
   },
   "me": {
-    "account_note": "Your account lives in ForKhatri; Counsel only keeps your consulting data.",
+    "account_note": "Your account lives in ForKhatri; ForKhatri only keeps your consulting data.",
     "language": "Language",
     "appearance": "Appearance",
     "theme_auto": "System",
@@ -809,7 +809,7 @@
   },
   "admin": {
     "eyebrow": "ForKhatri",
-    "title": "Counsel administration",
+    "title": "Advice administration",
     "only": "Administrators only.",
     "tab": {
       "overview": "Overview",
@@ -883,7 +883,7 @@
     "retention_recordings": "Recordings",
     "retention_files": "Other files",
     "days": "days",
-    "attendance_reason": "Opened by Counsel: neither side closed this booking, and the room does not show whether it took place.",
+    "attendance_reason": "Opened by ForKhatri: neither side closed this booking, and the room does not show whether it took place.",
     "room_record": "Room record:",
     "joined": "{{name}} joined",
     "not_joined": "{{name}} did not join",
@@ -1001,11 +1001,11 @@
     "reliable": "Reliable · {{n}} in a row",
     "hours": "{{n}} hours of counsel",
     "verified_professional": "Identity and credential checked",
-    "tenure": "{{n}} years on Counsel",
+    "tenure": "{{n}} years on ForKhatri",
     "first_consultation": "First consultation"
   },
   "badge_why": {
-    "consultations": "Completed {{n}} paid consultations on Counsel.",
+    "consultations": "Completed {{n}} paid consultations on ForKhatri.",
     "clients": "Consulted {{n}} different people.",
     "repeat_trust": "{{n}} people came back for another consultation.",
     "highly_rated": "Average rating 4.8 or more across at least 10 reviews.",
@@ -1013,13 +1013,13 @@
     "reliable": "{{n}} consultations completed in a row without cancelling or missing one.",
     "hours": "{{n}} hours of completed consultations.",
     "verified_professional": "ForKhatri checked this person's identity and at least one qualification, registration or certificate. The profile lists exactly which.",
-    "tenure": "Consulting on Counsel for {{n}} years."
+    "tenure": "Giving advice on ForKhatri for {{n}} years."
   },
   "badge_more_reviews": "Needs {{n}} more reviews to count",
   "badge_section": {
     "public": "Milestones",
     "since": "since {{when}}",
-    "public_note": "Earned from completed work on Counsel. Badges cannot be bought.",
+    "public_note": "Earned from completed work on ForKhatri. Badges cannot be bought.",
     "yours": "Your milestones",
     "earned": "Earned",
     "next": "Next milestones",
@@ -1042,7 +1042,7 @@
     "rising": "Rising: consultations are being completed. Established comes at 25 with good reviews.",
     "established": "Established: 25+ consultations with good reviews. Senior comes at 100 with 10 returning clients.",
     "senior": "Senior: 100+ consultations and 10+ returning clients. Distinguished comes at 250 with 25 returning clients and 4.7+ rating.",
-    "distinguished": "Distinguished: among the most trusted consultants on Counsel."
+    "distinguished": "Distinguished: among the most trusted consultants on ForKhatri."
   },
   "badge_reviews_of": "{{have}} of {{need}} reviews",
   "badge_needs_score": "Then an average of {{score}} or more",
@@ -1137,23 +1137,23 @@
   },
   "privacy": {
     "title": "Your data",
-    "body": "Download everything Counsel holds about you, or delete your Counsel data. Your ForKhatri account is not affected.",
+    "body": "Download everything Advice holds about you, or delete your Advice data. Your ForKhatri account is not affected.",
     "download": "Download my data",
-    "delete": "Delete my data in Counsel",
-    "delete_title": "Delete my data in Counsel?",
+    "delete": "Delete my data in Advice",
+    "delete_title": "Delete my data in Advice?",
     "blocked": "First finish or cancel what is still open:",
     "blocker": {
       "upcoming_bookings": "Upcoming consultations are cancelled and the other person is told (refunds follow the cancellation rules)",
       "open_packages_or_questions": "Open follow-up packages and written questions are closed and refunded",
-      "open_disputes": "Open disputes stay with Counsel staff, without your name",
+      "open_disputes": "Open disputes stay with ForKhatri staff, without your name",
       "unpaid_earnings": "Earnings not yet paid out cannot be paid after your payout details are deleted; contact support first if this matters"
     },
     "removes": "Deleted for good: your consultant profile, photo, evidence and documents, availability, payout details, private notes, files you uploaded, messages you wrote, saved people, blocks and notifications.",
     "keeps": "Kept without your name (shown as Deleted member): consultations other people took part in, payment and tax records where money moved, star ratings you gave (no text), and a safety record of reports.",
-    "account_stays": "Your ForKhatri account and other modules stay. You can use Counsel again later as a new member. This cannot be undone.",
+    "account_stays": "Your ForKhatri account and other modules stay. You can use Advice again later as a new member. This cannot be undone.",
     "type_delete": "Type DELETE to confirm",
     "delete_confirm": "Delete permanently",
-    "deleted": "Your Counsel data was deleted",
+    "deleted": "Your Advice data was deleted",
     "warn": "This will also happen right now:"
   },
   "payout_method": {
@@ -1185,7 +1185,7 @@
     "soonest": "Soonest available",
     "price_asc": "Price: low to high",
     "price_desc": "Price: high to low",
-    "newest": "Newest on Counsel",
+    "newest": "Newest on ForKhatri",
     "experience": "Most experience",
     "nearest": "Nearest to you",
     "rating_note": "Top rated weighs each rating by how many reviews it rests on, so one 5-star review does not outrank many strong ones."

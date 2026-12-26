@@ -26,11 +26,10 @@ export function MilavnMark({ size = 40, animate = false, label }: { size?: numbe
   );
 }
 
-export function MilavnWordmark({ height = 40, animate = false, label = 'Milavn' }: { height?: number; animate?: boolean; label?: string }) {
+export function MilavnWordmark({ height = 40, animate = false, label = 'Community' }: { height?: number; animate?: boolean; label?: string }) {
   return (
     <span className={`mw${animate ? ' mw--play' : ''}`} role="img" aria-label={label} style={{ ['--mw-h' as string]: `${height}px` }}>
-      <MilavnMark size={height} animate={animate} />
-      <span className="mw__word" aria-hidden="true">ilavn</span>
+      <span className="mw__word" aria-hidden="true">Community</span>
     </span>
   );
 }
