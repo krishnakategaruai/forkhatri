@@ -35,7 +35,7 @@
     "noReasons": "Not enough shared information yet to explain this match."
   },
   "error": {
-    "network": "We couldn't reach ForKhatri. Check your connection and try again.",
+    "network": "We couldn't reach Mangalya. Check your connection and try again.",
     "invalidTarget": "You can't send a connection request to yourself.",
     "alreadyPending": "You already have a pending request to this profile.",
     "rateLimited": "Too many connection requests. Please try again later."

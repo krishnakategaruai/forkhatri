@@ -256,7 +256,7 @@ async def _on_participation_changed(event: DomainEvent) -> None:
                 member_id=creator,
                 notification_class="social",
                 title=f"{name} is going · first time" if first else f"{name} is going",
-                body=f"{name} is coming to their first ForKhatri activity. A hello when they arrive goes a long way." if first else f"{name} joined {title}.",
+                body=f"{name} is coming to their first Milavn activity. A hello when they arrive goes a long way." if first else f"{name} joined {title}.",
                 deep_link=f"/a/{slug}",
                 occurrence_id=event.aggregate_id,
             )

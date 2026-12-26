@@ -82,7 +82,7 @@
   "profiles": {
     "similarTitle": "Similar profiles",
     "matchingTitle": "Profiles that match this",
-    "matchingHelp": "People and businesses on ForKhatri who already have the skills you asked for.",
+    "matchingHelp": "People and businesses on Vyapar who already have the skills you asked for.",
     "hasSkills": "Has {{skills}}",
     "availableNow": "Available now",
     "experience_one": "{{count}} year of experience",

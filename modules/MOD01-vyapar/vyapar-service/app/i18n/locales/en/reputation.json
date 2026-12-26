@@ -10,7 +10,7 @@
     },
     "rising": {
       "label": "Rising",
-      "description": "New on ForKhatri and already recommended by 3 or more people"
+      "description": "New on Vyapar and already recommended by 3 or more people"
     },
     "top_recommended": {
       "label": "Top recommended",
@@ -18,7 +18,7 @@
     },
     "verified_business": {
       "label": "Verified business owner",
-      "description": "Runs a business whose documents ForKhatri has checked"
+      "description": "Runs a business whose documents Vyapar has checked"
     },
     "repeat_hires": {
       "label": "Repeat hires",

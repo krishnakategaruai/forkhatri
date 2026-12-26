@@ -67,7 +67,7 @@ export default function AgentPlanCheckout({
       confirmed = await sandboxPay(checkout.order.id);
     } else {
       const proof = await openRazorpayCheckout(checkout, {
-        name: "ForKhatri",
+        name: "Mangalya",
         description: plan?.name ?? "",
         accent: "#cc0106",
       });

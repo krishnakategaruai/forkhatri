@@ -44,7 +44,7 @@ _CALLING_CODES = {
 }
 
 AGE_BANDS = ((18, 24), (25, 29), (30, 34), (35, 39), (40, 49), (50, 59), (60, 200))
-MODULE_NAMES = {"mangaly": "Matrimony", "milavn": "Community", "vyapar": "Work"}
+MODULE_NAMES = {"mangaly": "Mangalya", "milavn": "Milavn", "vyapar": "Vyapar"}
 
 
 def country_of_phone(phone_e164: str | None) -> str | None:

@@ -49,7 +49,7 @@ export function useListingDetailController(id: string) {
   async function share() {
     if (!listing) return;
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const shareData = { title: listing.name, text: `${listing.name} on ForKhatri`, url };
+    const shareData = { title: listing.name, text: `${listing.name} on Vyapar`, url };
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share(shareData);

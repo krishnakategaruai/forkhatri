@@ -25,12 +25,12 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: IS_PREVIEW ? (
       <p>
         ForKhatri is a project that is still being prepared. It is not a registered company yet and is not open to members. The company&rsquo;s name,
-        address and contact will be here before it opens. This policy covers the ForKhatri account and its four parts: Matrimony, Work, Community and
-        Advice.
+        address and contact will be here before it opens. This policy covers the ForKhatri account and its four apps: Mangalya, Vyapar, Milavn and
+        Counsel.
       </p>
     ) : (
       <p>
-        ForKhatri is run by {OPERATOR.legalName}, {OPERATOR.address}. Write to us at {contactEmail}. This policy covers your ForKhatri account and its four parts: Matrimony, Work, Community and Advice.
+        ForKhatri is run by {OPERATOR.legalName}, {OPERATOR.address}. Write to us at {contactEmail}. This policy covers your ForKhatri account and its four apps: Mangalya, Vyapar, Milavn and Counsel.
       </p>
     ),
   },
@@ -46,23 +46,23 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             Your name, mobile number or email, language, and a photo if you add one. If you set a password we keep only a scrambled form of it. We use
             these to sign you in and to show your name in the apps.
           </dd>
-          <dt>Matrimony</dt>
+          <dt>Mangalya</dt>
           <dd>
             The matrimonial profile: date of birth, family, education, work, income range, community and gotra, food and lifestyle, photos, and what
             you are looking for. Time and place of birth are used only for horoscopes. We use these to suggest matches and to show your profile the way
             you choose. A parent or relative can make a profile for you, and you can take it over.
           </dd>
-          <dt>Work</dt>
+          <dt>Vyapar</dt>
           <dd>
             Your work profile, listings, applications, messages, reviews, files you attach, and a business number such as GST or PAN if you ask to be
             verified. We use these to connect people who need work done with people who do it, and to check businesses.
           </dd>
-          <dt>Community</dt>
+          <dt>Milavn</dt>
           <dd>
             Your interests, area, circles, events, posts, photos and chats. Your exact location is used only if you allow it on your phone, to show what
             is near you.
           </dd>
-          <dt>Advice</dt>
+          <dt>Counsel</dt>
           <dd>
             Your bookings, messages, shared files, reviews and payment records. If you give consultations: your experience and the bank or UPI details
             we pay you on. A call is recorded only when the people in it have agreed.
@@ -96,17 +96,17 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <strong>Other members</strong> see your name and what you publish in each app. Your account&rsquo;s number and email are not shown to them.
         </li>
         <li>
-          <strong>In Matrimony</strong> your number or email is shared with one person only when you accept their request or choose to share it.
+          <strong>In Mangalya</strong> your number or email is shared with one person only when you accept their request or choose to share it.
         </li>
         <li>
-          <strong>In Work</strong> a contact number you add to your work profile is shown the way you set it. When you apply for work and are
+          <strong>In Vyapar</strong> a contact number you add to your work profile is shown the way you set it. When you apply for work and are
           shortlisted, the person hiring can call or message that number, unless you turned this off.
         </li>
         <li>
-          <strong>A file you attach in Work</strong> opens for anyone who has its private link. Attach only what the other person needs.
+          <strong>A file you attach in Vyapar</strong> opens for anyone who has its private link. Attach only what the other person needs.
         </li>
         <li>
-          <strong>In Community</strong> public pages show only the area of an event, not the exact address.
+          <strong>In Milavn</strong> public pages show only the area of an event, not the exact address.
         </li>
         <li>
           <strong>Our team</strong> can see your details only for its work, such as handling a complaint. Looking at a member&rsquo;s contact details is

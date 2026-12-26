@@ -26,7 +26,7 @@
     "cancel": "Cancel",
     "reportTitle": "Report {{name}}",
     "reportWho": "Who are you reporting?",
-    "reportNote": "This chat, as it is right now, goes to ForKhatri’s safety team with your report. {{name}} is not told who reported.",
+    "reportNote": "This chat, as it is right now, goes to Mangalya’s safety team with your report. {{name}} is not told who reported.",
     "reportDetails": "Anything we should know (optional)",
     "reportSend": "Send report",
     "reportSent": "Thank you. Our safety team will look at this.",
@@ -42,7 +42,7 @@
     "familyStarter3": "Shall we plan a time for both families to meet?"
   },
   "error": {
-    "network": "We couldn't reach ForKhatri. Check your connection and try again.",
+    "network": "We couldn't reach Mangalya. Check your connection and try again.",
     "notAvailable": "You can only message a connection you've both accepted.",
     "rateLimited": "You're sending messages too quickly. Please slow down."
   },

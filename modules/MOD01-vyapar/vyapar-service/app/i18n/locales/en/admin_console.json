@@ -208,7 +208,7 @@
   },
   "actor": {
     "reporter": "A member (kept private)",
-    "system": "ForKhatri (automatic)",
+    "system": "Vyapar (automatic)",
     "unknown": "Unknown member"
   },
   "label": {
@@ -242,7 +242,7 @@
       "campaigns": "Running campaigns",
       "contracts": "Active contracts",
       "openReports": "Open reports about this member",
-      "totalPaid": "Paid to ForKhatri so far"
+      "totalPaid": "Paid to Vyapar so far"
     },
     "value": {
       "verification": "{verified} verified, {pending} waiting",
@@ -258,7 +258,7 @@
       "plan_ending": "Business Workspace plan ends this period",
       "payment_failed": "A recent payment failed",
       "contract_disputed": "A contract is in dispute",
-      "operator": "ForKhatri operator"
+      "operator": "Vyapar operator"
     }
   },
   "orderStatus": {

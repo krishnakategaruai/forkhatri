@@ -98,9 +98,9 @@ const bodyFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Matrimony · ForKhatri',
+  title: 'Mangalya',
   description:
-    'A family-involved, evidence-based matrimonial search. Part of ForKhatri.',
+    'Mangalya — a family-involved, evidence-based matrimonial search. Part of ForKhatri.',
 };
 
 // Mobile-first: lock the layout viewport and respect device safe areas. The

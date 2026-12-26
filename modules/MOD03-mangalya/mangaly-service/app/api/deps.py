@@ -173,7 +173,7 @@ async def get_authenticated_session(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail={
                     "code": exc.code,
-                    "message": "This ForKhatri account cannot open Matrimony right now. "
+                    "message": "This ForKhatri account cannot open Mangalya right now. "
                     "Please contact support.",
                 },
             ) from None

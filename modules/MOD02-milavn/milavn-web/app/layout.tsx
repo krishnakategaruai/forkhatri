@@ -25,8 +25,8 @@ const gloock = localFont({ src: './fonts/gloock.woff2', weight: '400', variable:
 const bricolage = localFont({ src: './fonts/bricolage.woff2', weight: '200 800', variable: '--font-bricolage', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: 'Community · ForKhatri',
-  description: 'What’s happening around you. Real-world activities, circles and people near you. Part of ForKhatri.',
+  title: 'Milavn',
+  description: 'Milavn — what’s happening around you. Real-world activities, circles and people near you. Part of ForKhatri.',
 };
 
 export const viewport: Viewport = {

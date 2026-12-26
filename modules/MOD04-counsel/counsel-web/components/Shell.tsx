@@ -52,7 +52,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <>
       <header className="topbar">
         <div className="wrap">
-          <Link href="/" className="brand" aria-label="Advice">Advice <small>ForKhatri</small></Link>
+          <Link href="/" className="brand" aria-label="Counsel">Counsel <small>ForKhatri</small></Link>
           {!inRoom && (
             <nav className="topnav" aria-label={t("nav.main")}>
               <Glide />

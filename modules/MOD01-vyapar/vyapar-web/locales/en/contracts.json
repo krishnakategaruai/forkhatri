@@ -9,7 +9,7 @@
   },
   "list": {
     "title": "Contracts",
-    "subtitle": "Work you agreed on ForKhatri, paid stage by stage. ForKhatri keeps each payment safe until the work is approved.",
+    "subtitle": "Work you agreed on Vyapar, paid stage by stage. Vyapar keeps each payment safe until the work is approved.",
     "asClient": "Paying",
     "asProvider": "Doing the work",
     "all": "All",
@@ -54,8 +54,8 @@
   },
   "sandbox": {
     "title": "Test payments",
-    "body": "Payments run in test mode today: no real money moves. Advance and paid amounts are recorded by ForKhatri exactly as they will be when the payment partner goes live.",
-    "recorded": "Advance and paid amounts are recorded by ForKhatri. Money reaches the professional once ForKhatri's payment partner is live."
+    "body": "Payments run in test mode today: no real money moves. Advance and paid amounts are recorded by Vyapar exactly as they will be when the payment partner goes live.",
+    "recorded": "Advance and paid amounts are recorded by Vyapar. Money reaches the professional once Vyapar's payment partner is live."
   },
   "new": {
     "title": "Start a contract",
@@ -100,7 +100,7 @@
     "howTitle": "How it works",
     "howHint": "Four steps, and the money is safe at every one.",
     "how1": "{{name}} accepts the contract.",
-    "how2": "You pay a stage in advance. ForKhatri keeps it safe.",
+    "how2": "You pay a stage in advance. Vyapar keeps it safe.",
     "how3": "{{name}} sends the work.",
     "how4": "You approve and it is paid. If you say nothing for 14 days, it is approved for you.",
     "errTitle": "Add what the work is.",
@@ -128,7 +128,7 @@
     "held": "Paid in advance",
     "paid": "Paid",
     "refunded": "Refunded",
-    "fee": "ForKhatri fee",
+    "fee": "Vyapar fee",
     "notFunded": "Not paid in yet",
     "budgetLeft": "Budget left",
     "draftTitle": "This contract is a draft",
@@ -146,7 +146,7 @@
     "cancelledOn": "Cancelled on {{date}}.",
     "reviewLink": "Leave a review in the conversation",
     "openThread": "Open conversation",
-    "disputedBanner": "A ForKhatri moderator is looking at this contract. Payments are paused until it is settled.",
+    "disputedBanner": "A Vyapar moderator is looking at this contract. Payments are paused until it is settled.",
     "complete": "Finish contract",
     "completeHint": "Ends the contract. Paid weeks stay paid.",
     "end": "End contract",
@@ -201,8 +201,8 @@
     "reasonPlaceholder": "Describe what happened and what you would like to happen",
     "milestone": "About which stage? (optional)",
     "any": "The whole contract",
-    "send": "Send to ForKhatri",
-    "help": "A ForKhatri moderator reads both sides and decides. Payments on this contract pause meanwhile.",
+    "send": "Send to Vyapar",
+    "help": "A Vyapar moderator reads both sides and decides. Payments on this contract pause meanwhile.",
     "state": {
       "open": "Open",
       "resolved_client": "Settled for the client",
@@ -228,11 +228,11 @@
     "timesheet_submitted": "{{actor}} logged hours",
     "timesheet_approved": "{{actor}} approved hours",
     "timesheet_rejected": "{{actor}} sent hours back",
-    "dispute_resolved": "ForKhatri settled the problem",
+    "dispute_resolved": "Vyapar settled the problem",
     "other": "Updated"
   },
   "actor": {
-    "system": "Work",
+    "system": "Vyapar",
     "you": "You"
   },
   "checkout": {

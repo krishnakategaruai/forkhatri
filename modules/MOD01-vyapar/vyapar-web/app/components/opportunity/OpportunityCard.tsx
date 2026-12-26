@@ -111,7 +111,7 @@ export default function OpportunityCard({
         .filter(Boolean)
         .join(" · ")}
       onNotInterested={onNotInterested}
-      shareText={`${item.title} — found on ForKhatri`}
+      shareText={`${item.title} — found on Vyapar`}
       reportHref={`${href}#report-opportunity`}
     >
       <BadgeList badges={item.poster_badges} compact max={2} />

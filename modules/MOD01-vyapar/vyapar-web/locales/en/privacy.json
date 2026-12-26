@@ -15,11 +15,11 @@
     "commercialComms": "Promotional messages",
     "commercialCommsHelp": "Off by default. When on, we may tell you about promotions, plans and offers.",
     "behavioralAnalytics": "Usage analytics",
-    "behavioralAnalyticsHelp": "Lets ForKhatri record how you use the app, without your name, to improve it. Nothing is recorded while this is off.",
+    "behavioralAnalyticsHelp": "Lets Vyapar record how you use the app, without your name, to improve it. Nothing is recorded while this is off.",
     "digestEnabled": "Daily digest",
     "digestEnabledHelp": "One message a day about new posts that match you.",
     "personalised": "Posts picked for you",
-    "personalisedHelp": "ForKhatri learns from what you save, apply to and hide to show better posts first. Off: nothing is learned, and what was learned is cleared."
+    "personalisedHelp": "Vyapar learns from what you save, apply to and hide to show better posts first. Off: nothing is learned, and what was learned is cleared."
   },
   "contactOption": {
     "public": "Always visible",
@@ -33,12 +33,12 @@
     "export": "Download my data",
     "delete": "Delete my account",
     "confirmDelete": "Yes, delete my account",
-    "deleteWarning": "This anonymizes your profile everywhere on ForKhatri. Your own profiles, requests and reviews are kept but no longer show your name.",
+    "deleteWarning": "This anonymizes your profile everywhere on Vyapar. Your own profiles, requests and reviews are kept but no longer show your name.",
     "exportReady": "Your data is ready — tap to view",
     "blocked": "Deletion is on hold until an active paid order finishes.",
     "done": "Your account has been anonymized.",
-    "exportHint": "A copy of everything Work holds about you.",
-    "deleteHint": "Permanently deletes everything Work holds about you. Your ForKhatri account stays.",
+    "exportHint": "A copy of everything Vyapar holds about you.",
+    "deleteHint": "Permanently deletes everything Vyapar holds about you. Your ForKhatri account stays.",
     "historyTitle": "Data requests"
   },
   "requestKind": {
@@ -64,7 +64,7 @@
     "key": {
       "max_distance_km": "Show closer posts"
     },
-    "help": "ForKhatri noticed these from how you use it. Confirm the ones that are right."
+    "help": "Vyapar noticed these from how you use it. Confirm the ones that are right."
   },
   "delete": {
     "blocked": "Your account can't be deleted yet: finish or close your open requests and contracts first.",
@@ -72,24 +72,24 @@
   },
   "purpose": "Who sees what, your data and your choices.",
   "controlsHelp": "What others can see about you.",
-  "analyticsHelp": "What ForKhatri records to improve itself.",
+  "analyticsHelp": "What Vyapar records to improve itself.",
   "learned": {
-    "title": "What ForKhatri learned about you",
+    "title": "What Vyapar learned about you",
     "purpose": "These decide which posts you see first. Remove anything that isn't right.",
     "hubHint": "Learned from what you save and apply to. Remove any of it.",
     "removeOne": "Remove “{{label}}”",
     "removed": "Removed “{{label}}”.",
     "reset": "Reset everything",
-    "resetConfirm": "Forget everything ForKhatri learned about you? Your saved posts and applications stay as they are.",
+    "resetConfirm": "Forget everything Vyapar learned about you? Your saved posts and applications stay as they are.",
     "resetYes": "Yes, reset everything",
-    "resetDone": "Done. ForKhatri will start learning afresh.",
-    "note": "This only uses what you did on ForKhatri: posts you saved, applied to or hid. It never uses who posted them.",
+    "resetDone": "Done. Vyapar will start learning afresh.",
+    "note": "This only uses what you did on Vyapar: posts you saved, applied to or hid. It never uses who posted them.",
     "emptyTitle": "Nothing learned yet",
-    "emptyBody": "ForKhatri learns from what you save and apply to.",
+    "emptyBody": "Vyapar learns from what you save and apply to.",
     "offTitle": "Posts picked for you are off",
-    "offBody": "ForKhatri learns only while both “Posts picked for you” and “Usage analytics” are on in Privacy. Right now nothing is being learned or used.",
+    "offBody": "Vyapar learns only while both “Posts picked for you” and “Usage analytics” are on in Privacy. Right now nothing is being learned or used.",
     "turnOn": "Turn it on in Privacy",
-    "privacyLink": "See what ForKhatri learned about you",
+    "privacyLink": "See what Vyapar learned about you",
     "likesTitle": "What you like",
     "avoidsTitle": "What you'd rather skip",
     "fromApplied": "From posts you applied to",
@@ -97,15 +97,15 @@
     "fromHidden": "From posts you marked not interested"
   },
   "eraseData": {
-    "title": "Delete my data in Work",
-    "intro": "This permanently removes everything Work holds about you. It cannot be undone. Your ForKhatri account and your data in other ForKhatri modules stay.",
+    "title": "Delete my data in Vyapar",
+    "intro": "This permanently removes everything Vyapar holds about you. It cannot be undone. Your ForKhatri account and your data in other ForKhatri modules stay.",
     "deletedHeading": "What will be deleted",
     "deletedList": [
       "Your profile, business details, photos and uploaded files",
       "Your listings, job posts and saved searches",
       "Your requests, quotes, messages and reviews",
       "Your campaigns, team access, tokens and webhooks",
-      "Your notifications, preferences and what ForKhatri learned about you"
+      "Your notifications, preferences and what Vyapar learned about you"
     ],
     "retainedHeading": "What is kept, and why",
     "retainedList": [
@@ -116,9 +116,9 @@
     "otherPeople": "People you dealt with keep their own copies, shown as Deleted member.",
     "typePrompt": "Type DELETE to confirm",
     "typePlaceholder": "DELETE",
-    "button": "Delete my data in Work",
+    "button": "Delete my data in Vyapar",
     "working": "Deleting...",
-    "doneTitle": "Your Work data is deleted",
-    "doneBody": "Everything ForKhatri held about you has been removed. You can start again later as a new member. Taking you to ForKhatri."
+    "doneTitle": "Your Vyapar data is deleted",
+    "doneBody": "Everything Vyapar held about you has been removed. You can start again later as a new member. Taking you to ForKhatri."
   }
 }

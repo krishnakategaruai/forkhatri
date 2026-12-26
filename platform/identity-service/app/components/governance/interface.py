@@ -23,7 +23,6 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.components.registry import interface as module_registry
 from app.components.governance import roles as R
 from app.components.identity.identifiers import mask_email, mask_phone
 from app.errors import DomainError
@@ -408,7 +407,7 @@ async def member_detail(db: AsyncSession, member_id: UUID) -> dict[str, Any]:
         "modules": [
             {
                 "key": r.module_key,
-                "name": module_registry.shown_name(r.module_key, r.name),
+                "name": r.name,
                 "first_entered_at": _iso(r.first_entered_at),
                 "last_entered_at": _iso(r.last_entered_at),
                 "visits": r.entry_count,
@@ -1070,7 +1069,7 @@ async def list_modules(db: AsyncSession) -> list[dict[str, Any]]:
         )
     )
     return [
-        {"key": r.key, "name": module_registry.shown_name(r.key, r.name), "availability": r.availability, "members": r.members, "updated_at": _iso(r.updated_at)}
+        {"key": r.key, "name": r.name, "availability": r.availability, "members": r.members, "updated_at": _iso(r.updated_at)}
         for r in rows
     ]
 

@@ -49,7 +49,7 @@ const anekKannada = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Advice · ForKhatri",
+  title: "Counsel · ForKhatri",
   description: "Find someone who knows what you need. Book their time. Have a productive conversation.",
 };
 export const viewport: Viewport = { themeColor: "#f5f0e8", width: "device-width", initialScale: 1, viewportFit: "cover" };

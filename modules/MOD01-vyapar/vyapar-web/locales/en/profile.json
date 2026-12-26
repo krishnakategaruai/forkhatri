@@ -16,7 +16,7 @@
   "decline": "Decline",
   "inviteRole": "Role: {{role}}",
   "hub": {
-    "languageLine": "Using ForKhatri in {{language}}",
+    "languageLine": "Using Vyapar in {{language}}",
     "statListings": "Profiles",
     "statOpenEnquiries": "Open requests",
     "statSaved": "Saved",
@@ -33,7 +33,7 @@
       "saved": "Posts and profiles you kept for later."
     },
     "saved": "Saved",
-    "shortcuts": "Your places on ForKhatri",
+    "shortcuts": "Your places on Vyapar",
     "sections": {
       "work": "Business",
       "settings": "Settings",
@@ -46,7 +46,7 @@
     "help": "Keep either one up to date; both can live side by side.",
     "helpNone": "Add a business profile, a work profile, or both. One is enough to post and send requests.",
     "requiredTitle": "Set up your profile first",
-    "requiredHelp": "To post or send a request, ForKhatri needs to know who you are. Add a business profile or a work profile — either one is enough.",
+    "requiredHelp": "To post or send a request, Vyapar needs to know who you are. Add a business profile or a work profile — either one is enough.",
     "businessTitle": "Business profile",
     "businessDesc": "A shop, firm or service business people can find and contact.",
     "professionalTitle": "Work profile",
@@ -74,11 +74,11 @@
     "accountHas": "This is the photo on your ForKhatri account.",
     "useAccount": "Use this photo",
     "chooseOther": "Choose another photo",
-    "previewHelp": "This is how people will see you in ForKhatri.",
+    "previewHelp": "This is how people will see you in Vyapar.",
     "alsoAccount": "Also use it on my ForKhatri account",
     "alsoAccountHelp": "Your other ForKhatri apps can then offer it to you. You can remove it there any time.",
     "save": "Save photo",
     "savedBoth": "Saved here and on your ForKhatri account.",
-    "savedHereOnly": "Saved in ForKhatri. It could not be added to your ForKhatri account just now."
+    "savedHereOnly": "Saved in Vyapar. It could not be added to your ForKhatri account just now."
   }
 }

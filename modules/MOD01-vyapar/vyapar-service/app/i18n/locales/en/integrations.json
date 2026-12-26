@@ -6,7 +6,7 @@
     "identityUnavailable": "Sign-in service is unavailable right now. Please try again shortly.",
     "tokenInvalid": "This access token is not valid. It may have been revoked or expired.",
     "scopeRequired": "This access token does not have permission for this action ({scope} is needed).",
-    "notAvailableToTokens": "This action is not available with an access token. Please do it yourself in ForKhatri.",
+    "notAvailableToTokens": "This action is not available with an access token. Please do it yourself in Vyapar.",
     "memberSessionRequired": "Only you can manage access tokens and webhooks, from your own signed-in session.",
     "invalidScopes": "Unknown permission: {scopes}.",
     "invalidExpiry": "A token can last at most {days} days.",

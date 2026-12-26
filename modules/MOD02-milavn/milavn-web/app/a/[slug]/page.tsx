@@ -28,7 +28,7 @@ async function fetchPublic(slug: string): Promise<PublicPage | null> {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const page = await fetchPublic(slug);
-  if (!page) return { title: 'Community · ForKhatri', robots: { index: false } };
+  if (!page) return { title: 'Milavn', robots: { index: false } };
   const image = resolveMediaUrl(page.seo.image);
   // A WhatsApp or social preview needs absolute URLs on the host the link was
   // shared from (a tunnel or the real domain), not the dev server's own address.

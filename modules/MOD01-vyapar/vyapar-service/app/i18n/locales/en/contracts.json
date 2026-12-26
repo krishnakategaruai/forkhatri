@@ -44,7 +44,7 @@
     },
     "paymentNotice": {
       "sandbox": "Test mode: payments on this contract go through a sandbox and no real money moves.",
-      "live": "The client pays each stage in advance and ForKhatri keeps it safe. It is released to the professional when the client approves the work, or automatically 14 days after the work is sent."
+      "live": "The client pays each stage in advance and Vyapar keeps it safe. It is released to the professional when the client approves the work, or automatically 14 days after the work is sent."
     }
   }
 }

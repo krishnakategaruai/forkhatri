@@ -10,7 +10,7 @@ import { defaultRoutes, vyaparInbox } from "./routes";
 
 export const standaloneHost: HostConfig = {
   id: "standalone",
-  brand: { name: "Work", qualifier: null },
+  brand: { name: "Vyapar", qualifier: null },
   AccountControl: null,
   platformLink: null,
   notifications: vyaparInbox,
