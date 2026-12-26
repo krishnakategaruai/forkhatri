@@ -16,5 +16,5 @@ for i, (a, b) in enumerate(spans):
 print(";".join(chain) + f";[{last}]format=yuv420p[out]")
 P
 inputs=""
-for n in bar0 bar1 bar2 bar3; do inputs="$inputs -loop 1 -framerate 60 -t 100 -i $3/$n.png"; done
+for n in bar0 bar1 bar2 bar3; do inputs="$inputs -loop 1 -framerate 60 -t 110 -i $3/$n.png"; done
 $FF -v error -y -i "$1" $inputs -filter_complex "$(cat "$3/filter.txt")" -map "[out]" -map 0:a -c:a copy -c:v libx264 -preset fast -crf 19 -movflags +faststart -shortest "$2"
