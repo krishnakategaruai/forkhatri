@@ -15,7 +15,10 @@ export default function ForKhatriBar() {
     <nav className="fkbar" aria-label="ForKhatri">
       <a className="fkbar__home" href={`${HOME}/`}>For<b>Khatri</b></a>
       {PARTS.map(([key, name, port]) => (
-        <a key={key} href={href(key, port)} aria-current={key === "vyapar" ? "page" : undefined}>{name}</a>
+        <a key={key} href={href(key, port)} data-part={key} aria-current={key === "vyapar" ? "page" : undefined}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${HOME}/assets/logo-${key}.png`} alt="" width={20} height={20} />{name}
+        </a>
       ))}
     </nav>
   );

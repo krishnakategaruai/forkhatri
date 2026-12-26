@@ -456,7 +456,7 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
       <p className="arrival-parts-title">{t("partsTitle")}</p>
       <ul className="arrival-parts">
         {(["mangaly", "milavn", "vyapar", "counsel"] as const).map((key) => (
-          <li key={key}>
+          <li key={key} data-part={key}>
             <b>{{ mangaly: "Mangalya", milavn: "Milavn", vyapar: "Vyapar", counsel: "Counsel" }[key]}</b>
             <span>{t(`part_${key}`)}</span>
           </li>

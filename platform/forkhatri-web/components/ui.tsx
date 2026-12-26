@@ -181,39 +181,14 @@ export function Sigil({ moduleKey, size = 24 }: { moduleKey: string; size?: numb
     strokeLinejoin: "round" as const,
     vectorEffect: "non-scaling-stroke" as const,
   };
-  // Mangalya's mark is its own Seeta–Rama Kalyanam picture (owner, 26 Dec 2026).
-  if (moduleKey === "mangaly") {
+  // Each module has its own coloured logo; Mangalya's is its Seeta–Rama Kalyanam picture (owner, 26 Dec 2026).
+  if (["mangaly", "vyapar", "milavn", "counsel"].includes(moduleKey)) {
+    const side = Math.round(size * 1.85);
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className="sigil-art" src="/assets/mangalya-sita-rama.png" alt="" width={Math.round(size * 1.75)} height={Math.round(size * 1.75)} />;
+    return <img className="sigil-art" src={`/assets/logo-${moduleKey}.png`} alt="" width={side} height={side} />;
   }
   let art: ReactNode;
   switch (moduleKey) {
-    case "milavn":
-      // [2026-12-19] Milavn's mark: an M of two people who walk up and join hands.
-      art = (
-        <>
-          <circle cx="21" cy="18" r="5" fill="currentColor" />
-          <circle cx="43" cy="18" r="5" fill="currentColor" />
-          <path d="M12 52V37c0-6 3-9 9-9 4 0 8 3 11 7 3-4 7-7 11-7 6 0 9 3 9 9v15" {...line} />
-        </>
-      );
-      break;
-    case "vyapar":
-      art = (
-        <>
-          <path d="M32 8l21 12v24L32 56 11 44V20z" {...line} />
-          <path d="M22 40l7-7 5 5 9-10" {...line} />
-        </>
-      );
-      break;
-    case "counsel":
-      art = (
-        <>
-          <path d="M32 9l19 7v13c0 12-8 21-19 26-11-5-19-14-19-26V16z" {...line} />
-          <path d="M24 32l6 6 11-12" {...line} />
-        </>
-      );
-      break;
     case "payments":
       art = (
         <>

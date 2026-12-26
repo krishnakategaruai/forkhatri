@@ -181,7 +181,7 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
                 </span>
                 <span className="module-text">
                   <span className="module-name">{module.name}</span>
-                  {partKey(module.key) && <span className="module-kind">{t(partKey(module.key)!)}</span>}
+                  {partKey(module.key) && <span className="module-kind" data-part={module.key}>{t(partKey(module.key)!)}</span>}
                   {/* Always its own line under the name, so every row lays out the same way. */}
                   {visited && (
                     <span className="module-meta">
