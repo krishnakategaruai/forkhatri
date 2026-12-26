@@ -2,6 +2,7 @@ import json,re
 TL=json.load(open('tl.json'));N={l['id']:l for l in TL['lines']}
 OLD=dict(o1=(.44,2.45),o2=(3.42,6.36),o3=(7.3,9.69),o4=(10,11.1),o5=(11.36,12.5),b1=(13.08,14.8),s1=(15.2,17.24),s2=(18.13,18.94),s3=(19.17,20.22),s4=(20.49,21.04),s5=(21.29,21.97),s6=(22.22,23.05),m1=(23.72,25.07),m2=(25.91,27.84),m3=(28.77,30.23),m4=(30.51,31.49),m5=(31.79,33.35),m6=(33.64,35.57),v1=(36.86,38.45),v2=(39.32,41.09),v3=(41.38,43.76),v4=(44.65,45.78),v5=(46.05,47.37),v6=(47.57,48.76),c1=(49.72,51.26),c2=(52.15,54.01),c3=(54.28,56.63),i1=(58.57,60.25),i2=(61.12,62.69),i3=(62.97,64.25),i4=(65.15,66.39),i5=(66.63,67.12),i6=(67.39,69.09),l1=(70.42,73.25),e1=(74.02,75.55),e2=(76.46,77.6),e3=(77.7,79.0))
 A=[(0,0)]+[p for k,(a,b) in OLD.items() for p in((a,N[k]['a']),(b,N[k]['b']))]+[(81,TL['D'])]
+i=A.index((23.05,N['s6']['b']));A.insert(i+1,(23.23,N['d5']['b']+.5))
 def W(t):
     for (a,x),(b,y) in zip(A,A[1:]):
         if t<=b:return x+(y-x)*(t-a)/(b-a)
@@ -38,6 +39,7 @@ function say(p,L,css,o={}){const c=L.map(ids=>{ids=[].concat(ids);const e=el(p,'
     r("EV.wipe.push(73.45);\n home(73.4,81,13,'home',[1.09,1.0,0,0,250,232],{sx:90,n:26,fade:.01,","const E0=W(73.4);EV.wipe.push(E0);\n home(E0,E0+9.6,13,'home',[1.09,1.0,0,0,250,232],{sx:90,n:26,")
     i=s.index("  const f=say(s,[[\"ఇది");j=s.index("return(t,T)=>",i);s=s[:i]+"  const f=say(s,['e1',['e2','e3']],SUB+';bottom:120px');\n  "+s[j:]
     r("(t-74.2)","(t-E0-.7)");r("(t-75)","(t-E0-1.6)")
+    j=s.index(' const bad=[];');s=s[:j]+open('divide.js').read()+s[j:]
     open('film/film3.html','w').write(s)
     for f in('shot','render'):
         q=open(f'film/{f}.js').read().replace('film.html','film3.html').replace("tmp/${O}","tmp/${O}");open(f'film/{f}3.js','w').write(q)
