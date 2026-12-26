@@ -1443,3 +1443,4 @@
 .arrival-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 360px; margin: 0 auto 16px; padding: 0; list-style: none; }
 .arrival-parts li { display: grid; gap: 1px; padding: 10px 12px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 14px; text-align: left; }
 .arrival-parts span { font-size: 0.8125rem; opacity: 0.75; }
+.sigil-art { display: block; border-radius: 22%; }

@@ -181,17 +181,13 @@ export function Sigil({ moduleKey, size = 24 }: { moduleKey: string; size?: numb
     strokeLinejoin: "round" as const,
     vectorEffect: "non-scaling-stroke" as const,
   };
+  // Mangalya's mark is its own Seeta–Rama Kalyanam picture (owner, 26 Dec 2026).
+  if (moduleKey === "mangaly") {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="sigil-art" src="/assets/mangalya-sita-rama.png" alt="" width={Math.round(size * 1.75)} height={Math.round(size * 1.75)} />;
+  }
   let art: ReactNode;
   switch (moduleKey) {
-    case "mangaly":
-      art = (
-        <>
-          <circle cx="24" cy="35" r="13" {...line} />
-          <circle cx="40" cy="35" r="13" {...line} />
-          <path d="M32 9l3.5 5.5L32 20l-3.5-5.5z" {...line} />
-        </>
-      );
-      break;
     case "milavn":
       // [2026-12-19] Milavn's mark: an M of two people who walk up and join hands.
       art = (
