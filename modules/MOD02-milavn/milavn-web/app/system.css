@@ -365,9 +365,7 @@ b, strong { font-weight: 600; }
 :root[data-theme='dark'] :is(.bk, :is(.pcd, .acd) .jbx .jbx__b:not(.jbx__b--on)) { background: oklch(0.86 calc(var(--pc) * 0.75) var(--ph)); color: #121212; }
 .bk--full, :root[data-theme='dark'] .bk--full { background: none; border: 1px solid var(--border-default); color: var(--text-secondary); }
 
-/* ---- An event's page wears its poster's colour and face ---- */
-.wash { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(oklch(0.91 calc(var(--pc) * 0.55) var(--ph)), oklch(0.965 calc(var(--pc) * 0.18) var(--ph)) 100%); }
-:root[data-theme='dark'] .wash { background: linear-gradient(oklch(0.3 calc(var(--pc) * 0.6) var(--ph)), oklch(0.17 calc(var(--pc) * 0.25) var(--ph))); }
+/* ---- An event's title uses its poster's face; the background stays the app's own ---- */
 [data-face] :is(.evp-title, .opn__title) { font-family: var(--face); font-weight: 400; } [data-face='loud'] :is(.evp-title, .opn__title) { text-transform: uppercase; letter-spacing: 0; line-height: 1.06; } [data-face='warm'] :is(.evp-title, .opn__title) { font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
 .evp-hero--own { background: #101010; height: min(66svh, 560px); }
 .opn__title { font-size: clamp(2.5rem, 11.5vw, 5rem); }

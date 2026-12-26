@@ -1106,7 +1106,6 @@ export default function DetailClient({ slug, initial }: { slug: string; initial:
 
   return (
     <>
-      <div className="wash" aria-hidden="true" style={toneVars(own ? tone : art.tone)} />
       <div data-face={art.face} className={`evp-hero${own ? ' evp-hero--own' : ''}${coverUrl ? '' : ' evp-hero--grad'}${invite ? ' evp-hero--invite' : view !== 'deciding' ? ' evp-hero--short' : ''}`} style={coverUrl ? undefined : { background: CATEGORY_HUE[card.intent_category] ?? CATEGORY_HUE.meet }}>
         {coverUrl ? <ViewTransition name={`cover-${card.slug}`} share="mv-morph" default="none">{own ? <EventPoster card={card} eager onTone={setTone} /> : <Photo src={card.cover_image_url} sizes="100vw" eager />}</ViewTransition> : <CategoryIcon category={card.intent_category} size={72} />}
         <div className="evp-hero__top">
