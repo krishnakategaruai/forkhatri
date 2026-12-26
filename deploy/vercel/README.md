@@ -60,8 +60,8 @@ read when the site is built, so deploy again after changing them.
 ## Database updates
 
 New code can need new columns. Apply the files in `sql/` **before** the code that needs them goes out
-(26 Dec 2026: Mangalya's Discover and requests answered 500 on the hosted site; the likely cause is
-that 069 to 071 were not applied. `sql/mangalya-069-to-071.sql` applies them).
+(26 Dec 2026: Mangalya's Discover and requests and the hub's notices answered 500 on the hosted site; the
+likely cause is that December's updates were not applied. `sql/2026-12-updates.sql` applies them for every service).
 
 ## Test mode
 
