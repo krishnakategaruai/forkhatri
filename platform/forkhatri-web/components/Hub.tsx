@@ -167,8 +167,7 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
           </p>
         )}
 
-        <h2 className="parts-title">{t("partsTitle")}</h2>
-        <p className="parts-note">{t("partsNote")}</p>
+        <h2 className="section-label">{t("partsTitle")}</h2>
         <ul className="module-list">
           {openOrdered.map((module, index) => {
             const visited = module.last_entered_at ? t("lastVisited", { when: relativeTime(lang, module.last_entered_at) }) : null;
@@ -180,8 +179,10 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
                   <Sigil moduleKey={module.key} size={24} />
                 </span>
                 <span className="module-text">
-                  <span className="module-name">{module.name}</span>
-                  {partKey(module.key) && <span className="module-kind" data-part={module.key}>{t(partKey(module.key)!)}</span>}
+                  <span className="module-head">
+                    <span className="module-name">{module.name}</span>
+                    {partKey(module.key) && <span className="module-kind" data-part={module.key}>{t(partKey(module.key)!)}</span>}
+                  </span>
                   {/* Always its own line under the name, so every row lays out the same way. */}
                   {visited && (
                     <span className="module-meta">

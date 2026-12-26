@@ -1436,9 +1436,6 @@
 }
 
 /* "One ForKhatri, four parts" (owner, 26 Dec 2026: people did not see that the names are parts of one app). */
-.parts-title { margin: 0; font-size: 1.15rem; font-weight: 650; }
-.parts-note { margin: 2px 0 10px; font-size: 0.875rem; color: var(--text-secondary); }
-.module-kind { justify-self: start; align-self: flex-start; margin: 2px 0 4px; padding: 1px 9px; border: 0; border-radius: 999px; background: var(--part); color: #fff; font-size: 0.8125rem; font-weight: 600; }
 .arrival-parts-title { margin: 16px 0 6px; font-weight: 650; text-align: center; }
 .arrival-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 360px; margin: 0 auto 16px; padding: 0; list-style: none; }
 .arrival-parts li { display: grid; gap: 1px; padding: 10px 12px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 14px; text-align: left; }
@@ -1448,3 +1445,7 @@
 [data-part="mangaly"] { --part: #a5141f; } [data-part="milavn"] { --part: #b0245c; } [data-part="vyapar"] { --part: #2140bd; } [data-part="counsel"] { --part: #0b6b55; }
 .module-mark:has(.sigil-art) { width: auto; height: auto; border: 0; background: none; }
 .arrival-parts li { border-left: 4px solid var(--part); }
+.module-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.module-kind { color: var(--part); font-size: 0.8125rem; font-weight: 600; }
+:root[data-theme="dark"] .module-kind { color: color-mix(in srgb, var(--part) 45%, #fff); }
+.module-mark .sigil-art { width: 44px; height: 44px; }
