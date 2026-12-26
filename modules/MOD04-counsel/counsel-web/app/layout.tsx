@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Shell } from "@/components/Shell";
+import ForKhatriBar from "@/components/ForKhatriBar";
+import "./fkbar.css";
 
 // The font files are kept here, not fetched from Google while building: Google's answers changed
 // (25 Dec 2026) and could stop every build. An Indian script's file is loaded only when a page shows it.
@@ -59,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className={`${fraunces.variable} ${anekLatin.variable} ${anekDevanagari.variable} ${anekTelugu.variable} ${anekKannada.variable}`}>
         <Providers>
+          <ForKhatriBar />
           <Shell>{children}</Shell>
         </Providers>
       </body>

@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Member, ModuleEntry } from "@/lib/api";
 import { admin } from "@/lib/admin-api";
 import { relativeTime, type Translate } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
 import { parseIntent } from "@/lib/intent";
 import IntentField, { SUGGESTIONS } from "./CommandOrb";
 import DevotionalPortrait from "./DevotionalPortrait";
@@ -31,6 +32,10 @@ type HubProps = {
 
 const rise = { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 } };
 const reorder = { type: "spring" as const, stiffness: 520, damping: 42 };
+
+/** The plain word for what each part is, shown beside its name. */
+const PARTS: Record<string, MessageKey> = { mangaly: "part_mangaly", milavn: "part_milavn", vyapar: "part_vyapar", counsel: "part_counsel" };
+const partKey = (key: string): MessageKey | undefined => PARTS[key];
 
 export default function Hub({ t, lang, member, modules, stale, onEnter }: HubProps) {
   const [openedAt] = useState(() => new Date());
@@ -162,7 +167,8 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
           </p>
         )}
 
-        <h2 className="section-label">{t("sectionOpen")}</h2>
+        <h2 className="parts-title">{t("partsTitle")}</h2>
+        <p className="parts-note">{t("partsNote")}</p>
         <ul className="module-list">
           {openOrdered.map((module, index) => {
             const visited = module.last_entered_at ? t("lastVisited", { when: relativeTime(lang, module.last_entered_at) }) : null;
@@ -175,6 +181,7 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
                 </span>
                 <span className="module-text">
                   <span className="module-name">{module.name}</span>
+                  {partKey(module.key) && <span className="module-kind">{t(partKey(module.key)!)}</span>}
                   {/* Always its own line under the name, so every row lays out the same way. */}
                   {visited && (
                     <span className="module-meta">
@@ -204,7 +211,7 @@ export default function Hub({ t, lang, member, modules, stale, onEnter }: HubPro
                     className={`module-row ${state}`}
                     whileTap={{ scale: 0.985 }}
                     onClick={() => onEnter(module)}
-                    aria-label={`${module.name}. ${module.tagline}${visited ? `. ${visited}` : ""}`}
+                    aria-label={`${module.name}, ${partKey(module.key) ? t(partKey(module.key)!) : ""}. ${module.tagline}${visited ? `. ${visited}` : ""}`}
                   >
                     {content}
                   </motion.button>

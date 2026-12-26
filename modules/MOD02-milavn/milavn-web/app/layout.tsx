@@ -8,6 +8,8 @@ import AppChrome from '@/components/AppChrome';
 import { IdentityProvider } from '@/lib/identity';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { THEME_BOOT_SCRIPT } from '@/lib/theme';
+import ForKhatriBar from "@/components/ForKhatriBar";
+import "./fkbar.css";
 
 // ForKhatri theme type (same faces as the hub, platform/forkhatri-web/app/layout.tsx): Geist for UI,
 // Sora for display, Noto Sans for Hindi/Marathi (Devanagari), Telugu and Kannada. milavn.css maps them.
@@ -49,6 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <I18nProvider>
           <IdentityProvider>
+            <ForKhatriBar />
             <AppChrome>{children}</AppChrome>
           </IdentityProvider>
         </I18nProvider>

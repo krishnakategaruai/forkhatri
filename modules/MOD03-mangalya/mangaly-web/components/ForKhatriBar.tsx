@@ -1,0 +1,22 @@
+// The same bar in all four parts of ForKhatri (owner, 26 Dec 2026: opening Mangalya felt like leaving for another
+// app). It says where you are, and one tap goes home or to another part. Each part keeps its own copy.
+const HOME = (process.env.NEXT_PUBLIC_FORKHATRI_ENTRANCE_URL ?? "http://localhost:3100").replace(/\/+$/, "");
+const PARTS = [
+  ["mangaly", "Mangalya", 3000],
+  ["milavn", "Milavn", 3001],
+  ["vyapar", "Vyapar", 3011],
+  ["counsel", "Counsel", 3014],
+] as const;
+// On the hosted site every part lives under the one address; on a developer's machine each has its own port.
+const href = (key: string, port: number) => (HOME.includes("localhost") ? `http://localhost:${port}` : `${HOME}/${key}`);
+
+export default function ForKhatriBar() {
+  return (
+    <nav className="fkbar" aria-label="ForKhatri">
+      <a className="fkbar__home" href={`${HOME}/`}>For<b>Khatri</b></a>
+      {PARTS.map(([key, name, port]) => (
+        <a key={key} href={href(key, port)} aria-current={key === "mangaly" ? "page" : undefined}>{name}</a>
+      ))}
+    </nav>
+  );
+}

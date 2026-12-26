@@ -453,6 +453,15 @@ export default function Arrival({ t, lang, onLang, returnModuleName, notice, onS
 
       <p className="arrival-promise">{t("arrivalPromise")}</p>
       <p className="arrival-story">{t("arrivalStory")}</p>
+      <p className="arrival-parts-title">{t("partsTitle")}</p>
+      <ul className="arrival-parts">
+        {(["mangaly", "milavn", "vyapar", "counsel"] as const).map((key) => (
+          <li key={key}>
+            <b>{{ mangaly: "Mangalya", milavn: "Milavn", vyapar: "Vyapar", counsel: "Counsel" }[key]}</b>
+            <span>{t(`part_${key}`)}</span>
+          </li>
+        ))}
+      </ul>
       <a className="agree-link arrival-policy" href="/privacy">
         {t("privacyPolicy")}
       </a>

@@ -66,6 +66,8 @@ import { hostMetadata } from "./host/meta";
 import { DISPLAY_BOOT_SCRIPT } from "@/lib/display";
 import { WELCOME_BOOT_SCRIPT } from "@/lib/welcome";
 import { PRESS_BOOT_SCRIPT } from "@/lib/press";
+import ForKhatriBar from "./components/ForKhatriBar";
+import "./fkbar.css";
 
 // Weight axis only (no width axis): keeps each file small for the budget
 // Android that is our baseline. Display contrast comes from weight and
@@ -138,6 +140,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: WELCOME_BOOT_SCRIPT }} />
       </head>
       <body>
+        <ForKhatriBar />
         <HostProvider>
         <I18nProvider initialLanguage={language}>
           {/* [Design language 2026-09-29] One real header replaces the

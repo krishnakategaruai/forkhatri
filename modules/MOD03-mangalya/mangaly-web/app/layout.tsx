@@ -12,6 +12,8 @@ import MangalySplash from '@/components/MangalySplash';
 import ScreenGuard from '@/components/ScreenGuard';
 import ViewerWatermark from '@/components/ViewerWatermark';
 import { I18nProvider } from '@/lib/i18n/provider';
+import ForKhatriBar from "@/components/ForKhatriBar";
+import "./fkbar.css";
 
 /* Typography (DEC-V1-030, revised 2026-09-25: the owner found the earlier
  * serif pairing not classy, and asked for "minimalist, modern").
@@ -158,6 +160,7 @@ export default function RootLayout({
           <ViewerWatermark />
           {/* AppShell emits the responsive nav markup: a rail/sidebar at
               desktop widths, a floating bar below. */}
+          <ForKhatriBar />
           <AppShell>
             {/* [ForKhatri TR15/TR16] One shared "can't reach Mangalya" retry state. */}
             <OutageGate>{children}</OutageGate>
