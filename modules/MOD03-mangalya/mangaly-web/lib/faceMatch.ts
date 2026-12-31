@@ -18,9 +18,12 @@
  * MobileNet v1 for the more careful detection behind each descriptor, the
  * 68-point landmark model, and the ResNet-34-style recognition model. */
 
+import { BASE_PATH } from './platform';
+
 type FaceApi = typeof import('@vladmandic/face-api');
 
-const MODEL_URL = '/models/face-api';
+// Under the hosted site's /mangaly address too; a bare /models path is answered by the entrance, which has none.
+const MODEL_URL = `${BASE_PATH}/models/face-api`;
 
 let loading: Promise<FaceApi> | null = null;
 
