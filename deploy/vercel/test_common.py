@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -101,3 +102,21 @@ def test_vyapar_never_runs_hosted_with_the_keys_written_in_its_code(monkeypatch)
     assert len(set(keys)) == 2 and all(len(k) == 64 for k in keys)
     monkeypatch.setenv("VYAPAR__PAYMENT_WEBHOOK_SECRET", "from-the-payment-company")
     assert common.settings_for(common.SERVICES["vyapar"])["PAYMENT_WEBHOOK_SECRET"] == "from-the-payment-company"
+
+
+def test_no_hosted_website_falls_back_to_a_developers_computer():
+    """Each website is built with every address it would otherwise take from localhost (Vyapar's bar once was not)."""
+    fallback = re.compile(r"process\.env\.(NEXT_PUBLIC_\w+)\s*(?:\?\?|\|\|)\s*[\"'`]https?://localhost")
+    services = json.loads((common.ROOT / "vercel.json").read_text(encoding="utf-8"))["services"]
+    missing = []
+    for name, service in services.items():
+        if service["framework"] != "nextjs":
+            continue
+        web = common.ROOT / service["root"]
+        given = set(re.findall(r"(NEXT_PUBLIC_\w+)=", service["buildCommand"]))
+        files = [f for folder in ("app", "components", "lib") for f in (web / folder).rglob("*.ts*")]
+        assert files
+        for file in files:
+            needed = set(fallback.findall(file.read_text(encoding="utf-8")))
+            missing += [f"{name}: {file.name} needs {v}" for v in sorted(needed - given)]
+    assert missing == []
