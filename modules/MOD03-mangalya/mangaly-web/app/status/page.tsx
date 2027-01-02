@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getHealth, type HealthResult } from '@/lib/api';
+import { API_BASE, getHealth, type HealthResult } from '@/lib/api';
 import {
   FOUNDATIONS,
   PHASE_PLAN,
@@ -57,10 +57,10 @@ function ConnectionBanner() {
         </div>
         <div className="caption">
           {health === null
-            ? 'localhost:8000'
+            ? API_BASE
             : health.state === 'ok'
-              ? 'localhost:8000 · mangaly @ localhost:5433'
-              : `localhost:8000 — ${health.reason}`}
+              ? API_BASE
+              : `${API_BASE} — ${health.reason}`}
         </div>
       </div>
     </div>

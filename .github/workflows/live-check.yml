@@ -30,4 +30,11 @@ jobs:
             echo "$code  ${time}s  $path"
             [ "$code" = 200 ] || { echo "::error::$path answered $code"; failed=1; }
           done
+          # A page a member opens must never send them to a developer's own computer.
+          for path in / /mangaly /milavn /vyapar /counsel; do
+            page=$(curl -sL --max-time 30 --retry 2 --retry-all-errors "$SITE$path") || true
+            if grep -qE 'https?://(localhost|127\.0\.0\.1)' <<<"$page"; then
+              echo "::error::$path has links to localhost"; failed=1
+            fi
+          done
           exit $failed

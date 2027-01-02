@@ -24,6 +24,15 @@ Rules:
 - Never close, kill or restart a Chrome process you did not start. If your browser reports "already running for <profile>", check which profile it names. If the profile is not yours, you are using the wrong server.
 - Each profile keeps its own ForKhatri sign-in (see "Development sign-in for testing" below). Sign in once with a development member (see `docs/ParentApp/09-implementation.md`) and it lasts 30 days. Automated tests must not use "Sign out on all devices" on the product owner's account (`+919999900001`).
 
+## The live site is the product; localhost is only for development
+
+The live address is https://forkhatri-for-khatri.vercel.app (one Vercel project, see `deploy/vercel/README.md`).
+
+- Give the product owner live links, never `localhost` ones.
+- `localhost` may appear in code only as the development default of a setting. When you add or read such a
+  setting, also set it for the live site: `vercel.json` (websites) or `deploy/vercel/common.py` (APIs).
+- After a deployment, check the changed page on the live address. `live check` on GitHub fails if a page links to localhost.
+
 ## Development sign-in for testing
 
 Every module uses the one ForKhatri sign-in; no module builds its own login.

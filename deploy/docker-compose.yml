@@ -132,6 +132,7 @@ services:
       RATE_LIMIT_PASSWORD_PER_IP: "30"
       SERVICE_KEYS: '{"mangaly":"${MANGALY_SERVICE_KEY}","milavn":"${MILAVN_SERVICE_KEY}"}'
       SERVICES_RECEIVING_IDENTIFIERS: '["mangaly"]'
+      ENTRANCE_URL: ${PUBLIC_ORIGIN}
       MODULE_ENTRY_URLS: '{"mangaly":"${PUBLIC_ORIGIN}/mangaly","milavn":"${PUBLIC_ORIGIN}/milavn"}'
 
   mangaly-service:

@@ -115,6 +115,7 @@ def settings_for(service: Service) -> dict[str, str]:
             "OTP_PEPPER": derive(secret, "otp-pepper"),
             "DELETION_TOMBSTONE_PEPPER": derive(secret, "deletion-tombstone"),
             "SERVICE_KEYS": json.dumps({m: derive(secret, f"service:{m}") for m in MODULES}),
+            "ENTRANCE_URL": origin,  # the link inside notice messages
             "MODULE_ENTRY_URLS": json.dumps({m: f"{origin}/{m}" for m in MODULES}),
             "MODULE_API_URLS": json.dumps(urls),
             "CORS_ALLOWED_ORIGINS": origins,

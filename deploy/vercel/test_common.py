@@ -101,3 +101,13 @@ def test_vyapar_never_runs_hosted_with_the_keys_written_in_its_code(monkeypatch)
     assert len(set(keys)) == 2 and all(len(k) == 64 for k in keys)
     monkeypatch.setenv("VYAPAR__PAYMENT_WEBHOOK_SECRET", "from-the-payment-company")
     assert common.settings_for(common.SERVICES["vyapar"])["PAYMENT_WEBHOOK_SECRET"] == "from-the-payment-company"
+
+
+@pytest.mark.parametrize("name", list(common.SERVICES))
+def test_no_service_is_given_a_localhost_address(monkeypatch, name):
+    monkeypatch.setenv("FK_SECRET", "x" * 32)
+    monkeypatch.setenv("FK_DB_HOST", "db.example")
+    monkeypatch.setenv("PLATFORM_IDENTITY_URL", "https://identity.example")
+    values = common.settings_for(common.SERVICES[name])
+    assert values["ENTRANCE_URL" if name == "identity" else "FORKHATRI_ENTRANCE_URL"] == SITE
+    assert not [k for k, v in values.items() if "localhost" in v or "127.0.0.1" in v]
